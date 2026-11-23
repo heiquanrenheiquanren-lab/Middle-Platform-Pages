@@ -7,6 +7,71 @@ const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;
 const money=value=>Number(value||0).toFixed(2);
 const taxOptions=[0,1,3,6,9,13];
 const modalState={ids:[],activeId:'',drafts:{}};
+const supplierCodeMap={
+  'JASIC 供应商':'JASIC-001',
+  'ARCCAP 供应商':'ARCCAP-002',
+  '华南五金':'HW-003',
+  '东莞焊材':'DG-004',
+  '测试供应商':'TEST-005',
+  '东莞市精工焊接设备有限公司':'DG-004',
+  '深圳市锐焊科技有限公司':'SZ-012',
+  '宁波恒泰五金制造有限公司':'NB-008',
+  '华南五金制品有限公司':'HN-003'
+};
+function getSupplierCode(supplierName,fallback){
+  if(!supplierName)return fallback||'—';
+  if(supplierCodeMap[supplierName])return supplierCodeMap[supplierName];
+  if(typeof purchaseOrders!=='undefined'&&Array.isArray(purchaseOrders)){
+    const found=purchaseOrders.find(row=>row&&row.supplier===supplierName&&row.supplierCode);
+    if(found)return found.supplierCode;
+  }
+  return fallback||'—';
+}
+function buildSkuSupplierMap(){
+  const map=new Map();
+  if(typeof skuSupplierBindings!=='undefined'&&skuSupplierBindings instanceof Map){
+    skuSupplierBindings.forEach((set,sku)=>map.set(sku,new Set(set)));
+  }
+  if(typeof purchaseOrders!=='undefined'&&Array.isArray(purchaseOrders)){
+    purchaseOrders.forEach(order=>{
+      if(!order||!order.supplier)return;
+      (order.items||[]).forEach(item=>{
+        if(!map.has(item.sku))map.set(item.sku,new Set());
+        map.get(item.sku).add(order.supplier);
+      });
+    });
+  }
+  ['ARC-TIG200-US','ARC-MIG200-US','140US260008'].forEach(sku=>{
+    if(!map.has(sku))map.set(sku,new Set());
+    map.get(sku).add('ARCCAP 供应商');
+    map.get(sku).add('JASIC 供应商');
+  });
+  return map;
+}
+function checkUnboundSkus(items,supplier){
+  if(!supplier)return [];
+  const map=buildSkuSupplierMap();
+  const unbound=(items||[]).filter(item=>{
+    const set=map.get(item.sku);
+    return set&&!set.has(supplier);
+  }).map(item=>item.sku);
+  return [...new Set(unbound)];
+}
+function showInitiateSupplierError(orderNo,supplier,skus){
+  const content=$id('ciDetailContent');
+  if(!content)return;
+  content.querySelectorAll('.pb-supplier-error-banner').forEach(el=>el.remove());
+  const html=typeof supplierErrorBannerHtml==='function'
+    ? supplierErrorBannerHtml(orderNo,supplier,skus)
+    : `<div class="pb-supplier-error-banner" role="alert"><span>采购单 <b>${esc(orderNo)}</b> 中 SKU（${skus.map(esc).join('、')}）尚未维护供应商「${esc(supplier)}」，请先前往产品资料维护</span><button class="btn small-btn" type="button" data-goto-product-list>前往产品资料 →</button></div>`;
+  content.insertAdjacentHTML('afterbegin',html);
+  if(typeof bindGotoProductList==='function'){
+    bindGotoProductList(content);
+  }else{
+    content.querySelectorAll('[data-goto-product-list]').forEach(btn=>btn.onclick=()=>{window.open('../product-list/index.html','_blank');});
+  }
+  content.scrollTop=0;
+}
 
 function isEligible(row){return Boolean(row)&&['待到齐','待收货','部分收货'].includes(row.status);}
 function selectedRows(){return [...state.selected].map(id=>purchaseOrders.find(row=>row.id===id)).filter(Boolean);}
@@ -44,7 +109,27 @@ function total(order){return order.items.reduce((sum,item)=>sum+item.quantity*it
 function navHtml(){
   const rows=modalState.ids.map(id=>purchaseOrders.find(item=>item.id===id)).filter(Boolean);
   if(!rows.length)return '<div class="ci-nav-empty">暂无待到齐采购单</div>';
-  return rows.map(row=>`<div class="ci-nav-item ${modalState.activeId===row.id?'active':''}" data-ci-order="${row.id}"><div class="ci-nav-item-head"><b>${esc(row.midNo)}</b><button type="button" class="ci-nav-remove" data-ci-remove="${row.id}">移除</button></div><span title="${esc(row.supplier)}">${esc(row.supplier)}</span><small>${esc(row.warehouse)} · ${row.items.length} 个 SKU</small></div>`).join('');
+  return rows.map(row=>{
+    const d=modalState.drafts[row.id];
+    const sup=(d&&d.after&&d.after.supplier)||row.supplier;
+    const wh=(d&&d.after&&d.after.warehouse)||row.warehouse;
+    const dirty=Boolean(d)&&(isDraftChanged(d)||Boolean((d.reason||'').trim()));
+    return `<div class="ci-nav-item${modalState.activeId===row.id?' active':''}" data-ci-order="${row.id}"><div class="ci-nav-main"><div class="ci-nav-top"><b>${esc(row.midNo)}</b>${dirty?'<span class="ci-nav-dirty">已修改</span>':''}</div><span class="ci-nav-meta" title="${esc(sup)}">${esc(sup)}</span><span class="ci-nav-sub">${esc(wh)} · ${row.items.length} 个 SKU</span></div><button type="button" class="ci-nav-remove" data-ci-remove="${row.id}" aria-label="移除 ${esc(row.midNo)}" title="移出本次采购变更">✕</button></div>`;
+  }).join('');
+}
+function syncCiNavItem(id){
+  const list=$id('ciNavList');if(!list)return;
+  const nav=list.querySelector(`[data-ci-order="${id}"]`),d=modalState.drafts[id],row=purchaseOrders.find(item=>item.id===id);
+  if(!nav||!d||!row)return;
+  const sup=(d.after&&d.after.supplier)||row.supplier;
+  const wh=(d.after&&d.after.warehouse)||row.warehouse;
+  const meta=nav.querySelector('.ci-nav-meta'),sub=nav.querySelector('.ci-nav-sub'),top=nav.querySelector('.ci-nav-top');
+  if(meta){meta.textContent=sup;meta.title=sup;}
+  if(sub)sub.textContent=`${wh} · ${row.items.length} 个 SKU`;
+  const dirty=isDraftChanged(d)||Boolean((d.reason||'').trim());
+  let badge=top?top.querySelector('.ci-nav-dirty'):null;
+  if(dirty&&!badge&&top){badge=document.createElement('span');badge.className='ci-nav-dirty';badge.textContent='已修改';top.appendChild(badge);}
+  if(!dirty&&badge)badge.remove();
 }
 function optionsWith(list,value){const values=[...new Set([...list,String(value==null?'':value)])].filter(v=>v!=='');return values.map(v=>`<option ${v===String(value==null?'':value)?'selected':''}>${esc(v)}</option>`).join('');}
 function detailField(label,content){return `<div class="purchase-detail-field"><span>${label}</span>${content}</div>`;}
@@ -81,6 +166,19 @@ function refreshOrig(target){
     current.after[key]=target.value;
     const line=$id('ciForm').querySelector(`[data-ci-orig="${key}"]`);
     if(line)line.hidden=sameValue(key,target.value,current.before[key]);
+    if(key==='supplier'){
+      const nextCode=getSupplierCode(target.value,current.before.supplierCode);
+      current.after.supplierCode=nextCode;
+      const codeInput=$id('ciForm').querySelector('[data-ci-base="supplierCode"]');
+      if(codeInput)codeInput.value=nextCode;
+      const codeOrig=$id('ciForm').querySelector('[data-ci-orig="supplierCode"]');
+      if(codeOrig)codeOrig.hidden=sameValue('supplierCode',nextCode,current.before.supplierCode);
+      const content=$id('ciDetailContent');
+      if(content)content.querySelectorAll('.pb-supplier-error-banner').forEach(el=>el.remove());
+      syncCiNavItem(modalState.activeId);
+    }else if(key==='warehouse'){
+      syncCiNavItem(modalState.activeId);
+    }
     return;
   }
   if(target.matches('[data-ci-item]')){
@@ -96,6 +194,11 @@ function formHtml(){
   const a=current.after;
   const statusCls=a.status==='已完成'?'done':a.status==='已作废'?'void':a.status==='已驳回'?'rejected':'pending';
   const hasReceived=a.items.some(item=>Number(item.received||0)>0);
+  const supplierList=typeof suppliers!=='undefined'&&Array.isArray(suppliers)?suppliers:['JASIC 供应商','ARCCAP 供应商','华南五金','东莞焊材','测试供应商'];
+  const supplierControl=hasReceived
+    ? `<select class="ci-control" data-ci-base="supplier" disabled title="采购单内已有 SKU 发生收货入库，供应商名称锁定不可变更">${optionsWith(supplierList,a.supplier)}</select>`
+    : `<select class="ci-control" data-ci-base="supplier">${optionsWith(supplierList,a.supplier)}</select>`;
+  const supplierCodeControl=`<input type="text" class="ci-control" data-ci-base="supplierCode" value="${esc(a.supplierCode||'—')}" disabled title="供应商代码绑定供应商名称，选择供应商后自动带出">`;
   const warehouseControl=hasReceived
     ? `<select class="ci-control" data-ci-base="warehouse" disabled title="采购单内已有 SKU 发生收货入库，采购仓库锁定不可变更">${optionsWith(warehouses,a.warehouse)}</select>`
     : `<select class="ci-control" data-ci-base="warehouse">${optionsWith(warehouses,a.warehouse)}</select>`;
@@ -103,8 +206,8 @@ function formHtml(){
     detailField('中台跟踪号',`<b>${esc(a.orderId)}</b>`),
     detailField('ERP采购单号',`<b>${esc(a.erpDisplay)}</b>`),
     detailField('采购单状态',`<b><span class="status-tag status-${statusCls}">${esc(a.status)}</span></b>`),
-    detailField('供应商名称',`<b>${esc(a.supplier)}</b>`),
-    detailField('供应商代码',`<b>${esc(a.supplierCode)}</b>`),
+    editField('供应商名称','supplier',supplierControl,current),
+    editField('供应商代码','supplierCode',supplierCodeControl,current),
     editField('采购仓库','warehouse',warehouseControl,current),
     editField('采购负责人','buyer',`<select class="ci-control" data-ci-base="buyer">${optionsWith(receivers.filter(v=>v!=='仓库管理员'),a.buyer)}</select>`,current),
     detailField('采购主体',`<b title="${esc(a.purchaseSubject)}">${esc(a.purchaseSubject)}</b>`),
@@ -208,6 +311,20 @@ function readForm(){
       a.warehouse=current.before.warehouse;
       return;
     }
+    if(key==='supplier'){
+      if(hasReceived){
+        a.supplier=current.before.supplier;
+        a.supplierCode=current.before.supplierCode;
+      }else{
+        a.supplier=el.value;
+        a.supplierCode=getSupplierCode(el.value,current.before.supplierCode);
+      }
+      return;
+    }
+    if(key==='supplierCode'){
+      a.supplierCode=hasReceived?current.before.supplierCode:getSupplierCode(a.supplier,current.before.supplierCode);
+      return;
+    }
     a[key]=el.value;
   });
   document.querySelectorAll('#ciForm [data-ci-item]').forEach(el=>{const item=a.items[Number(el.dataset.ciItem)];if(item)item[el.dataset.key]=el.value;});
@@ -216,9 +333,9 @@ function readForm(){
 }
 function isDraftChanged(draft){
   const a=draft.after,b=draft.before;
-  const baseKeys=['warehouse','buyer','settlement','prepayRate','taxIncluded','tax','freight','otherFee','discount'];
-  const baseChanged=baseKeys.some(key=>String(b[key]||'')!==String(a[key]||''));
-  const itemChanged=a.items.some((item,i)=>Number(item.quantity)!==Number(b.items[i].quantity)||Number(item.price)!==Number(b.items[i].price));
+  const baseKeys=['supplier','supplierCode','warehouse','buyer','settlement','prepayRate','taxIncluded','tax','freight','otherFee','discount'];
+  const baseChanged=baseKeys.some(key=>!sameValue(key,a[key],b[key]));
+  const itemChanged=a.items.some((item,i)=>!sameValue('quantity',item.quantity,b.items[i].quantity)||!sameValue('price',item.price,b.items[i].price));
   return baseChanged||itemChanged;
 }
 function validateDraft(draft){
@@ -284,6 +401,13 @@ function submit(){
       toast(targets.length>1?`${draft.after.orderId}：${error}`:error,'error');
       return;
     }
+    const unbound=checkUnboundSkus(draft.after.items,draft.after.supplier);
+    if(unbound.length){
+      modalState.activeId=draft.id;renderNav();renderForm();
+      showInitiateSupplierError(draft.after.orderId,draft.after.supplier,unbound);
+      toast(`${draft.after.orderId} 中部分 SKU 未维护供应商「${draft.after.supplier}」`,'error');
+      return;
+    }
   }
   const now=nowStamp();
   const created=targets.map(draft=>({
@@ -298,7 +422,71 @@ function submit(){
   closeInitiate();syncEntry();successToast(created.map(item=>item.id));
 }
 
+function syncEffectiveChangesToOrders(){
+  if(typeof purchaseOrders==='undefined'||!Array.isArray(purchaseOrders))return;
+  const demoOrder=purchaseOrders.find(row=>row.midNo==='PO2026727004');
+  if(demoOrder&&!demoOrder.hasEffectiveChange){
+    demoOrder.hasEffectiveChange=true;
+    demoOrder.changeLogs=demoOrder.changeLogs||[];
+    demoOrder.changeLogs.push({
+      changeId:'POBG2611010012',
+      content:'采购变更生效（变更单号：POBG2611010012）：结算方式：月结90天 → 月结180天；FF123456 采购单价：¥14.20 → ¥15.00',
+      operator:'Admin',
+      time:'2026-11-01 11:08'
+    });
+  }
+  try{
+    const effList=JSON.parse(sessionStorage.getItem('pcEffectiveChanges')||'[]');
+    if(Array.isArray(effList)&&effList.length){
+      effList.forEach(rec=>{
+        const row=purchaseOrders.find(o=>o.midNo===rec.orderId||o.id===rec.orderId);
+        if(!row)return;
+        row.hasEffectiveChange=true;
+        row.changeLogs=row.changeLogs||[];
+        if(!row.changeLogs.some(l=>l.changeId===rec.changeId)){
+          row.changeLogs.push({
+            changeId:rec.changeId,
+            content:`采购变更生效（变更单号：${rec.changeId}）：${rec.detailText||'字段变更生效'}`,
+            operator:rec.auditor||'Admin',
+            time:rec.effectiveAt||row.updatedAt
+          });
+        }
+        if(rec.after){
+          const a=rec.after;
+          if(a.supplier)row.supplier=a.supplier;
+          if(a.supplierCode)row.supplierCode=a.supplierCode;
+          if(a.warehouse)row.warehouse=a.warehouse;
+          if(a.buyer)row.purchaseOwner=a.buyer;
+          if(a.settlement)row.settlement=a.settlement;
+          if(a.prepayRate!=null)row.prepayRate=Number(a.prepayRate);
+          if(a.taxIncluded)row.taxIncluded=a.taxIncluded;
+          if(a.tax!=null)row.tax=Number(a.tax);
+          if(a.freight!=null)row.freight=Number(a.freight);
+          if(a.otherFee!=null)row.otherFee=Number(a.otherFee);
+          if(a.discount!=null)row.discount=Number(a.discount);
+          if(Array.isArray(a.items)&&Array.isArray(row.items)){
+            a.items.forEach((it,idx)=>{
+              const target=row.items[idx]||row.items.find(r=>r.sku===it.sku&&r.planNo===it.planNo)||row.items.find(r=>r.sku===it.sku);
+              if(target){
+                target.purchaseQty=Number(it.quantity);
+                target.unitPrice=Number(it.price);
+              }
+            });
+            row.purchaseQty=row.items.reduce((s,r)=>s+Number(r.purchaseQty||0),0);
+            row.pendingQty=Math.max(0,row.purchaseQty-Number(row.receiveQty||0));
+            const merch=row.items.reduce((s,r)=>s+Number(r.purchaseQty||0)*Number(r.unitPrice||0),0);
+            row.amount=Math.max(0,merch+Number(row.freight||0)+Number(row.otherFee||0)-Number(row.discount||0));
+            row.totalFees=Number(row.freight||0)+Number(row.otherFee||0);
+          }
+        }
+      });
+      if(typeof renderTable==='function')renderTable();
+    }
+  }catch(e){}
+}
+
 function mount(){
+  syncEffectiveChangesToOrders();
   const modal=document.createElement('div');
   modal.className='ci-modal';modal.id='changeInitiateModal';modal.hidden=true;
   modal.innerHTML=`<div class="ci-dialog" role="dialog" aria-label="发起采购变更">
@@ -307,7 +495,7 @@ function mount(){
       <aside class="ci-nav"><div class="ci-nav-title" id="ciNavTitle">待到齐采购单</div><div class="ci-nav-list" id="ciNavList"></div></aside>
       <div class="ci-detail-wrap" id="ciForm"></div>
     </div>
-    <footer class="ci-footer"><div class="ci-footer-tips"><span>1. 采购单内任一 SKU 发生收货入库后，采购仓库锁定不可变更。</span><span>2. 同一采购单内相同 SKU（不同采购计划）的采购单价自动保持同步联动。</span><span>3. 采购单该 SKU 产生收货数量之后，该 SKU 的采购单价和采购数量不可修改。</span></div><button type="button" class="btn" id="ciCancel">取消</button><button type="button" class="btn primary" id="ciSubmit">提交变更</button></footer>
+    <footer class="ci-footer"><div class="ci-footer-tips"><span>1. 采购单内任一 SKU 发生收货入库后，供应商名称和采购仓库锁定不可变更。</span><span>2. 同一采购单内相同 SKU（不同采购计划）的采购单价自动保持同步联动。</span><span>3. 采购单该 SKU 产生收货数量之后，该 SKU 的采购单价和采购数量不可修改。</span></div><button type="button" class="btn" id="ciCancel">取消</button><button type="button" class="btn primary" id="ciSubmit">提交变更</button></footer>
   </div>`;
   document.body.appendChild(modal);
   $id('ciClose').onclick=closeInitiate;$id('ciCancel').onclick=closeInitiate;
@@ -329,10 +517,15 @@ function mount(){
   });
   const handleFormEdit=event=>{
     const target=event.target;
+    const current=currentDraft();
+    if(target.id==='ciReason'&&current){
+      current.reason=target.value.trim();
+      syncCiNavItem(modalState.activeId);
+      return;
+    }
     refreshOrig(target);
     if(target.matches('[data-ci-item]')){
       const index=Number(target.dataset.ciItem);
-      const current=currentDraft();
       if(!current||!current.after.items[index])return;
       const key=target.dataset.key;
       const val=target.value;
@@ -367,9 +560,27 @@ function mount(){
         }
       }
     }
+    if(modalState.activeId)syncCiNavItem(modalState.activeId);
   };
   $id('ciForm').addEventListener('input',handleFormEdit);
   $id('ciForm').addEventListener('change',handleFormEdit);
+  document.addEventListener('keydown',event=>{
+    if(modal.hidden)return;
+    if(event.key==='Escape'){closeInitiate();return;}
+    if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+      const tag=document.activeElement?document.activeElement.tagName:'';
+      if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+      const idx=modalState.ids.indexOf(modalState.activeId);
+      if(idx<0)return;
+      const nextIdx=event.key==='ArrowDown'?idx+1:idx-1;
+      if(nextIdx>=0&&nextIdx<modalState.ids.length){
+        event.preventDefault();
+        readForm();
+        modalState.activeId=modalState.ids[nextIdx];
+        renderNav();renderForm();
+      }
+    }
+  });
   const btn=$id('openPurchaseChangeList');
   btn.onclick=()=>{
     if(state.status!=='待到齐'){toast('请切换到待到齐页签后发起变更','error');return;}

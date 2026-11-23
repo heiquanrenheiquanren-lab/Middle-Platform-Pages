@@ -6,21 +6,32 @@
 .ui-query-flow .query-date{flex:0 0 240px;width:240px;min-width:240px}
 /* 与移动加权价页统一：列表正文 13px、行高 38px */
 :root{--el-font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-.ui-query-flow>.el-input{width:230px}.ui-query-flow>.el-select{width:180px}.ui-query-actions{margin-left:0}.ui-action-row{height:32px}.export{background:#fff;color:#1677ff}
+.ui-query-flow>.el-input{width:230px}.ui-query-flow>.el-select{width:180px}.ui-query-actions{margin-left:0}.ui-action-row{height:32px;display:flex;align-items:center;gap:12px}
+.price-scope-bar{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:32px}
+.price-scope-label{color:#606266;font-size:13px;white-space:nowrap}
+.price-scope-tabs{display:inline-flex;align-items:center;gap:2px;height:32px;padding:3px;border-radius:6px;background:#e8ecf2}
+.price-scope-tab{height:26px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:#606266;font:inherit;font-size:13px;line-height:26px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s,box-shadow .15s}
+.price-scope-tab:hover{color:#303133}
+.price-scope-tab.active{background:#fff;color:#1677ff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .ui-list-card{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden}
 .ui-list-card .ui-table-wrap{min-width:0;min-height:0;overflow:auto;border:0;border-radius:0;margin:0}
 .ui-table td{height:38px!important;padding:6px 14px!important}
 .ui-table thead th{background:#fff!important}
-.ui-table{min-width:2165px;font-size:13px}
-.ui-table .check{width:48px}.ui-table .sku{width:120px}.ui-table .lxsku{width:125px}.ui-table .itemno{width:125px}.ui-table .product{width:260px}.ui-table .supplier{width:130px}.ui-table .supcode{width:105px}.ui-table .buyer{width:80px}.ui-table .order{width:180px}.ui-table .status{width:90px}.ui-table .warehouse{width:105px}.ui-table .date{width:140px}.ui-table .money{width:100px}.ui-table .delta{width:130px}.ui-table .qty{width:90px}.ui-table .time{width:150px}
+.ui-table{min-width:2220px;font-size:13px}
+.ui-table .check{width:48px}.ui-table .sku{width:138px}.ui-table .lxsku{width:142px}.ui-table .itemno{width:125px}.ui-table .product{width:260px}.ui-table .supplier{width:130px}.ui-table .supcode{width:105px}.ui-table .buyer{width:80px}.ui-table .order{width:200px}.ui-table .status{width:90px}.ui-table .warehouse{width:105px}.ui-table .date{width:140px}.ui-table .money{width:100px}.ui-table .delta{width:130px}.ui-table .qty{width:90px}.ui-table .time{width:150px}
 /* 前 2 列（勾选/SKU）固定，不参与横向滚动 */
 .ui-table th.sticky,.ui-table td.sticky{position:sticky;z-index:2;background:#fff}
 .ui-table thead th.sticky{z-index:3;background:#fff}
 .ui-table .sticky-1{left:0}
 .ui-table .sticky-2{left:48px}
-.ui-table .sticky-3{left:168px;box-shadow:var(--ui-shadow-fixed-left,8px 0 10px -12px rgba(31,45,61,.55))}
+.ui-table .sticky-3{left:186px;box-shadow:var(--ui-shadow-fixed-left,8px 0 10px -12px rgba(31,45,61,.55))}
 .ui-table tbody tr:hover td.sticky{background:#f5faff}
 .ui-table th.num,.ui-table td.num{text-align:left;white-space:nowrap}
+.code-cell{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.code-cell>span,.code-cell>a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;margin-left:2px;padding:0;border:0;border-radius:3px;background:transparent;color:#a8abb2;vertical-align:-3px;cursor:pointer;transition:color .15s,background .15s}
+.copy-icon-btn:hover,.copy-icon-btn:focus-visible{color:#1677ff;background:#e6f7ff;outline:0}
+.copy-icon-btn-head{margin-left:4px;vertical-align:-2px}
 .link{color:#1677ff;cursor:pointer}.this-price{color:#1677ff;font-weight:600;font-variant-numeric:tabular-nums}.last-price{color:#19a974;font-weight:600;font-variant-numeric:tabular-nums}.zero-price{color:#a7afb8;font-variant-numeric:tabular-nums}
 .product-cell{display:flex;align-items:center;gap:10px;min-width:0}
 .product-cell span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

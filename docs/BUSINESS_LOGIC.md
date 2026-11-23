@@ -28,7 +28,7 @@
 - [十二、调拨单与同仓货权转移（transfer-orders）](#十二调拨单与同仓货权转移transfer-orders)
 - [十三、库存中心 2.0（inventory-query / batch-inventory / inventory-flow）](#十三库存中心-20inventory-query--batch-inventory--inventory-flow)
 - [十四、库内作业：加工单（processing-orders）与损益单（inventory-adjustments）](#十四库内作业加工单processing-orders与损益单inventory-adjustments)
-- [十五、财务与成本核算（移动加权平均价 / 头程费用 / 采购价分析）](#十五财务与成本核算移动加权平均价--头程费用--采购价分析)
+- [十五、财务与成本核算（移动加权平均价 / 头程费用 / 历史采购价）](#十五财务与成本核算移动加权平均价--头程费用--历史采购价)
 - [十六、产品主数据与 SKU 映射（product-list / overseas-sku-mapping）](#十六产品主数据与-sku-映射product-list--overseas-sku-mapping)
 - [十七、权限、审批流与全局协同规范](#十七权限审批流与全局协同规范)
 
@@ -65,7 +65,7 @@
 | 库内作业 | 损益单 (`inventory-adjustments`) | 报溢/报损唯一合规调整入口 | 4 |
 | 财务核算 | 移动加权平均价 (`moving-weighted-avg-cost`) | 按 `SKU + 仓库` 双线滚动核算货物与头程未税 CNY 成本 | — |
 | 财务核算 | 头程费用 (`sku-first-leg-cost`) | 物流按计费重、清关按单价×税率权重独立分摊与阻断 | — |
-| 财务核算 | 采购价分析 (`historical-purchase-price`) | 有效采购单 SKU 价格链条、价差及采购变更级联重算 | — |
+| 财务核算 | 历史采购价 (`historical-purchase-price`) | 有效采购单 SKU 价格链条、价差及采购变更级联重算 | — |
 | 产品管理 | 产品列表 (`product-list`) / SKU 映射 (`overseas-sku-mapping`) | SKU 主数据统一维护、多供应商绑定、异步推送双 ERP 与四类编码映射 | — |
 | 基础配置 | 角色管理 / 流程管理 / 供应商列表 / 仓库管理 / 导出中心 | 权限矩阵、敏感字段、审批流引擎、基础主档与全局 `.xlsx` 导出 | — |
 
@@ -1023,7 +1023,7 @@ flowchart TD
 
 ### 6.10 SKU 单位头程成本（已迁入财务「头程费用」模块）
 
-原位于供应链导航下的「SKU 单位头程成本」已更名为 **「头程费用（sku-first-leg-cost）」** 并迁入顶部「财务 → 成本核算」模块，完整计算、独立分摊、整单阻断及与移动加权平均价的联动口径见 [十五、财务与成本核算](#十五财务与成本核算移动加权平均价--头程费用--采购价分析)。
+原位于供应链导航下的「SKU 单位头程成本」已更名为 **「头程费用（sku-first-leg-cost）」** 并迁入顶部「财务 → 成本核算」模块，完整计算、独立分摊、整单阻断及与移动加权平均价的联动口径见 [十五、财务与成本核算](#十五财务与成本核算移动加权平均价--头程费用--历史采购价)。
 
 ### 6.11 FBA 货件（fba-shipment）
 
@@ -1132,7 +1132,7 @@ flowchart TD
 
 - 顶部导航统一展示六个入口：工作台、基础、财务、供应链、运营、产品。
 - 左侧业务导航保留各页面的菜单层级，统一使用文字导航样式；导航图标不作为业务识别或路由依据。
-- 供应商列表（`supplier-list`）归属已由供应链迁移至「基础」模块；头程费用（`sku-first-leg-cost`）归属已由供应链迁移至「财务 → 成本核算」模块；历史采购价已更名为「采购价分析（`historical-purchase-price`）」。
+- 供应商列表（`supplier-list`）归属已由供应链迁移至「基础」模块；头程费用（`sku-first-leg-cost`）归属已由供应链迁移至「财务 → 成本核算」模块；历史采购价页面名称统一为「历史采购价（`historical-purchase-price`）」。
 
 ### 9.1 上下游依赖
 
@@ -1141,7 +1141,7 @@ flowchart TD
 | 备货计划 | 采购计划 | 页面跳转 + 单号引用 | planNo, purchaseNo |
 | 采购计划 | 采购单 | 审核通过自动按 `默认供应商 + 采购仓` 拆单 | 稳定明细 ID, 计划号 PP... |
 | 采购单 | 采购变更 | 待到齐采购单发起变更，生效后覆盖原单并回写采购计划 | POBG..., 实际采购量 |
-| 采购单 | 采购价分析 | 有效采购单实时写入，采购变更生效后级联重算后续价差 | SKU, 采购单明细 ID |
+| 采购单 | 历史采购价 | 有效采购单实时写入，采购变更生效后级联重算后续价差 | SKU, 采购单明细 ID |
 | 发货计划 V2 | FBA 货件 / 提货单 / 发货单 | 领星 SKU 精确匹配关联；确认推单至提货单；全齐套自动生单 | SP..., 领星 SKU, DN... |
 | 提货单 | 采购单 / 库存中心 | 跨跃猫签收同事务冲减采购在途（同团队优先 FIFO）并增中转仓可用 | TH..., SKU + 仓库 + 团队 |
 | 发货单 | 头程费用 / 移动加权价 | 实发量+费用触发头程分摊；出库快照 `P_out` 供海外仓上架滚动 | DN..., SKU + 目的国 / 仓库 |
@@ -1169,7 +1169,7 @@ flowchart TD
 | fbaShipment / pickupOrder / shipmentOrder | FBA 货件 / 提货单 / 发货单 | `pages/fba-shipment/`、`pages/pickup-orders/`、`pages/shipment-orders/` |
 | inventoryQuery / batchInventory / inventoryFlow | 库存查询 / 批次库存 / 库存流水 | `pages/inventory-query/`、`pages/batch-inventory/`、`pages/inventory-flow/` |
 | processingOrder / transferOrder / inventoryAdjustment | 加工单 / 调拨单 / 损益单 | `pages/processing-orders/`、`pages/transfer-orders/`、`pages/inventory-adjustments/` |
-| movingWeightedAverageCost / skuFirstLegCost / historicalPurchasePrice | 移动加权价 / 头程费用 / 采购价分析 | `pages/moving-weighted-avg-cost/`、`pages/sku-first-leg-cost/`、`pages/historical-purchase-price/` |
+| movingWeightedAverageCost / skuFirstLegCost / historicalPurchasePrice | 移动加权价 / 头程费用 / 历史采购价 | `pages/moving-weighted-avg-cost/`、`pages/sku-first-leg-cost/`、`pages/historical-purchase-price/` |
 | productList / overseasSkuMapping / supplierList | 产品列表 / SKU 映射 / 供应商列表 | `pages/product-list/`、`pages/overseas-sku-mapping/`、`pages/supplier-list/` |
 
 ---
@@ -1315,7 +1315,7 @@ flowchart TD
 
 ---
 
-## 十五、财务与成本核算（移动加权平均价 / 头程费用 / 采购价分析）
+## 十五、财务与成本核算（移动加权平均价 / 头程费用 / 历史采购价）
 
 ### 15.1 移动加权平均价（moving-weighted-avg-cost）
 - **核算维度**：按 `SKU + 仓库` 独立核算，与团队无关（取该 SKU 在该仓库的总库存），全部金额与单价为**未税人民币（CNY）**口径；在途库存不单独核算成本。
@@ -1347,7 +1347,7 @@ flowchart TD
   - `实发 = 0` 的 SKU 不参与分摊、不触发异常；`清关税费 = 0` 时不触发权重为 0 异常；清空某一费用项时仅清空对应侧分摊与总单位成本，另一侧保留。
 - **下游联动**：产出的 `总单位头程成本` 作为移动加权平均价模块海外仓上架的头程出库成本数据源。
 
-### 15.3 采购价分析 / 历史采购价（historical-purchase-price）
+### 15.3 历史采购价（historical-purchase-price）
 - **数据源与口径**：源自中台**采购单明细**（SKU 级），仅支持 **CNY**；直接沿用原采购单含税/未税标识与单价，**本期不做自动含税/未税换算**（与移动加权平均价的未税换算口径明确区分）。
 - **有效单据范围**：仅 `待发货（待到货）`、`部分收货`、`已完成` 采购单实时计入；`作废`、`已驳回` 排除，不参与价差链条。
 - **价格链条公式**：`上次采购价` 取同 SKU 按采购日期排序的上一笔有效采购单单价（**跨供应商口径**）；`价差 = 本次采购价 − 上次采购价`；`涨跌幅 = 价差 ÷ 上次采购价`（首单或价差为 0 时不计算）。

@@ -174,6 +174,38 @@
 6. **明细列批量设置交互（以新建采购计划为准）**：明细表内支持批量填写的列（如 `团队`、`提货仓`、`计划提货量` / `计划采购量` 等），**禁止在工具栏放「一键填充」或在表格上方新增独立批量条**；统一在对应列**表头字段名右侧放置蓝色文字按钮 `批量`**（`.batch-fill-trigger`，必填列格式为 `* 字段名 批量`，红色 `*` 在字段名前），点击后在表头上方弹出轻量浮层（`.batch-fill-popover`），内含对应输入/下拉控件与「取消」「确认」按钮，确认后直接批量应用到全部明细行。
 7. **实现参照**：基准结构见 `pages/purchase-orders/app.js` 的 `renderPurchaseCreateModal`（文件内后一个同名函数为准），基准样式见 `pages/purchase-orders/styles.css` 末尾「新建采购单弹窗视觉精简」段。新做新建单据弹窗时优先将可共用部分提取进 `ui-kit.css`；无法直接复用时按 0.4 闸门先补组件再开发，禁止按截图凭印象写近似样式。
 
+### 1.9 多单切换/批量编辑类弹窗左侧导航规范（以采购单批量编辑弹窗为唯一基准，强制）
+
+> 后续所有在一个弹窗内勾选多张单据、左侧列表切换单据、右侧编辑或处理的弹窗（如：**批量编辑采购单**、**发起采购变更**及后续所有跨模块多单切换弹窗），左侧导航栏的布局、卡片结构、选中态视觉及交互**必须**统一参照采购单的「批量编辑采购单」弹窗。
+
+1. **左侧导航容器与栏头**：
+   - 导航栏宽度固定 `264px`（`width: 264px; flex: 0 0 264px; border-right: 1px solid #e7ecf3; background: #fff`）。
+   - 顶部栏头标题区：`padding: 13px 16px; border-bottom: 1px solid #e7ecf3; background: #fafbfd; color: #303133; font-size: 13px; font-weight: 600`（如 `采购单（N）`、`待到齐采购单（N）`）。
+   - 卡片滚动列表区：`flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px`。
+2. **单据卡片常态、悬停态与选中态（`.active`，强制）**：
+   - **常态**：无边框白底，`padding: 10px 10px 10px 12px; border: 1px solid transparent; border-radius: 8px; background: #fff; cursor: pointer`。
+   - **悬停态（`:hover`）**：`background: #f7f9fc; border-color: #e7ecf3`。
+   - **选中态（`.active`）**：采用 **`#ecf5ff` 浅蓝背景**、**`#b9dcff` 边框**以及**左侧 `3px` 蓝色高亮竖条（`box-shadow: inset 3px 0 0 #1677ff`）**。
+3. **卡片内部信息层级与右上角移出按钮 `✕`**：
+   - **第一行（`.pb-nav-top` / `.ci-nav-top`）**：左侧为单据号加粗（`color: #1f2a37; font-size: 13px; font-weight: 600; line-height: 18px`），紧随其后展示动态状态胶囊标签：
+     - `已修改` 标签：当该单据任意字段或明细发生修改时实时浮现（改回原值后消失），样式为 `padding: 1px 6px; border-radius: 10px; background: #67c23a; color: #fff; font-size: 11px; font-weight: 500; line-height: 16px`；
+     - `已拆单` 标签（如有拆单场景）：`background: #1677ff; color: #fff`。
+   - **第二行（`.pb-nav-meta`）**：辅助主信息（如 `供应商 · 采购员` 或 `供应商名称`），`margin-top: 2px; color: #8a94a6; font-size: 12px; line-height: 16px`，单行省略。
+   - **第三行（`.pb-nav-sub`）**：摘要统计信息（如 `X 个 SKU · ¥ 金额` 或 `采购仓库 · X 个 SKU`），`margin-top: 2px; color: #4b5563; font-size: 12px; line-height: 16px`。
+   - **右上角移出按钮 `✕`**：统一使用普通打叉图标按钮（禁止使用红色“移除”文字按钮），尺寸 `22px × 22px`、圆角 `6px`、默认浅灰 `#a8b0bd`，悬停浅红底 `#fff0f0` + 红字 `#f56c6c`。
+4. **切换与键盘交互**：
+   - 点击卡片切换单据时，自动暂存当前单据草稿，不得丢失已编辑内容；
+   - 在非表单输入焦点（非 `INPUT` / `TEXTAREA` / `SELECT`）下，支持键盘 **`↑` / `↓` 方向键**上下切换激活单据。
+5. **标准 CSS 模板**：
+   ```css
+   .pb-nav-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 10px 10px 12px;border:1px solid transparent;border-radius:8px;background:#fff;cursor:pointer}
+   .pb-nav-item:hover{background:#f7f9fc;border-color:#e7ecf3}
+   .pb-nav-item.active{background:#ecf5ff;border-color:#b9dcff;box-shadow:inset 3px 0 0 #1677ff}
+   .pb-nav-remove{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:transparent;color:#a8b0bd;font-size:13px;line-height:1;cursor:pointer}
+   .pb-nav-remove:hover{background:#fff0f0;color:#f56c6c}
+   ```
+6. **实现参照**：`pages/purchase-orders/app-1.7.61.js`（`renderBatchEditModal` / `syncBatchNavItem`）、`pages/purchase-orders/styles-1.7.60.css`（`.purchase-batch-modal .pb-nav-*`）以及 `pages/purchase-orders/change-initiate.css`（`.ci-nav-*`）。
+
 ---
 
 ## 二、表格列规范

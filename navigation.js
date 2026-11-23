@@ -361,7 +361,7 @@
       item.setAttribute('data-page-nav', 'historicalPurchasePrice');
       item.classList.remove('active');
       if (location.pathname.indexOf('/historical-purchase-price/') >= 0) item.classList.add('active');
-      item.innerHTML = '<span class="mini">⌁</span>采购价分析';
+      item.innerHTML = '<span class="mini">⌁</span>历史采购价';
       source.insertAdjacentElement('afterend', item);
     });
   }

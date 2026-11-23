@@ -7,6 +7,8 @@ const buyers=['张敏','李晨','王磊','赵倩'];
 const statusDefs=[['all','全部'],['pending','待审核'],['effective','已生效'],['rejected','已驳回'],['void','已作废']];
 const statusText={pending:'待审核',effective:'已生效',rejected:'已驳回',void:'已作废'};
 const fieldNames={
+  supplier:'供应商名称',
+  supplierCode:'供应商代码',
   warehouse:'采购仓库',
   buyer:'采购负责人',
   settlement:'结算方式',
@@ -20,7 +22,8 @@ const fieldNames={
   price:'采购单价'
 };
 const settlementOptions=['月结30天','月结90天','月结150天','月结180天','款到发货','预款20%，余款80%款到发货','预款30%，余款70%款到发货'];
-const baseFieldKeys=['warehouse','buyer','settlement','prepayRate','taxIncluded','tax','freight','otherFee','discount'];
+const baseFieldKeys=['supplier','supplierCode','warehouse','buyer','settlement','prepayRate','taxIncluded','tax','freight','otherFee','discount'];
+const numericBaseKeys=['prepayRate','tax','freight','otherFee','discount'];
 
 const purchaseOrders=[
  {id:'PO202610280016',status:'待到齐',erpSource:'领星',erpNo:'LXPO2026610016',supplier:'东莞市精工焊接设备有限公司',supplierCode:'DG-004',purchaseSubject:'焊捷供应链（深圳）有限公司',creator:'王磊',createdAt:'2026-08-09 10:20',warehouse:'东莞采购仓',buyer:'张敏',settlement:'月结30天',prepayRate:20,taxIncluded:'是',tax:13,paid:false,invoiced:false,remark:'请按分批交期送货，入库前提前一天预约。',freight:300,otherFee:80,discount:100,items:[
@@ -100,9 +103,8 @@ function makeChangeId(){
 function hasInbound(order){return Boolean(order)&&(order.items||[]).some(item=>Number(item.received||0)>0);}
 function eligibleOrders(){return purchaseOrders.filter(order=>order.status==='待到齐'&&!hasInbound(order));}
 function eligibilityMessage(order){
-  if(!order)return '采购单不存在';
-  if(order.status!=='待到齐')return '仅审核通过且处于待到齐的采购单可以变更';
-  if(hasInbound(order))return '该采购单已有入库记录，不能发起采购变更';
+  if(!order)return '';
+  if(!['待到齐','待收货','部分收货'].includes(order.status))return '仅审核通过且处于待到齐的采购单可以变更';
   return '';
 }
 function availableChangeOrders(exceptId){
@@ -153,10 +155,11 @@ const changes=[
 
 changes.forEach(change=>{
   if(change.auditedAt&&!change.logs.some(log=>log.time===change.auditedAt&&log.user===change.auditor)){
+    const detail=change.status==='effective'?changedContentList(change).join('；'):'';
     change.logs.push({
       time:change.auditedAt,
       user:change.auditor,
-      text:change.status==='effective'?'审核通过，变更已生效'+(change.opinion?'（'+change.opinion+'）':''):change.status==='rejected'?'驳回申请：'+change.opinion:'作废变更单'
+      text:change.status==='effective'?'审核通过，变更已生效'+(change.opinion?'（审核意见：'+change.opinion+'）':'')+(detail?'；变更内容：'+detail:''):change.status==='rejected'?'驳回申请：'+change.opinion:'作废变更单'
     });
   }
 });
@@ -182,7 +185,6 @@ function renderActions(){
   }).join('');
 }
 
-const numericBaseKeys=['prepayRate','tax','freight','otherFee','discount'];
 function sameVal(key,a,b){
   if(numericBaseKeys.includes(key)||key==='quantity'||key==='price'){
     if(String(a==null?'':a).trim()===''&&String(b==null?'':b).trim()==='')return true;
@@ -307,8 +309,8 @@ function effectiveTime(change){return change.status==='effective'&&change.effect
 function logType(text){
   if(text.indexOf('重新编辑')===0)return '重新提交';
   if(text.indexOf('提交')===0)return '提交';
-  if(text.indexOf('审核通过')===0)return '审核通过';
-  if(text.indexOf('驳回')===0)return '审核驳回';
+  if(text.indexOf('审核通过')===0||text.indexOf('批量审核通过')===0)return '审核通过';
+  if(text.indexOf('驳回')===0||text.indexOf('批量驳回')===0)return '审核驳回';
   if(text.indexOf('作废')===0)return '作废';
   return '操作';
 }
@@ -410,7 +412,8 @@ function openDetail(change,audit){
     '<div class="pc-detail-field"><span>中台跟踪号</span><b>'+esc(change.orderId)+'</b></div>'+
     '<div class="pc-detail-field"><span>ERP采购单号</span><b>'+esc(a.erpDisplay||b.erpDisplay||'—')+'</b></div>'+
     '<div class="pc-detail-field"><span>变更单状态</span><b><span class="status-tag status-'+change.status+'">'+statusText[change.status]+'</span></b></div>'+
-    '<div class="pc-detail-field"><span>供应商名称</span><b>'+esc(change.supplier)+'</b></div>'+
+    fieldItem('供应商名称','supplier',a.supplier||change.supplier,b.supplier||change.supplier)+
+    fieldItem('供应商代码','supplierCode',a.supplierCode||b.supplierCode||'—',b.supplierCode||a.supplierCode||'—')+
     fieldItem('采购仓库','warehouse',a.warehouse,b.warehouse)+
     fieldItem('采购负责人','buyer',a.buyer,b.buyer)+
     '<div class="pc-detail-field"><span>采购主体</span><b>'+esc(a.purchaseSubject||b.purchaseSubject||'焊捷供应链（深圳）有限公司')+'</b></div>'+
@@ -676,6 +679,7 @@ function decide(change,approved){
     }
   }
   const now=nowStamp();
+  const detailText=approved?changedContentList(change).join('；'):'';
   change.status=approved?'effective':'rejected';
   change.auditor='Admin';
   change.auditedAt=now;
@@ -684,7 +688,7 @@ function decide(change,approved){
   change.logs.push({
     time:now,
     user:'Admin',
-    text:approved?'审核通过，变更已生效'+(opinion?'（'+opinion+'）':''):'驳回申请：'+opinion
+    text:approved?'审核通过，变更已生效'+(opinion?'（审核意见：'+opinion+'）':'')+(detailText?'；变更内容：'+detailText:''):'驳回申请：'+opinion
   });
   if(approved)applyChangeToOrder(change);
   state.checkedIds=[];
@@ -703,6 +707,7 @@ function decideBatch(list,approved){
   }
   const now=nowStamp();
   list.forEach(change=>{
+    const detailText=approved?changedContentList(change).join('；'):'';
     change.status=approved?'effective':'rejected';
     change.auditor='Admin';
     change.auditedAt=now;
@@ -711,7 +716,7 @@ function decideBatch(list,approved){
     change.logs.push({
       time:now,
       user:'Admin',
-      text:approved?'批量审核通过，变更已生效'+(opinion?'（'+opinion+'）':''):'批量驳回申请：'+opinion
+      text:approved?'批量审核通过，变更已生效'+(opinion?'（审核意见：'+opinion+'）':'')+(detailText?'；变更内容：'+detailText:''):'批量驳回申请：'+opinion
     });
     if(approved)applyChangeToOrder(change);
   });
@@ -731,11 +736,26 @@ function openBatchAudit(list){
 }
 
 function applyChangeToOrder(change){
+  const detailText=changedContentList(change).join('；');
+  try{
+    const effList=JSON.parse(sessionStorage.getItem('pcEffectiveChanges')||'[]');
+    effList.push({
+      changeId:change.id,
+      orderId:change.orderId,
+      auditor:change.auditor||'Admin',
+      effectiveAt:change.effectiveAt||nowStamp(),
+      detailText,
+      after:change.after
+    });
+    sessionStorage.setItem('pcEffectiveChanges',JSON.stringify(effList));
+  }catch(e){}
   const order=purchaseOrders.find(item=>item.id===change.orderId);
   if(!order)return;
   baseFieldKeys.forEach(key=>{order[key]=change.after[key];});
-  (change.after.items||[]).forEach(afterItem=>{
-    const item=(order.items||[]).find(row=>row.sku===afterItem.sku);
+  if(change.after.supplier)change.supplier=change.after.supplier;
+  if(change.after.supplierCode)order.supplierCode=change.after.supplierCode;
+  (change.after.items||[]).forEach((afterItem,idx)=>{
+    const item=(order.items||[])[idx]||(order.items||[]).find(row=>row.sku===afterItem.sku);
     if(item){
       item.quantity=afterItem.quantity;
       item.price=afterItem.price;
