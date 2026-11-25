@@ -11,8 +11,69 @@
   const PENCIL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.9 2.1a1.5 1.5 0 0 1 2.1 2.1l-7.7 7.7-2.8.7.7-2.8 7.7-7.7Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m9.8 3.2 3 3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 
   const BRIDGE_KEY = 'dmp_fba_plan_v2_bridge';
-  const PICKUP_STATE_VER = 7;
-  const COL_STORAGE_KEY = 'pickup-order-column-config-v3';
+  const PICKUP_STATE_VER = 13;
+  const COL_STORAGE_KEY = 'pickup-order-column-config-v8';
+  const PICKUP_WAREHOUSE_SUPPLIER_DISPLAY_MAP = {
+    '深圳市摩仕达焊接设备有限公司仓库': '深圳市摩仕达焊接设备有限公司',
+    '常州市佳士精密工业有限公司仓库': '常州市佳士精密工业有限公司',
+    '坪山石井本地仓': '—'
+  };
+  const DEFAULT_SKU_UNIT_MAP = {
+    'ARC-TIG200-US': '台',
+    'ARC-MIG200-US': '台',
+    '153US0000024': '套',
+    '153US0000017': '套',
+    'DD123456': '台'
+  };
+  const DEFAULT_SKU_IDCODE_MAP = {
+    'ARC-TIG200-US': '6970011220011',
+    'ARC-MIG200-US': '6970011220028',
+    '153US0000024': '6970011220035',
+    '153US0000017': '6970011220042',
+    'DD123456': '6970011220059'
+  };
+  const getWarehouseSupplierName = wh => PICKUP_WAREHOUSE_SUPPLIER_DISPLAY_MAP[normalizeWh(wh)] || '—';
+  const getItemUnit = it => (it && it.unit) || DEFAULT_SKU_UNIT_MAP[it && it.sku] || '台';
+  const getItemIdentificationCode = it => (it && it.identificationCode) || DEFAULT_SKU_IDCODE_MAP[it && it.sku] || (it && it.sku) || '—';
+  const SKU_BOX_QTY_MAP = {
+    'ARC-TIG200-US': 2,
+    'ARC-MIG200-US': 2,
+    '153US0000024': 10,
+    'DD123456': 10,
+    '153US0000031': 12,
+    'FF123456': 10,
+    'EE123456': 8,
+    '140US260008': 4,
+    '42101000004': 20
+  };
+  const getSkuBoxQty = sku => SKU_BOX_QTY_MAP[String(sku || '').trim()] || 10;
+  const calcDefaultCartons = (planQty, boxQty) => Math.max(1, Math.ceil((Number(planQty) || 0) / (Number(boxQty) || 10)));
+  const getEffectiveQty = it => Number(it?.actualQty !== undefined ? it.actualQty : (it?.planQty || 0));
+  const getOrderSkuQtyMap = o => {
+    const map = new Map();
+    (o?.items || []).forEach(it => {
+      map.set(it.sku, (map.get(it.sku) || 0) + getEffectiveQty(it));
+    });
+    return map;
+  };
+  const getOrderSkuCarton = (o, sku) => {
+    const custom = o?.skuCartons && Number(o.skuCartons[sku]);
+    if (custom > 0) return Math.round(custom);
+    const totalQty = getOrderSkuQtyMap(o).get(sku) || 0;
+    return calcDefaultCartons(totalQty, getSkuBoxQty(sku));
+  };
+  const calcOrderTotalCartons = o => {
+    const skus = [...new Set((o?.items || []).map(it => it.sku).filter(Boolean))];
+    return skus.reduce((n, sku) => n + getOrderSkuCarton(o, sku), 0);
+  };
+  const getOrderAnomalyLabel = o => {
+    const reasons = [];
+    (o.batches || []).forEach(b => {
+      if (b.anomalyReason && b.anomalyReason !== '正常到货') reasons.push(b.anomalyReason);
+    });
+    return reasons[0] || '';
+  };
+  const hasOrderAnomaly = o => Boolean(getOrderAnomalyLabel(o));
   const readBridge = () => {
     try { return JSON.parse(localStorage.getItem(BRIDGE_KEY) || '{}') || {}; } catch { return {}; }
   };
@@ -35,7 +96,7 @@
   const TARGET_WAREHOUSES = ['跨跃猫物流仓'];
   const DEFAULT_TARGET = '跨跃猫物流仓';
   const TEAMS = ['亚马逊团队', 'Jasic团队', '欧洲运营组', '北美大件组', '刘绎天'];
-  const STATUSES = ['全部', '草稿', '提货中', '部分入库', '已完成', '已作废'];
+  const STATUSES = ['全部', '待备货确认', '提货中', '部分入库', '已完成', '已作废'];
   const RECEIVE_ANOMALY_OPTIONS = [
     '正常到货',
     '供应商库存不足少发',
@@ -109,7 +170,9 @@
     { key: 'number', label: '提货单号', locked: true, tableClass: 'no-col' },
     { key: 'target', label: '目标入库仓', tableClass: 'target-col' },
     { key: 'planQtyTotal', label: '计划提货总量', tableClass: 'num-col', num: true },
+    { key: 'actualQtyTotal', label: '实际提货总量', tableClass: 'num-col', num: true },
     { key: 'receivedQtyTotal', label: '已入库总量', tableClass: 'num-col', num: true },
+    { key: 'cartonsTotal', label: '总箱数', tableClass: 'num-col', num: true },
     { key: 'expectedDate', label: '预计提货日期', tableClass: 'date-col' },
     { key: 'providerPickup', label: '服务商包提货', tableClass: 'pickup-flag-col' },
     { key: 'pickupFee', label: '提货运费', tableClass: 'fee-col', num: true },
@@ -118,25 +181,32 @@
     { key: 'createdAt', label: '创建时间', tableClass: 'created-at-col' }
   ];
 
-  // 二级列定义（前 3 列固定不参与滚动：发货计划号、SKU、领星 SKU；团队后新增运营负责人，计划提货数量后新增 SKU 总提货数量，国家后新增发货计划备注；目的仓来自关联发货单）
+  // 二级列定义（前 3 列固定不参与滚动：SKU、领星 SKU、默认供应商料号；共 26 列）
   const CHILD_DEFS = [
-    { key: 'planNo', label: '发货计划号', locked: true, sticky: true, width: 210, tableClass: 'detail-plan-no', merged: true },
     { key: 'sku', label: 'SKU', locked: true, sticky: true, width: 150, tableClass: 'detail-sku', merged: true },
     { key: 'lingxingSku', label: '领星 SKU', locked: true, sticky: true, width: 150, tableClass: 'detail-lingxing-sku', merged: true },
+    { key: 'supplierSku', label: '默认供应商料号', locked: true, sticky: true, width: 145, tableClass: 'detail-attr', merged: true },
     { key: 'productName', label: '品名', locked: true, width: 210, tableClass: 'detail-name', merged: true },
     { key: 'fnsku', label: 'FNSKU', width: 130, tableClass: 'detail-attr', merged: true },
-    { key: 'supplierSku', label: '供应商料号', width: 135, tableClass: 'detail-attr', merged: true },
+    { key: 'planNo', label: '发货计划号', locked: true, width: 210, tableClass: 'detail-plan-no', merged: true },
     { key: 'team', label: '团队', width: 120, tableClass: 'detail-team', merged: true },
+    { key: 'fbaShipmentNo', label: 'FBA 货件号', width: 145, tableClass: 'detail-attr', merged: true },
     { key: 'opsOwner', label: '运营负责人', width: 112, tableClass: 'detail-attr', merged: true },
-    { key: 'shipmentOrderNo', label: '关联发货单号', width: 155, tableClass: 'detail-dn', merged: true },
+    { key: 'productUnit', label: '产品单位', width: 112, tableClass: 'detail-attr', merged: true, tooltip: '默认从产品资料自动带出，支持在本单行内编辑调整；仅对当前提货单生效，不反向修改产品资料。' },
+    { key: 'identificationCode', label: '识别码', width: 136, tableClass: 'detail-attr', merged: true, tooltip: '从产品资料自动带出，仅用于仓库核对与扫码识别，不支持在此编辑；如需调整请前往「产品资料」维护。' },
     { key: 'planShipQty', label: '计划发货数量', width: 108, tableClass: 'detail-ship-qty', num: true, merged: true },
     { key: 'pickupWarehouse', label: '提货仓', locked: true, width: 248, tableClass: 'detail-wh', merged: false },
+    { key: 'supplierName', label: '供应商名称', width: 220, tableClass: 'detail-attr', merged: false },
     { key: 'planQty', label: '计划提货数量', locked: true, width: 106, tableClass: 'detail-qty', num: true, merged: false },
+    { key: 'actualQty', label: '实际提货数量', locked: true, width: 106, tableClass: 'detail-qty', num: true, merged: false },
     { key: 'skuTotalQty', label: 'SKU 总提货数量', width: 124, tableClass: 'detail-qty', num: true, merged: true },
+    { key: 'boxQty', label: '箱规数量', width: 92, tableClass: 'detail-qty', num: true, merged: true },
+    { key: 'cartons', label: '箱数', width: 106, tableClass: 'detail-qty', num: true, merged: true },
     { key: 'receivedQty', label: '已入库数量', width: 100, tableClass: 'detail-qty', num: true, merged: false },
     { key: 'diffQty', label: '待入库数量', width: 100, tableClass: 'detail-qty', num: true, merged: false },
     { key: 'platform', label: '平台', width: 98, tableClass: 'detail-attr', merged: true },
     { key: 'store', label: '店铺', width: 145, tableClass: 'detail-attr', merged: true },
+    { key: 'shipmentOrderNo', label: '关联发货单号', width: 155, tableClass: 'detail-dn', merged: true },
     { key: 'country', label: '国家', width: 80, tableClass: 'detail-attr', merged: true },
     { key: 'planRemark', label: '发货计划备注', width: 190, tableClass: 'detail-attr', merged: true },
     { key: 'destWarehouse', label: '目的仓', width: 195, tableClass: 'detail-dest', merged: true }
@@ -168,8 +238,9 @@
 
   const itemKey = (planNo, warehouse, sku) => `${planNo || 'NOPLAN'}::${normalizeWh(warehouse)}::${sku}`;
   const makeItem = ({
-    planNo = '', isNoPlan = false, shipmentOrderNo = '', team, opsOwner = '—', pickupWarehouse = '深圳市摩仕达焊接设备有限公司仓库',
-    sku, lingxingSku = sku, name, fnsku = '—', supplierSku = '—', planShipQty, planQty = 0, receivedQty = 0,
+    planNo = '', isNoPlan = false, shipmentOrderNo = '', fbaShipmentNo = '', team, opsOwner = '—', pickupWarehouse = '深圳市摩仕达焊接设备有限公司仓库',
+    sku, lingxingSku = sku, name, fnsku = '—', supplierSku = '—', planShipQty, planQty = 0, actualQty, receivedQty = 0,
+    boxQty, cartons,
     platform = '亚马逊', store = 'ARCCAPTAIN_US', country = 'US', planRemark = '',
     destWarehouse = '', imageUrl = PLACEHOLDER_IMG, note = ''
   }) => {
@@ -177,11 +248,15 @@
     const noPlan = Boolean(isNoPlan || !cleanPlan);
     const cleanWh = normalizeWh(pickupWarehouse);
     const cleanTeam = noPlan ? String(team || '').trim() : (String(team || '').trim() || '亚马逊团队');
+    const resolvedBoxQty = Number(boxQty) > 0 ? Number(boxQty) : getSkuBoxQty(sku);
+    const resolvedActualQty = Number(actualQty !== undefined ? actualQty : planQty || 0);
+    const resolvedCartons = Number(cartons) > 0 ? Math.round(Number(cartons)) : calcDefaultCartons(resolvedActualQty, resolvedBoxQty);
     return {
       key: itemKey(cleanPlan, cleanWh, sku),
       planNo: cleanPlan,
       isNoPlan: noPlan,
       shipmentOrderNo,
+      fbaShipmentNo: noPlan ? '' : (fbaShipmentNo || ''),
       team: cleanTeam,
       opsOwner: opsOwner || '—',
       pickupWarehouse: cleanWh,
@@ -194,6 +269,9 @@
       supplierSku: supplierSku || '—',
       planShipQty: Number(planShipQty ?? planQty ?? 0),
       planQty: Number(planQty || 0),
+      actualQty: resolvedActualQty,
+      boxQty: resolvedBoxQty,
+      cartons: resolvedCartons,
       receivedQty: Number(receivedQty || 0),
       platform,
       store,
@@ -205,10 +283,10 @@
   };
 
   const makeOrder = o => Object.assign({
-    status: '草稿',
+    status: '待备货确认',
     target: DEFAULT_TARGET,
     carrier: '跨越猫头程车队',
-    providerPickup: false,
+    providerPickup: null,
     pickupFee: 0,
     remark: '',
     expectedDate: '',
@@ -225,41 +303,41 @@
     makeOrder({
       id: 101,
       no: 'TH20261117001',
-      status: '草稿',
+      status: '待备货确认',
       target: DEFAULT_TARGET,
       carrier: '摩仕达专车配送',
       expectedDate: '2026-11-18',
       creator: '系统自动',
       createdAt: '2026-11-17 09:30',
-      remark: '多提货仓合提草稿示例（含 1 个计划 3 仓合提、2 仓合提与同 SKU 跨计划汇总）',
+      remark: '多提货仓合提待备货确认示例（含 1 个计划 3 仓合提、2 仓合提与同 SKU 跨计划汇总）',
       items: [
-        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 12, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
-        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '坪山石井本地仓', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 8, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
-        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 10, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
+        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', fbaShipmentNo: 'FBA18XYZ001', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 12, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
+        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', fbaShipmentNo: 'FBA18XYZ001', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '坪山石井本地仓', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 8, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
+        makeItem({ planNo: 'SP2611170002', shipmentOrderNo: 'DN20261117901', fbaShipmentNo: 'FBA18XYZ001', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: 'ARC-TIG200-US', lingxingSku: 'ARC-TIG200-US', name: '氩弧焊机 TIG200', fnsku: 'X004TIG200', supplierSku: 'SUP-TIG-02', planShipQty: 30, planQty: 10, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '同一计划分 3 个前置仓合提至跨跃猫', destWarehouse: 'ONT8-美西FBA仓' }),
         makeItem({ planNo: 'SP2611170001', shipmentOrderNo: '', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'ARC-MIG200-US', lingxingSku: 'ARC-MIG200-US', name: '逆变焊机 MIG200', fnsku: 'X004MIG200', supplierSku: 'SUP-MIG-01', planShipQty: 20, planQty: 12, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '2 仓分提备货批次', destWarehouse: '' }),
         makeItem({ planNo: 'SP2611170001', shipmentOrderNo: '', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '坪山石井本地仓', sku: 'ARC-MIG200-US', lingxingSku: 'ARC-MIG200-US', name: '逆变焊机 MIG200', fnsku: 'X004MIG200', supplierSku: 'SUP-MIG-01', planShipQty: 20, planQty: 8, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '2 仓分提备货批次', destWarehouse: '' }),
-        makeItem({ planNo: 'SP2611050001', shipmentOrderNo: '', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'ARC-MIG200-US', lingxingSku: 'ARC-MIG200-US', name: '逆变焊机 MIG200', fnsku: 'X004MIG200', supplierSku: 'SUP-MIG-01', planShipQty: 20, planQty: 20, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: 'FBA按整箱建单少了2件，待复核确认', destWarehouse: '' })
+        makeItem({ planNo: 'SP2611050001', shipmentOrderNo: '', fbaShipmentNo: 'FBA18XYZ009', team: '亚马逊团队', opsOwner: '王方圆', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'ARC-MIG200-US', lingxingSku: 'ARC-MIG200-US', name: '逆变焊机 MIG200', fnsku: 'X004MIG200', supplierSku: 'SUP-MIG-01', planShipQty: 20, planQty: 20, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: 'FBA按整箱建单少了2件，待复核确认', destWarehouse: '' })
       ],
       logs: [
-        { type: '新增', content: '来源计划 SP2611170002（摩仕达12 + 坪山石井8 + 常州佳士10，共30件）自动创建草稿', operator: '系统自动', time: '2026-11-17 09:30' },
-        { type: '同步', content: '来源计划 SP2611170001（摩仕达12 + 坪山石井8）及 SP2611050001（摩仕达20）自动并入当前草稿', operator: '系统自动', time: '2026-11-17 09:50' }
+        { type: '新增', content: '来源计划 SP2611170002（摩仕达12 + 坪山石井8 + 常州佳士10，共30件）自动创建待备货确认', operator: '系统自动', time: '2026-11-17 09:30' },
+        { type: '同步', content: '来源计划 SP2611170001（摩仕达12 + 坪山石井8）及 SP2611050001（摩仕达20）自动并入当前待备货确认', operator: '系统自动', time: '2026-11-17 09:50' }
       ]
     }),
     makeOrder({
       id: 102,
       no: 'TH20261117002',
-      status: '草稿',
+      status: '待备货确认',
       target: DEFAULT_TARGET,
       carrier: '佳士华东物流车',
       expectedDate: '2026-11-18',
       creator: '系统自动',
       createdAt: '2026-11-17 10:40',
-      remark: '常州市佳士精密仓库待提草稿',
+      remark: '常州市佳士精密仓库待提待备货确认',
       items: [
         makeItem({ planNo: 'SP2611050003', shipmentOrderNo: '', team: '北美大件组', opsOwner: '陈晓', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: '153US0000024', lingxingSku: '153US0000024', name: '焊枪配件套装', fnsku: '—', supplierSku: 'SUP-153-24', planShipQty: 30, planQty: 30, platform: '沃尔玛', store: 'WEM_Walmart_US', country: 'US', planRemark: '已确认待物流生成发货单', destWarehouse: '' })
       ],
       logs: [
-        { type: '新增', content: '来源计划 SP2611050003（常州市佳士精密工业有限公司仓库 · 30件）自动创建草稿', operator: '系统自动', time: '2026-11-17 10:40' }
+        { type: '新增', content: '来源计划 SP2611050003（常州市佳士精密工业有限公司仓库 · 30件）自动创建待备货确认', operator: '系统自动', time: '2026-11-17 10:40' }
       ]
     }),
     makeOrder({
@@ -277,7 +355,7 @@
         makeItem({ planNo: 'SP2611060001', shipmentOrderNo: 'DN20260808001', team: '刘绎天', opsOwner: '毛粤风', pickupWarehouse: '深圳市摩仕达焊接设备有限公司仓库', sku: 'DD123456', lingxingSku: 'DD123456', name: '测试-DD123456', fnsku: '—', supplierSku: 'SUP-DD-01', planShipQty: 26, planQty: 10, platform: '亚马逊', store: 'ARCCAPTAIN_US', country: 'US', planRemark: '旺季海外仓补货', destWarehouse: '跨跃猫美西一件代发仓 纽约仓' })
       ],
       logs: [
-        { type: '新增', content: '由发货计划 SP2611060001 两个提货仓合并创建草稿', operator: '系统自动', time: '2026-11-16 14:15' },
+        { type: '新增', content: '由发货计划 SP2611060001 两个提货仓合并创建待备货确认', operator: '系统自动', time: '2026-11-16 14:15' },
         { type: '编辑', content: '提交提货单，进入「提货中」，已指派粤B·8H2K9前往 2 个提货仓揽货', operator: 'Admin', time: '2026-11-16 14:20' }
       ]
     }),
@@ -296,7 +374,7 @@
         makeItem({ planNo: 'SP2611050002', shipmentOrderNo: 'DN20260808004', team: '北美大件组', opsOwner: '毛粤风', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: '153US0000031', lingxingSku: '153US0000031', name: '不锈钢焊丝', fnsku: '—', supplierSku: 'SUP-153-31', planShipQty: 24, planQty: 10, receivedQty: 0, platform: '沃尔玛', store: 'WEM_Walmart_US', country: 'US', planRemark: '发货单已发出，部分入库中', destWarehouse: '跨跃猫美西一件代发仓 纽约仓' })
       ],
       batches: [
-        { no: 'TH20261115004-01', date: '2026-11-16 16:40', receiver: '跨跃猫陈仓管', qty: 12, remark: '第一批到仓签收', details: [{ planNo: 'SP2611050002', pickupWarehouse: '坪山石井本地仓', sku: '153US0000031', qty: 12 }] }
+        { no: 'TH20261115004-01', date: '2026-11-16 16:40', receiver: '跨跃猫陈仓管', qty: 12, anomalyReason: '货不对板 / 错货退回待下批补发', remark: '第一批到仓签收（2件错货已退回供应商）', details: [{ planNo: 'SP2611050002', pickupWarehouse: '坪山石井本地仓', sku: '153US0000031', qty: 12 }] }
       ],
       logs: [
         { type: '编辑', content: '提交进入「提货中」', operator: '张敏', time: '2026-11-15 11:05' },
@@ -339,7 +417,7 @@
         makeItem({ planNo: 'SP2611040002', shipmentOrderNo: '', team: 'Jasic团队', pickupWarehouse: '坪山石井本地仓', sku: 'EE123456', lingxingSku: 'EE123456', name: '测试-EE123456', fnsku: '—', supplierSku: 'SUP-EE-04', planShipQty: 24, planQty: 24, platform: 'Ozon', store: 'Ozon_Direct', country: 'RU', destWarehouse: 'UK-曼彻斯特海外仓' })
       ],
       logs: [
-        { type: '新增', content: '创建提货单草稿', operator: 'Admin', time: '2026-11-10 15:40' },
+        { type: '新增', content: '创建提货单待备货确认', operator: 'Admin', time: '2026-11-10 15:40' },
         { type: '编辑', content: '对应发货计划已取消，作废提货单', operator: 'Admin', time: '2026-11-10 16:00' }
       ]
     })
@@ -350,7 +428,7 @@
   let totalAllocsByPlan = new Map();
   let pickupAnomalies = [];
   const state = { status: '全部', page: 1, pageSize: 10, expanded: new Set([101, 103]), selected: new Set(), queryExpanded: false, editingId: null, editingItems: [] };
-  const statusClass = s => s === '草稿' ? 'draft' : s === '提货中' ? 'pending' : s === '部分入库' ? 'partial' : s === '已完成' ? 'done' : 'voided';
+  const statusClass = s => s === '待备货确认' ? 'draft' : s === '提货中' ? 'pending' : s === '部分入库' ? 'partial' : s === '已完成' ? 'done' : 'voided';
 
   const getAnomalies = () => pickupAnomalies;
   function updateAnomalyBadge() {
@@ -372,10 +450,10 @@
     return existing;
   }
 
+  // 仅供应商仓提货签收才触发采购单 FIFO 自动入库；坪山石井本地仓为我方自有仓（已入过库），不触发采购单自动入库
   const WAREHOUSE_SUPPLIER_MAP = {
     '常州市佳士精密工业有限公司仓库': 'JASIC 供应商',
-    '深圳市摩仕达焊接设备有限公司仓库': '摩仕达供应链',
-    '坪山石井本地仓': 'ARCCAP 供应商'
+    '深圳市摩仕达焊接设备有限公司仓库': '摩仕达供应链'
   };
 
   function runFifoPurchaseAutoInbound({ order, batchNo, date, receiver, picks, anomalyType, anomalyNote, bridge }) {
@@ -389,8 +467,9 @@
     let totalUnmatchedQty = 0;
 
     picks.forEach(({ item, qty }) => {
-      let remain = Number(qty || 0);
       const expectedSupplier = WAREHOUSE_SUPPLIER_MAP[item.pickupWarehouse] || '';
+      if (!expectedSupplier) return;
+      let remain = Number(qty || 0);
       const allCandidates = [];
       catalog.forEach(po => {
         if (!activeStatuses.has(po.status)) return;
@@ -429,9 +508,33 @@
       deductFrom(candidates.filter(c => c.line.team === item.team), false);
       const sameTeamQty = allocs.reduce((n, a) => n + a.qty, 0);
 
-      // 第二优先级（已确认方案A）：同团队找不到或不足时，去掉团队条件按全平台最早创建时间 FIFO 依次入完
+      // 第二优先级（理解A）：同团队找不到或不足时，首笔按「最早创建 + 同时间比团队在途总数最多」，后续按「在途数量从大到小」依次入完
       if (remain > 0) {
-        deductFrom(candidates.filter(c => c.line.team !== item.team), true);
+        const otherPool = candidates.filter(c => c.line.team !== item.team);
+        if (otherPool.length) {
+          const teamTransitTotals = new Map();
+          otherPool.forEach(({ line }) => {
+            const t = line.team || '';
+            teamTransitTotals.set(t, (teamTransitTotals.get(t) || 0) + Number(line.transitQty || 0));
+          });
+          otherPool.sort((a, b) => {
+            const cmpTime = String(a.po.createdAt || '').localeCompare(String(b.po.createdAt || ''));
+            if (cmpTime !== 0) return cmpTime;
+            const cmpTeam = (teamTransitTotals.get(b.line.team || '') || 0) - (teamTransitTotals.get(a.line.team || '') || 0);
+            if (cmpTeam !== 0) return cmpTeam;
+            return Number(b.line.transitQty || 0) - Number(a.line.transitQty || 0);
+          });
+          const firstPick = otherPool[0];
+          deductFrom([firstPick], true);
+          if (remain > 0 && otherPool.length > 1) {
+            const restPool = otherPool.slice(1).sort((a, b) => {
+              const cmpQty = Number(b.line.transitQty || 0) - Number(a.line.transitQty || 0);
+              if (cmpQty !== 0) return cmpQty;
+              return String(a.po.createdAt || '').localeCompare(String(b.po.createdAt || ''));
+            });
+            deductFrom(restPool, true);
+          }
+        }
       }
 
       const crossTeamQty = allocs.filter(a => a.crossTeam).reduce((n, a) => n + a.qty, 0);
@@ -524,6 +627,7 @@
   const orderPlans = o => [...new Set((o.items || []).map(i => i.planNo).filter(Boolean))];
   const orderTeams = o => [...new Set((o.items || []).map(i => i.team).filter(Boolean))];
   const orderShipNos = o => [...new Set((o.items || []).map(i => i.shipmentOrderNo).filter(Boolean))];
+  const orderFbaNos = o => [...new Set((o.items || []).flatMap(i => String(i.fbaShipmentNo || '').split(/[、,，]+/).map(s => s.trim()).filter(Boolean)))];
   const nextNo = () => `TH20261117${String(++seq).padStart(3, '0')}`;
 
   function saveOrdersToBridge(handledKeysOverride) {
@@ -536,6 +640,18 @@
     bridge.pickupOrdersState = JSON.parse(JSON.stringify(orders));
     bridge.pickupHandledKeys = [...handled];
     bridge.pickupOrderSeq = seq;
+    const pickupOrderLinks = {};
+    orders.filter(o => o.status !== '已作废').forEach(o => {
+      (o.items || []).forEach(it => {
+        if (!it.planNo) return;
+        if (!pickupOrderLinks[it.planNo]) pickupOrderLinks[it.planNo] = [];
+        if (!pickupOrderLinks[it.planNo].includes(o.no)) pickupOrderLinks[it.planNo].push(o.no);
+      });
+    });
+    Object.keys(pickupOrderLinks).forEach(k => {
+      pickupOrderLinks[k] = pickupOrderLinks[k].join('、');
+    });
+    bridge.pickupOrderLinks = pickupOrderLinks;
     bridge.pickupAnomalies = JSON.parse(JSON.stringify(pickupAnomalies));
     if (!Array.isArray(bridge.purchaseOrderCatalog) || !bridge.purchaseOrderCatalog.length) {
       bridge.purchaseOrderCatalog = ensurePoCatalog(bridge);
@@ -560,6 +676,9 @@
     orders.filter(o => o.status !== '已作废').forEach(o => (o.items || []).forEach(it => {
       it.pickupWarehouse = normalizeWh(it.pickupWarehouse);
       it.isNoPlan = Boolean(it.isNoPlan || !it.planNo);
+      if (!(Number(it.boxQty) > 0)) it.boxQty = getSkuBoxQty(it.sku);
+      if (it.actualQty === undefined) it.actualQty = Number(it.planQty || 0);
+      if (!(Number(it.cartons) > 0)) it.cartons = calcDefaultCartons(getEffectiveQty(it), it.boxQty);
       it.key = itemKey(it.planNo, it.pickupWarehouse, it.sku);
       if (it.planNo && it.pickupWarehouse && it.sku) handled.add(it.key);
     }));
@@ -591,7 +710,7 @@
       });
     });
 
-    const activeStatuses = new Set(['pending_fba_create', 'pending_review', 'pending_shipping_order', 'pending_ship']);
+    const activeStatuses = new Set(['pending_shipping_order', 'pending_ship']);
     demands.filter(d => !d.statusKey || activeStatuses.has(d.statusKey)).forEach(d => {
       const allocs = Array.isArray(d.allocs) && d.allocs.length ? d.allocs : [];
       allocs.forEach(a => {
@@ -600,7 +719,7 @@
         const k = itemKey(d.planNo, wh, d.sku);
         if (handled.has(k)) return;
 
-        const draftsWithWh = orders.filter(o => o.status === '草稿' && (o.items || []).some(i => i.pickupWarehouse === wh));
+        const draftsWithWh = orders.filter(o => o.status === '待备货确认' && (o.items || []).some(i => i.pickupWarehouse === wh));
         const pureDraft = draftsWithWh.find(o => orderWarehouses(o).length === 1);
         const targetDraft = pureDraft || draftsWithWh[0];
 
@@ -629,7 +748,7 @@
           targetDraft.items.push(newItem);
           targetDraft.logs.unshift({
             type: '同步',
-            content: `同提货仓计划 ${d.planNo}（${wh} · ${qty}件）自动并入当前草稿`,
+            content: `同提货仓计划 ${d.planNo}（${wh} · ${qty}件）自动并入当前待备货确认`,
             operator: '系统自动',
             time: NOW
           });
@@ -637,7 +756,7 @@
           orders.unshift(makeOrder({
             id: Date.now() + Math.floor(Math.random() * 1000),
             no: nextNo(),
-            status: '草稿',
+            status: '待备货确认',
             target: DEFAULT_TARGET,
             carrier: '待分配车队',
             creator: '系统自动',
@@ -646,7 +765,7 @@
             items: [newItem],
             logs: [{
               type: '新增',
-              content: `来源计划 ${d.planNo}（${wh} · ${qty}件）自动创建提货单草稿，目标入库仓：${DEFAULT_TARGET}`,
+              content: `来源计划 ${d.planNo}（${wh} · ${qty}件）自动创建提货单待备货确认，目标入库仓：${DEFAULT_TARGET}`,
               operator: '系统自动',
               time: NOW
             }]
@@ -705,11 +824,11 @@
     };
     trigger.onclick = e => {
       e.stopPropagation();
-      const willOpen = !menu.classList.contains('open');
-      $$('.multi .dropdown.open').forEach(m => { m.classList.remove('open'); m.previousElementSibling?.classList.remove('open'); });
+      const willOpen = !menu.classList.contains('show');
+      $$('.multi .dropdown.show').forEach(m => { m.classList.remove('show', 'open'); m.previousElementSibling?.classList.remove('open'); });
       if (willOpen) {
         renderMenu();
-        menu.classList.add('open');
+        menu.classList.add('show', 'open');
         trigger.classList.add('open');
       }
     };
@@ -718,31 +837,37 @@
     multiInstances.push({ sync });
   }
   document.addEventListener('click', () => {
-    $$('.multi .dropdown.open').forEach(m => { m.classList.remove('open'); m.previousElementSibling?.classList.remove('open'); });
+    $$('.multi .dropdown.show').forEach(m => { m.classList.remove('show', 'open'); m.previousElementSibling?.classList.remove('open'); });
   });
 
   function filtered() {
     const type = $('#codeType').value, keys = split($('#codeText').value);
     const skuType = $('#skuType').value, rawSku = $('#skuText').value.trim().toLowerCase(), skuKeys = split(rawSku);
+    const nameKey = ($('#nameQuery') ? $('#nameQuery').value : '').trim().toLowerCase();
     const providerPickup = $('#providerPickupQuery') ? $('#providerPickupQuery').value : '';
     const sourceType = $('#sourceTypeQuery') ? $('#sourceTypeQuery').value : '';
+    const remarkKey = ($('#remarkQuery') ? $('#remarkQuery').value : '').trim().toLowerCase();
     const timeType = $('#timeType').value, start = $('#startDate').value, end = $('#endDate').value;
     return orders
       .filter(o => state.status === '全部' || o.status === state.status)
       .filter(o => !keys.length || keys.some(k => {
-        const list = type === 'no' ? [o.no] : type === 'planNo' ? orderPlans(o) : type === 'shipNo' ? orderShipNos(o) : (o.batches || []).map(b => b.no);
+        const list = type === 'no' ? [o.no] : type === 'planNo' ? orderPlans(o) : type === 'fbaNo' ? orderFbaNos(o) : orderShipNos(o);
         return list.some(v => String(v || '').toLowerCase() === k);
       }))
       .filter(o => {
         if (!rawSku) return true;
-        if (skuType === 'name') return o.items.some(i => String(i.name || '').toLowerCase().includes(rawSku));
         if (skuType === 'lingxingSku') return o.items.some(i => skuKeys.includes(String(i.lingxingSku || '').toLowerCase()));
+        if (skuType === 'fnsku') return o.items.some(i => skuKeys.includes(String(i.fnsku || '').toLowerCase()));
+        if (skuType === 'supplierSku') return o.items.some(i => skuKeys.includes(String(i.supplierSku || '').toLowerCase()));
+        if (skuType === 'identificationCode') return o.items.some(i => skuKeys.includes(String(getItemIdentificationCode(i)).toLowerCase()));
         return o.items.some(i => skuKeys.includes(String(i.sku || '').toLowerCase()));
       })
+      .filter(o => !nameKey || o.items.some(i => String(i.name || '').toLowerCase().includes(nameKey)))
       .filter(o => !multiState.sourceWarehouse.size || o.items.some(i => multiState.sourceWarehouse.has(i.pickupWarehouse)))
       .filter(o => !multiState.team.size || o.items.some(i => multiState.team.has(i.team)))
       .filter(o => !multiState.creator.size || multiState.creator.has(o.creator))
       .filter(o => !providerPickup || (providerPickup === '是' ? Boolean(o.providerPickup) : !o.providerPickup))
+      .filter(o => !remarkKey || String(o.remark || '').toLowerCase().includes(remarkKey))
       .filter(o => {
         if (!sourceType) return true;
         if (sourceType === 'plan') return o.items.some(i => !i.isNoPlan && i.planNo);
@@ -789,7 +914,7 @@
     // 统计本提货单内相同 SKU 的总提货数量（跨不同发货计划/提货仓）
     const skuTotals = new Map();
     (doc.items || []).forEach(it => {
-      skuTotals.set(it.sku, (skuTotals.get(it.sku) || 0) + Number(it.planQty || 0));
+      skuTotals.set(it.sku, (skuTotals.get(it.sku) || 0) + getEffectiveQty(it));
     });
     // 二级仅前 3 列固定（发货计划号、SKU、领星 SKU）
     let leftOffset = 0;
@@ -806,12 +931,14 @@
     const thHtml = childCols.map(c => {
       const cls = [c.tableClass || '', c.num ? 'num' : '', c.sticky ? 'is-sticky-col' : '', c.key === lastStickyKey ? 'is-sticky-last' : ''].filter(Boolean).join(' ');
       const st = c.sticky ? `style="left:${stickyStyleByKey[c.key]}px;width:${c.width}px"` : `style="width:${c.width}px"`;
-      return `<th class="${cls}" ${st}>${esc(c.label)}</th>`;
+      const helpHtml = c.tooltip ? `<span class="col-help-icon" tabindex="0" data-tooltip="${esc(c.tooltip)}" aria-label="${esc(c.label)}说明">?</span>` : '';
+      return `<th class="${cls}" ${st}>${esc(c.label)}${helpHtml}</th>`;
     }).join('');
 
     const bodyHtml = detailRows.length ? detailRows.map(d => {
       const it = d.item;
-      const diff = Math.max(0, Number(it.planQty || 0) - Number(it.receivedQty || 0));
+      const effQty = getEffectiveQty(it);
+      const diff = Math.max(0, effQty - Number(it.receivedQty || 0));
       const cells = childCols.map(c => {
         if (c.merged && !d.first) return '';
         const spanAttr = c.merged ? ` rowspan="${d.span}"` : '';
@@ -829,7 +956,7 @@
               : d.planTotalAllocs > 1
                 ? `<span class="split-wh-tag" title="该发货计划共分配 ${d.planTotalAllocs} 个提货仓，本单承担其中 1 仓">本单 1/${d.planTotalAllocs} 仓</span>`
                 : '';
-            content = `<b>${esc(it.planNo)}</b><button class="copy-icon-btn" type="button" data-copy="${esc(it.planNo)}" data-copy-label="发货计划号" title="复制发货计划号">${COPY_ICON}</button>${badge}`;
+            content = `<a class="pickup-doc-link" href="../shipment-plan-v2/index.html?planNo=${encodeURIComponent(it.planNo)}" title="点击跳转查看发货计划 ${esc(it.planNo)}"><b>${esc(it.planNo)}</b></a><button class="copy-icon-btn" type="button" data-copy="${esc(it.planNo)}" data-copy-label="发货计划号" title="复制发货计划号">${COPY_ICON}</button>${badge}`;
             break;
           }
           case 'sku':
@@ -844,9 +971,31 @@
           case 'team':
             content = `<span class="team-tag">${esc(it.team || '待补全')}</span>`;
             break;
-          case 'shipmentOrderNo':
-            content = it.shipmentOrderNo ? `<span class="dn-tag">${esc(it.shipmentOrderNo)}</span>` : '<span class="dn-tag is-empty">待生成</span>';
+          case 'fbaShipmentNo':
+            content = esc(it.isNoPlan || !it.planNo ? '—' : (it.fbaShipmentNo || '—'));
             break;
+          case 'productUnit': {
+            const unitVal = getItemUnit(it);
+            const canEditUnit = doc.status === '待备货确认' || doc.status === '提货中';
+            const editBtn = canEditUnit
+              ? `<button class="batch-remark__edit" type="button" data-edit-unit="${doc.id}::${esc(it.sku)}" title="编辑产品单位" aria-label="编辑 ${esc(it.sku)} 产品单位">${PENCIL_ICON}</button>`
+              : '';
+            content = `<div class="carton-cell" style="justify-content:center"><span>${esc(unitVal)}</span>${editBtn}</div>`;
+            break;
+          }
+          case 'identificationCode':
+            content = esc(getItemIdentificationCode(it));
+            break;
+          case 'supplierName':
+            content = esc(getWarehouseSupplierName(it.pickupWarehouse));
+            break;
+          case 'shipmentOrderNo': {
+            const dns = String(it.shipmentOrderNo || '').split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+            content = dns.length
+              ? `<div class="pickup-dn-links">${dns.map(dn => `<a class="dn-tag pickup-doc-link" href="../shipment-orders/index.html?orderNo=${encodeURIComponent(dn)}" title="点击跳转查看发货单 ${esc(dn)}">${esc(dn)}</a>`).join('')}</div>`
+              : '<span class="dn-tag is-empty">待生成</span>';
+            break;
+          }
           case 'planShipQty':
             content = Number(it.planShipQty || 0).toLocaleString();
             break;
@@ -854,11 +1003,26 @@
             content = `<span class="wh-pill" title="${esc(it.pickupWarehouse)}">${esc(it.pickupWarehouse)}</span>`;
             break;
           case 'planQty':
-            content = Number(it.planQty || 0).toLocaleString();
+            content = it.isNoPlan || !it.planNo ? '—' : `<span class="qty-plan">${Number(it.planQty || 0).toLocaleString()}</span>`;
+            break;
+          case 'actualQty':
+            content = `<span class="qty-actual">${getEffectiveQty(it).toLocaleString()}</span>`;
             break;
           case 'skuTotalQty':
-            content = Number(skuTotals.get(it.sku) || it.planQty || 0).toLocaleString();
+            content = Number(skuTotals.get(it.sku) || effQty || 0).toLocaleString();
             break;
+          case 'boxQty':
+            content = Number(getSkuBoxQty(it.sku));
+            break;
+          case 'cartons': {
+            const cartonsVal = getOrderSkuCarton(doc, it.sku);
+            const canEditCarton = doc.status === '待备货确认' || doc.status === '提货中';
+            const editBtn = canEditCarton
+              ? `<button class="batch-remark__edit" type="button" data-edit-sku-cartons="${doc.id}::${esc(it.sku)}" title="按 SKU 修改箱数" aria-label="修改 ${esc(it.sku)} 箱数">${PENCIL_ICON}</button>`
+              : '';
+            content = `<div class="carton-cell"><span>${cartonsVal}</span>${editBtn}</div>`;
+            break;
+          }
           case 'receivedQty':
             content = `<span class="${it.receivedQty > 0 ? 'qty-positive' : ''}">${Number(it.receivedQty || 0).toLocaleString()}</span>`;
             break;
@@ -880,8 +1044,10 @@
     }).join('') : `<tr><td colspan="${childCols.length}" style="text-align:center;color:#909399;height:52px">暂无发货计划明细</td></tr>`;
 
     const totalPlanQty = sum(doc.items, 'planQty');
+    const totalActualQty = (doc.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+    const totalCartons = calcOrderTotalCartons(doc);
     const totalRecvQty = sum(doc.items, 'receivedQty');
-    const totalDiffQty = Math.max(0, totalPlanQty - totalRecvQty);
+    const totalDiffQty = Math.max(0, totalActualQty - totalRecvQty);
     const planCount = orderPlans(doc).length;
     const noPlanCount = doc.items.filter(i => i.isNoPlan || !i.planNo).length;
     const tfootHtml = childCols.map((c, idx) => {
@@ -890,6 +1056,8 @@
       let val = '';
       if (idx === 0) val = `合计（${planCount} 计划${noPlanCount ? ` + ${noPlanCount} 无计划` : ''} / ${doc.items.length} 分仓）`;
       else if (c.key === 'planQty') val = totalPlanQty.toLocaleString();
+      else if (c.key === 'actualQty') val = totalActualQty.toLocaleString();
+      else if (c.key === 'cartons') val = totalCartons;
       else if (c.key === 'receivedQty') val = totalRecvQty.toLocaleString();
       else if (c.key === 'diffQty') val = totalDiffQty.toLocaleString();
       return `<td class="${cls}" ${st}>${val}</td>`;
@@ -898,16 +1066,16 @@
     return `<tr class="detail-row"><td colspan="${parentColCount}"><div class="detail-wrap"><table class="pickup-detail-table"><thead><tr>${thHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr>${tfootHtml}</tr></tfoot></table></div></td></tr>`;
   }
 
-  // 操作列：已去掉「查看」「提交」「作废」，保留编辑、入库签收、继续入库、手动完结、灰色日志
+  // 操作列：保留编辑、入库签收、继续入库、灰色日志（手动完结已移至顶部操作栏）
   function actions(o) {
-    if (o.status === '草稿') {
+    if (o.status === '待备货确认') {
       return '<button class="link" data-action="edit">编辑</button><button class="link log-link" data-action="log">日志</button>';
     }
     if (o.status === '提货中') {
       return '<button class="link" data-action="edit">编辑</button><button class="link" data-action="receive">入库签收</button><button class="link log-link" data-action="log">日志</button>';
     }
     if (o.status === '部分入库') {
-      return '<button class="link" data-action="receive">继续入库</button><button class="link" data-action="complete">手动完结</button><button class="link log-link" data-action="log">日志</button>';
+      return '<button class="link" data-action="receive">继续入库</button><button class="link log-link" data-action="log">日志</button>';
     }
     if (o.status === '已作废') {
       return '<button class="link" data-action="edit">编辑</button><button class="link log-link" data-action="log">日志</button>';
@@ -917,22 +1085,47 @@
 
   function updateBatchBtns() {
     const selectedOrders = [...state.selected].map(id => orders.find(o => o.id === id)).filter(Boolean);
+    const editBtn = $('#batchEditBtn');
     const submitBtn = $('#batchSubmitBtn');
+    const receiveBtn = $('#batchReceiveBtn');
+    const completeBtn = $('#batchCompleteBtn');
     const voidBtn = $('#batchVoidBtn');
-    const showSubmit = state.status === '全部' || state.status === '草稿';
-    const showVoid = state.status === '全部' || state.status === '草稿' || state.status === '提货中';
+    const showEdit = state.status === '全部' || state.status === '待备货确认' || state.status === '提货中';
+    const showSubmit = state.status === '全部' || state.status === '待备货确认';
+    const showReceive = state.status === '全部' || state.status === '提货中' || state.status === '部分入库';
+    const showComplete = state.status === '全部' || state.status === '部分入库';
+    const showVoid = state.status === '全部' || state.status === '待备货确认' || state.status === '提货中';
+
+    if (editBtn) {
+      editBtn.hidden = !showEdit;
+      const canEdit = selectedOrders.some(o => o.status === '待备货确认' || o.status === '提货中');
+      editBtn.disabled = !canEdit;
+      editBtn.title = canEdit ? '批量编辑所选「待备货确认 / 提货中」提货单' : '请勾选至少 1 张「待备货确认 / 提货中」提货单';
+    }
 
     if (submitBtn) {
       submitBtn.hidden = !showSubmit;
-      const canSubmit = selectedOrders.some(o => o.status === '草稿' && (o.items || []).length > 0);
+      const canSubmit = selectedOrders.some(o => o.status === '待备货确认' && (o.items || []).length > 0);
       submitBtn.disabled = !canSubmit;
-      submitBtn.title = canSubmit ? '将所选草稿提货单提交至「提货中」' : '请勾选至少 1 张「草稿」提货单';
+      submitBtn.title = canSubmit ? '将所选待备货确认提货单提交至「提货中」' : '请勾选至少 1 张「待备货确认」提货单';
+    }
+    if (receiveBtn) {
+      receiveBtn.hidden = !showReceive;
+      const canReceive = selectedOrders.some(o => (o.status === '提货中' || o.status === '部分入库') && (o.items || []).some(i => Number(i.receivedQty || 0) < getEffectiveQty(i)));
+      receiveBtn.disabled = !canReceive;
+      receiveBtn.title = canReceive ? '批量签收所选「提货中 / 部分入库」提货单' : '请勾选至少 1 张可签收的「提货中 / 部分入库」提货单';
+    }
+    if (completeBtn) {
+      completeBtn.hidden = !showComplete;
+      const canComplete = selectedOrders.some(o => o.status === '部分入库');
+      completeBtn.disabled = !canComplete;
+      completeBtn.title = canComplete ? '手动完结所选「部分入库」提货单' : '请勾选至少 1 张「部分入库」提货单';
     }
     if (voidBtn) {
       voidBtn.hidden = !showVoid;
-      const canVoid = selectedOrders.some(o => o.status === '草稿' || (o.status === '提货中' && sum(o.items, 'receivedQty') === 0));
+      const canVoid = selectedOrders.some(o => o.status === '待备货确认' || (o.status === '提货中' && sum(o.items, 'receivedQty') === 0));
       voidBtn.disabled = !canVoid;
-      voidBtn.title = canVoid ? '作废所选未入库提货单' : '请勾选「草稿」或未入库的「提货中」提货单';
+      voidBtn.title = canVoid ? '作废所选未入库提货单' : '请勾选「待备货确认」或未入库的「提货中」提货单';
     }
   }
 
@@ -949,17 +1142,22 @@
     state.page = Math.min(state.page, pages);
     const shown = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
 
+    const isManualCompleted = o => o.status === '已完成' && (Boolean(o.manualCompleted) || (o.logs || []).some(l => String(l.content || '').includes('手动完结')));
     $('#tableBody').innerHTML = shown.map(o => {
-      const planTotal = sum(o.items, 'planQty'), recvTotal = sum(o.items, 'receivedQty');
+      const planTotal = sum(o.items, 'planQty'), actualTotal = (o.items || []).reduce((n, i) => n + getEffectiveQty(i), 0), recvTotal = sum(o.items, 'receivedQty');
+      const cartonsTotal = calcOrderTotalCartons(o);
       const cells = pCols.map(c => {
         if (c.key === 'number') {
-          return `<td><div class="doc-line"><button class="link doc-no" type="button" data-action="${o.status === '草稿' ? 'edit' : 'detail'}">${esc(o.no)}</button><button class="copy-icon-btn" type="button" data-copy="${esc(o.no)}" data-copy-label="提货单号" title="复制提货单号">${COPY_ICON}</button><span class="pp-status pp-status--${statusClass(o.status)}">${o.status}</span></div></td>`;
+          const manualBadge = isManualCompleted(o) ? '<span class="manual-complete-tag">手动完结</span>' : '';
+          return `<td><div class="doc-line"><button class="link doc-no" type="button" data-action="${o.status === '待备货确认' ? 'edit' : 'detail'}">${esc(o.no)}</button><button class="copy-icon-btn" type="button" data-copy="${esc(o.no)}" data-copy-label="提货单号" title="复制提货单号">${COPY_ICON}</button><span class="pp-status pp-status--${statusClass(o.status)}">${o.status}</span>${manualBadge}</div></td>`;
         }
         if (c.key === 'target') return `<td>${esc(o.target || DEFAULT_TARGET)}</td>`;
         if (c.key === 'planQtyTotal') return `<td class="num-col">${planTotal.toLocaleString()}</td>`;
+        if (c.key === 'actualQtyTotal') return `<td class="num-col">${actualTotal.toLocaleString()}</td>`;
         if (c.key === 'receivedQtyTotal') return `<td class="num-col">${recvTotal.toLocaleString()}</td>`;
+        if (c.key === 'cartonsTotal') return `<td class="num-col">${cartonsTotal}</td>`;
         if (c.key === 'expectedDate') return `<td>${esc(o.expectedDate || '—')}</td>`;
-        if (c.key === 'providerPickup') return `<td><span class="pp-status ${o.providerPickup ? 'pp-status--done' : 'pp-status--draft'}">${o.providerPickup ? '是' : '否'}</span></td>`;
+        if (c.key === 'providerPickup') return `<td><span class="pp-status ${o.providerPickup === true ? 'pp-status--done' : 'pp-status--draft'}">${o.providerPickup === true ? '是' : o.providerPickup === false ? '否' : '待选择'}</span></td>`;
         if (c.key === 'pickupFee') return `<td class="num-col">${o.pickupFee != null && Number(o.pickupFee) > 0 ? `¥${Number(o.pickupFee).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '¥0.00'}</td>`;
         if (c.key === 'remark') {
           return `<td><div class="batch-remark"><span class="batch-remark__text" title="${esc(o.remark || '暂无备注')}">${esc(o.remark || '—')}</span><button class="batch-remark__edit" type="button" data-remark-id="${o.id}" title="编辑备注" aria-label="编辑备注">${PENCIL_ICON}</button></div></td>`;
@@ -979,9 +1177,8 @@
 
     const allPlanTotal = rows.reduce((n, o) => n + sum(o.items, 'planQty'), 0);
     const allRecvTotal = rows.reduce((n, o) => n + sum(o.items, 'receivedQty'), 0);
-    const allDiffTotal = Math.max(0, allPlanTotal - allRecvTotal);
-    const allDetailCount = rows.reduce((n, o) => n + (o.items || []).length, 0);
-    $('#bottomSummary').innerHTML = `已选 <b>${state.selected.size}</b> 张 · 筛选 <b>${rows.length}</b> 张提货单 · <b>${allDetailCount}</b> 条分仓明细 · 计划提货 <b>${allPlanTotal.toLocaleString()}</b> · 已入库 <b>${allRecvTotal.toLocaleString()}</b> · 待入库 <b>${allDiffTotal.toLocaleString()}</b>`;
+    const allCartonsTotal = rows.reduce((n, o) => n + calcOrderTotalCartons(o), 0);
+    $('#bottomSummary').innerHTML = `<b>${rows.length}</b> 张提货单 · 计划提货总量 <b>${allPlanTotal}</b> · 已入库总量 <b>${allRecvTotal}</b> · 总箱数 <b>${allCartonsTotal}</b>`;
 
     $('#empty').hidden = rows.length > 0;
     $('#totalCount').textContent = rows.length;
@@ -1025,12 +1222,92 @@
     pop.style.top = `${Math.min(window.innerHeight - 150, rect.bottom + 6)}px`;
     $('[data-pop-cancel]', pop).onclick = () => pop.remove();
     $('[data-pop-save]', pop).onclick = () => {
-      o.remark = $('textarea', pop).value.trim();
+      const oldRemark = o.remark || '';
+      const nextRemark = $('textarea', pop).value.trim();
+      o.remark = nextRemark;
+      if (oldRemark !== nextRemark) {
+        o.logs.unshift({
+          type: '编辑',
+          content: `备注：${oldRemark || '空'} → ${nextRemark || '空'}`,
+          operator: 'Admin',
+          time: NOW
+        });
+      }
       saveOrdersToBridge();
       pop.remove();
       render();
       toast('备注已更新');
     };
+  }
+
+  function openCartonPopover(orderId, sku, anchorBtn) {
+    $$('.remark-popover').forEach(el => el.remove());
+    const o = orders.find(x => x.id === orderId);
+    if (!o || !(o.status === '待备货确认' || o.status === '提货中') || !sku) return;
+    const curCartons = getOrderSkuCarton(o, sku);
+    const skuTotalQty = getOrderSkuQtyMap(o).get(sku) || 0;
+    const pop = document.createElement('div');
+    pop.className = 'remark-popover';
+    pop.style.width = '250px';
+    pop.innerHTML = `<div style="font-size:12px;color:#606266;margin-bottom:6px">修改 SKU 箱数（${esc(sku)} · 总提货 ${skuTotalQty} 件 · 箱规 ${getSkuBoxQty(sku)}）</div><input class="control" id="cartonPopInput" type="number" min="1" step="1" value="${curCartons}" style="width:100%"><div class="remark-popover__actions"><button class="btn" type="button" data-pop-cancel>取消</button><button class="btn primary" type="button" data-pop-save>确定</button></div>`;
+    document.body.append(pop);
+    const rect = anchorBtn.getBoundingClientRect();
+    pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 262, rect.left - 100))}px`;
+    pop.style.top = `${Math.min(window.innerHeight - 135, rect.bottom + 6)}px`;
+    const close = () => pop.remove();
+    $('[data-pop-cancel]', pop).onclick = close;
+    $('[data-pop-save]', pop).onclick = () => {
+      const val = Number($('#cartonPopInput', pop).value);
+      if (!Number.isInteger(val) || val < 1) return toast('箱数必须为大于等于 1 的整数');
+      const oldVal = curCartons;
+      if (!o.skuCartons) o.skuCartons = {};
+      o.skuCartons[sku] = val;
+      o.logs.unshift({
+        type: '编辑',
+        content: `修改 SKU ${sku} 箱数：${oldVal} → ${val}（不联动修改计划提货数量）`,
+        operator: 'Admin',
+        time: NOW
+      });
+      saveOrdersToBridge();
+      close();
+      render();
+      toast(`已更新 ${sku} 箱数为 ${val} 箱`);
+    };
+    $('#cartonPopInput', pop).focus();
+  }
+
+  function openUnitPopover(orderId, sku, anchorBtn) {
+    $$('.remark-popover').forEach(el => el.remove());
+    const o = orders.find(x => x.id === orderId);
+    if (!o || !(o.status === '待备货确认' || o.status === '提货中') || !sku) return;
+    const targetItem = (o.items || []).find(i => i.sku === sku);
+    const curUnit = getItemUnit(targetItem);
+    const pop = document.createElement('div');
+    pop.className = 'remark-popover';
+    pop.style.width = '240px';
+    pop.innerHTML = `<div style="font-size:12px;color:#606266;margin-bottom:6px">修改产品单位（${esc(sku)}）</div><input class="control" id="unitPopInput" maxlength="16" value="${esc(curUnit)}" placeholder="如：台、个、套、件" style="width:100%"><div class="remark-popover__actions"><button class="btn" type="button" data-pop-cancel>取消</button><button class="btn primary" type="button" data-pop-save>确定</button></div>`;
+    document.body.append(pop);
+    const rect = anchorBtn.getBoundingClientRect();
+    pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 252, rect.left - 80))}px`;
+    pop.style.top = `${Math.min(window.innerHeight - 135, rect.bottom + 6)}px`;
+    const close = () => pop.remove();
+    $('[data-pop-cancel]', pop).onclick = close;
+    $('[data-pop-save]', pop).onclick = () => {
+      const val = $('#unitPopInput', pop).value.trim();
+      if (!val) return toast('请输入产品单位');
+      (o.items || []).forEach(i => { if (i.sku === sku) i.unit = val; });
+      o.logs.unshift({
+        type: '编辑',
+        content: `修改 SKU ${sku} 产品单位：${curUnit} → ${val}`,
+        operator: 'Admin',
+        time: NOW
+      });
+      saveOrdersToBridge();
+      close();
+      render();
+      toast(`已更新 ${sku} 产品单位为「${val}」`);
+    };
+    $('#unitPopInput', pop).focus();
   }
 
   function bindTableEvents() {
@@ -1045,6 +1322,28 @@
     });
     $$('[data-remark-id]', $('#tableBody')).forEach(btn => {
       btn.onclick = e => { e.stopPropagation(); openRemarkPopover(Number(btn.dataset.remarkId), btn); };
+    });
+    $$('[data-edit-sku-cartons]', $('#tableBody')).forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const raw = String(btn.dataset.editSkuCartons || '');
+        const sep = raw.indexOf('::');
+        if (sep === -1) return;
+        const oid = Number(raw.slice(0, sep));
+        const sku = raw.slice(sep + 2);
+        openCartonPopover(oid, sku, btn);
+      };
+    });
+    $$('[data-edit-unit]', $('#tableBody')).forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const raw = String(btn.dataset.editUnit || '');
+        const sep = raw.indexOf('::');
+        if (sep === -1) return;
+        const oid = Number(raw.slice(0, sep));
+        const sku = raw.slice(sep + 2);
+        openUnitPopover(oid, sku, btn);
+      };
     });
   }
 
@@ -1117,36 +1416,48 @@
     };
   }
 
-  function itemsTable(items) {
+  function itemsTable(items, opts = {}) {
+    const lockStructure = Boolean(opts.lockStructure);
     if (!items.length) {
       return '<div class="empty" style="padding:40px 0;color:#909399;text-align:center">暂未添加提货明细，请点击「新建提货」添加明细（无需关联发货计划，适用于清库 / 凑重 / 呆滞尾货等场景）</div>';
     }
-    return `<table class="pickup-editor-table"><thead><tr><th>SKU</th><th style="width:200px">产品名称</th><th>发货计划号</th><th>关联发货单</th><th style="width:155px"><span style="color:#f56c6c">*</span> 团队<button class="batch-fill-trigger" type="button" data-batch-col="team">批量</button></th><th style="width:245px"><span style="color:#f56c6c">*</span> 提货仓<button class="batch-fill-trigger" type="button" data-batch-col="pickupWarehouse">批量</button></th><th style="width:135px"><span style="color:#f56c6c">*</span> 计划提货量<button class="batch-fill-trigger" type="button" data-batch-col="planQty">批量</button></th><th style="width:72px">操作</th></tr></thead><tbody>${
+    const skuQtyMap = new Map();
+    items.forEach(i => skuQtyMap.set(i.sku, (skuQtyMap.get(i.sku) || 0) + getEffectiveQty(i)));
+    const hasEditableNoPlan = !lockStructure && items.some(i => Boolean(i.isNoPlan || !i.planNo));
+    return `<table class="pickup-editor-table"><thead><tr><th style="width:112px">SKU</th><th style="width:136px">品名</th><th style="width:108px">发货计划号</th><th style="width:110px">关联发货单</th><th style="width:120px"><span style="color:#f56c6c">*</span> 团队${hasEditableNoPlan ? '<button class="batch-fill-trigger" type="button" data-batch-col="team">批量</button>' : ''}</th><th style="width:154px"><span style="color:#f56c6c">*</span> 提货仓<button class="batch-fill-trigger" type="button" data-batch-col="pickupWarehouse">批量</button></th><th style="width:72px">计划提货量</th><th style="width:102px"><span style="color:#f56c6c">*</span> 实际提货量<button class="batch-fill-trigger" type="button" data-batch-col="actualQty">批量</button></th><th style="width:64px">箱规数量</th><th style="width:72px">箱数(按SKU)</th><th style="width:46px">操作</th></tr></thead><tbody>${
       items.map((i, idx) => {
         const noPlan = Boolean(i.isNoPlan || !i.planNo);
-        const qtyVal = Number(i.planQty) > 0 ? Number(i.planQty) : '';
+        const lockTeam = lockStructure || !noPlan;
+        const planVal = noPlan ? '—' : Number(i.planQty || 0);
+        const actualVal = getEffectiveQty(i) > 0 ? getEffectiveQty(i) : '';
+        const boxQtyVal = getSkuBoxQty(i.sku);
+        const customSkuCartons = state.editingSkuCartons && Number(state.editingSkuCartons[i.sku]);
+        const cartonsVal = customSkuCartons > 0 ? customSkuCartons : calcDefaultCartons(skuQtyMap.get(i.sku) || actualVal || 0, boxQtyVal);
         return `<tr data-idx="${idx}">
         <td>${esc(i.sku)}</td>
         <td class="product"><div class="detail-product"><img class="detail-product__img" src="${esc(i.imageUrl || PLACEHOLDER_IMG)}" alt=""><span class="detail-product__name">${esc(i.name)}</span></div></td>
         <td>${noPlan ? '<span class="no-plan-tag">无计划补提</span>' : `<b>${esc(i.planNo)}</b>`}</td>
         <td>${i.shipmentOrderNo ? `<span class="dn-tag">${esc(i.shipmentOrderNo)}</span>` : '—'}</td>
-        <td><select class="control editor-team ${!i.team ? 'is-missing' : ''}" data-idx="${idx}"><option value="" ${!i.team ? 'selected' : ''}>请选择团队</option>${TEAMS.map(t => `<option value="${t}" ${i.team === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td><select class="control editor-team ${!i.team ? 'is-missing' : ''}" data-idx="${idx}" ${lockTeam ? 'disabled title="关联发货计划的明细由计划带出，不支持修改团队"' : ''}><option value="" ${!i.team ? 'selected' : ''}>请选择团队</option>${TEAMS.map(t => `<option value="${t}" ${i.team === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
         <td><select class="control editor-wh ${!i.pickupWarehouse ? 'is-missing' : ''}" data-idx="${idx}"><option value="" ${!i.pickupWarehouse ? 'selected' : ''}>请选择提货仓</option>${PICKUP_WAREHOUSES.map(w => `<option value="${w}" ${i.pickupWarehouse === w ? 'selected' : ''}>${w}</option>`).join('')}</select></td>
-        <td><div class="qty-cell"><input class="control editor-qty ${!qtyVal ? 'is-missing' : ''}" type="number" min="1" value="${qtyVal}" placeholder="必填"></div></td>
-        <td><button class="link remove" type="button">移除</button></td>
+        <td style="text-align:right;color:#606266">${planVal}</td>
+        <td><div class="qty-cell"><input class="control editor-qty ${!actualVal ? 'is-missing' : ''}" type="number" min="1" value="${actualVal}" placeholder="必填"></div></td>
+        <td style="text-align:right;color:#606266">${boxQtyVal}</td>
+        <td><div class="qty-cell"><input class="control editor-cartons" data-sku-cartons="${esc(i.sku)}" type="number" min="1" step="1" value="${cartonsVal}"></div></td>
+        <td><button class="link remove" type="button" ${lockStructure ? 'disabled title="提货中状态下不可移除明细"' : ''}>移除</button></td>
       </tr>`;
       }).join('')
     }</tbody></table>`;
   }
 
-  function openBatchColPopover(anchor, colKey, mask) {
+  function openBatchColPopover(anchor, colKey, mask, onDone) {
     $$('.remark-popover').forEach(el => el.remove());
     if (!state.editingItems.length) return;
     const inputHtml = colKey === 'team'
       ? `<select class="control" id="batchPopVal"><option value="">请选择团队</option>${TEAMS.map(t => `<option value="${t}">${t}</option>`).join('')}</select>`
       : colKey === 'pickupWarehouse'
         ? `<select class="control" id="batchPopVal"><option value="">请选择提货仓</option>${PICKUP_WAREHOUSES.map(w => `<option value="${w}">${w}</option>`).join('')}</select>`
-        : `<input class="control" id="batchPopVal" type="number" min="1" placeholder="请输入计划提货量">`;
+        : `<input class="control" id="batchPopVal" type="number" min="1" placeholder="请输入实际提货量">`;
 
     const pop = document.createElement('div');
     pop.className = 'remark-popover batch-fill-popover';
@@ -1164,8 +1475,10 @@
       const raw = $('#batchPopVal', pop).value;
       if (colKey === 'team') {
         if (!raw) return toast('请选择团队');
-        state.editingItems.forEach(i => { i.team = raw; });
-        toast(`已批量设置团队为「${raw}」`);
+        state.editingItems.forEach(i => {
+          if (i.isNoPlan || !i.planNo) i.team = raw;
+        });
+        toast(`已为无计划明细批量设置团队为「${raw}」`);
       } else if (colKey === 'pickupWarehouse') {
         if (!raw) return toast('请选择提货仓');
         state.editingItems.forEach(i => {
@@ -1176,11 +1489,12 @@
       } else {
         const qty = Math.round(Number(raw) || 0);
         if (!(qty > 0)) return toast('请输入大于 0 的整数');
-        state.editingItems.forEach(i => { i.planQty = qty; });
-        toast(`已批量设置计划提货量为 ${qty} 件`);
+        state.editingItems.forEach(i => { i.actualQty = qty; });
+        toast(`已批量设置实际提货量为 ${qty} 件`);
       }
       close();
-      refreshEditorSummary(mask);
+      if (typeof onDone === 'function') onDone();
+      else refreshEditorSummary(mask);
     };
     $('#batchPopVal', pop).focus();
   }
@@ -1189,15 +1503,16 @@
     const items = state.editingItems;
     const updateFooter = () => {
       const plan = sum(items, 'planQty');
+      const actual = items.reduce((n, i) => n + getEffectiveQty(i), 0);
       const whs = [...new Set(items.map(i => i.pickupWarehouse).filter(Boolean))];
-      const noPlanCount = items.filter(i => i.isNoPlan || !i.planNo).length;
+      const cartons = calcOrderTotalCartons({ items, skuCartons: state.editingSkuCartons });
       const el = $('.footer-summary', mask);
-      if (el) el.innerHTML = `已选 <b>${items.length}</b> 条明细${noPlanCount ? `（含无计划补提 <b>${noPlanCount}</b> 条）` : ''} · 涉及提货仓 <b>${whs.length}</b> 个（${esc(whs.join('、') || '—')}） · 计划提货合计 <b>${plan}</b> 件`;
+      if (el) el.innerHTML = `共 <b>${items.length}</b> 条明细 · 涉及提货仓 <b>${whs.length}</b> 个 · 计划提货 <b>${plan}</b> 件 · 实际提货 <b>${actual}</b> 件 · 总箱数 <b>${cartons}</b> 箱`;
     };
     updateFooter();
     const wrap = $('.pickup-items-wrap', mask);
     if (wrap) {
-      wrap.innerHTML = itemsTable(items);
+      wrap.innerHTML = itemsTable(items, { lockStructure: Boolean(state.editingLockStructure) });
       $$('.batch-fill-trigger', wrap).forEach(btn => btn.onclick = e => {
         e.stopPropagation();
         openBatchColPopover(btn, btn.dataset.batchCol, mask);
@@ -1205,8 +1520,20 @@
       $$('.editor-qty', wrap).forEach((inp, n) => inp.oninput = e => {
         const raw = e.target.value.trim();
         const v = raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0));
-        items[n].planQty = v;
+        items[n].actualQty = v;
         inp.classList.toggle('is-missing', !(v > 0));
+        updateFooter();
+      });
+      $$('.editor-cartons', wrap).forEach(inp => inp.oninput = e => {
+        const sku = inp.dataset.skuCartons;
+        const raw = e.target.value.trim();
+        const v = raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0));
+        if (!state.editingSkuCartons) state.editingSkuCartons = {};
+        state.editingSkuCartons[sku] = v;
+        $$('.editor-cartons', wrap).forEach(other => {
+          if (other !== inp && other.dataset.skuCartons === sku) other.value = raw;
+          if (other.dataset.skuCartons === sku) other.classList.toggle('is-missing', !(v >= 1));
+        });
         updateFooter();
       });
       $$('.editor-team', wrap).forEach(sel => sel.onchange = e => {
@@ -1348,7 +1675,7 @@
     };
   }
 
-  function openNoPlanPicker(parentMask) {
+  function openNoPlanPicker(parentMask, onAdded) {
     const chosen = new Set();
     const mask = modal(`<section class="ui-dialog picker-dialog"><header class="ui-dialog__header"><div><h2>新建提货</h2><p>无需关联发货计划，适用于清库 / 凑重 / 呆滞尾货等场景</p></div><button class="ui-dialog__close" data-close>×</button></header><div class="ui-dialog__body">
 <div class="pickup-hint">说明：新建提货无需关联发货计划，适用于清库、凑重、呆滞尾货等场景；加入提货单后，需填写必填项【团队】【提货仓】【计划提货量】。</div>
@@ -1434,28 +1761,40 @@
         added++;
       });
       mask.remove();
-      refreshEditorSummary(parentMask);
+      if (typeof onAdded === 'function') onAdded();
+      else refreshEditorSummary(parentMask);
       toast(added ? `已加入 ${added} 条明细，请完善团队、提货仓和计划提货量` : '所选 SKU 已在当前待完善明细中');
     };
   }
 
   function openEditor(row) {
+    if (row) return openBatchEditModal([row]);
+    return openBatchEditModal([], { isNew: true });
+  }
+
+  function openLegacyEditorUnused(row) {
+    const isInTransit = Boolean(row && row.status === '提货中');
     state.editingId = row ? row.id : null;
+    state.editingLockStructure = isInTransit;
     state.editingItems = row ? row.items.map(i => ({ ...i })) : [];
-    const isPack = Boolean(row && row.providerPickup);
+    state.editingSkuCartons = row && row.skuCartons ? { ...row.skuCartons } : {};
+    const packVal = row ? (row.providerPickup === true ? '1' : row.providerPickup === false ? '0' : '') : '';
+    const isPack = packVal === '1';
+    const feeInit = !isPack && row && Number(row.pickupFee) > 0 ? Number(row.pickupFee) : '';
     const mask = modal(`<section class="ui-dialog pickup-dialog"><header class="ui-dialog__header"><div><h2>${row ? '编辑' : '新建'}提货单</h2><p>支持同一提货单从多个提货仓揽货，也支持整单无发货计划纯清库/凑重提货</p></div><button class="ui-dialog__close" data-close>×</button></header><div class="ui-dialog__body">
-<section class="ui-form-card pickup-form-card"><div class="ui-form-grid pickup-form-grid">
-<label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>目标入库仓</span><select class="control" id="fTarget">${TARGET_WAREHOUSES.map(w => `<option value="${w}" selected>${w}</option>`).join('')}</select></label>
+<section class="ui-form-card pickup-form-card"><div class="receive-sec-head"><span class="receive-sec-title">提货单资料</span></div><div class="ui-form-grid pickup-form-grid">
+<label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>目标入库仓</span><select class="control" id="fTarget" ${isInTransit ? 'disabled' : ''}>${TARGET_WAREHOUSES.map(w => `<option value="${w}" selected>${w}</option>`).join('')}</select></label>
 <label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>预计提货日期</span><input class="control" id="fExpected" type="date" value="${row ? (row.expectedDate || '2026-11-18') : '2026-11-18'}"></label>
-<label class="ui-field"><span class="ui-field__label">服务商包提货</span><label class="pickup-check-field"><input type="checkbox" id="fProviderPickup" ${isPack ? 'checked' : ''}><span>包提货</span></label></label>
-<label class="ui-field"><span class="ui-field__label">提货运费</span><div class="pickup-fee-wrap"><input class="control" id="fPickupFee" type="number" min="0" step="0.01" value="${!isPack && row && row.pickupFee != null && row.pickupFee !== '' ? Number(row.pickupFee) : ''}" placeholder="${isPack ? '包提货无需填写运费' : '请输入提货运费'}" ${isPack ? 'disabled' : ''}><span class="pickup-fee-unit">元</span></div></label>
+<label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>服务商是否包提货</span><select class="control" id="fProviderPickup"><option value="" ${packVal === '' ? 'selected' : ''}>请选择</option><option value="1" ${packVal === '1' ? 'selected' : ''}>是</option><option value="0" ${packVal === '0' ? 'selected' : ''}>否</option></select></label>
+<label class="ui-field"><span class="ui-field__label">提货运费</span><div class="pickup-fee-wrap"><input class="control" id="fPickupFee" type="number" min="0" step="0.01" value="${feeInit}" placeholder="${isPack ? '包提货无需填写运费' : '请输入提货运费'}" ${isPack ? 'disabled' : ''}><span class="pickup-fee-unit">元</span></div></label>
 <label class="ui-field" style="grid-column:span 2"><span class="ui-field__label">备注</span><input class="control" id="fRemark" maxlength="200" value="${esc(row ? row.remark : '')}" placeholder="最多 200 字"></label>
 </div></section>
-<section class="pickup-items-card"><div class="pickup-items-toolbar"><strong>提货明细（多提货仓 / 无计划补提）</strong><button class="btn primary" id="pickNoPlanBtn" type="button">新建提货</button></div>
-<div class="pickup-hint">说明：允许整张提货单完全不含发货计划（纯清库/凑重）；带 * 字段为必填项，可点击表头「批量」按钮统一设置。</div><div class="pickup-items-wrap">${itemsTable(state.editingItems)}</div></section>
-</div><footer class="ui-dialog__footer"><div class="footer-summary"></div><div class="footer-actions"><button class="btn" data-close>取消</button><button class="btn" id="saveDraft">保存草稿</button><button class="btn primary" id="submitOrder">提交（进入提货中）</button></div></footer></section>`);
+<section class="pickup-items-card"><div class="pickup-items-toolbar"><span class="receive-sec-title" style="margin-right:auto">提货明细</span>${isInTransit ? '<span class="receive-panel-hint">提货中状态已锁定团队、提货仓及明细行增删</span>' : '<div class="pickup-toolbar-actions"><button class="btn" id="pickNoPlanBtn" type="button">新建提货</button><span class="col-help-icon" tabindex="0" data-tooltip="用于添加未关联发货计划的补提 SKU（如清库、凑重或呆滞尾货），支持直接选择商品并指定归属团队与提货仓。" aria-label="新建提货说明">?</span></div>'}</div>
+<div class="pickup-items-wrap">${itemsTable(state.editingItems, { lockStructure: isInTransit })}</div></section>
+</div><footer class="ui-dialog__footer"><div class="footer-summary"></div><div class="footer-actions"><button class="btn" data-close>取消</button><button class="btn" id="saveDraft">保存待备货确认</button><button class="btn primary" id="submitOrder">提交（进入提货中）</button></div></footer></section>`);
 
-    const syncFeeState = checked => {
+    const syncFeeState = val => {
+      const checked = val === '1';
       const feeInp = $('#fPickupFee', mask);
       feeInp.disabled = checked;
       if (checked) {
@@ -1465,14 +1804,16 @@
         feeInp.placeholder = '请输入提货运费';
       }
     };
-    $('#fProviderPickup', mask).onchange = e => syncFeeState(e.target.checked);
-    $('#pickNoPlanBtn', mask).onclick = () => openNoPlanPicker(mask);
+    $('#fProviderPickup', mask).onchange = e => syncFeeState(e.target.value);
+    if ($('#pickNoPlanBtn', mask)) $('#pickNoPlanBtn', mask).onclick = () => openNoPlanPicker(mask);
     refreshEditorSummary(mask);
 
     const validateForm = () => {
       const target = $('#fTarget', mask).value || DEFAULT_TARGET;
       const expected = $('#fExpected', mask).value;
-      const providerPickup = $('#fProviderPickup', mask).checked;
+      const packRaw = $('#fProviderPickup', mask).value;
+      if (packRaw !== '1' && packRaw !== '0') { toast('请选择服务商是否包提货'); $('#fProviderPickup', mask).focus(); return null; }
+      const providerPickup = packRaw === '1';
       const rawFee = $('#fPickupFee', mask).value.trim();
       const pickupFee = providerPickup ? 0 : (rawFee === '' ? 0 : Number(rawFee));
       const remark = $('#fRemark', mask).value.trim();
@@ -1493,11 +1834,21 @@
         toast(`第 ${badWhIdx + 1} 行【提货仓】为必填项，请选择后保存或提交`);
         return null;
       }
-      const badQtyIdx = state.editingItems.findIndex(i => !(Number(i.planQty || 0) > 0));
+      const badQtyIdx = state.editingItems.findIndex(i => !(getEffectiveQty(i) > 0));
       if (badQtyIdx !== -1) {
         const badInp = $$('.editor-qty', mask)[badQtyIdx];
         if (badInp) { badInp.classList.add('is-missing'); badInp.focus(); }
-        toast(`第 ${badQtyIdx + 1} 行【计划提货量】必须大于 0`);
+        toast(`第 ${badQtyIdx + 1} 行【实际提货量】必须大于 0`);
+        return null;
+      }
+      const badCartonIdx = state.editingItems.findIndex(i => {
+        const sc = state.editingSkuCartons && state.editingSkuCartons[i.sku];
+        return sc !== undefined && (!Number.isInteger(Number(sc)) || Number(sc) < 1);
+      });
+      if (badCartonIdx !== -1) {
+        const badInp = $$('.editor-cartons', mask)[badCartonIdx];
+        if (badInp) { badInp.classList.add('is-missing'); badInp.focus(); }
+        toast(`第 ${badCartonIdx + 1} 行【箱数】必须为大于等于 1 的整数`);
         return null;
       }
       return { target, expected, providerPickup, pickupFee, remark };
@@ -1556,13 +1907,14 @@
       const { target, expected, providerPickup, pickupFee, remark } = form;
 
       const items = state.editingItems.map(i => makeItem(i));
+      const skuCartons = { ...(state.editingSkuCartons || {}) };
       if (state.editingId) {
         const o = orders.find(x => x.id === state.editingId);
-        Object.assign(o, { target, expectedDate: expected, providerPickup, pickupFee, remark, items });
+        Object.assign(o, { target, expectedDate: expected, providerPickup, pickupFee, remark, items, skuCartons });
         if (status === '提货中') o.status = '提货中';
-        else if (o.status === '已作废') o.status = '草稿';
+        else if (o.status === '已作废') o.status = '待备货确认';
         o.logs.unshift({ type: '编辑', content: `${status === '提货中' ? '更新并提交进入「提货中」' : '更新提货明细'} ${items.length} 条（${orderWarehouses(o).join('、')}），共 ${sum(items, 'planQty')} 件`, operator: 'Admin', time: NOW });
-        toast(status === '提货中' ? '提货单已提交，进入「提货中」' : '草稿已保存');
+        toast(status === '提货中' ? '提货单已提交，进入「提货中」' : '待备货确认已保存');
       } else {
         const newOrder = makeOrder({
           id: Date.now(),
@@ -1576,10 +1928,10 @@
           creator: 'Admin',
           createdAt: NOW,
           items,
-          logs: [{ type: '新增', content: `${status === '提货中' ? '创建并提交进入「提货中」' : '创建草稿'}，涉及 ${orderWarehouses({ items }).join('、')} 共 ${sum(items, 'planQty')} 件`, operator: 'Admin', time: NOW }]
+          logs: [{ type: '新增', content: `${status === '提货中' ? '创建并提交进入「提货中」' : '创建待备货确认'}，涉及 ${orderWarehouses({ items }).join('、')} 共 ${sum(items, 'planQty')} 件`, operator: 'Admin', time: NOW }]
         });
         orders.unshift(newOrder);
-        toast(status === '提货中' ? '提货单已提交，进入「提货中」' : '草稿已保存');
+        toast(status === '提货中' ? '提货单已提交，进入「提货中」' : '待备货确认已保存');
       }
       saveOrdersToBridge();
       mask.remove();
@@ -1590,18 +1942,42 @@
       if ($('#saveDraft', mask)) $('#saveDraft', mask).hidden = true;
       if ($('#submitOrder', mask)) $('#submitOrder', mask).textContent = '保存修改';
     }
-    $('#saveDraft', mask).onclick = () => checkDupAndRun(form => save('草稿', form));
-    $('#submitOrder', mask).onclick = () => checkDupAndRun(form => {
-      if (row && row.status === '提货中') {
-        save('提货中', form);
-        return;
-      }
+    $('#saveDraft', mask).onclick = () => checkDupAndRun(form => {
       const items = state.editingItems.map(i => makeItem(i));
       const whText = orderWarehouses({ items }).join('、') || '—';
+      const actualTotal = items.reduce((n, i) => n + getEffectiveQty(i), 0);
+      const cartonsTotal = calcOrderTotalCartons({ items, skuCartons: state.editingSkuCartons });
+      confirmAction({
+        title: '保存提货单待备货确认确认',
+        message: row ? `确认保存提货单 ${row.no} 的修改吗？` : '确认保存新建提货单待备货确认吗？',
+        subMessage: `涉及提货仓：${whText}，共 ${items.length} 条明细、实际提货 ${actualTotal} 件（${cartonsTotal} 箱），保存后仍可继续编辑。`,
+        type: 'warning',
+        confirmText: '确认保存',
+        confirmType: 'primary',
+        onConfirm: () => save('待备货确认', form)
+      });
+    });
+    $('#submitOrder', mask).onclick = () => checkDupAndRun(form => {
+      const items = state.editingItems.map(i => makeItem(i));
+      const whText = orderWarehouses({ items }).join('、') || '—';
+      const actualTotal = items.reduce((n, i) => n + getEffectiveQty(i), 0);
+      const cartonsTotal = calcOrderTotalCartons({ items, skuCartons: state.editingSkuCartons });
+      if (row && row.status === '提货中') {
+        confirmAction({
+          title: '保存提货单修改确认',
+          message: `确认保存提货单 ${row.no} 的修改吗？`,
+          subMessage: `共 ${items.length} 条明细、实际提货 ${actualTotal} 件（${cartonsTotal} 箱），保存后将同步更新剩余可入库数量与总箱数。`,
+          type: 'warning',
+          confirmText: '确认保存',
+          confirmType: 'primary',
+          onConfirm: () => save('提货中', form)
+        });
+        return;
+      }
       confirmAction({
         title: '提交提货单确认',
-        message: '确认提交当前提货单并进入「提货中」吗？',
-        subMessage: `涉及提货仓：${whText}，共 ${items.length} 条明细、${sum(items, 'planQty')} 件货物。提交后将不可按草稿编辑。`,
+        message: row ? `确认提交提货单 ${row.no} 并进入「提货中」吗？` : '确认创建并提交提货单进入「提货中」吗？',
+        subMessage: `涉及提货仓：${whText}，共 ${items.length} 条明细、实际提货 ${actualTotal} 件（${cartonsTotal} 箱），提交后将进入提货发运流程。`,
         type: 'warning',
         confirmText: '确认提交',
         confirmType: 'primary',
@@ -1610,236 +1986,347 @@
     });
   }
 
-  function openReceive(o) {
-    const planTotal = sum(o.items, 'planQty');
-    const receivedTotal = sum(o.items, 'receivedQty');
-    const remainTotal = Math.max(0, planTotal - receivedTotal);
-    const selectableItems = o.items.filter(i => Number(i.receivedQty || 0) < Number(i.planQty || 0));
-    if (!selectableItems.length) return toast('该提货单已全部入库完成');
+  function executeOrderReceive(o, picks, bridge) {
+    const date = new Date().toISOString().slice(0, 10);
+    const receiver = 'Admin';
+    const remark = '到仓签收';
+    const anomalyType = '正常到货';
+    const anomalyNote = '';
+    const batchNo = `${o.no}-${String((o.batches || []).length + 1).padStart(2, '0')}`;
+    bridge.warehouseStockAdds = bridge.warehouseStockAdds || {};
+    const details = [];
+    picks.forEach(({ item, qty }) => {
+      item.receivedQty = Number(item.receivedQty || 0) + qty;
+      const sk = `${o.target || DEFAULT_TARGET}::${item.sku}`;
+      bridge.warehouseStockAdds[sk] = Number(bridge.warehouseStockAdds[sk] || 0) + qty;
+      details.push({ planNo: item.planNo || '无计划补提', pickupWarehouse: item.pickupWarehouse, sku: item.sku, qty });
+    });
+    const autoRes = runFifoPurchaseAutoInbound({ order: o, batchNo, date, receiver, picks, anomalyType, anomalyNote, bridge });
+    const totalQty = picks.reduce((n, p) => n + p.qty, 0);
+    o.batches.unshift({ no: batchNo, date: `${date} ${NOW.slice(11)}`, receiver, qty: totalQty, anomalyReason: '', remark, details, poAllocations: autoRes.summaryAllocs });
+    const allDone = o.items.every(i => Number(i.receivedQty || 0) >= getEffectiveQty(i));
+    o.status = allDone ? '已完成' : '部分入库';
+    if (allDone) o.completedAt = `${date} ${NOW.slice(11)}`;
+    o.logs.unshift({
+      type: '编辑',
+      content: `批次 ${batchNo} 入库签收「${o.target || DEFAULT_TARGET}」${totalQty} 件，状态转为「${o.status}」`,
+      operator: receiver,
+      time: `${date} ${NOW.slice(11)}`
+    });
+    return { totalQty, autoRes };
+  }
+
+  function openReceive(inputOrders, opts = {}) {
+    const rawList = Array.isArray(inputOrders) ? inputOrders : [inputOrders];
+    const orderList = rawList.filter(o => o && (o.items || []).some(i => Number(i.receivedQty || 0) < getEffectiveQty(i)));
+    if (!orderList.length) return toast('所选提货单均已全部入库完成');
+
+    const isBatch = Boolean(opts.isBatch);
+    let activeId = orderList[0].id;
+    const draftMap = new Map();
+    orderList.forEach(o => {
+      const rows = {};
+      (o.items || []).forEach(it => {
+        const rem = Math.max(0, getEffectiveQty(it) - Number(it.receivedQty || 0));
+        rows[it.key] = { qty: (!isBatch && rem > 0) ? String(rem) : '' };
+      });
+      draftMap.set(o.id, rows);
+    });
 
     const mask = modal(`<section class="ui-dialog receive-dialog">
-<header class="ui-dialog__header"><div><h2>入库签收｜${esc(o.no)}</h2><p>确认到货入库「${esc(o.target || DEFAULT_TARGET)}」实收数量，支持跨多提货仓分批或一次性签收完成</p></div><button class="ui-dialog__close" data-close>×</button></header>
-<div class="ui-dialog__body">
-  <div class="pickup-summary receive-summary">
-    <div class="pickup-summary-item"><span class="label">单据状态</span><span class="pp-status pp-status--${statusClass(o.status)}">${esc(o.status)}</span></div>
-    <div class="pickup-summary-item"><span class="label">目标入库仓</span><b>${esc(o.target || DEFAULT_TARGET)}</b></div>
-    <div class="pickup-summary-item"><span class="label">明细数</span><b>${o.items.length}</b></div>
-    <div class="pickup-summary-item"><span class="label">计划提货</span><b>${planTotal}</b></div>
-    <div class="pickup-summary-item"><span class="label">累计入库</span><b>${receivedTotal}</b></div>
-    <div class="pickup-summary-item"><span class="label">剩余可入</span><b>${remainTotal}</b></div>
-  </div>
-  <div class="receive-toolbar">
-    <div><b>提货入库明细</b><span class="muted">　仅勾选并填写本次入库数量</span></div>
-    <button class="btn" id="fillRemainBtn" type="button">按剩余可入数量填充</button>
-  </div>
-  <div class="receive-table-card">
-    <table class="receive-table">
-      <thead><tr>
-        <th style="width:44px"><input type="checkbox" id="receiveSelectAll" checked></th>
-        <th style="width:140px">SKU</th>
-        <th style="width:220px;text-align:left">产品名称</th>
-        <th style="width:135px">发货计划号</th>
-        <th style="width:170px">提货仓</th>
-        <th style="width:80px">计划提货</th>
-        <th style="width:80px">累计入库</th>
-        <th style="width:80px">剩余可入</th>
-        <th style="width:90px">入库差异</th>
-        <th style="width:140px"><span style="color:#f56c6c">*</span> 本次入库数量</th>
-      </tr></thead>
-      <tbody>${
-        o.items.map(i => {
-          const planQty = Number(i.planQty || 0);
-          const recQty = Number(i.receivedQty || 0);
-          const rem = Math.max(0, planQty - recQty);
-          const disabled = rem <= 0;
-          const initDiff = (recQty + rem) - planQty;
-          return `<tr data-key="${esc(i.key)}" data-rem="${rem}" data-plan="${planQty}" data-rec="${recQty}">
-            <td><input type="checkbox" class="receive-row-check" ${disabled ? 'disabled' : 'checked'}></td>
-            <td><b>${esc(i.sku)}</b></td>
-            <td class="product"><div class="detail-product"><img class="detail-product__img" src="${esc(i.imageUrl || PLACEHOLDER_IMG)}" alt=""><span class="detail-product__name" title="${esc(i.name)}">${esc(i.name)}</span></div></td>
-            <td>${i.isNoPlan || !i.planNo ? '<span class="no-plan-tag">无计划补提</span>' : esc(i.planNo)}</td>
-            <td><span class="wh-pill">${esc(i.pickupWarehouse)}</span></td>
-            <td>${planQty}</td>
-            <td>${recQty}</td>
-            <td><span class="${rem === 0 ? 'muted' : ''}">${rem}</span></td>
-            <td><span class="receive-diff-cell ${initDiff < 0 ? 'qty-diff' : ''}">${initDiff}</span></td>
-            <td><input class="receive-qty-input" type="number" min="1" max="${rem}" value="${rem}" ${disabled ? 'disabled' : ''}></td>
-          </tr>`;
-        }).join('')
-      }</tbody>
-    </table>
-  </div>
-  <div class="receive-meta-card">
-    <div class="receive-meta-grid">
-      <label class="ui-field"><span class="ui-field__label">签收日期</span><input class="control" id="rDate" type="date" value="2026-11-17"></label>
-      <label class="ui-field"><span class="ui-field__label">仓管签收人</span><input class="control" id="rReceiver" value="跨跃猫仓管"></label>
-      <label class="ui-field"><span class="ui-field__label">入库备注</span><input class="control" id="rRemark" placeholder="选填"></label>
-    </div>
-    <div class="receive-anomaly-grid">
-      <label class="ui-field"><span class="ui-field__label">签收异常原因</span><select class="control" id="rAnomalyType">${RECEIVE_ANOMALY_OPTIONS.map(t => `<option value="${t}">${t}</option>`).join('')}</select></label>
-      <label class="ui-field"><span class="ui-field__label">异常 / 到货差异说明</span><input class="control" id="rAnomalyNote" placeholder="如：供应商少发 / 错货退回待下批补发等（正常到货可留空）"></label>
-    </div>
-    <label class="receive-close-check"><input type="checkbox" id="rCloseDirectly"> <span>若本次未收满，仍确认尾差不再补提，本次签收后直接流转至「已完成」</span></label>
-  </div>
+<header class="ui-dialog__header"><div><h2 id="receiveModalTitle"></h2><p id="receiveModalSub"></p></div><button class="ui-dialog__close" data-close>×</button></header>
+<div class="ui-dialog__body ${isBatch ? 'is-split' : ''}" id="receiveModalBody">
+  ${isBatch ? '<aside class="receive-nav"><div class="receive-nav-head"><span id="receiveNavCount">提货单</span></div><div class="receive-nav-list" id="receiveNavList"></div></aside>' : ''}
+  <div class="${isBatch ? 'receive-main' : ''}" id="receiveMainPane"></div>
 </div>
 <footer class="ui-dialog__footer">
   <div class="pickup-footer">
     <div class="pickup-result" id="receiveFooterStats"></div>
-    <div class="pickup-footer-actions"><button class="btn" data-close>取消</button><button class="btn primary" id="confirmReceive">确认入库签收</button></div>
+    <div class="pickup-footer-actions"><button class="btn" data-close>取消</button><button class="btn primary" id="confirmReceive">确认签收</button></div>
   </div>
 </footer></section>`);
 
-    const syncRowState = tr => {
-      const cb = $('.receive-row-check', tr);
-      const input = $('.receive-qty-input', tr);
-      const rem = Number(tr.dataset.rem || 0);
-      const checked = cb && cb.checked && !cb.disabled;
-      input.disabled = !checked;
-      if (!checked) input.value = '';
-      else if (input.value === '' || Number(input.value) <= 0) input.value = rem;
+    const getOrderStats = o => {
+      const d = draftMap.get(o.id) || {};
+      let filledCnt = 0;
+      let batchQty = 0;
+      (o.items || []).forEach(it => {
+        const rem = Math.max(0, getEffectiveQty(it) - Number(it.receivedQty || 0));
+        const val = Number((d[it.key] && d[it.key].qty) || 0);
+        if (rem > 0 && val > 0) {
+          filledCnt += 1;
+          batchQty += val;
+        }
+      });
+      return { filledCnt, batchQty };
     };
 
-    const refreshReceiveSummary = () => {
-      let selectedCount = 0;
-      let batchQty = 0;
-      const rows = $$('tbody tr', mask);
-      const enabledRows = rows.filter(tr => !$('.receive-row-check', tr).disabled);
-      enabledRows.forEach(tr => {
-        const cb = $('.receive-row-check', tr);
-        const input = $('.receive-qty-input', tr);
-        const plan = Number(tr.dataset.plan || 0);
+    const renderFooterAndHeader = () => {
+      const cur = orderList.find(x => x.id === activeId) || orderList[0];
+      if (!cur) return;
+      $('#receiveModalTitle', mask).textContent = isBatch ? '批量入库签收' : `入库签收｜${cur.no}`;
+      $('#receiveModalSub', mask).textContent = isBatch
+        ? `已选 ${orderList.length} 张待签收提货单，切换单据自动暂存，底部按钮统一生效`
+        : `确认到货入库「${cur.target || DEFAULT_TARGET}」实收数量，支持跨多提货仓分批或一次性签收完成`;
+
+      const actualTotal = (cur.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+      const receivedTotal = sum(cur.items, 'receivedQty');
+      const remainTotal = Math.max(0, actualTotal - receivedTotal);
+      const curStats = getOrderStats(cur);
+      const afterRemain = Math.max(0, remainTotal - curStats.batchQty);
+      let nextStatus = cur.status;
+      let tagCls = 'is-idle';
+      if (curStats.batchQty > 0) {
+        if (afterRemain === 0) { nextStatus = '已完成'; tagCls = 'is-done'; }
+        else { nextStatus = '部分入库'; tagCls = 'is-partial'; }
+      }
+
+      if (isBatch) {
+        let filledOrders = 0;
+        let totalBatchQty = 0;
+        orderList.forEach(o => {
+          const st = getOrderStats(o);
+          if (st.filledCnt > 0 && st.batchQty > 0) { filledOrders += 1; totalBatchQty += st.batchQty; }
+        });
+        $('#receiveFooterStats', mask).innerHTML = `<div class="receive-footer-pills"><span class="receive-stat-pill">共 <b>${orderList.length}</b> 张提货单</span><span class="receive-stat-pill">已填 <b>${filledOrders}</b> 张</span><span class="receive-stat-pill">本次入库合计 <b>${totalBatchQty}</b> 件</span></div>`;
+      } else {
+        $('#receiveFooterStats', mask).innerHTML = `已填 <b>${curStats.filledCnt}</b> 条　·　本次入库 <b>${curStats.batchQty}</b>　·　入库后剩余 <b>${afterRemain}</b>　·　提交后状态 <span class="pickup-next-tag ${tagCls}">${esc(nextStatus)}</span>`;
+      }
+    };
+
+    const renderNav = () => {
+      if (!isBatch) return;
+      $('#receiveNavCount', mask).textContent = `提货单 (${orderList.length})`;
+      $('#receiveNavList', mask).innerHTML = orderList.map(o => {
+        const st = getOrderStats(o);
+        const actualTotal = (o.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+        const rem = Math.max(0, actualTotal - sum(o.items, 'receivedQty'));
+        const dirty = st.filledCnt > 0 && st.batchQty > 0;
+        const canRemove = orderList.length > 1;
+        return `<div class="receive-nav-item ${o.id === activeId ? 'active' : ''}" data-rnav-id="${o.id}">
+          <div class="receive-nav-main">
+            <div class="receive-nav-top"><b>${esc(o.no)}</b>${dirty ? '<span class="receive-nav-dirty">已填</span>' : ''}</div>
+            <div class="receive-nav-meta" title="${esc(orderWarehouses(o).join('、'))}">${esc(orderWarehouses(o).join('、') || '—')}</div>
+            <div class="receive-nav-sub">${o.items.length} 条明细 · 剩 ${rem} 件${dirty ? ` · 本次 ${st.batchQty}` : ''}</div>
+          </div>
+          ${canRemove ? `<button class="receive-nav-remove" type="button" data-rnav-remove="${o.id}" title="移出本次批量签收">✕</button>` : ''}
+        </div>`;
+      }).join('');
+      $$('[data-rnav-id]', mask).forEach(el => {
+        el.onclick = e => {
+          if (e.target.closest('[data-rnav-remove]')) return;
+          activeId = Number(el.dataset.rnavId);
+          renderMainPane();
+          renderNav();
+          renderFooterAndHeader();
+        };
+      });
+      $$('[data-rnav-remove]', mask).forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const rmId = Number(btn.dataset.rnavRemove);
+          const idx = orderList.findIndex(x => x.id === rmId);
+          if (idx === -1 || orderList.length <= 1) return;
+          orderList.splice(idx, 1);
+          if (activeId === rmId) activeId = orderList[Math.min(idx, orderList.length - 1)].id;
+          renderMainPane();
+          renderNav();
+          renderFooterAndHeader();
+        };
+      });
+    };
+
+    const renderMainPane = () => {
+      const o = orderList.find(x => x.id === activeId) || orderList[0];
+      if (!o) return;
+      const actualTotal = (o.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+      const receivedTotal = sum(o.items, 'receivedQty');
+      const remainTotal = Math.max(0, actualTotal - receivedTotal);
+      const d = draftMap.get(o.id);
+
+      const panelHeadHtml = isBatch
+        ? `<div class="receive-panel-head"><b>当前签收：${esc(o.no)}</b><span class="receive-panel-hint">点击左侧或按 ↑ ↓ 键切换提货单</span></div>`
+        : '';
+
+      $('#receiveMainPane', mask).innerHTML = `
+        ${panelHeadHtml}
+        <div class="receive-card">
+          <div class="receive-sec-head"><span class="receive-sec-title">提货单资料</span></div>
+          <div class="receive-meta-row">
+            <div class="receive-meta-cell"><span>单据状态</span><span class="pp-status pp-status--${statusClass(o.status)}">${esc(o.status)}</span></div>
+            <div class="receive-meta-cell"><span>目标入库仓</span><b title="${esc(o.target || DEFAULT_TARGET)}">${esc(o.target || DEFAULT_TARGET)}</b></div>
+            <div class="receive-meta-cell"><span>明细数</span><b>${o.items.length} 条</b></div>
+            <div class="receive-meta-cell"><span>实际提货</span><b>${actualTotal} 件</b></div>
+            <div class="receive-meta-cell"><span>累计入库</span><b>${receivedTotal} 件</b></div>
+            <div class="receive-meta-cell"><span>剩余可入</span><b>${remainTotal} 件</b></div>
+          </div>
+        </div>
+        <div class="receive-card">
+          <div class="receive-sec-head">
+            <span class="receive-sec-title">提货入库明细</span>
+            <div class="receive-sec-actions">
+              <button class="btn" id="fillRemainBtn" type="button">按剩余可入数量填充</button>
+            </div>
+          </div>
+          <div class="receive-table-card">
+          <table class="receive-table">
+            <thead><tr>
+              <th style="width:125px">SKU</th>
+              <th style="width:185px;text-align:left">产品名称</th>
+              <th style="width:120px">发货计划号</th>
+              <th style="width:165px">提货仓</th>
+              <th style="width:72px">计划提货</th>
+              <th style="width:72px">实际提货</th>
+              <th style="width:72px">累计入库</th>
+              <th style="width:72px">剩余可入</th>
+              <th style="width:72px">入库差异</th>
+              <th style="width:124px"><span style="color:#f56c6c">*</span> 本次入库数量</th>
+            </tr></thead>
+            <tbody>${
+              o.items.map(i => {
+                const planQty = Number(i.planQty || 0);
+                const actualQty = getEffectiveQty(i);
+                const recQty = Number(i.receivedQty || 0);
+                const rem = Math.max(0, actualQty - recQty);
+                const disabled = rem <= 0;
+                const rowDraft = d[i.key] || { qty: '' };
+                const valNum = !disabled ? (Number(rowDraft.qty) || 0) : 0;
+                const diff = (recQty + valNum) - actualQty;
+                return `<tr data-key="${esc(i.key)}" data-rem="${rem}" data-actual="${actualQty}" data-rec="${recQty}">
+                  <td><b>${esc(i.sku)}</b></td>
+                  <td class="product"><div class="detail-product"><img class="detail-product__img" src="${esc(i.imageUrl || PLACEHOLDER_IMG)}" alt=""><span class="detail-product__name" title="${esc(i.name)}">${esc(i.name)}</span></div></td>
+                  <td>${i.isNoPlan || !i.planNo ? '<span class="no-plan-tag">无计划补提</span>' : esc(i.planNo)}</td>
+                  <td><span class="wh-pill">${esc(i.pickupWarehouse)}</span></td>
+                  <td>${i.isNoPlan || !i.planNo ? '—' : planQty}</td>
+                  <td>${actualQty}</td>
+                  <td>${recQty}</td>
+                  <td><span class="${rem === 0 ? 'muted' : ''}">${rem}</span></td>
+                  <td><span class="receive-diff-cell ${diff < 0 ? 'qty-diff' : ''}">${diff}</span></td>
+                  <td><input class="receive-qty-input" type="number" min="0" max="${rem}" placeholder="${disabled ? '已入满' : '请输入'}" value="${!disabled ? esc(rowDraft.qty) : ''}" ${disabled ? 'disabled' : ''}></td>
+                </tr>`;
+              }).join('')
+            }</tbody>
+          </table>
+          </div>
+        </div>`;
+
+      const updateRowDiff = tr => {
+        const inp = $('.receive-qty-input', tr);
+        const actual = Number(tr.dataset.actual || 0);
         const rec = Number(tr.dataset.rec || 0);
-        const val = cb.checked ? (Number(input.value) || 0) : 0;
-        if (cb.checked) {
-          selectedCount += 1;
-          batchQty += Math.max(0, val);
-        }
-        const diff = (rec + val) - plan;
+        const val = Math.max(0, Number(inp.value) || 0);
+        const diff = (rec + val) - actual;
         const diffEl = $('.receive-diff-cell', tr);
         if (diffEl) {
           diffEl.textContent = String(diff);
           diffEl.className = `receive-diff-cell ${diff < 0 ? 'qty-diff' : ''}`;
         }
+      };
+
+      $$('.receive-qty-input', mask).forEach(inp => inp.oninput = () => {
+        const tr = inp.closest('tr');
+        d[tr.dataset.key] = { qty: inp.value };
+        updateRowDiff(tr);
+        renderNav();
+        renderFooterAndHeader();
       });
-      const selectAll = $('#receiveSelectAll', mask);
-      if (selectAll) {
-        selectAll.checked = enabledRows.length > 0 && enabledRows.every(tr => $('.receive-row-check', tr).checked);
-        selectAll.indeterminate = enabledRows.some(tr => $('.receive-row-check', tr).checked) && !selectAll.checked;
-      }
-      const afterRemain = Math.max(0, remainTotal - batchQty);
-      const forceComplete = $('#rCloseDirectly', mask).checked;
-      let nextStatus = o.status;
-      let tagCls = 'is-idle';
-      if (batchQty > 0) {
-        if (forceComplete || afterRemain === 0) { nextStatus = '已完成'; tagCls = 'is-done'; }
-        else { nextStatus = '部分入库'; tagCls = 'is-partial'; }
-      }
-      const statsEl = $('#receiveFooterStats', mask);
-      if (statsEl) {
-        statsEl.innerHTML = `已选 <b>${selectedCount}</b> 条　·　本次入库 <b>${batchQty}</b>　·　入库后剩余 <b>${afterRemain}</b>　·　提交后状态 <span class="pickup-next-tag ${tagCls}">${esc(nextStatus)}</span>`;
-      }
+
+      $('#fillRemainBtn', mask).onclick = () => {
+        $$('tbody tr', mask).forEach(tr => {
+          const inp = $('.receive-qty-input', tr);
+          if (!inp.disabled) {
+            inp.value = tr.dataset.rem;
+            d[tr.dataset.key] = { qty: inp.value };
+            updateRowDiff(tr);
+          }
+        });
+        renderNav();
+        renderFooterAndHeader();
+        toast('已按剩余可入数量填充');
+      };
     };
 
-    $('#receiveSelectAll', mask).onchange = e => {
-      $$('.receive-row-check', mask).forEach(cb => {
-        if (!cb.disabled) {
-          cb.checked = e.target.checked;
-          syncRowState(cb.closest('tr'));
+    if (isBatch) {
+      const onKey = e => {
+        if (!document.body.contains(mask)) { document.removeEventListener('keydown', onKey); return; }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) return;
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        const idx = orderList.findIndex(x => x.id === activeId);
+        const nextIdx = e.key === 'ArrowDown' ? Math.min(orderList.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (nextIdx !== idx) {
+          activeId = orderList[nextIdx].id;
+          renderMainPane();
+          renderNav();
+          renderFooterAndHeader();
         }
-      });
-      refreshReceiveSummary();
-    };
-    $$('.receive-row-check', mask).forEach(cb => cb.onchange = () => {
-      syncRowState(cb.closest('tr'));
-      refreshReceiveSummary();
-    });
-    $$('.receive-qty-input', mask).forEach(input => input.oninput = refreshReceiveSummary);
-    $('#rCloseDirectly', mask).onchange = refreshReceiveSummary;
-    $('#fillRemainBtn', mask).onclick = () => {
-      $$('tbody tr', mask).forEach(tr => {
-        const cb = $('.receive-row-check', tr);
-        const input = $('.receive-qty-input', tr);
-        if (!cb.disabled) {
-          cb.checked = true;
-          input.disabled = false;
-          input.value = tr.dataset.rem;
-        }
-      });
-      refreshReceiveSummary();
-      toast('已按剩余可入数量填充');
-    };
-    refreshReceiveSummary();
+      };
+      document.addEventListener('keydown', onKey);
+    }
+
+    renderMainPane();
+    renderNav();
+    renderFooterAndHeader();
 
     $('#confirmReceive', mask).onclick = () => {
-      const picks = [];
-      for (const tr of $$('tbody tr', mask)) {
-        const cb = $('.receive-row-check', tr);
-        if (!cb.checked) continue;
-        const item = o.items.find(x => x.key === tr.dataset.key);
-        const rem = Math.max(0, item.planQty - item.receivedQty);
-        const v = Number($('.receive-qty-input', tr).value);
-        if (!Number.isInteger(v) || v <= 0 || v > rem) return toast(`${item.sku}（${item.pickupWarehouse}）本次入库数量需为 1~${rem} 的整数`);
-        picks.push({ item, qty: v });
+      const tasks = [];
+      for (const o of orderList) {
+        const d = draftMap.get(o.id) || {};
+        const picks = [];
+        for (const item of o.items || []) {
+          const raw = String((d[item.key] && d[item.key].qty) || '').trim();
+          if (!raw || raw === '0') continue;
+          const rem = Math.max(0, getEffectiveQty(item) - Number(item.receivedQty || 0));
+          const v = Number(raw);
+          if (!Number.isInteger(v) || v <= 0 || v > rem) {
+            if (isBatch && activeId !== o.id) {
+              activeId = o.id;
+              renderMainPane();
+              renderNav();
+              renderFooterAndHeader();
+            }
+            return toast(`${o.no} · ${item.sku} 本次入库数量需为 1~${rem} 的整数`);
+          }
+          picks.push({ item, qty: v });
+        }
+        if (picks.length) tasks.push({ order: o, picks, totalQty: picks.reduce((n, p) => n + p.qty, 0) });
       }
-      if (!picks.length) return toast('请至少勾选 1 条明细并填写本次入库数量');
-      const date = $('#rDate', mask).value || '2026-11-17';
-      const receiver = $('#rReceiver', mask).value.trim() || '仓管员';
-      const remark = $('#rRemark', mask).value.trim() || '到仓签收';
-      const anomalyType = $('#rAnomalyType', mask).value || '正常到货';
-      const anomalyNote = $('#rAnomalyNote', mask).value.trim();
-      const forceComplete = $('#rCloseDirectly', mask).checked;
-      const totalQty = picks.reduce((n, p) => n + p.qty, 0);
-      const nextStatus = (forceComplete || (remainTotal - totalQty) <= 0) ? '已完成' : '部分入库';
+      if (!tasks.length) return toast('请至少在 1 条明细中填写大于 0 的本次入库数量');
 
+      const grandTotalQty = tasks.reduce((n, t) => n + t.totalQty, 0);
+      const grandLines = tasks.reduce((n, t) => n + t.picks.length, 0);
+      const nosText = tasks.map(t => t.order.no).slice(0, 3).join('、') + (tasks.length > 3 ? ` 等 ${tasks.length} 张` : '');
       confirmAction({
-        title: '入库签收确认',
-        message: `确认将提货单 ${o.no} 本次入库 ${totalQty} 件收入「${o.target || DEFAULT_TARGET}」吗？`,
-        subMessage: `本次签收涉及 ${picks.length} 条明细，确认后将按「同团队优先 FIFO → 全平台最早采购单兜底」自动冲减采购单在途并流转为「${nextStatus}」。`,
+        title: isBatch ? '批量入库签收确认' : '入库签收确认',
+        message: isBatch
+          ? `确认对已填的 ${tasks.length} 张提货单（${nosText}）执行入库签收，合计入库 ${grandTotalQty} 件吗？`
+          : `确认将提货单 ${tasks[0].order.no} 本次入库 ${grandTotalQty} 件收入「${tasks[0].order.target || DEFAULT_TARGET}」吗？`,
+        subMessage: `共涉及 ${grandLines} 条明细，确认后将增加「跨跃猫物流仓」对应团队可用库存，并按 FIFO 自动冲减在途采购单。`,
         type: 'warning',
-        confirmText: '确认入库',
+        confirmText: '确认签收',
         confirmType: 'primary',
         onConfirm: () => {
-          const batchNo = `${o.no}-${String((o.batches || []).length + 1).padStart(2, '0')}`;
           const bridge = readBridge();
-          bridge.warehouseStockAdds = bridge.warehouseStockAdds || {};
-          const details = [];
-          picks.forEach(({ item, qty }) => {
-            item.receivedQty = Number(item.receivedQty || 0) + qty;
-            const sk = `${o.target || DEFAULT_TARGET}::${item.sku}`;
-            bridge.warehouseStockAdds[sk] = Number(bridge.warehouseStockAdds[sk] || 0) + qty;
-            details.push({ planNo: item.planNo || '无计划补提', pickupWarehouse: item.pickupWarehouse, sku: item.sku, qty });
+          let totalDeducted = 0;
+          let hasAnomaly = false;
+          tasks.forEach(t => {
+            const res = executeOrderReceive(t.order, t.picks, bridge);
+            totalDeducted += res.autoRes.totalDeducted;
+            if (res.autoRes.totalCrossQty > 0 || res.autoRes.totalUnmatchedQty > 0) hasAnomaly = true;
           });
-
-          const autoRes = runFifoPurchaseAutoInbound({ order: o, batchNo, date, receiver, picks, anomalyType, anomalyNote, bridge });
           writeBridge(bridge);
-
-          const poAllocText = autoRes.summaryAllocs.length
-            ? autoRes.summaryAllocs.map(a => `${a.poNo}(${a.poTeam}${a.crossTeam ? '·跨团队' : ''} ${a.qty}件)`).join('、')
-            : '无在途采购单可冲减';
-
-          o.batches.unshift({ no: batchNo, date: `${date} ${NOW.slice(11)}`, receiver, qty: totalQty, remark: anomalyType !== '正常到货' ? `${remark}｜${anomalyType}` : remark, details, poAllocations: autoRes.summaryAllocs });
-          const allDone = forceComplete || o.items.every(i => i.receivedQty >= i.planQty);
-          o.status = allDone ? '已完成' : '部分入库';
-          if (allDone) o.completedAt = `${date} ${NOW.slice(11)}`;
-          o.logs.unshift({
-            type: '编辑',
-            content: `批次 ${batchNo} 入库签收「${o.target || DEFAULT_TARGET}」${totalQty} 件${anomalyType !== '正常到货' ? `（签收异常：${anomalyType}）` : ''}，状态转为「${o.status}」`,
-            operator: receiver,
-            time: `${date} ${NOW.slice(11)}`
-          });
           saveOrdersToBridge();
           mask.remove();
           render();
           toast(
-            autoRes.totalCrossQty > 0 || autoRes.totalUnmatchedQty > 0 || anomalyType !== '正常到货'
-              ? `已入库 ${totalQty} 件并自动冲减采购 ${autoRes.totalDeducted} 件（已生成异常记录）`
-              : `已签收入库 ${totalQty} 件并自动冲减采购单在途 ${autoRes.totalDeducted} 件`
+            hasAnomaly
+              ? `已签收入库 ${tasks.length} 单共 ${grandTotalQty} 件并冲减采购 ${totalDeducted} 件（已生成异常记录）`
+              : `已签收入库 ${tasks.length} 单共 ${grandTotalQty} 件并自动冲减采购单在途 ${totalDeducted} 件`
           );
         }
       });
     };
   }
-
   function openDetail(o) {
     const plan = sum(o.items, 'planQty'), received = sum(o.items, 'receivedQty');
     const batchRows = o.batches.length
@@ -2006,16 +2493,28 @@
     $('#confirmAction', mask).onclick = () => { if (opts.onConfirm) opts.onConfirm(); mask.remove(); };
   }
 
-  function openComplete(o) {
-    const planTotal = sum(o.items, 'planQty');
-    const receivedTotal = sum(o.items, 'receivedQty');
-    const unreceivedTotal = Math.max(0, planTotal - receivedTotal);
-    const reasons = ['供应商少发 / 尾差不补', '实物短装 / 损耗确认', '计划取消 / 无需继续提货', '其他原因'];
+  function openComplete(targets) {
+    const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
+    if (!list.length) return;
+    const isBatch = list.length > 1;
+    const planTotal = list.reduce((n, o) => n + sum(o.items, 'planQty'), 0);
+    const receivedTotal = list.reduce((n, o) => n + sum(o.items, 'receivedQty'), 0);
+    const unreceivedTotal = list.reduce((n, o) => n + (o.items || []).reduce((m, i) => m + Math.max(0, getEffectiveQty(i) - Number(i.receivedQty || 0)), 0), 0);
+    const reasons = [
+      '供应商少发 / 尾差不补',
+      '实物短装 / 破损损耗',
+      '发错货 / SKU 不符拒收',
+      '质检不合格 / 退回供应商',
+      '计划变更或取消 / 无需继续提货',
+      '改由其他提货单或渠道补发',
+      '其他原因'
+    ];
+    const nosText = list.map(o => o.no).join('、');
     const mask = modal(`<section class="ui-dialog complete-dialog">
-<header class="ui-dialog__header"><div><h2>手动完结｜${esc(o.no)}</h2></div><button class="ui-dialog__close" data-close>×</button></header>
+<header class="ui-dialog__header"><div><h2>${isBatch ? `批量手动完结（${list.length} 张）` : `手动完结｜${esc(list[0].no)}`}</h2></div><button class="ui-dialog__close" data-close>×</button></header>
 <div class="ui-dialog__body">
   <div class="pickup-summary">
-    <div class="pickup-summary-item"><span class="label">单据状态</span><span class="pp-status pp-status--${statusClass(o.status)}">${esc(o.status)}</span></div>
+    <div class="pickup-summary-item"><span class="label">${isBatch ? '已选单据' : '单据状态'}</span>${isBatch ? `<b>${list.length} 张</b>` : `<span class="pp-status pp-status--${statusClass(list[0].status)}">${esc(list[0].status)}</span>`}</div>
     <div class="pickup-summary-item"><span class="label">计划提货</span><b>${planTotal}</b></div>
     <div class="pickup-summary-item"><span class="label">已入库</span><b>${receivedTotal}</b></div>
     <div class="pickup-summary-item"><span class="label">未入数量</span><b>${unreceivedTotal}</b></div>
@@ -2043,25 +2542,29 @@
       if (!reason) return toast('请选择完结原因');
       const remark = remarkEl.value.trim();
       confirmAction({
-        title: '手动完结确认',
-        message: `确认手动完结提货单 ${o.no} 吗？`,
+        title: isBatch ? '批量手动完结确认' : '手动完结确认',
+        message: isBatch ? `确认手动完结选中的 ${list.length} 张提货单（${nosText}）吗？` : `确认手动完结提货单 ${list[0].no} 吗？`,
         subMessage: `未入库的 ${unreceivedTotal} 件将不再补提入库，完结原因：${reason}${remark ? `（${remark}）` : ''}。`,
         type: 'warning',
         confirmText: '确认完结',
         confirmType: 'primary',
         onConfirm: () => {
-          o.status = '已完成';
-          o.completedAt = NOW;
-          o.logs.unshift({
-            type: '编辑',
-            content: `手动完结：确认尾差不再补提（原因：${reason}${remark ? `，备注：${remark}` : ''}），累计入库 ${receivedTotal} 件，单据完结`,
-            operator: 'Admin',
-            time: NOW
+          list.forEach(o => {
+            const oRecv = sum(o.items, 'receivedQty');
+            o.status = '已完成';
+            o.manualCompleted = true;
+            o.completedAt = NOW;
+            o.logs.unshift({
+              type: '编辑',
+              content: `手动完结：确认尾差不再补提（原因：${reason}${remark ? `，备注：${remark}` : ''}），累计入库 ${oRecv} 件，单据完结`,
+              operator: 'Admin',
+              time: NOW
+            });
           });
           saveOrdersToBridge();
           mask.remove();
           render();
-          toast('提货单已完结');
+          toast(isBatch ? `已手动完结 ${list.length} 张提货单` : '提货单已完结');
         }
       });
     };
@@ -2120,15 +2623,15 @@
   }
 
   function batchSubmitOrders() {
-    const targets = [...state.selected].map(id => orders.find(o => o.id === id)).filter(o => o && o.status === '草稿' && (o.items || []).length > 0);
-    if (!targets.length) return toast('请勾选至少 1 张含明细的「草稿」提货单');
+    const targets = [...state.selected].map(id => orders.find(o => o.id === id)).filter(o => o && o.status === '待备货确认' && (o.items || []).length > 0);
+    if (!targets.length) return toast('请勾选至少 1 张含明细的「待备货确认」提货单');
     const nos = targets.map(o => o.no).join('、');
     const totalLines = targets.reduce((n, o) => n + (o.items || []).length, 0);
     const totalQty = targets.reduce((n, o) => n + sum(o.items, 'planQty'), 0);
     confirmAction({
       title: '提交提货单确认',
       message: `确认提交选中的 ${targets.length} 张提货单并进入「提货中」吗？`,
-      subMessage: `涉及单号：${nos}（共 ${totalLines} 条明细、${totalQty} 件货物），提交后不可再按草稿合并。`,
+      subMessage: `涉及单号：${nos}（共 ${totalLines} 条明细、${totalQty} 件货物），提交后不可再按待备货确认合并。`,
       type: 'warning',
       confirmText: '确认提交',
       confirmType: 'primary',
@@ -2146,8 +2649,8 @@
   }
 
   function batchVoidOrders() {
-    const targets = [...state.selected].map(id => orders.find(o => o.id === id)).filter(o => o && (o.status === '草稿' || (o.status === '提货中' && sum(o.items, 'receivedQty') === 0)));
-    if (!targets.length) return toast('仅「草稿」或 0 入库的「提货中」提货单允许作废');
+    const targets = [...state.selected].map(id => orders.find(o => o.id === id)).filter(o => o && (o.status === '待备货确认' || (o.status === '提货中' && sum(o.items, 'receivedQty') === 0)));
+    if (!targets.length) return toast('仅「待备货确认」或 0 入库的「提货中」提货单允许作废');
     openVoidDialog(targets);
   }
 
@@ -2161,23 +2664,403 @@
     if (!overflow) { state.queryExpanded = false; card.classList.add('query-collapsed'); }
   }
 
+  function openBatchEditModal(targets, opts = {}) {
+    const isNew = Boolean(opts.isNew);
+    const orderList = isNew
+      ? [makeOrder({ id: -1, no: '新建提货单', status: '待备货确认', target: DEFAULT_TARGET, expectedDate: '2026-11-18', providerPickup: null, pickupFee: 0, remark: '', items: [], skuCartons: {} })]
+      : (targets || []).filter(o => o && (o.status === '待备货确认' || o.status === '提货中'));
+    if (!orderList.length) return toast('请先勾选「待备货确认」或「提货中」状态的提货单');
+
+    let activeId = orderList[0].id;
+    const draftMap = new Map();
+    orderList.forEach(o => {
+      draftMap.set(o.id, {
+        target: o.target || DEFAULT_TARGET,
+        expectedDate: o.expectedDate || '2026-11-18',
+        packVal: o.providerPickup === true ? '1' : o.providerPickup === false ? '0' : '',
+        pickupFee: o.providerPickup !== true && Number(o.pickupFee) > 0 ? String(Number(o.pickupFee)) : '',
+        remark: o.remark || '',
+        items: (o.items || []).map(i => ({ ...i })),
+        skuCartons: o.skuCartons ? { ...o.skuCartons } : {},
+        dirty: false
+      });
+    });
+
+    const isSingle = orderList.length === 1;
+    const modalTitle = isNew ? '新建提货单' : isSingle ? '编辑提货单' : '批量编辑提货单';
+    const modalSub = isNew || isSingle
+      ? '支持同一提货单从多个提货仓揽货，也支持整单无发货计划纯清库/凑重提货'
+      : `已选 ${orderList.length} 张待处理提货单，切换单据自动暂存，底部按钮统一生效`;
+
+    const mask = modal(`<section class="ui-dialog receive-dialog">
+<header class="ui-dialog__header"><div><h2>${modalTitle}</h2><p>${modalSub}</p></div><button class="ui-dialog__close" data-close>×</button></header>
+<div class="ui-dialog__body is-split">
+  <aside class="receive-nav"><div class="receive-nav-head"><span id="beNavCount">提货单 (${orderList.length})</span></div><div class="receive-nav-list" id="beNavList"></div></aside>
+  <div class="receive-main" id="beMainPane"></div>
+</div>
+<footer class="ui-dialog__footer">
+  <div class="pickup-footer">
+    <div class="pickup-result" id="beFooterStats"></div>
+    <div class="pickup-footer-actions"><button class="btn" data-close>取消</button><button class="btn" id="beDraftBtn">保存待备货确认</button><button class="btn primary" id="beSubmitBtn">提交（进入提货中）</button></div>
+  </div>
+</footer></section>`);
+
+    const renderFooter = () => {
+      const cur = orderList.find(x => x.id === activeId) || orderList[0];
+      const curDraft = cur ? draftMap.get(cur.id) : { items: [], skuCartons: {} };
+      const curItems = curDraft.items || [];
+      const curPlan = sum(curItems, 'planQty');
+      const curActual = curItems.reduce((n, i) => n + getEffectiveQty(i), 0);
+      const curWhs = [...new Set(curItems.map(i => i.pickupWarehouse).filter(Boolean))];
+      const curCartons = calcOrderTotalCartons({ items: curItems, skuCartons: curDraft.skuCartons });
+      if (orderList.length === 1) {
+        $('#beFooterStats', mask).innerHTML = `<div class="footer-summary">共 <b>${curItems.length}</b> 条明细 · 涉及提货仓 <b>${curWhs.length}</b> 个 · 计划提货 <b>${curPlan}</b> 件 · 实际提货 <b>${curActual}</b> 件 · 总箱数 <b>${curCartons}</b> 箱</div>`;
+      } else {
+        const dirtyCnt = orderList.filter(o => (draftMap.get(o.id) || {}).dirty).length;
+        $('#beFooterStats', mask).innerHTML = `<div class="receive-footer-pills"><span class="receive-stat-pill">共 <b>${orderList.length}</b> 张提货单</span><span class="receive-stat-pill">已修改 <b>${dirtyCnt}</b> 张</span><span class="receive-stat-pill">当前单 <b>${curItems.length}</b> 条明细 · 实际提货 <b>${curActual}</b> 件 · <b>${curCartons}</b> 箱</span></div>`;
+      }
+    };
+
+    const renderNav = () => {
+      $('#beNavCount', mask).textContent = `提货单 (${orderList.length})`;
+      $('#beNavList', mask).innerHTML = orderList.map(o => {
+        const d = draftMap.get(o.id);
+        const skuCount = new Set((d.items || []).map(i => i.sku).filter(Boolean)).size;
+        const actualTotal = (d.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+        const canRemove = orderList.length > 1;
+        return `<div class="receive-nav-item ${o.id === activeId ? 'active' : ''}" data-benav-id="${o.id}">
+          <div class="receive-nav-main">
+            <div class="receive-nav-top"><b>${esc(o.no)}</b><span class="pp-status pp-status--${statusClass(o.status)}">${esc(o.status)}</span>${d.dirty ? '<span class="receive-nav-dot" title="已修改" aria-label="已修改"></span>' : ''}</div>
+            <div class="receive-nav-sub">${skuCount} 个 SKU · 实际提货 ${actualTotal} 件</div>
+          </div>
+          ${canRemove ? `<button class="receive-nav-remove" type="button" data-benav-remove="${o.id}" title="移出本次批量编辑">✕</button>` : ''}
+        </div>`;
+      }).join('');
+      $$('[data-benav-id]', mask).forEach(el => {
+        el.onclick = e => {
+          if (e.target.closest('[data-benav-remove]')) return;
+          activeId = Number(el.dataset.benavId);
+          renderMain();
+          renderNav();
+          renderFooter();
+        };
+      });
+      $$('[data-benav-remove]', mask).forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const rmId = Number(btn.dataset.benavRemove);
+          const idx = orderList.findIndex(x => x.id === rmId);
+          if (idx === -1 || orderList.length <= 1) return;
+          orderList.splice(idx, 1);
+          if (activeId === rmId) activeId = orderList[Math.min(idx, orderList.length - 1)].id;
+          renderMain();
+          renderNav();
+          renderFooter();
+        };
+      });
+    };
+
+    const renderMain = () => {
+      const o = orderList.find(x => x.id === activeId) || orderList[0];
+      if (!o) return;
+      const d = draftMap.get(o.id);
+      const isPack = d.packVal === '1';
+      const isInTransit = o.status === '提货中';
+      state.editingLockStructure = isInTransit;
+      state.editingItems = d.items;
+      state.editingSkuCartons = d.skuCartons;
+
+      $('#beMainPane', mask).innerHTML = `
+        <div class="receive-panel-head"><b>当前编辑：${esc(o.no)}</b><span class="receive-panel-hint">点击左侧或按 ↑ ↓ 键切换提货单</span></div>
+        <div class="receive-card">
+          <div class="receive-sec-head"><span class="receive-sec-title">提货单资料</span></div>
+          <div class="ui-form-grid pickup-form-grid">
+            <label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>目标入库仓</span><select class="control" id="beTarget" ${isInTransit ? 'disabled' : ''}>${TARGET_WAREHOUSES.map(w => `<option value="${w}" ${d.target === w ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
+            <label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>预计提货日期</span><input class="control" id="beExpected" type="date" value="${esc(d.expectedDate)}"></label>
+            <label class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>服务商是否包提货</span><select class="control" id="bePack"><option value="" ${d.packVal === '' ? 'selected' : ''}>请选择</option><option value="1" ${d.packVal === '1' ? 'selected' : ''}>是</option><option value="0" ${d.packVal === '0' ? 'selected' : ''}>否</option></select></label>
+            <label class="ui-field"><span class="ui-field__label">提货运费</span><div class="pickup-fee-wrap"><input class="control" id="beFee" type="number" min="0" step="0.01" value="${isPack ? '' : esc(d.pickupFee)}" placeholder="${isPack ? '包提货无需填写运费' : '请输入提货运费'}" ${isPack ? 'disabled' : ''}><span class="pickup-fee-unit">元</span></div></label>
+            <label class="ui-field" style="grid-column:span 2"><span class="ui-field__label">备注</span><input class="control" id="beRemark" maxlength="200" value="${esc(d.remark)}" placeholder="最多 200 字"></label>
+          </div>
+        </div>
+        <div class="receive-card">
+          <div class="receive-sec-head"><span class="receive-sec-title">提货明细</span>${isInTransit ? '' : '<div class="pickup-toolbar-actions"><button class="btn" id="bePickNoPlanBtn" type="button">新建提货</button><span class="col-help-icon" tabindex="0" data-tooltip="用于添加未关联发货计划的补提 SKU（如清库、凑重或呆滞尾货），支持直接选择商品并指定归属团队与提货仓。" aria-label="新建提货说明">?</span></div>'}</div>
+          <div class="pickup-items-wrap">${itemsTable(d.items, { lockStructure: isInTransit })}</div>
+        </div>`;
+
+      const markDirty = () => { d.dirty = true; renderNav(); renderFooter(); };
+      if ($('#bePickNoPlanBtn', mask)) $('#bePickNoPlanBtn', mask).onclick = () => openNoPlanPicker(mask, () => { markDirty(); renderMain(); });
+      $('#beTarget', mask).onchange = e => { d.target = e.target.value; markDirty(); };
+      $('#beExpected', mask).onchange = e => { d.expectedDate = e.target.value; markDirty(); };
+      $('#bePack', mask).onchange = e => {
+        d.packVal = e.target.value;
+        const feeEl = $('#beFee', mask);
+        const pack = d.packVal === '1';
+        feeEl.disabled = pack;
+        if (pack) { d.pickupFee = ''; feeEl.value = ''; feeEl.placeholder = '包提货无需填写运费'; }
+        else feeEl.placeholder = '请输入提货运费';
+        markDirty();
+      };
+      $('#beFee', mask).oninput = e => { d.pickupFee = e.target.value; markDirty(); };
+      $('#beRemark', mask).oninput = e => { d.remark = e.target.value; markDirty(); };
+
+      const wrap = $('.pickup-items-wrap', mask);
+      $$('.batch-fill-trigger', wrap).forEach(btn => btn.onclick = ev => {
+        ev.stopPropagation();
+        openBatchColPopover(btn, btn.dataset.batchCol, mask, () => { markDirty(); renderMain(); });
+      });
+      $$('.editor-qty', wrap).forEach((inp, n) => inp.oninput = ev => {
+        const raw = ev.target.value.trim();
+        const v = raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0));
+        d.items[n].actualQty = v;
+        inp.classList.toggle('is-missing', !(v > 0));
+        markDirty();
+      });
+      $$('.editor-cartons', wrap).forEach(inp => inp.oninput = ev => {
+        const sku = inp.dataset.skuCartons;
+        const raw = ev.target.value.trim();
+        const v = raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0));
+        d.skuCartons[sku] = v;
+        $$('.editor-cartons', wrap).forEach(other => {
+          if (other !== inp && other.dataset.skuCartons === sku) other.value = raw;
+          if (other.dataset.skuCartons === sku) other.classList.toggle('is-missing', !(v >= 1));
+        });
+        markDirty();
+      });
+      $$('.editor-team', wrap).forEach(sel => sel.onchange = ev => {
+        d.items[Number(sel.dataset.idx)].team = ev.target.value;
+        sel.classList.toggle('is-missing', !ev.target.value);
+        markDirty();
+      });
+      $$('.editor-wh', wrap).forEach(sel => sel.onchange = ev => {
+        const idx = Number(sel.dataset.idx);
+        d.items[idx].pickupWarehouse = ev.target.value;
+        d.items[idx].key = itemKey(d.items[idx].planNo, d.items[idx].pickupWarehouse, d.items[idx].sku);
+        sel.classList.toggle('is-missing', !ev.target.value);
+        markDirty();
+      });
+      $$('.remove', wrap).forEach((b, n) => b.onclick = () => {
+        if (d.items.length <= 1) return toast('至少保留 1 条提货明细');
+        d.items.splice(n, 1);
+        markDirty();
+        renderMain();
+      });
+    };
+
+    const onKey = e => {
+      if (!document.body.contains(mask)) { document.removeEventListener('keydown', onKey); return; }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) return;
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const idx = orderList.findIndex(x => x.id === activeId);
+      const nextIdx = e.key === 'ArrowDown' ? Math.min(orderList.length - 1, idx + 1) : Math.max(0, idx - 1);
+      if (nextIdx !== idx) {
+        activeId = orderList[nextIdx].id;
+        renderMain();
+        renderNav();
+        renderFooter();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+
+    renderMain();
+    renderNav();
+    renderFooter();
+
+    const validateAllOrders = () => {
+      for (const o of orderList) {
+        const d = draftMap.get(o.id);
+        const focusOrder = () => { activeId = o.id; renderMain(); renderNav(); renderFooter(); };
+        if (!d.expectedDate) { focusOrder(); toast(`${o.no} 请选择预计提货日期`); return false; }
+        if (d.packVal !== '1' && d.packVal !== '0') { focusOrder(); toast(`${o.no} 请选择服务商是否包提货`); return false; }
+        if (d.packVal === '0' && d.pickupFee !== '' && (!Number.isFinite(Number(d.pickupFee)) || Number(d.pickupFee) < 0)) {
+          focusOrder(); toast(`${o.no} 提货运费不能为负数`); return false;
+        }
+        if (!d.items.length) { focusOrder(); toast(`${o.no} 请至少添加 1 条提货明细`); return false; }
+        const badTeamIdx = d.items.findIndex(i => !String(i.team || '').trim());
+        if (badTeamIdx !== -1) { focusOrder(); toast(`${o.no} 第 ${badTeamIdx + 1} 行【团队】为必填项`); return false; }
+        const badWhIdx = d.items.findIndex(i => !String(i.pickupWarehouse || '').trim());
+        if (badWhIdx !== -1) { focusOrder(); toast(`${o.no} 第 ${badWhIdx + 1} 行【提货仓】为必填项`); return false; }
+        if (d.items.some(i => !(getEffectiveQty(i) > 0))) {
+          focusOrder(); toast(`${o.no} 存在实际提货量无效的明细`); return false;
+        }
+        if (d.items.some(i => {
+          const sc = d.skuCartons && d.skuCartons[i.sku];
+          return sc !== undefined && (!Number.isInteger(Number(sc)) || Number(sc) < 1);
+        })) {
+          focusOrder(); toast(`${o.no} 存在无效箱数（须为大于等于 1 的整数）`); return false;
+        }
+      }
+      return true;
+    };
+
+    const persistOrders = targetStatus => {
+      orderList.forEach(o => {
+        const d = draftMap.get(o.id);
+        const providerPickup = d.packVal === '1';
+        const pickupFee = providerPickup ? 0 : (d.pickupFee === '' ? 0 : Number(d.pickupFee));
+        const items = d.items.map(i => makeItem(i));
+        const skuCartons = { ...d.skuCartons };
+        const nextStatus = targetStatus;
+        if (isNew) {
+          const newOrder = makeOrder({
+            id: Date.now(),
+            no: nextNo(),
+            status: nextStatus,
+            target: d.target,
+            expectedDate: d.expectedDate,
+            providerPickup,
+            pickupFee,
+            remark: d.remark.trim(),
+            creator: 'Admin',
+            createdAt: NOW,
+            items,
+            skuCartons,
+            logs: [{ type: '新增', content: `${nextStatus === '提货中' ? '创建并提交进入「提货中」' : '创建待备货确认'}，涉及 ${orderWarehouses({ items }).join('、')} 共 ${sum(items, 'planQty')} 件`, operator: 'Admin', time: NOW }]
+          });
+          orders.unshift(newOrder);
+        } else {
+          const changes = [];
+          if (o.status !== nextStatus) changes.push(`单据状态：${o.status} → ${nextStatus}`);
+          if ((o.target || DEFAULT_TARGET) !== d.target) changes.push(`目标入库仓：${o.target || DEFAULT_TARGET} → ${d.target}`);
+          if ((o.expectedDate || '') !== (d.expectedDate || '')) changes.push(`预计提货日期：${o.expectedDate || '空'} → ${d.expectedDate || '空'}`);
+          const oldPackTxt = o.providerPickup === true ? '是' : o.providerPickup === false ? '否' : '待选择';
+          const newPackTxt = providerPickup ? '是' : '否';
+          if (oldPackTxt !== newPackTxt) changes.push(`服务商是否包提货：${oldPackTxt} → ${newPackTxt}`);
+          if (Number(o.pickupFee || 0) !== pickupFee) changes.push(`提货运费：¥${Number(o.pickupFee || 0)} → ¥${pickupFee}`);
+          if ((o.remark || '') !== d.remark.trim()) changes.push(`备注：${o.remark || '空'} → ${d.remark.trim() || '空'}`);
+
+          const oldItems = o.items || [];
+          const maxLen = Math.max(oldItems.length, items.length);
+          for (let idx = 0; idx < maxLen; idx++) {
+            const oi = oldItems[idx];
+            const ni = items[idx];
+            if (!oi && ni) { changes.push(`新增明细 ${ni.sku}（${ni.pickupWarehouse} · 实际 ${getEffectiveQty(ni)} 件）`); continue; }
+            if (oi && !ni) { changes.push(`移除明细 ${oi.sku}（${oi.pickupWarehouse}）`); continue; }
+            if (oi.sku !== ni.sku) { changes.push(`明细第 ${idx + 1} 行：${oi.sku} → ${ni.sku}`); continue; }
+            if ((oi.team || '') !== (ni.team || '')) changes.push(`${ni.sku} 团队：${oi.team || '空'} → ${ni.team || '空'}`);
+            if ((oi.pickupWarehouse || '') !== (ni.pickupWarehouse || '')) changes.push(`${ni.sku} 提货仓：${oi.pickupWarehouse || '空'} → ${ni.pickupWarehouse || '空'}`);
+            if (getEffectiveQty(oi) !== getEffectiveQty(ni)) changes.push(`${ni.sku} 实际提货量：${getEffectiveQty(oi)} → ${getEffectiveQty(ni)}`);
+          }
+          const allSkus = [...new Set([...oldItems.map(i => i.sku), ...items.map(i => i.sku)])];
+          allSkus.forEach(sku => {
+            const oldC = getOrderSkuCarton(o, sku);
+            const newC = getOrderSkuCarton({ items, skuCartons }, sku);
+            if (oldC !== newC) changes.push(`${sku} 箱数：${oldC} → ${newC}`);
+          });
+
+          Object.assign(o, {
+            target: d.target,
+            expectedDate: d.expectedDate,
+            providerPickup,
+            pickupFee,
+            remark: d.remark.trim(),
+            items,
+            skuCartons,
+            status: nextStatus
+          });
+          o.logs.unshift({
+            type: '编辑',
+            content: changes.length ? changes.join('；') : `${orderList.length > 1 ? '批量编辑' : '保存'}提货单（无字段变更）`,
+            operator: 'Admin',
+            time: NOW
+          });
+        }
+      });
+      saveOrdersToBridge();
+      mask.remove();
+      if (isNew) state.page = 1;
+      render();
+      if (targetStatus === '待备货确认') toast(orderList.length === 1 ? '待备货确认已保存' : `已保存 ${orderList.length} 张提货单待备货确认`);
+      else toast(orderList.length === 1 ? '提货单已提交，进入「提货中」' : `已提交 ${orderList.length} 张提货单进入「提货中」`);
+    };
+
+    $('#beDraftBtn', mask).onclick = () => {
+      if (!validateAllOrders()) return;
+      persistOrders('待备货确认');
+    };
+
+    $('#beSubmitBtn', mask).onclick = () => {
+      if (!validateAllOrders()) return;
+      const totalItems = orderList.reduce((n, o) => n + (draftMap.get(o.id).items || []).length, 0);
+      const totalActual = orderList.reduce((n, o) => n + (draftMap.get(o.id).items || []).reduce((m, i) => m + getEffectiveQty(i), 0), 0);
+      const totalCartons = orderList.reduce((n, o) => {
+        const d = draftMap.get(o.id);
+        return n + calcOrderTotalCartons({ items: d.items || [], skuCartons: d.skuCartons });
+      }, 0);
+      const nosText = orderList.map(o => o.no).slice(0, 3).join('、') + (orderList.length > 3 ? ` 等 ${orderList.length} 张` : '');
+      confirmAction({
+        title: orderList.length === 1 ? '提交提货单确认' : '批量提交提货单确认',
+        message: isNew ? '确认创建并提交提货单进入「提货中」吗？' : orderList.length === 1 ? `确认提交提货单 ${orderList[0].no} 并进入「提货中」吗？` : `确认提交已选的 ${orderList.length} 张提货单（${nosText}）并进入「提货中」吗？`,
+        subMessage: `共涉及 ${totalItems} 条明细、实际提货 ${totalActual} 件（${totalCartons} 箱），提交后将进入/保持「提货中」提货发运流程。`,
+        type: 'warning',
+        confirmText: '确认提交',
+        confirmType: 'primary',
+        onConfirm: () => persistOrders('提货中')
+      });
+    };
+  }
+
+  function batchEditOrders() {
+    const selected = [...state.selected].map(id => orders.find(o => o.id === id)).filter(Boolean);
+    const targets = selected.filter(o => o.status === '待备货确认' || o.status === '提货中');
+    if (!targets.length) return toast('请先勾选「待备货确认」或「提货中」状态的提货单');
+    if (targets.length < selected.length) toast(`已自动过滤 ${selected.length - targets.length} 张不可编辑状态的提货单`);
+    openBatchEditModal(targets);
+  }
+
+  function batchReceiveOrders() {
+    const selected = [...state.selected].map(id => orders.find(o => o.id === id)).filter(Boolean);
+    const targets = selected.filter(o => (o.status === '提货中' || o.status === '部分入库') && (o.items || []).some(i => Number(i.receivedQty || 0) < getEffectiveQty(i)));
+    if (!targets.length) return toast('请先勾选「提货中」或「部分入库」状态的提货单');
+    if (targets.length < selected.length) {
+      toast(`已自动过滤 ${selected.length - targets.length} 张非可签收状态的提货单`);
+    }
+    openReceive(targets, { isBatch: true });
+  }
+
+  function batchCompleteOrders() {
+    const selected = [...state.selected].map(id => orders.find(o => o.id === id)).filter(Boolean);
+    const targets = selected.filter(o => o.status === '部分入库');
+    if (!targets.length) return toast('请先勾选「部分入库」状态的提货单');
+    if (targets.length < selected.length) {
+      toast(`已自动过滤 ${selected.length - targets.length} 张非「部分入库」状态的提货单`);
+    }
+    openComplete(targets);
+  }
+
   $('#newBtn').onclick = () => openEditor();
+  if ($('#batchEditBtn')) $('#batchEditBtn').onclick = batchEditOrders;
   if ($('#batchSubmitBtn')) $('#batchSubmitBtn').onclick = batchSubmitOrders;
+  if ($('#batchReceiveBtn')) $('#batchReceiveBtn').onclick = batchReceiveOrders;
+  if ($('#batchCompleteBtn')) $('#batchCompleteBtn').onclick = batchCompleteOrders;
   if ($('#batchVoidBtn')) $('#batchVoidBtn').onclick = batchVoidOrders;
   if ($('#colConfigBtn')) $('#colConfigBtn').onclick = openColumnConfigDrawer;
   $('#searchBtn').onclick = () => {
     if (($('#startDate').value && !$('#endDate').value) || (!$('#startDate').value && $('#endDate').value)) return toast('请选择完整的时间范围');
     if ($('#startDate').value && $('#endDate').value && $('#startDate').value > $('#endDate').value) return toast('开始日期不能晚于结束日期');
     state.page = 1;
+    const hasDetailQuery =
+      (['planNo', 'fbaNo', 'shipNo'].includes($('#codeType').value) && split($('#codeText').value).length > 0) ||
+      Boolean($('#skuText').value.trim()) ||
+      Boolean($('#nameQuery') && $('#nameQuery').value.trim()) ||
+      multiState.sourceWarehouse.size > 0 ||
+      multiState.team.size > 0;
+    if (hasDetailQuery) {
+      filtered().forEach(o => state.expanded.add(o.id));
+    }
     render();
     toast('查询完成');
   };
+  [$('#codeText'), $('#skuText'), $('#nameQuery'), $('#remarkQuery')].filter(Boolean).forEach(inp => {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#searchBtn').click(); } });
+  });
   $('#resetBtn').onclick = () => {
     $$('#queryGrid input:not([type="checkbox"])').forEach(i => i.value = '');
     $$('#queryGrid select').forEach(s => s.selectedIndex = 0);
     Object.values(multiState).forEach(s => s.clear());
     multiInstances.forEach(m => m.sync());
     state.status = '全部';
+    state.expanded.clear();
     render();
     toast('查询条件已重置');
   };
@@ -2189,22 +3072,135 @@
   $('#pageSize').onchange = e => { state.pageSize = Number(e.target.value); state.page = 1; render(); };
   $('#prevPage').onclick = () => { if (state.page > 1) { state.page--; render(); } };
   $('#nextPage').onclick = () => { const pages = Math.max(1, Math.ceil(filtered().length / state.pageSize)); if (state.page < pages) { state.page++; render(); } };
-  $('#exportBtn').onclick = () => toast(`已创建 ${filtered().length} 张提货单的导出任务`);
+  function exportPickupOrders() {
+    const list = filtered();
+    if (!list.length) return toast('当前筛选条件下暂无可导出的提货单');
+    const pCols = colConfig.visibleParent();
+    const cCols = colConfig.visibleChild();
+    const isManualCompleted = o => o.status === '已完成' && (Boolean(o.manualCompleted) || (o.logs || []).some(l => String(l.content || '').includes('手动完结')));
+
+    const headers = [];
+    pCols.forEach(p => {
+      if (p.key === 'number') headers.push('提货单号', '单据状态', '完结方式');
+      else headers.push(p.label);
+    });
+    cCols.forEach(c => headers.push(c.label));
+
+    const csvEscape = v => {
+      const s = String(v == null ? '' : v);
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+
+    const rows = [headers.map(csvEscape).join(',')];
+    let detailRowCount = 0;
+
+    list.forEach(o => {
+      const planTotal = sum(o.items, 'planQty');
+      const actualTotal = (o.items || []).reduce((n, i) => n + getEffectiveQty(i), 0);
+      const recvTotal = sum(o.items, 'receivedQty');
+      const cartonsTotal = calcOrderTotalCartons(o);
+      const skuTotals = new Map();
+      (o.items || []).forEach(it => skuTotals.set(it.sku, (skuTotals.get(it.sku) || 0) + getEffectiveQty(it)));
+
+      const pVals = [];
+      pCols.forEach(p => {
+        if (p.key === 'number') {
+          pVals.push(o.no, o.status, isManualCompleted(o) ? '手动完结' : (o.status === '已完成' ? '正常完结' : '—'));
+        } else if (p.key === 'target') pVals.push(o.target || DEFAULT_TARGET);
+        else if (p.key === 'planQtyTotal') pVals.push(planTotal);
+        else if (p.key === 'actualQtyTotal') pVals.push(actualTotal);
+        else if (p.key === 'receivedQtyTotal') pVals.push(recvTotal);
+        else if (p.key === 'cartonsTotal') pVals.push(cartonsTotal);
+        else if (p.key === 'expectedDate') pVals.push(o.expectedDate || '—');
+        else if (p.key === 'providerPickup') pVals.push(o.providerPickup === true ? '是' : o.providerPickup === false ? '否' : '待选择');
+        else if (p.key === 'pickupFee') pVals.push(o.pickupFee != null && Number(o.pickupFee) > 0 ? Number(o.pickupFee).toFixed(2) : '0.00');
+        else if (p.key === 'remark') pVals.push(o.remark || '');
+        else if (p.key === 'creator') pVals.push(o.creator || '—');
+        else if (p.key === 'createdAt') pVals.push(o.createdAt || '—');
+        else pVals.push('—');
+      });
+
+      const items = (o.items && o.items.length) ? o.items : [null];
+      items.forEach(it => {
+        detailRowCount += 1;
+        const cVals = cCols.map(c => {
+          if (!it) return '—';
+          const effQty = getEffectiveQty(it);
+          switch (c.key) {
+            case 'sku': return it.sku || '';
+            case 'lingxingSku': return it.lingxingSku || '—';
+            case 'supplierSku': return it.supplierSku || '—';
+            case 'productName': return it.name || '';
+            case 'fnsku': return it.fnsku || '—';
+            case 'planNo': return it.isNoPlan || !it.planNo ? '无计划补提' : it.planNo;
+            case 'team': return it.team || '—';
+            case 'fbaShipmentNo': return it.isNoPlan || !it.planNo ? '—' : (it.fbaShipmentNo || '—');
+            case 'opsOwner': return it.opsOwner || '—';
+            case 'productUnit': return getItemUnit(it);
+            case 'identificationCode': return getItemIdentificationCode(it);
+            case 'planShipQty': return Number(it.planShipQty || 0);
+            case 'pickupWarehouse': return it.pickupWarehouse || '—';
+            case 'supplierName': return getWarehouseSupplierName(it.pickupWarehouse);
+            case 'planQty': return it.isNoPlan || !it.planNo ? '—' : Number(it.planQty || 0);
+            case 'actualQty': return effQty;
+            case 'skuTotalQty': return Number(skuTotals.get(it.sku) || effQty || 0);
+            case 'boxQty': return Number(getSkuBoxQty(it.sku));
+            case 'cartons': return getOrderSkuCarton(o, it.sku);
+            case 'receivedQty': return Number(it.receivedQty || 0);
+            case 'diffQty': return Math.max(0, effQty - Number(it.receivedQty || 0));
+            case 'platform': return it.platform || '—';
+            case 'store': return it.store || '—';
+            case 'shipmentOrderNo': return it.shipmentOrderNo || '待生成';
+            case 'country': return it.country || '—';
+            case 'planRemark': return it.planRemark || '—';
+            case 'destWarehouse': return it.shipmentOrderNo ? (it.destWarehouse || '—') : '—';
+            default: return it[c.key] || '—';
+          }
+        });
+        rows.push([...pVals, ...cVals].map(csvEscape).join(','));
+      });
+    });
+
+    const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+    a.href = url;
+    a.download = `提货单明细_${stamp}.csv`;
+    a.style.display = 'none';
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+    toast(`已导出 ${list.length} 张提货单（共 ${detailRowCount} 行明细）`);
+  }
+
+  $('#exportBtn').onclick = exportPickupOrders;
 
   window.addEventListener('storage', e => {
     if (e.key === BRIDGE_KEY) {
-      initMultiSelect('#sourceWarehouseMulti', PICKUP_WAREHOUSES, multiState.sourceWarehouse, '请选择提货仓（可多选）');
-  initMultiSelect('#teamMulti', TEAMS, multiState.team, '请选择团队（可多选）');
-  initMultiSelect('#creatorMulti', ['系统自动', 'Admin', '张敏', '李晨'], multiState.creator, '请选择创建人（可多选）');
-  syncWithV2Bridge();
+      initMultiSelect('#sourceWarehouseMulti', PICKUP_WAREHOUSES, multiState.sourceWarehouse, '请选择提货仓');
+      initMultiSelect('#teamMulti', TEAMS, multiState.team, '请选择团队');
+      initMultiSelect('#creatorMulti', ['系统自动', 'Admin', '张敏', '李晨'], multiState.creator, '请选择创建人');
+      syncWithV2Bridge();
       render();
     }
   });
 
-  initMultiSelect('#sourceWarehouseMulti', PICKUP_WAREHOUSES, multiState.sourceWarehouse, '请选择提货仓（可多选）');
-  initMultiSelect('#teamMulti', TEAMS, multiState.team, '请选择团队（可多选）');
-  initMultiSelect('#creatorMulti', ['系统自动', 'Admin', '张敏', '李晨'], multiState.creator, '请选择创建人（可多选）');
+  initMultiSelect('#sourceWarehouseMulti', PICKUP_WAREHOUSES, multiState.sourceWarehouse, '请选择提货仓');
+  initMultiSelect('#teamMulti', TEAMS, multiState.team, '请选择团队');
+  initMultiSelect('#creatorMulti', ['系统自动', 'Admin', '张敏', '李晨'], multiState.creator, '请选择创建人');
   syncWithV2Bridge();
+  try {
+    const urlPickupNo = new URLSearchParams(window.location.search || '').get('pickupNo');
+    if (urlPickupNo && urlPickupNo.trim()) {
+      const codeTypeEl = $('#codeType');
+      const codeTextEl = $('#codeText');
+      if (codeTypeEl) codeTypeEl.value = 'no';
+      if (codeTextEl) codeTextEl.value = urlPickupNo.trim();
+      state.tab = 'all';
+      $$('#statusTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+    }
+  } catch {}
   render();
   layoutQuery();
   window.addEventListener('resize', layoutQuery);

@@ -27,8 +27,8 @@ createApp({
         '德国仓',
         '英国仓',
       ];
-    const shipModes = ['海外仓发货', '仓库发货', '工厂直发', '供应商直发'],
-      createShipModes = ['海外仓发货'],
+    const shipModes = ['本地仓发货'],
+      createShipModes = ['本地仓发货'],
       providers = ['马士基', 'DHL', '顺丰国际'],
       transports = ['海派（6000）', '海卡（6000）', '空派（5000）', '快递（8000）', '铁运（5000）', '卡航（5000）', '一件代发（8000）', '海运', '空运', '快递'],
       createTransports = [
@@ -47,7 +47,7 @@ createApp({
       teamOptions = ['北美一组', '北美二组', '欧洲组'];
     const docs = reactive([
       {
-        id: 'DN20260808001',
+        id: 'SO20260808001',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -72,7 +72,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -122,7 +122,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260808002',
+        id: 'SO20260808002',
         creator: '张敏',
         status: '待发货',
         logistics: '未发货',
@@ -147,7 +147,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808002',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -211,7 +211,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260808003',
+        id: 'SO20260808003',
         creator: '李晨',
         status: '待发货',
         logistics: '未发货',
@@ -236,7 +236,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: '—',
         lingxingNo: 'LX20260808003',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '空派',
         transport: '空运',
         provider: '顺丰国际',
@@ -286,7 +286,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260808004',
+        id: 'SO20260808004',
         creator: '王磊',
         status: '待发货',
         logistics: '未发货',
@@ -311,7 +311,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808004',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -387,7 +387,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260808006',
+        id: 'SO20260808006',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -412,7 +412,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808006',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -462,7 +462,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260806001',
+        id: 'SO20260806001',
         creator: 'Admin',
         status: '待收货',
         logistics: '运输中',
@@ -486,7 +486,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260806001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -591,7 +591,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260807004',
+        id: 'SO20260807004',
         creator: '张敏',
         status: '待收货',
         logistics: '运输中',
@@ -615,7 +615,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260807004',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -662,7 +662,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260808009',
+        id: 'SO20260808009',
         creator: 'Admin',
         status: '待收货',
         logistics: '运输中',
@@ -686,7 +686,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808009',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -733,7 +733,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260807006',
+        id: 'SO20260807006',
         creator: 'Admin',
         status: '待收货',
         logistics: '运输中',
@@ -757,7 +757,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260807006',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -794,7 +794,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260805008',
+        id: 'SO20260805008',
         creator: '张敏',
         status: '待发货',
         logistics: '未发货',
@@ -818,7 +818,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260805008',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -865,7 +865,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260807003',
+        id: 'SO20260807003',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -889,7 +889,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260807003',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -926,7 +926,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260808008',
+        id: 'SO20260808008',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -950,7 +950,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808008',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -997,7 +997,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260806002',
+        id: 'SO20260806002',
         creator: '张敏',
         status: '待发货',
         logistics: '未发货',
@@ -1021,7 +1021,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260806002',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -1068,7 +1068,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260728002',
+        id: 'SO20260728002',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -1092,7 +1092,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260728002',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1139,7 +1139,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260716002',
+        id: 'SO20260716002',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -1163,7 +1163,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260716002',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -1210,7 +1210,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260808005',
+        id: 'SO20260808005',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -1234,7 +1234,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808005',
         lingxingNo: '—',
-        shipMode: '供应商直发',
+        shipMode: '本地仓发货',
         channel: '空派',
         transport: '空运',
         provider: '顺丰国际',
@@ -1271,7 +1271,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260808007',
+        id: 'SO20260808007',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -1295,7 +1295,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260808007',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1362,7 +1362,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260807005',
+        id: 'SO20260807005',
         creator: 'Admin',
         status: '待发货',
         logistics: '未发货',
@@ -1386,7 +1386,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260807005',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -1433,7 +1433,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260801003',
+        id: 'SO20260801003',
         creator: 'Admin',
         status: '部分收货',
         logistics: '部分收货',
@@ -1457,7 +1457,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260801003',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -1494,7 +1494,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260725002',
+        id: 'SO20260725002',
         creator: 'Admin',
         status: '部分收货',
         logistics: '部分收货',
@@ -1518,7 +1518,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260725002',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1565,7 +1565,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260803001',
+        id: 'SO20260803001',
         creator: 'Admin',
         status: '部分收货',
         logistics: '部分收货',
@@ -1589,7 +1589,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260803001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1646,7 +1646,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260728001',
+        id: 'SO20260728001',
         creator: 'Admin',
         status: '部分收货',
         logistics: '部分收货',
@@ -1670,7 +1670,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260728001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -1717,7 +1717,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260720001',
+        id: 'SO20260720001',
         creator: 'Admin',
         status: '已完成',
         logistics: '已完成',
@@ -1741,7 +1741,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260720001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1794,7 +1794,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260715001',
+        id: 'SO20260715001',
         creator: 'Admin',
         status: '已完成',
         logistics: '已完成',
@@ -1818,7 +1818,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260715001',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -1860,7 +1860,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260710001',
+        id: 'SO20260710001',
         creator: 'Admin',
         status: '已完成',
         logistics: '已完成',
@@ -1885,7 +1885,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260710001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -1928,7 +1928,7 @@ createApp({
         ],
       },
       {
-        id: 'DN20260705001',
+        id: 'SO20260705001',
         creator: 'Admin',
         status: '已完成',
         logistics: '已完成',
@@ -1952,7 +1952,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260705001',
         lingxingNo: '—',
-        shipMode: '工厂直发',
+        shipMode: '本地仓发货',
         channel: 'UPS 快线',
         transport: '快递',
         provider: 'DHL',
@@ -2009,7 +2009,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260718001',
+        id: 'SO20260718001',
         creator: 'Admin',
         status: '已作废',
         logistics: '已作废',
@@ -2033,7 +2033,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260718001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '—',
         transport: '海运',
         provider: '—',
@@ -2070,7 +2070,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260802001',
+        id: 'SO20260802001',
         creator: 'Admin',
         status: '已作废',
         logistics: '已作废',
@@ -2094,7 +2094,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260802001',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '—',
         transport: '海运',
         provider: '—',
@@ -2141,7 +2141,7 @@ createApp({
         batches: [],
       },
       {
-        id: 'DN20260722001',
+        id: 'SO20260722001',
         creator: 'Admin',
         status: '已作废',
         logistics: '已作废',
@@ -2165,7 +2165,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: 'EC20260722001',
         lingxingNo: '—',
-        shipMode: '供应商直发',
+        shipMode: '本地仓发货',
         channel: '—',
         transport: '快递',
         provider: '—',
@@ -2340,7 +2340,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: '—',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: '标准海运',
         transport: '海运',
         provider: '马士基',
@@ -2407,7 +2407,7 @@ createApp({
         innerTab: 'sku',
         yicangNo: '—',
         lingxingNo: '—',
-        shipMode: '仓库发货',
+        shipMode: '本地仓发货',
         channel: 'DHL 标准',
         transport: '快递',
         provider: 'DHL',
@@ -2483,13 +2483,13 @@ createApp({
       });
     });
     const extraNoMap = {
-      DN20260808001: { shipmentNo: 'FBA20260808001', referenceId: 'REF-US-001' },
-      DN20260808002: { shipmentNo: 'FBA20260808002', referenceId: 'REF-US-002' },
-      DN20260808003: { shipmentNo: 'FBA20260808003', referenceId: 'REF-US-003' },
-      DN20260806001: { shipmentNo: 'FBA20260806001', referenceId: 'REF-US-006' },
-      DN20260808009: { shipmentNo: 'FBA20260808009', referenceId: 'REF-US-009' },
-      DN20260805008: { shipmentNo: 'FBA20260805008', referenceId: 'REF-DE-008' },
-      DN20260720001: { shipmentNo: 'FBA20260720001', referenceId: 'REF-US-020' },
+      SO20260808001: { shipmentNo: 'FBA20260808001', referenceId: 'REF-US-001' },
+      SO20260808002: { shipmentNo: 'FBA20260808002', referenceId: 'REF-US-002' },
+      SO20260808003: { shipmentNo: 'FBA20260808003', referenceId: 'REF-US-003' },
+      SO20260806001: { shipmentNo: 'FBA20260806001', referenceId: 'REF-US-006' },
+      SO20260808009: { shipmentNo: 'FBA20260808009', referenceId: 'REF-US-009' },
+      SO20260805008: { shipmentNo: 'FBA20260805008', referenceId: 'REF-DE-008' },
+      SO20260720001: { shipmentNo: 'FBA20260720001', referenceId: 'REF-US-020' },
     };
     docs.forEach((d) => {
       if (extraNoMap[d.id]) {
@@ -2569,17 +2569,16 @@ createApp({
       d.logs = buildLogs(d);
     });
     const codeTypeOptions = [
+      { label: '中台发货单号', value: 'shipmentNo' },
       { label: 'ERP发货单号', value: 'erpNo' },
-      { label: '发货单号', value: 'shipmentNo' },
       { label: '计划单号', value: 'planNo' },
-      {
-        label: '物流单号',
-        value: 'logisticsNo',
-      } /*,{label:'关联货件单号',value:'shipmentLinkNo'},{label:'Reference ID',value:'referenceId'}*/,
+      { label: '物流单号', value: 'logisticsNo' },
+      { label: 'FBA 货件号', value: 'shipmentLinkNo' },
     ];
     const skuTypeOptions = [
       { label: 'SKU', value: 'sku' },
-      { label: '海外仓 SKU', value: 'overseasSku' } /*,{label:'FNSKU',value:'fnsku'}*/,
+      { label: '海外仓 SKU', value: 'overseasSku' },
+      { label: 'FNSKU', value: 'fnsku' },
     ];
     const storeOptions = [
       'Amazon-US 旗舰店',
@@ -2593,7 +2592,7 @@ createApp({
     ];
     const creatorOptions = ['Admin', '张敏', '李晨', '王磊'];
     const query = reactive({
-        codeType: 'erpNo',
+        codeType: 'shipmentNo',
         codeText: '',
         skuType: 'sku',
         skuText: '',
@@ -2605,11 +2604,11 @@ createApp({
         platforms: [],
         stores: [],
         teams: [],
-        creators: ['Admin'],
+        creators: [],
         createdRange: [],
       }),
       appliedQuery = reactive({
-        codeType: 'erpNo',
+        codeType: 'shipmentNo',
         codeText: '',
         skuType: 'sku',
         skuText: '',
@@ -2621,12 +2620,25 @@ createApp({
         platforms: [],
         stores: [],
         teams: [],
-        creators: ['Admin'],
+        creators: [],
         createdRange: [],
       }),
       statusTab = ref('全部'),
       queryExpanded = ref(false),
       queryOverflow = ref(false);
+    try {
+      const urlOrderNo = new URLSearchParams(window.location.search || '').get('orderNo');
+      if (urlOrderNo && urlOrderNo.trim()) {
+        const orderNoTrim = urlOrderNo.trim();
+        query.codeType = 'shipmentNo';
+        appliedQuery.codeType = 'shipmentNo';
+        query.codeText = orderNoTrim;
+        appliedQuery.codeText = orderNoTrim;
+        query.creators = [];
+        appliedQuery.creators = [];
+        statusTab.value = '全部';
+      }
+    } catch {}
     const codeTypeLabel = computed(
       () => codeTypeOptions.find((item) => item.value === query.codeType)?.label || '单号',
     );
@@ -2736,7 +2748,7 @@ createApp({
     const resetQuery = () => {
       currentPage.value = 1;
       Object.assign(query, {
-        codeType: 'erpNo',
+        codeType: 'shipmentNo',
         codeText: '',
         skuType: 'sku',
         skuText: '',
@@ -2748,7 +2760,7 @@ createApp({
         platforms: [],
         stores: [],
         teams: [],
-        creators: ['Admin'],
+        creators: [],
         createdRange: [],
       });
       Object.assign(appliedQuery, querySnapshot());
@@ -2786,7 +2798,7 @@ createApp({
     const createForm = reactive({
       from: '跨跃猫物流仓',
       to: '',
-      shipMode: '海外仓发货',
+      shipMode: '本地仓发货',
       provider: '',
       transport: '海卡（6000）',
       channel: '',
@@ -2828,7 +2840,7 @@ createApp({
       Object.assign(createForm, {
         from: '跨跃猫物流仓',
         to: '',
-        shipMode: '海外仓发货',
+        shipMode: '本地仓发货',
         provider: '',
         transport: '海卡（6000）',
         channel: '',
@@ -3489,6 +3501,7 @@ createApp({
         ss = multiTerms(skuApplied.skus);
       return skuCandidates.filter(
         (x) =>
+          !x.fbaShipmentNo &&
           (!ps.length || ps.some((v) => x.planNo.includes(v))) &&
           (!ss.length || ss.some((v) => x.sku.includes(v))) &&
           (!skuApplied.destWarehouses.length || skuApplied.destWarehouses.includes(x.destWarehouse)) &&
@@ -3566,10 +3579,8 @@ createApp({
         ElementPlus.ElMessage.error('申报量必填，且不能超过发货计划剩余数量');
         return;
       }
-      const hasAmazon = skuSelection.value.some((x) => x.platform && x.platform.includes('Amazon'));
-      const hasNonAmazon = skuSelection.value.some((x) => !x.platform || !x.platform.includes('Amazon'));
-      if (hasAmazon && hasNonAmazon) {
-        ElementPlus.ElMessage.error('FBA 专属仓与非亚马逊团队货物不可合并至同一发货单（刚性规则）');
+      if (skuSelection.value.some((x) => Boolean(x.fbaShipmentNo))) {
+        ElementPlus.ElMessage.error('已关联 FBA 货件号的发货计划由 FBA 齐套自动生单，不可在新建发货单中选择');
         return;
       }
       selectedSkus.value = skuSelection.value.map((x) => ({
@@ -3690,7 +3701,7 @@ createApp({
         return;
       }
       const doc = buildDraftDoc();
-      doc.id = `DN${Date.now()}`;
+      doc.id = `SO${Date.now()}`;
       doc._customDoc = true;
       doc.status = '待发货';
       doc.logistics = '未发货';
@@ -5694,7 +5705,7 @@ createApp({
         url = URL.createObjectURL(blob),
         link = document.createElement('a');
       link.href = url;
-      link.download = `${importTitle.value}模板.csv`;
+      link.download = `${importTitle.value}模板.xlsx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -5708,14 +5719,12 @@ createApp({
         return;
       }
       const name = (importFile.value.name || '').toLowerCase();
-      if (!['.xlsx', '.xls', '.csv'].some((ext) => name.endsWith(ext))) {
-        ElementPlus.ElMessage.error('文件格式不正确，请上传 .xlsx、.xls 或 .csv 文件');
+      if (!name.endsWith('.xlsx')) {
+        ElementPlus.ElMessage.error('文件格式不正确，请上传 .xlsx 文件');
         return;
       }
-      if (!name.endsWith('.csv')) {
-        onSuccess();
-        return;
-      }
+      onSuccess();
+      return;
       const file = importFile.value.raw || importFile.value;
       const reader = new FileReader();
       reader.onload = () => {
@@ -6666,7 +6675,7 @@ createApp({
       detailActive.value = active;
     };
     const openDetail = (row) => {
-      if (!row.created && row.id && row.id.startsWith('DN')) {
+      if (!row.created && row.id && row.id.startsWith('SO')) {
         const id = row.id;
         row.created = `20${id.slice(2, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)} 10:00:00`;
       }

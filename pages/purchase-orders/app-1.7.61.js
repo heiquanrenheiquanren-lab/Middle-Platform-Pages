@@ -102,7 +102,7 @@ function initMulti(rootId, items, key, placeholder) {
 function splitValues(value) { return [...new Set(value.trim().toLowerCase().split(/[\s,，;；]+/).filter(Boolean))]; }
 function includesAny(value, values) { return !values.length || values.some(v => (value || '').toLowerCase().includes(v)); }
 function equalsAny(value, values) { return !values.length || values.includes(value); }
-function docMatches(row, { orderNos, orderQueryType, skus, skuQueryType, batches, productName, start, end, quantityType, quantityMin, quantityMax, urgent, firstPurchase, changed }) {
+function docMatches(row, { orderNos, orderQueryType, skus, skuQueryType, batches, productName, start, end, quantityType, quantityMin, quantityMax, urgent, firstPurchase, changed, pickupReceive }) {
   const hasQuantityRange = quantityMin !== '' || quantityMax !== '';
   const matchesLine = line => { const quantity = Number(line[quantityType] || 0), code = skuQueryType === 'sellerSku' ? line.supplierItemNo : line[skuQueryType]; return includesAny(String(code || ''), skus) && includesAny(line.batchNo, batches) && (!productName || String(line.name || '').toLowerCase().includes(productName)) && (!state.teams.length || state.teams.includes(line.team)) && (!hasQuantityRange || (quantityMin === '' || quantity >= Number(quantityMin)) && (quantityMax === '' || quantity <= Number(quantityMax))); };
   const hasLineCriteria = skus.length || batches.length || productName || state.teams.length || hasQuantityRange;
@@ -113,11 +113,13 @@ function docMatches(row, { orderNos, orderQueryType, skus, skuQueryType, batches
   const hasUrgent = row.items.some(item => item.urgent);
   /* 是否变更：仅存在已审核通过（已生效）的采购变更单才算已变更，待审核/已驳回/已作废均不算 */
   const hasChanged = Boolean(row.hasEffectiveChange) || (Array.isArray(row.changeLogs) && row.changeLogs.length > 0);
+  const hasPickupReceive = row.items.some(item => (item.receiveBatches || []).some(batch => batch.isPickupReceive));
   return matchesOrder &&
     (!hasLineCriteria || row.items.some(matchesLine)) &&
     (urgent !== '是' || hasUrgent) && (urgent !== '否' || !hasUrgent) &&
     (firstPurchase !== '是' || hasFirstOrder) && (firstPurchase !== '否' || !hasFirstOrder) &&
     (!changed || (changed === '是' && hasChanged) || (changed === '否' && !hasChanged)) &&
+    (!pickupReceive || (pickupReceive === '是' && hasPickupReceive) || (pickupReceive === '否' && !hasPickupReceive)) &&
     equalsAny(row.supplier, state.suppliers) && equalsAny(row.warehouse, state.warehouses) &&
     (!state.platforms.length || row.items.some(item => state.platforms.includes(item.platform))) &&
     (!state.stores.length || row.items.some(item => state.stores.includes(item.store))) &&
@@ -138,13 +140,13 @@ function syncActionVisibility() { const allowed = state.status === null ? null :
 function renderTabs() { purchaseOrders.forEach(row => { if (row.status === '待收货' && row.receiveQty > 0 && row.receiveQty < row.purchaseQty) row.status = '部分收货'; }); $('#statusTabs').innerHTML = statusDefs.map(([label, key]) => { const count = purchaseOrders.filter(row => matchesStatus(row.status, key)).length; return `<div class="status-tab ${state.status === key ? 'active' : ''}" data-key="${key === null ? '__all' : key}">${label}<span class="tab-count">${count}</span></div>`; }).join(''); syncActionVisibility(); $$('.status-tab').forEach(tab => tab.onclick = () => { state.status = tab.dataset.key === '__all' ? null : tab.dataset.key; state.page = 1; applyFilters(false); renderTabs(); }); }
 function applyFilters(showMessage = true) {
   if (!validateDates() || !validateQuantityRange()) return;
-  const criteria = { orderNos: splitValues($('#purchaseOrderNo').value), orderQueryType: $('#orderQueryType').value, skus: splitValues($('#skuInput').value), skuQueryType: $('#skuQueryType').value, batches: splitValues($('#batchNo').value), productName: $('#productName').value.trim().toLowerCase(), start: $('#startDate').value, end: $('#endDate').value, quantityType: $('#quantityType').value, quantityMin: $('#quantityMin').value, quantityMax: $('#quantityMax').value, urgent: $('#urgentFilter').value, firstPurchase: $('#firstPurchaseFilter').value, changed: $('#changedFilter') ? $('#changedFilter').value : '' };
+  const criteria = { orderNos: splitValues($('#purchaseOrderNo').value), orderQueryType: $('#orderQueryType').value, skus: splitValues($('#skuInput').value), skuQueryType: $('#skuQueryType').value, batches: splitValues($('#batchNo').value), productName: $('#productName').value.trim().toLowerCase(), start: $('#startDate').value, end: $('#endDate').value, quantityType: $('#quantityType').value, quantityMin: $('#quantityMin').value, quantityMax: $('#quantityMax').value, urgent: $('#urgentFilter').value, firstPurchase: $('#firstPurchaseFilter').value, changed: $('#changedFilter') ? $('#changedFilter').value : '', pickupReceive: $('#pickupReceiveFilter') ? $('#pickupReceiveFilter').value : '' };
   state.filtered = purchaseOrders.filter(row => docMatches(row, criteria)); if (state.defaultExpand) state.expanded = new Set(state.filtered.map(row => row.id)); state.page = Math.min(state.page, Math.max(1, Math.ceil(state.filtered.length / state.pageSize))); renderTable(); if (showMessage) toast(`查询完成，共 ${state.filtered.length} 张采购单`);
 }
 const multiConfigs = [['#supplierMulti', suppliers, 'suppliers', '供应商'], ['#warehouseMulti', warehouses, 'warehouses', '采购仓库'], ['#platformMulti', platforms, 'platforms', '平台'], ['#storeMulti', stores, 'stores', '店铺'], ['#teamMulti', teams, 'teams', '团队'], ['#creatorMulti', creators, 'creators', '创建人']];
 function reset() {
   Object.assign(state, { suppliers: [], warehouses: [], platforms: [], stores: [], teams: [], creators: [], status: null, page: 1, expanded: new Set(), filtered: [...purchaseOrders] });
-  ['#purchaseOrderNo', '#skuInput', '#productName', '#batchNo', '#startDate', '#endDate', '#quantityMin', '#quantityMax'].forEach(id => $(id).value = ''); $('#orderQueryType').value = 'purchase'; $('#skuQueryType').value = 'sku'; $('#urgentFilter').value = ''; $('#firstPurchaseFilter').value = ''; if ($('#changedFilter')) $('#changedFilter').value = '';
+  ['#purchaseOrderNo', '#skuInput', '#productName', '#batchNo', '#startDate', '#endDate', '#quantityMin', '#quantityMax'].forEach(id => $(id).value = ''); $('#orderQueryType').value = 'purchase'; $('#skuQueryType').value = 'sku'; $('#urgentFilter').value = ''; $('#firstPurchaseFilter').value = ''; if ($('#changedFilter')) $('#changedFilter').value = ''; if ($('#pickupReceiveFilter')) $('#pickupReceiveFilter').value = '';
   $('#quantityType').value = 'transitQty';
   if (state.defaultExpand) state.expanded = new Set(state.filtered.map(row => row.id));
   multiConfigs.forEach(([id, , key, placeholder]) => { const root = $(id); root.querySelectorAll('input').forEach(input => input.checked = state[key].includes(input.value)); const trigger = root.querySelector('[data-trigger]'); trigger.textContent = state[key].length ? state[key].join('、') : placeholder; trigger.classList.toggle('has-value', !!state[key].length); }); renderTabs(); renderTable(); toast('已重置查询条件');
@@ -179,7 +181,7 @@ document.addEventListener('click', event => {
 });
 function itemNameCell(item) { return `<div class="detail-product"><span class="thumb">${item.icon}</span><span><b>${item.name}</b></span></div>`; }
 function ensureReceiveBatches(item) { item.receiveBatches = Array.isArray(item.receiveBatches) ? item.receiveBatches : []; const total = item.receiveBatches.reduce((sum, batch) => sum + Number(batch.quantity || 0), 0), diff = Number(item.receiveQty || 0) - total; if (diff > 0) item.receiveBatches.push({ batchNo: `SH${Date.now()}-${item.id.replace('line-', '')}`, quantity: diff, receiver: item.receiver, date: item.receiveDate, remark: item.receiveRemark }); if (diff < 0) { let remaining = -diff; for (let index = item.receiveBatches.length - 1; index >= 0 && remaining > 0; index -= 1) { const batch = item.receiveBatches[index], decrease = Math.min(Number(batch.quantity || 0), remaining); batch.quantity -= decrease; remaining -= decrease; if (batch.quantity <= 0) item.receiveBatches.splice(index, 1); } } return item.receiveBatches; }
-function receiveDetailRows(row) { return row.items.flatMap(item => ensureReceiveBatches(item).map(batch => ({ ...item, itemId: item.id, batchId: `${item.id}::${batch.batchNo}`, batchNo: batch.batchNo, receiveQty: batch.quantity, receiver: batch.receiver, date: batch.date, receiveRemark: batch.remark }))); }
+function receiveDetailRows(row) { return row.items.flatMap(item => ensureReceiveBatches(item).map(batch => ({ ...item, itemId: item.id, batchId: `${item.id}::${batch.batchNo}`, batchNo: batch.batchNo, receiveQty: batch.quantity, receiver: batch.receiver, date: batch.date, receiveRemark: batch.remark, isPickupReceive: Boolean(batch.isPickupReceive) }))); }
 function allocationTypes(index) { return index % 4 === 2 ? [] : index % 3 === 0 ? ['辅料包材费', '运费'] : index % 3 === 1 ? ['运费', '其他入库费'] : ['辅料包材费', '运费', '其他入库费']; }
 function receiveAllocationRows(row) { return receiveDetailRows(row).flatMap((item, index) => allocationTypes(index).map(type => ({ ...item, allocationType: type, allocationRule: index % 2 === 0 ? '按收货数量占比分摊' : '按 SKU 数量等额分摊', allocationOwner: index % 2 === 0 ? 'Admin' : '张敏', materialFee: type === '辅料包材费' ? 30 + index * 5 : 0, freight: type === '运费' ? 12 + index * 3 : 0, otherInboundFee: type === '其他入库费' ? 5 + index * 2 : 0 }))); }
 const remarkEditIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.9 2.1a1.5 1.5 0 0 1 2.1 2.1l-7.7 7.7-2.8.7.7-2.8 7.7-7.7Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m9.8 3.2 3 3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
@@ -292,7 +294,7 @@ function detailFields(fields) { return `<div class="purchase-detail-field-grid">
 function purchaseLogs(row) { const logs = [{ type: '新增', content: `创建采购单 ${row.midNo}`, operator: row.creator, time: row.createdAt }, { type: '同步', content: `采购单状态更新为${row.status}`, operator: '系统', time: row.updatedAt }, { type: '编辑', content: '采购单信息更新', operator: row.updatedBy, time: row.updatedAt }]; if (row.auditDecision) logs.splice(1, 0, { type: '审核', content: row.auditReason || `审核${row.auditDecision === 'approve' ? '通过' : '驳回'}`, operator: row.auditOperator || 'Admin', time: row.auditAt || row.updatedAt }); (row.mergeLogs || []).forEach(log => logs.unshift({ type: '合并', content: `合并来源采购单：${log.from.join('、')}；保留本单号 ${row.midNo}`, operator: log.operator, time: log.time })); (row.supplierChanges || []).forEach(change => logs.unshift({ type: '换供应商', content: `${change.sku}：${change.from} → ${change.to}`, operator: change.operator, time: change.time })); (row.autoInboundLogs || []).forEach(log => logs.unshift(log)); (row.changeLogs || []).forEach(log => logs.unshift({ type: '采购变更', content: log.content, operator: log.operator || 'Admin', time: log.time || row.updatedAt })); return logs; }
 function renderPurchaseDetailModal(row) { const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, logs = purchaseLogs(row); return `<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：${row.midNo}</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>${detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', `${erpNo}（${row.erpSource}）`], ['采购单状态', `<span class="status-tag status-${row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : row.status === '已驳回' ? 'rejected' : 'pending'}">${row.status}</span>`], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['结算币种', row.currency], ['预付比例', `${row.prepayRate}%`], ['是否含税', row.taxIncluded], ['税率', `${row.tax}%`], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]])}<div class="purchase-detail-remark"><span>备注</span><p>${row.remark || '—'}</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>${renderDetail(row)}</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>到货数</th><th>收货数量</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>收货备注</th></tr></thead><tbody>${row.items.map((item, index) => `<tr><td>${index + 1}</td><td>${item.planNo}</td><td>${item.batchNo}</td><td>${item.sku}</td><td>${item.purchaseQty}</td><td>${item.arrivedQty}</td><td class="receive-number">${item.receiveQty}</td><td>${item.transitQty}</td><td>${item.receiver}</td><td>${item.receiveDate}</td><td>${item.receiveRemark}</td></tr>`).join('')}</tbody></table></div></section><section id="purchase-detail-logistics" class="purchase-detail-section"><div class="purchase-detail-section-head">物流信息</div><div class="purchase-logistics-list">${row.logistics.map((item, index) => `<div class="purchase-logistics-card"><div><span class="purchase-logistics-index ${index === row.logisticsIndex ? 'active' : ''}">${index + 1}</span><b>物流单号：${item.no}</b></div><span>物流公司：${item.company}</span><span>当前状态：${index === row.logisticsIndex ? '当前物流单' : '备用物流单'}</span></div>`).join('')}</div></section><section id="purchase-detail-money" class="purchase-detail-section"><div class="purchase-detail-section-head">金额与结算</div>${detailFields([['采购金额', money(row.amount)], ['采购总数量', row.purchaseQty], ['收货总金额', money(row.receiveQty * 12)], ['在途总金额', money(row.transitQty * 12)], ['预付金额', money(row.amount * row.prepayRate / 100)], ['采购单税率', `${row.tax}%`], ['含税状态', row.taxIncluded], ['费用合计', money(row.totalFees)], ['结算方式', row.settlement], ['结算币种', row.currency]])}</section><section id="purchase-detail-log" class="purchase-detail-section"><div class="purchase-detail-section-head">操作日志</div><div class="purchase-log-list">${logs.map(log => `<div class="purchase-log-item"><span class="purchase-log-dot"></span><div><b>${log.type}</b><p>${log.content}</p><small>${log.operator} · ${log.time}</small></div></div>`).join('')}</div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-logistics">物流信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-money">金额与结算</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-log">操作日志</button></nav></div></div>`; }
 function renderPurchaseDetailModal(row) { const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, logs = purchaseLogs(row), receiveRows = receiveDetailRows(row); return `<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：${row.midNo}</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>${detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', `${erpNo}（${row.erpSource}）`], ['采购单状态', `<span class="status-tag status-${row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : row.status === '已驳回' ? 'rejected' : 'pending'}">${row.status}</span>`], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['结算币种', row.currency], ['预付比例', `${row.prepayRate}%`], ['是否含税', row.taxIncluded], ['税率', `${row.tax}%`], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]])}<div class="purchase-detail-remark"><span>备注</span><p>${row.remark || '—'}</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>${renderDetail(row)}</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>到货数</th><th>收货数量</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>收货备注</th></tr></thead><tbody>${receiveRows.length ? receiveRows.map((item, index) => `<tr><td>${index + 1}</td><td>${item.planNo}</td><td>${item.batchNo}</td><td>${item.sku}</td><td>${item.purchaseQty}</td><td>${item.arrivedQty}</td><td class="receive-number">${item.receiveQty}</td><td>${item.transitQty}</td><td>${item.receiver}</td><td>${item.date}</td><td>${item.receiveRemark}</td></tr>`).join('') : '<tr><td colspan="11" class="detail-empty">暂无收货记录</td></tr>'}</tbody></table></div></section><section id="purchase-detail-logistics" class="purchase-detail-section"><div class="purchase-detail-section-head">物流信息</div><div class="purchase-logistics-list">${row.logistics.map((item, index) => `<div class="purchase-logistics-card"><div><span class="purchase-logistics-index ${index === row.logisticsIndex ? 'active' : ''}">${index + 1}</span><b>物流单号：${item.no}</b></div><span>物流公司：${item.company}</span><span>当前状态：${index === row.logisticsIndex ? '当前物流单' : '备用物流单'}</span></div>`).join('')}</div></section><section id="purchase-detail-money" class="purchase-detail-section"><div class="purchase-detail-section-head">金额与结算</div>${detailFields([['采购金额', money(row.amount)], ['采购总数量', row.purchaseQty], ['收货总金额', money(row.receiveQty * 12)], ['在途总金额', money(row.transitQty * 12)], ['预付金额', money(row.amount * row.prepayRate / 100)], ['采购单税率', `${row.tax}%`], ['含税状态', row.taxIncluded], ['费用合计', money(row.totalFees)], ['结算方式', row.settlement], ['结算币种', row.currency]])}</section><section id="purchase-detail-log" class="purchase-detail-section"><div class="purchase-detail-section-head">操作日志</div><div class="purchase-log-list">${logs.map(log => `<div class="purchase-log-item"><span class="purchase-log-dot"></span><div><b>${log.type}</b><p>${log.content}</p><small>${log.operator} · ${log.time}</small></div></div>`).join('')}</div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-logistics">物流信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-money">金额与结算</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-log">操作日志</button></nav></div></div>`; }
-function renderPurchaseDetailModal(row) { const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, receiveRows = receiveDetailRows(row), allocationRows = receiveAllocationRows(row); return `<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：${row.midNo}</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>${detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', `${erpNo}（${row.erpSource}）`], ['采购单状态', `<span class="status-tag status-${row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : row.status === '已驳回' ? 'rejected' : 'pending'}">${row.status}</span>`], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['结算币种', row.currency], ['预付比例', `${row.prepayRate}%`], ['是否含税', row.taxIncluded], ['税率', `${row.tax}%`], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]])}<div class="purchase-detail-remark"><span>备注</span><p>${row.remark || '—'}</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>${renderDetail(row)}</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>收货备注</th></tr></thead><tbody>${receiveRows.length ? receiveRows.map((item, index) => `<tr><td>${index + 1}</td><td>${item.planNo}</td><td>${item.batchNo}</td><td>${item.sku}</td><td>${item.purchaseQty}</td><td class="receive-number">${item.receiveQty}</td><td><span class="expense-type-list">${allocationTypes(index).map(type => `<span class="expense-type-tag">${type}</span>`).join('')}</span></td><td>${item.transitQty}</td><td>${item.receiver}</td><td>${item.date}</td><td>${item.receiveRemark}</td></tr>`).join('') : '<tr><td colspan="11" class="detail-empty">暂无收货记录</td></tr>'}</tbody></table></div></section><section id="purchase-detail-allocation" class="purchase-detail-section"><div class="purchase-detail-section-head">费用分摊明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-allocation-table"><thead><tr><th>序号</th><th>计划号</th><th>收货批次</th><th>SKU</th><th>团队</th><th>收货数量</th><th>分摊费用类型</th><th>分摊规则</th><th>分摊负责人</th><th>辅料包材费</th><th>运费</th><th>其他入库费</th><th>收货人</th><th>收货时间</th><th>收货备注</th></tr></thead><tbody>${allocationRows.length ? allocationRows.map((item, index) => `<tr><td>${index + 1}</td><td>${item.planNo}</td><td>${item.batchNo}</td><td>${item.sku}</td><td>${item.team}</td><td class="receive-number">${item.receiveQty}</td><td><span class="expense-type-tag">${item.allocationType}</span></td><td>${item.allocationRule}</td><td>${item.allocationOwner}</td><td>${money(item.materialFee)}</td><td>${money(item.freight)}</td><td>${money(item.otherInboundFee)}</td><td>${item.receiver}</td><td>${item.date}</td><td>${item.receiveRemark}</td></tr>`).join('') : '<tr><td colspan="15" class="detail-empty">暂无费用分摊记录</td></tr>'}</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-allocation">费用分摊明细</button></nav></div></div>`; }
+function renderPurchaseDetailModal(row) { const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, receiveRows = receiveDetailRows(row); return `<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：${row.midNo}</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>${detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', `${erpNo}（${row.erpSource}）`], ['采购单状态', `<span class="status-tag status-${row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : row.status === '已驳回' ? 'rejected' : 'pending'}">${row.status}</span>`], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['结算币种', row.currency], ['预付比例', `${row.prepayRate}%`], ['是否含税', row.taxIncluded], ['税率', `${row.tax}%`], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]])}<div class="purchase-detail-remark"><span>备注</span><p>${row.remark || '—'}</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>${renderDetail(row)}</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>收货备注</th><th>是否提货收货</th></tr></thead><tbody>${receiveRows.length ? receiveRows.map((item, index) => `<tr><td>${index + 1}</td><td>${item.planNo}</td><td>${item.batchNo}</td><td>${item.sku}</td><td>${item.purchaseQty}</td><td class="receive-number">${item.receiveQty}</td><td><span class="expense-type-list">${allocationTypes(index).map(type => `<span class="expense-type-tag">${type}</span>`).join('')}</span></td><td>${item.transitQty}</td><td>${item.receiver}</td><td>${item.date}</td><td>${item.receiveRemark}</td><td>${item.isPickupReceive ? '<span class="status-tag status-done">是</span>' : '<span style="color:#909399">否</span>'}</td></tr>`).join('') : '<tr><td colspan="12" class="detail-empty">暂无收货记录</td></tr>'}</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button></nav></div></div>`; }
 function closePurchaseDetail() { const modal = $('#purchaseDetailModal'); modal.hidden = true; }
 function renderReceiveAdjustModal(row) { const pending = Math.max(row.purchaseQty - row.receiveQty, 0); return `<div class="receive-adjust-dialog"><header class="receive-adjust-header"><div><h2>修改收货数量</h2><span>采购单：${row.midNo}</span></div><button class="receive-adjust-close" type="button" aria-label="关闭修改收货数量">×</button></header><div class="receive-adjust-body"><div class="receive-adjust-summary"><div><span>SKU数量</span><b>${row.items.length}</b></div><div><span>采购总数</span><b>${row.purchaseQty}</b></div><div><span>当前收货数</span><b>${row.receiveQty}</b></div><div><span>在途数</span><b>${row.transitQty}</b></div><div><span>待收数</span><b>${pending}</b></div></div><div class="receive-adjust-alert">调整后的收货数量不能超过对应 SKU 的采购数，确认后会同步更新采购单汇总数据并写入操作日志。</div><div class="receive-adjust-table-wrap"><table class="receive-adjust-table"><thead><tr><th>序号</th><th>SKU / 品名</th><th>采购数</th><th>当前收货数量</th><th>到货数</th><th>在途数</th><th>调整后收货数量</th></tr></thead><tbody>${row.items.map((item, index) => `<tr><td>${index + 1}</td><td class="receive-adjust-product">${itemNameCell(item)}<div class="receive-adjust-sku">${item.sku}</div></td><td>${item.purchaseQty}</td><td>${item.receiveQty}</td><td>${item.arrivedQty}</td><td>${item.transitQty}</td><td><input class="receive-adjust-input" type="number" min="0" max="${item.purchaseQty}" step="1" value="${item.receiveQty}" data-item-id="${item.id}"><div class="receive-adjust-row-error"></div></td></tr>`).join('')}</tbody></table></div><div class="receive-adjust-form"><label>调整原因 <em>*</em></label><select class="receive-adjust-reason"><option value="">请选择调整原因</option><option>录入错误</option><option>仓库复核后数量不一致</option><option>接口同步数据修正</option><option>少收已确认</option><option>其他</option></select><label>备注（选填）</label><textarea class="receive-adjust-remark" rows="3" maxlength="300" placeholder="请输入调整说明；选择“其他”时必填"></textarea><div class="receive-adjust-form-error"></div></div></div><footer class="receive-adjust-footer"><span>修改后将重新计算采购单收货汇总</span><div><button class="btn" data-receive-adjust-action="cancel">取消</button><button class="btn primary" data-receive-adjust-action="confirm">确认调整</button></div></footer></div>`; }
 function closeReceiveAdjust() { const modal = $('#receiveAdjustModal'); modal.hidden = true; }
@@ -353,13 +355,18 @@ function syncPurchaseDetailAnchor() { const modal = $('#purchaseDetailModal'), c
 function openPurchaseDetail(row) { const modal = $('#purchaseDetailModal'); modal.innerHTML = renderPurchaseDetailModal(row); modal.hidden = false; modal.querySelector('.purchase-detail-close').onclick = closePurchaseDetail; modal.onclick = event => { if (event.target === modal) closePurchaseDetail(); }; const content = modal.querySelector('.purchase-detail-content'); modal.querySelectorAll('[data-detail-target]').forEach(button => button.onclick = () => { const section = modal.querySelector(`#${button.dataset.detailTarget}`); if (section) content.scrollTo({ top: section.offsetTop - 12, behavior: 'smooth' }); }); content.onscroll = syncPurchaseDetailAnchor; modal.querySelectorAll('.copy-btn').forEach(button => button.onclick = event => { event.stopPropagation(); copyValue(button.dataset.copy); }); syncPurchaseDetailAnchor(); }
 function renderDetailNoCopy(row) { return renderDetail(row).replace(/<button class="copy-btn"[^>]*>⧉<\/button>/g, ''); }
 function renderExpenseTypeText(types) { return types.length ? '<span class="expense-type-list">' + types.map(type => '<span class="expense-type-text">' + type + '</span>').join('') + '</span>' : '<span class="empty-value">—</span>'; }
+function renderPickupReceiveBadge(isPickup) {
+  return isPickup
+    ? '<span class="pickup-receive-pill">是</span>'
+    : '<span class="pickup-receive-no">否</span>';
+}
 function renderPurchaseReceiveDetailRows(row) {
   const rows = receiveDetailRows(row);
   return rows.map((item, index) => {
     const types = allocationTypes(index), editing = row.editingReceiveBatchId === item.batchId;
     const quantity = editing ? '<input class="receive-detail-qty-input" type="number" min="0" max="' + item.purchaseQty + '" value="' + item.receiveQty + '" data-receive-batch-id="' + item.batchId + '">' : '<span class="receive-number">' + item.receiveQty + '</span>';
     const action = editing ? '<button class="link-btn" data-receive-detail-action="cancel" data-batch-id="' + item.batchId + '">取消</button><button class="link-btn" data-receive-detail-action="save" data-batch-id="' + item.batchId + '">保存</button>' : '<button class="link-btn receive-detail-edit-btn" data-receive-detail-action="edit" data-batch-id="' + item.batchId + '" ' + (types.length ? 'disabled title="已有费用分摊，不允许修改收货数量"' : '') + '>修改收货数量</button>';
-    return '<tr><td>' + (index + 1) + '</td><td>' + item.planNo + '</td><td>' + item.batchNo + '</td><td>' + item.sku + '</td><td>' + item.purchaseQty + '</td><td class="receive-number-cell">' + quantity + '</td><td>' + renderExpenseTypeText(types) + '</td><td>' + item.transitQty + '</td><td>' + item.receiver + '</td><td>' + item.date + '</td><td class="receive-detail-action-cell">' + action + '</td></tr>';
+    return '<tr><td>' + (index + 1) + '</td><td>' + item.planNo + '</td><td>' + item.batchNo + '</td><td>' + item.sku + '</td><td>' + item.purchaseQty + '</td><td class="receive-number-cell">' + quantity + '</td><td>' + renderExpenseTypeText(types) + '</td><td>' + item.transitQty + '</td><td>' + item.receiver + '</td><td>' + item.date + '</td><td>' + (item.receiveRemark || '—') + '</td><td>' + renderPickupReceiveBadge(item.isPickupReceive) + '</td><td class="receive-detail-action-cell">' + action + '</td></tr>';
   }).join('');
 }
 function renderPurchaseAllocationDetailRows(row) {
@@ -375,8 +382,8 @@ function syncPurchaseAllocationTable(modal) {
   if (empty) empty.colSpan = headers.length;
 }
 function renderPurchaseDetailModalV2(row) {
-  const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, receiveRows = receiveDetailRows(row), allocationRows = receiveAllocationRows(row);
-  return '<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：' + row.midNo + '</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>' + detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', erpNo + '（' + row.erpSource + '）'], ['采购单状态', '<span class="status-tag status-' + (row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : 'pending') + '">' + row.status + '</span>'], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['预付比例', row.prepayRate + '%'], ['是否含税', row.taxIncluded], ['税率', row.tax + '%'], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]]) + '<div class="purchase-detail-remark"><span>备注</span><p>' + (row.remark || '—') + '</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>' + renderDetailNoCopy(row) + '</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-receive-detail-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>操作</th></tr></thead><tbody>' + (receiveRows.length ? renderPurchaseReceiveDetailRows(row) : '<tr><td colspan="11" class="detail-empty">暂无收货记录</td></tr>') + '</tbody></table></div></section><section id="purchase-detail-allocation" class="purchase-detail-section"><div class="purchase-detail-section-head">费用分摊明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-allocation-table"><thead><tr><th>序号</th><th>计划号</th><th>收货批次</th><th>SKU</th><th>团队</th><th>收货数量</th><th>分摊费用类型</th><th>分摊规则</th><th>分摊负责人</th><th>辅料包材费</th><th>运费</th><th>其他入库费</th><th>收货人</th><th>收货时间</th></tr></thead><tbody>' + (allocationRows.length ? renderPurchaseAllocationDetailRows(row) : '<tr><td colspan="14" class="detail-empty">暂无费用分摊记录</td></tr>') + '</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-allocation">费用分摊明细</button></nav></div></div>';
+  const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, receiveRows = receiveDetailRows(row);
+  return '<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：' + row.midNo + '</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>' + detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', erpNo + '（' + row.erpSource + '）'], ['采购单状态', '<span class="status-tag status-' + (row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : 'pending') + '">' + row.status + '</span>'], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['预付比例', row.prepayRate + '%'], ['是否含税', row.taxIncluded], ['税率', row.tax + '%'], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]]) + '<div class="purchase-detail-remark"><span>备注</span><p>' + (row.remark || '—') + '</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>' + renderDetailNoCopy(row) + '</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-receive-detail-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>备注</th><th>是否提货收货</th><th>操作</th></tr></thead><tbody>' + (receiveRows.length ? renderPurchaseReceiveDetailRows(row) : '<tr><td colspan="13" class="detail-empty">暂无收货记录</td></tr>') + '</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button></nav></div></div>';
 }
 function updatePurchaseReceiveTotals(row) {
   row.items.forEach(item => { const batches = Array.isArray(item.receiveBatches) ? item.receiveBatches : []; item.receiveQty = batches.reduce((sum, batch) => sum + Number(batch.quantity || 0), 0); });
@@ -1656,7 +1663,7 @@ function seedPickupLinkedPurchaseOrders() {
       remark: '提货入库自动冲减联动示范单（部分到货）', attachments: [], updatedBy: '张敏',
       createdAt: '2026-11-12 10:30', updatedAt: '2026-11-15 11:20',
       items: [
-        { id: 'sync-line-1', sku: 'DD123456', icon: '📦', urgent: true, planNo: 'CGJH2026111201', batchNo: 'PC2026111201', platform: 'Amazon', store: 'ARCCAP', team: '刘绎天', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 24, unitPrice: 18, lastPurchasePrice: 16.5, lastPurchaseTaxIncluded: '是', transitQty: 18, arrivedQty: 24, pendingQty: 18, receiveQty: 6, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '测试-DD123456', lingxingSku: 'LXSKU-360011', sellerSku: 'SELLER-260011', fnsku: 'X00FN103', supplierItemNo: 'SUP-DD-01', firstOrder: false, minOrderQty: 10, grossWeight: 3.2, boxes: 4, leadTime: 15, demandGap: 20, suggestedQty: 20, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 24, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-05', platformStock: 2, platformTransit: 20, overseasStock: 300, overseasPending: 20, overseasTransit: 0, localStock: 7, localPending: 0, supplierStock: 600, receiveBatches: [{ batchNo: 'PC2026111201-01', quantity: 6, receiver: '仓库管理员', date: '2026-11-15', remark: '首批发运签收' }], receiveRemark: '首批发运签收' },
+        { id: 'sync-line-1', sku: 'DD123456', icon: '📦', urgent: true, planNo: 'CGJH2026111201', batchNo: 'PC2026111201', platform: 'Amazon', store: 'ARCCAP', team: '刘绎天', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 24, unitPrice: 18, lastPurchasePrice: 16.5, lastPurchaseTaxIncluded: '是', transitQty: 12, arrivedQty: 24, pendingQty: 12, receiveQty: 12, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '测试-DD123456', lingxingSku: 'LXSKU-360011', sellerSku: 'SELLER-260011', fnsku: 'X00FN103', supplierItemNo: 'SUP-DD-01', firstOrder: false, minOrderQty: 10, grossWeight: 3.2, boxes: 4, leadTime: 15, demandGap: 20, suggestedQty: 20, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 24, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-05', platformStock: 2, platformTransit: 20, overseasStock: 300, overseasPending: 20, overseasTransit: 0, localStock: 7, localPending: 0, supplierStock: 600, receiveBatches: [{ batchNo: 'PC2026111201-01', quantity: 6, receiver: '仓库管理员', date: '2026-11-15', remark: '首批发运签收', isPickupReceive: false }, { batchNo: 'TH20261117003-01', quantity: 6, receiver: '跨跃猫陈仓管', date: '2026-11-18', remark: '首批发运签收', isPickupReceive: true }], receiveRemark: '首批发运签收' },
         { id: 'sync-line-2', sku: '153US0000024', icon: '🧰', urgent: false, planNo: 'CGJH2026111202', batchNo: 'PC2026111202', platform: 'B2C', store: 'WEM_Walmart_US', team: '北美大件组', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 30, unitPrice: 15, lastPurchasePrice: 14.2, lastPurchaseTaxIncluded: '是', transitQty: 30, arrivedQty: 30, pendingQty: 30, receiveQty: 0, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '焊枪配件套装', lingxingSku: '153US0000024', sellerSku: 'SELLER-15324', fnsku: '—', supplierItemNo: 'SUP-153-24', firstOrder: false, minOrderQty: 10, grossWeight: 1.5, boxes: 2, leadTime: 10, demandGap: 30, suggestedQty: 30, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 30, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-06', platformStock: 2, platformTransit: 20, overseasStock: 0, overseasPending: 0, overseasTransit: 20, localStock: 0, localPending: 10, supplierStock: 0, receiveBatches: [], receiveRemark: '—' }
       ]
     },
@@ -1711,15 +1718,14 @@ function syncPickupAutoInboundFromBridge() {
       line.arrivedQty = Math.max(Number(line.arrivedQty || 0), line.receiveQty);
       line.pendingQty = Math.max(0, Number(line.purchaseQty || 0) - line.receiveQty);
       line.receiveBatches = line.receiveBatches || [];
-      const remark = `来自提货单 ${entry.pickupNo} 自动入库${alloc.crossTeam ? `（跨团队冲减：提货属「${entry.targetTeam}」）` : ''}`;
       line.receiveBatches.push({
         batchNo: entry.batchNo || `${entry.pickupNo}-01`,
         quantity: qty,
         receiver: entry.receiver || '提货签收自动入库',
         date: String(entry.time || '2026-11-17').slice(0, 10),
-        remark
+        remark: line.receiveRemark || '—',
+        isPickupReceive: true
       });
-      line.receiveRemark = remark;
       line.receiver = entry.receiver || '提货签收自动入库';
       line.receiveDate = String(entry.time || '2026-11-17').slice(0, 10);
 
@@ -1733,8 +1739,10 @@ function syncPickupAutoInboundFromBridge() {
       doc.updatedAt = entry.time || '2026-11-17 15:20';
       doc.autoInboundLogs = doc.autoInboundLogs || [];
       doc.autoInboundLogs.push({
-        type: '自动入库',
-        content: `提货单 ${entry.pickupNo}（批次 ${entry.batchNo}）自动冲减 ${entry.sku} 在途 ${qty} 件${alloc.crossTeam ? `（跨团队：原提货属 ${entry.targetTeam}，记入异常）` : ''}`,
+        type: '自动收货',
+        content: alloc.crossTeam
+          ? `由提货单 ${entry.pickupNo}（批次 ${entry.batchNo}）跨团队自动收货：SKU ${entry.sku}（原团队：${line.team || '未指定'} → 需求团队：${entry.targetTeam}）实收 ${qty} 件`
+          : `由提货单 ${entry.pickupNo}（批次 ${entry.batchNo}）自动收货：SKU ${entry.sku}（${line.team || '未指定'}）实收 ${qty} 件`,
         operator: entry.receiver || '系统自动',
         time: entry.time || '2026-11-17 15:20'
       });
@@ -1768,118 +1776,391 @@ function syncPickupAutoInboundFromBridge() {
   refreshPoAnomalyBadge();
 }
 
+const PO_ANOMALY_SEED_VER = 2;
 const SEED_PICKUP_ANOMALIES = [
   {
-    id: 'ANM-2026111801',
-    time: '2026-11-18 15:20',
-    pickupNo: 'TH20261117003',
-    batchNo: 'TH20261117003-01',
+    id: 'ANM-2026112401',
+    time: '2026-11-24 16:45',
+    pickupNo: 'TH20261124001',
+    batchNo: 'TH20261124001-01',
     sku: 'DD123456',
+    productName: '测试-DD123456',
     targetTeam: '亚马逊团队',
     category: 'auto_po_cross',
-    typeLabel: '跨团队入库（无本团队单）',
-    reason: '采购系统未找到「亚马逊团队」SKU DD123456 的在途采购单，已按同供应商最早在途采购单跨团队入库 18 件',
+    receivedQty: 18,
     qty: 18,
     allocations: [{ poNo: 'PO2026111202', poTeam: '刘绎天', qty: 18, crossTeam: true }],
-    status: '待核对',
-    handler: '跨跃猫陈仓管'
+    status: '待处理',
+    remark: '待月底与刘绎天组核对调拨'
   },
   {
-    id: 'ANM-2026111802',
-    time: '2026-11-18 11:40',
-    pickupNo: 'TH20261117005',
-    batchNo: 'TH20261117005-01',
+    id: 'ANM-2026112402',
+    time: '2026-11-24 14:10',
+    pickupNo: 'TH20261124002',
+    batchNo: 'TH20261124002-01',
     sku: 'ARC-MIG200-US',
+    productName: '逆变焊机 MIG200',
     targetTeam: '北美大件组',
     category: 'auto_po_lack',
-    typeLabel: '全平台在途采购不足',
-    reason: 'SKU ARC-MIG200-US 本次入库 52 件，同供应商在途采购单冲减 40 件后仍盈余/未匹配 12 件，请采购核对是否漏建采购单',
+    receivedQty: 52,
     qty: 12,
     allocations: [{ poNo: 'PO2026111503', poTeam: '亚马逊团队', qty: 40, crossTeam: true }],
-    status: '待核对',
-    handler: '跨跃猫陈仓管'
+    status: '待处理',
+    remark: '已联系采购小张排查是否漏建单'
   },
   {
-    id: 'ANM-2026111601',
-    time: '2026-11-16 18:05',
-    pickupNo: 'TH20261115004',
-    batchNo: 'TH20261115004-01',
-    sku: '153US0000031',
+    id: 'ANM-2026112301',
+    time: '2026-11-23 17:30',
+    pickupNo: 'TH20261123004',
+    batchNo: 'TH20261123004-01',
+    sku: 'ARC-TIG200-US',
+    productName: '氩弧焊机 TIG200',
+    targetTeam: '沃尔玛团队',
+    category: 'auto_po_cross',
+    receivedQty: 45,
+    qty: 25,
+    allocations: [
+      { poNo: 'PO2026111108', poTeam: '沃尔玛团队', qty: 20, crossTeam: false },
+      { poNo: 'PO2026111503', poTeam: '亚马逊团队', qty: 15, crossTeam: true },
+      { poNo: 'PO2026111602', poTeam: 'B端团队', qty: 10, crossTeam: true }
+    ],
+    status: '待处理',
+    remark: ''
+  },
+  {
+    id: 'ANM-2026112201',
+    time: '2026-11-22 11:20',
+    pickupNo: 'TH20261122003',
+    batchNo: 'TH20261122003-01',
+    sku: '153US0000024',
+    productName: '焊枪配件套装',
     targetTeam: '欧洲运营组',
-    category: 'receive_diff',
-    typeLabel: '签收异常｜供应商库存不足少发',
-    reason: '仓库签收原因：供应商库存不足少发（常州佳士仓实收 30 件，待补提 10 件）',
-    qty: 10,
+    category: 'auto_po_lack',
+    receivedQty: 30,
+    qty: 30,
     allocations: [],
-    status: '待核对',
-    handler: '跨跃猫陈仓管'
+    status: '待处理',
+    remark: '无计划清库提货，全平台无在途单'
   },
   {
-    id: 'ANM-2026111401',
-    time: '2026-11-14 16:30',
-    pickupNo: 'TH20261114002',
-    batchNo: 'TH20261114002-01',
+    id: 'ANM-2026112101',
+    time: '2026-11-21 15:05',
+    pickupNo: 'TH20261121006',
+    batchNo: 'TH20261121006-01',
+    sku: 'EE123456',
+    productName: '测试-EE123456',
+    targetTeam: 'Jasic团队',
+    category: 'auto_po_cross',
+    receivedQty: 60,
+    qty: 20,
+    allocations: [
+      { poNo: 'PO2026110905', poTeam: 'Jasic团队', qty: 40, crossTeam: false },
+      { poNo: 'PO2026727007', poTeam: 'eBay团队', qty: 20, crossTeam: true }
+    ],
+    status: '待处理',
+    remark: ''
+  },
+  {
+    id: 'ANM-2026111901',
+    time: '2026-11-19 10:15',
+    pickupNo: 'TH20261119002',
+    batchNo: 'TH20261119002-01',
     sku: '140US260008',
+    productName: '140US 焊接工具套装',
     targetTeam: 'B端团队',
     category: 'auto_po_cross',
-    typeLabel: '跨团队入库（本团队在途不足）',
-    reason: '「B端团队」在途仅够冲减 20 件，剩余 10 件已按同供应商最早在途采购单跨团队借单入库',
+    receivedQty: 30,
     qty: 10,
-    allocations: [{ poNo: 'PO2026111001', poTeam: 'B端团队', qty: 20, crossTeam: false }, { poNo: 'PO2026111503', poTeam: '亚马逊团队', qty: 10, crossTeam: true }],
-    status: '已核对',
-    handler: '采购张敏'
+    allocations: [
+      { poNo: 'PO2026111001', poTeam: 'B端团队', qty: 20, crossTeam: false },
+      { poNo: 'PO2026111503', poTeam: '亚马逊团队', qty: 10, crossTeam: true }
+    ],
+    status: '已处理',
+    remark: '已同步财务与亚马逊团队完成调拨'
+  },
+  {
+    id: 'ANM-2026111803',
+    time: '2026-11-18 09:40',
+    pickupNo: 'TH20261118001',
+    batchNo: 'TH20261118001-01',
+    sku: '42101000004',
+    productName: '焊接防护手套',
+    targetTeam: 'eBay团队',
+    category: 'auto_po_lack',
+    receivedQty: 80,
+    qty: 15,
+    allocations: [
+      { poNo: 'PO2026110802', poTeam: 'eBay团队', qty: 50, crossTeam: false },
+      { poNo: 'PO2026111009', poTeam: '亚马逊团队', qty: 15, crossTeam: true }
+    ],
+    status: '已处理',
+    remark: '确认系供应商多送赠品，已登记核销'
+  },
+  {
+    id: 'ANM-2026111501',
+    time: '2026-11-15 18:00',
+    pickupNo: 'TH20261115002',
+    batchNo: 'TH20261115002-01',
+    sku: 'DD123456',
+    productName: '测试-DD123456',
+    targetTeam: '北美大件组',
+    category: 'auto_po_cross',
+    receivedQty: 24,
+    qty: 24,
+    allocations: [{ poNo: 'PO2026727007', poTeam: 'Jasic团队', qty: 24, crossTeam: true }],
+    status: '已处理',
+    remark: '已走线下货权调整'
   }
 ];
+const PO_ANOMALY_CATEGORIES = new Set(['auto_po_cross', 'auto_po_lack']);
+function isAnomalyResolved(a) {
+  return a.status === '已处理' || a.status === '已核对';
+}
 function readPickupBridge() {
   try { return JSON.parse(localStorage.getItem(PICKUP_PO_BRIDGE_KEY) || '{}') || {}; } catch { return {}; }
 }
 function getPickupAnomalies() {
   const b = readPickupBridge();
-  if (!Array.isArray(b.pickupAnomalies) || !b.pickupAnomalies.length) {
-    b.pickupAnomalies = JSON.parse(JSON.stringify(SEED_PICKUP_ANOMALIES));
+  const raw = Array.isArray(b.pickupAnomalies) ? b.pickupAnomalies : [];
+  const valid = raw.filter(a => PO_ANOMALY_CATEGORIES.has(a.category));
+  if (b.poAnomalySeedVer !== PO_ANOMALY_SEED_VER || !valid.length) {
+    const oldSeedIds = new Set(['ANM-2026111801', 'ANM-2026111802', 'ANM-2026111401']);
+    const customValid = valid.filter(a => !oldSeedIds.has(a.id) && !SEED_PICKUP_ANOMALIES.some(s => s.id === a.id));
+    const others = raw.filter(a => !PO_ANOMALY_CATEGORIES.has(a.category));
+    const merged = [...customValid, ...JSON.parse(JSON.stringify(SEED_PICKUP_ANOMALIES)), ...others];
+    b.pickupAnomalies = merged;
+    b.poAnomalySeedVer = PO_ANOMALY_SEED_VER;
     try { localStorage.setItem(PICKUP_PO_BRIDGE_KEY, JSON.stringify(b)); } catch { }
+    return merged.filter(a => PO_ANOMALY_CATEGORIES.has(a.category));
   }
-  return b.pickupAnomalies;
+  return valid;
 }
-function savePickupAnomalies(list) {
+function savePickupAnomalies(poVisibleList) {
   const b = readPickupBridge();
-  b.pickupAnomalies = list;
+  const raw = Array.isArray(b.pickupAnomalies) ? b.pickupAnomalies : [];
+  const others = raw.filter(a => !PO_ANOMALY_CATEGORIES.has(a.category));
+  b.pickupAnomalies = [...poVisibleList, ...others];
+  b.poAnomalySeedVer = PO_ANOMALY_SEED_VER;
   try { localStorage.setItem(PICKUP_PO_BRIDGE_KEY, JSON.stringify(b)); } catch { }
   refreshPoAnomalyBadge();
 }
 function refreshPoAnomalyBadge() {
   const badge = $('#poAnomalyBadge');
   if (!badge) return;
-  const pending = getPickupAnomalies().filter(a => a.status !== '已核对').length;
+  const pending = getPickupAnomalies().filter(a => !isAnomalyResolved(a)).length;
   badge.textContent = String(pending);
   badge.hidden = pending === 0;
+}
+function findSkuProductName(sku) {
+  if (!sku) return '';
+  for (const po of purchaseOrders) {
+    const hit = (po.items || []).find(it => it.sku === sku);
+    if (hit && hit.name) return hit.name;
+  }
+  return '';
 }
 function openPickupAnomalyModal() {
   const mask = $('#pickupAnomalyModal');
   if (!mask) return;
-  let tabStatus = '全部', catFilter = '', kw = '';
+  let catFilter = '', kw = '';
   const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   const renderModal = () => {
     const list = getPickupAnomalies();
-    const pendingTotal = list.filter(a => a.status !== '已核对').length;
-    const crossCount = list.filter(a => a.category === 'auto_po_cross').length;
-    const lackCount = list.filter(a => a.category === 'auto_po_lack').length;
-    const diffCount = list.filter(a => a.category === 'receive_diff').length;
-    const rows = list.filter(a => (tabStatus === '全部' || (tabStatus === '待核对' ? a.status !== '已核对' : a.status === '已核对')) && (!catFilter || a.category === catFilter) && (!kw || `${a.pickupNo || ''} ${a.batchNo || ''} ${a.sku || ''} ${a.targetTeam || ''} ${a.reason || ''}`.toLowerCase().includes(kw)));
-    mask.innerHTML = `<div class="anomaly-dialog"><div class="anomaly-dialog__head"><div><h2>提货入库异常记录</h2><p>汇总提货单入库签收自动冲减采购单在途时触发的「跨团队借单」「在途采购不足」「签收少发/错货差异」，供采购核对处理</p></div><button class="anomaly-dialog__close" id="closeAnomalyModal" type="button">×</button></div><div class="anomaly-dialog__body"><div class="anomaly-summary"><div class="anomaly-stat"><span>异常记录总数</span><b>${list.length}</b></div><div class="anomaly-stat"><span>待核对</span><b style="color:#f56c6c">${pendingTotal}</b></div><div class="anomaly-stat"><span>跨团队借单入库</span><b>${crossCount}</b></div><div class="anomaly-stat"><span>全平台在途不足</span><b>${lackCount}</b></div><div class="anomaly-stat"><span>仓库签收差异</span><b>${diffCount}</b></div></div><div class="anomaly-toolbar"><div class="anomaly-tabs"><button type="button" class="anomaly-tab ${tabStatus === '全部' ? 'active' : ''}" data-st="全部">全部 (${list.length})</button><button type="button" class="anomaly-tab ${tabStatus === '待核对' ? 'active' : ''}" data-st="待核对">待核对 (${pendingTotal})</button><button type="button" class="anomaly-tab ${tabStatus === '已核对' ? 'active' : ''}" data-st="已核对">已核对 (${list.length - pendingTotal})</button></div><div class="anomaly-filters"><select class="control" id="poAnmCat"><option value="">全部异常类型</option><option value="auto_po_cross" ${catFilter === 'auto_po_cross' ? 'selected' : ''}>跨团队借单入库</option><option value="auto_po_lack" ${catFilter === 'auto_po_lack' ? 'selected' : ''}>全平台在途不足</option><option value="receive_diff" ${catFilter === 'receive_diff' ? 'selected' : ''}>仓库签收差异</option></select><input class="control" id="poAnmKw" style="width:240px" value="${escHtml(kw)}" placeholder="搜索提货单号 / SKU / 团队"></div></div><div class="anomaly-table-card"><table class="anomaly-table"><thead><tr><th>时间 / 提货单</th><th>SKU / 提货团队</th><th>异常类型</th><th>原因与自动冲减明细</th><th>核对状态</th><th>操作</th></tr></thead><tbody>${rows.length ? rows.map(a => { const isDone = a.status === '已核对'; const cls = a.category === 'auto_po_cross' ? 'cross' : a.category === 'auto_po_lack' ? 'lack' : 'diff'; const chips = (a.allocations || []).map(al => `<span class="anomaly-chip ${al.crossTeam ? 'is-cross' : ''}">${escHtml(al.poNo)}（${escHtml(al.poTeam)}）-${al.qty}${al.crossTeam ? ' · 跨团队' : ''}</span>`).join(''); return `<tr data-anm-id="${escHtml(a.id)}"><td><div><b>${escHtml(a.pickupNo || '—')}</b></div><div style="color:#909399;margin-top:3px">${escHtml(a.batchNo || '—')} · ${escHtml(a.time || '—')}</div></td><td><div><b>${escHtml(a.sku || '—')}</b></div><div style="color:#909399;margin-top:3px">提货团队：${escHtml(a.targetTeam || '—')}</div></td><td><span class="anomaly-type-tag ${cls}">${escHtml(a.typeLabel || '异常')}</span></td><td><div>${escHtml(a.reason || '—')}</div>${chips ? `<div class="anomaly-chips">${chips}</div>` : ''}</td><td><span class="anomaly-status-pill ${isDone ? 'is-resolved' : 'is-pending'}">${isDone ? '已核对' : '待核对'}</span></td><td><button class="anomaly-action-btn" type="button" data-toggle-anm="${escHtml(a.id)}">${isDone ? '重新打开' : '标记已核对'}</button></td></tr>`; }).join('') : '<tr><td colspan="6" style="text-align:center;color:#909399;padding:36px">暂无提货入库异常记录（在提货单页执行入库签收后若有跨团队或短少会自动同步至此）</td></tr>'}</tbody></table></div></div><div class="anomaly-dialog__foot"><span>共 ${rows.length} 条记录 · 待核对 ${pendingTotal} 条</span><button class="btn" id="closeAnomalyFoot" type="button">关闭</button></div></div>`;
+    const pendingTotal = list.filter(a => !isAnomalyResolved(a)).length;
+    const crossList = list.filter(a => a.category === 'auto_po_cross');
+    const lackList = list.filter(a => a.category === 'auto_po_lack');
+    const crossPending = crossList.filter(a => !isAnomalyResolved(a)).length;
+    const lackPending = lackList.filter(a => !isAnomalyResolved(a)).length;
+    const rows = list.filter(a => {
+      const catOk = !catFilter || a.category === catFilter;
+      const pname = a.productName || findSkuProductName(a.sku);
+      const poText = (a.allocations || []).map(al => `${al.poNo} ${al.poTeam}`).join(' ');
+      const kwOk = !kw || `${a.pickupNo || ''} ${a.batchNo || ''} ${a.sku || ''} ${pname} ${a.targetTeam || ''} ${poText} ${a.remark || ''}`.toLowerCase().includes(kw);
+      return catOk && kwOk;
+    });
+
+    mask.innerHTML = `<div class="anomaly-dialog">
+      <div class="anomaly-dialog__head">
+        <div>
+          <h2>提货自动入库异常</h2>
+          <p>物流提货签收后系统会自动帮对应团队的在途采购单入库，仅自动入库出现偏差时展示在此</p>
+        </div>
+        <button class="anomaly-dialog__close" id="closeAnomalyModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="anomaly-dialog__body">
+        <div class="anomaly-guide">
+          <span class="anomaly-guide__icon">i</span>
+          <div><b>如何查看与处理：</b>① <b>跨团队借单</b>（本团队无足够在途单，系统已借用同供应商其他团队采购单入库）→ 后续可做货权调拨；② <b>在途不足 / 疑似漏单</b>（同供应商在途单全部冲完仍有盈余未匹配）→ 核查是否漏建采购单或者供应商备货时未提货数量有误</div>
+        </div>
+        <div class="anomaly-summary">
+          <button type="button" class="anomaly-stat ${catFilter === '' ? 'is-active' : ''}" data-cat-card="">
+            <div class="anomaly-stat__top"><span class="anomaly-stat__title">全部异常</span><span class="anomaly-stat__num">${list.length}</span></div>
+            <div class="anomaly-stat__desc">待处理 ${pendingTotal} 条 · 已处理 ${list.length - pendingTotal} 条</div>
+          </button>
+          <button type="button" class="anomaly-stat ${catFilter === 'auto_po_cross' ? 'is-active' : ''}" data-cat-card="auto_po_cross">
+            <div class="anomaly-stat__top"><span class="anomaly-stat__title">跨团队借单</span><span class="anomaly-stat__num is-warn">${crossList.length}</span></div>
+            <div class="anomaly-stat__desc">待处理 ${crossPending} 条 · 借用其他团队采购单入库</div>
+          </button>
+          <button type="button" class="anomaly-stat ${catFilter === 'auto_po_lack' ? 'is-active' : ''}" data-cat-card="auto_po_lack">
+            <div class="anomaly-stat__top"><span class="anomaly-stat__title">在途不足 / 疑似漏单</span><span class="anomaly-stat__num is-danger">${lackList.length}</span></div>
+            <div class="anomaly-stat__desc">待处理 ${lackPending} 条 · 货已到仓但在途采购单不足</div>
+          </button>
+        </div>
+        <div class="anomaly-toolbar">
+          <div class="anomaly-filters">
+            <input class="control" id="poAnmKw" style="width:280px" value="${escHtml(kw)}" placeholder="搜索提货单号 / SKU / 品名 / 需求团队 / 采购单号 / 备注">
+            <button class="btn primary" id="poAnmSearch" type="button">查询</button>
+            <button class="btn" id="poAnmReset" type="button">重置</button>
+            <button class="btn" id="poAnmExport" type="button" data-custom-export="true">导出</button>
+          </div>
+        </div>
+        <div class="anomaly-table-card">
+          <table class="anomaly-table">
+            <thead>
+              <tr>
+                <th>提货单 / 签收时间</th>
+                <th>SKU/品名/需求团队</th>
+                <th>异常类型</th>
+                <th>本团队自动入库</th>
+                <th>异常入库 / 未入库</th>
+                <th>建议处理动作</th>
+                <th>状态与操作</th>
+              </tr>
+            </thead>
+            <tbody>${rows.length ? rows.map(a => {
+              const isDone = isAnomalyResolved(a);
+              const isLack = a.category === 'auto_po_lack';
+              const pname = a.productName || findSkuProductName(a.sku) || '—';
+              const allocs = a.allocations || [];
+              const sameAllocs = allocs.filter(al => !al.crossTeam);
+              const crossAllocs = allocs.filter(al => al.crossTeam);
+              const sameQty = sameAllocs.reduce((s, x) => s + Number(x.qty || 0), 0);
+              const crossQty = crossAllocs.reduce((s, x) => s + Number(x.qty || 0), 0);
+              const lackQty = isLack ? Number(a.qty || 0) : 0;
+              const receivedTotal = Number(a.receivedQty || (sameQty + crossQty + lackQty));
+              const sameChips = sameAllocs.map(al => `<span class="anomaly-chip">${escHtml(al.poNo)}（${escHtml(al.poTeam)}）<em class="anomaly-chip__qty">+${al.qty}</em></span>`).join('');
+              const crossChips = crossAllocs.map(al => `<span class="anomaly-chip is-cross">${escHtml(al.poNo)}（${escHtml(al.poTeam)}）<em class="anomaly-chip__qty">+${al.qty}</em></span>`).join('');
+              const adviceText = isLack ? '核查是否漏建采购单' : '后续可做货权调拨';
+              return `<tr data-anm-id="${escHtml(a.id)}">
+                <td><div class="anomaly-code-line"><span class="anomaly-code-highlight">${escHtml(a.pickupNo || '—')}</span>${copyButton(a.pickupNo, '复制提货单号')}</div><div class="anomaly-sub">${escHtml(a.time || '—')}</div></td>
+                <td><div class="anomaly-code-line"><span class="anomaly-code-highlight">${escHtml(a.sku || '—')}</span>${copyButton(a.sku, '复制 SKU')}</div><div class="anomaly-sku-name" title="${escHtml(pname)}">${escHtml(pname)}</div><div class="anomaly-sub">需求团队：${escHtml(a.targetTeam || '—')}</div></td>
+                <td><span class="anomaly-type-tag ${isLack ? 'lack' : 'cross'}">${isLack ? '在途不足' : '跨团队借单'}</span></td>
+                <td>
+                  <div class="anomaly-flow-line">实收 <b>${receivedTotal}</b> 件 · 本团队入库 <b>${sameQty}</b> 件</div>
+                  ${sameChips ? `<div class="anomaly-chips">${sameChips}</div>` : '<div class="anomaly-flow-muted">本团队无可冲减在途单</div>'}
+                </td>
+                <td>
+                  ${crossQty > 0 ? `<div class="anomaly-flow-highlight cross">跨团队借单 ${crossQty} 件</div><div class="anomaly-chips">${crossChips}</div>` : ''}
+                  ${lackQty > 0 ? `<div class="anomaly-flow-highlight lack">未入库（在途不足）${lackQty} 件</div>` : ''}
+                </td>
+                <td><span class="anomaly-advice">${adviceText}</span></td>
+                <td>
+                  <div class="anomaly-status-row">
+                    <span class="anomaly-status-pill ${isDone ? 'is-resolved' : 'is-pending'}">${isDone ? '已处理' : '待处理'}</span>
+                    <button class="anomaly-action-btn" type="button" data-action-anm="${escHtml(a.id)}">${isDone ? '恢复待处理' : '已处理'}</button>
+                  </div>
+                  <div class="batch-remark anomaly-remark"><span class="batch-remark__text" title="${escHtml(a.remark || '暂无备注')}">${escHtml(a.remark || '—')}</span><button class="batch-remark__edit" type="button" data-anm-remark="${escHtml(a.id)}" title="编辑备注" aria-label="编辑异常备注">${remarkEditIcon}</button></div>
+                </td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="7" style="text-align:center;color:#909399;padding:42px">暂无符合条件的提货自动入库异常记录</td></tr>'}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="anomaly-dialog__foot">
+        <span>当前显示 ${rows.length} 条 · 全部待处理 ${pendingTotal} 条</span>
+        <button class="btn" id="closeAnomalyFoot" type="button">关闭</button>
+      </div>
+    </div>`;
+
     $('#closeAnomalyModal', mask).onclick = () => { mask.hidden = true; };
     $('#closeAnomalyFoot', mask).onclick = () => { mask.hidden = true; };
-    mask.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { tabStatus = b.dataset.st; renderModal(); });
-    $('#poAnmCat', mask).onchange = e => { catFilter = e.target.value; renderModal(); };
-    $('#poAnmKw', mask).oninput = e => { kw = e.target.value.trim().toLowerCase(); renderModal(); };
-    mask.querySelectorAll('[data-toggle-anm]').forEach(b => b.onclick = () => {
+    mask.onclick = e => { if (e.target === mask) mask.hidden = true; };
+    mask.querySelectorAll('[data-cat-card]').forEach(card => card.onclick = () => {
+      catFilter = card.dataset.catCard;
+      renderModal();
+    });
+    const runSearch = () => {
+      kw = $('#poAnmKw', mask).value.trim().toLowerCase();
+      renderModal();
+    };
+    $('#poAnmSearch', mask).onclick = runSearch;
+    $('#poAnmKw', mask).onkeydown = e => { if (e.key === 'Enter') runSearch(); };
+    $('#poAnmReset', mask).onclick = () => {
+      kw = '';
+      catFilter = '';
+      renderModal();
+      toast('已重置筛选条件');
+    };
+    $('#poAnmExport', mask).onclick = () => {
+      if (!rows.length) { toast('当前筛选条件下暂无可导出的异常记录', 'error'); return; }
+      const exportHeaders = ['提货单号', '签收时间', 'SKU', '品名', '需求团队', '异常类型', '本次实收数量', '本团队自动入库数量', '本团队入库采购单', '跨团队借单数量', '跨团队借单采购单', '未入库数量（在途不足）', '建议处理动作', '处理状态', '备注'];
+      const exportRows = rows.map(a => {
+        const isDone = isAnomalyResolved(a);
+        const isLack = a.category === 'auto_po_lack';
+        const pname = a.productName || findSkuProductName(a.sku) || '';
+        const allocs = a.allocations || [];
+        const sameAllocs = allocs.filter(al => !al.crossTeam);
+        const crossAllocs = allocs.filter(al => al.crossTeam);
+        const sameQty = sameAllocs.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const crossQty = crossAllocs.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const lackQty = isLack ? Number(a.qty || 0) : 0;
+        const receivedTotal = Number(a.receivedQty || (sameQty + crossQty + lackQty));
+        return [
+          a.pickupNo || '',
+          a.time || '',
+          a.sku || '',
+          pname,
+          a.targetTeam || '',
+          isLack ? '在途不足' : '跨团队借单',
+          receivedTotal,
+          sameQty,
+          sameAllocs.map(al => `${al.poNo}（${al.poTeam}）+${al.qty}`).join('；'),
+          crossQty,
+          crossAllocs.map(al => `${al.poNo}（${al.poTeam}）+${al.qty}`).join('；'),
+          lackQty,
+          isLack ? '核查是否漏建采购单' : '后续可做货权调拨',
+          isDone ? '已处理' : '待处理',
+          a.remark || ''
+        ];
+      });
+      if (window.GlobalExportWorkbench && typeof window.GlobalExportWorkbench.createTask === 'function') {
+        window.GlobalExportWorkbench.createTask({
+          taskType: '提货自动入库异常导出',
+          templateName: '提货自动入库异常明细',
+          sourcePage: '采购单',
+          fileType: 'xlsx',
+          exportHeaders,
+          exportRows
+        });
+      }
+      toast(`已发起 ${rows.length} 条提货自动入库异常明细导出（.xlsx）`);
+    };
+    mask.querySelectorAll('[data-action-anm]').forEach(btn => btn.onclick = () => {
+      const id = btn.dataset.actionAnm;
       const next = getPickupAnomalies();
-      const target = next.find(x => x.id === b.dataset.toggleAnm);
+      const target = next.find(x => x.id === id);
       if (!target) return;
-      target.status = target.status === '已核对' ? '待核对' : '已核对';
+      const toResolved = !isAnomalyResolved(target);
+      target.status = toResolved ? '已处理' : '待处理';
       savePickupAnomalies(next);
       renderModal();
-      toast(target.status === '已核对' ? '已标记核对完成' : '已重新打开为待核对');
+      toast(toResolved ? '已标记为已处理' : '已恢复为待处理');
+    });
+    mask.querySelectorAll('[data-anm-remark]').forEach(btn => btn.onclick = e => {
+      e.stopPropagation();
+      const id = btn.dataset.anmRemark;
+      const curr = getPickupAnomalies().find(x => x.id === id);
+      if (!curr) return;
+      openRemarkPopover(btn, curr.remark || '', value => {
+        const latest = getPickupAnomalies();
+        const item = latest.find(x => x.id === id);
+        if (!item) return;
+        item.remark = value;
+        savePickupAnomalies(latest);
+        renderModal();
+        toast('异常备注已保存');
+      });
     });
   };
   renderModal();

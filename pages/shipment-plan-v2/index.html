@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- 发货计划：严格对齐测试环境字段、查询项、按钮与 68 列表格结构，采用本项目 UI 规范重构 -->
 <html lang="zh-CN">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,22 +14,30 @@
   <link rel="stylesheet" href="../../custom-select.css?v=1.0.0">
   <link rel="stylesheet" href="./styles.css?v=1.2.6">
 </head>
+
 <body data-ui-kit-page="standard" class="ui-page-canvas">
   <div class="toast" id="toast">查询完成</div>
   <div class="app">
     <header class="global-bar">
-      <div class="global-left"><span class="brand-shield"></span><button class="top-icon">工作台</button><button class="top-icon">财务</button><button class="top-icon active">供应链</button><button class="top-icon">运营</button><button class="top-icon">产品</button><button class="top-icon">企业工单</button></div>
+      <div class="global-left"><span class="brand-shield"></span><button class="top-icon">工作台</button><button
+          class="top-icon">财务</button><button class="top-icon active">供应链</button><button
+          class="top-icon">运营</button><button class="top-icon">产品</button><button class="top-icon">企业工单</button></div>
       <div class="global-right"><span class="admin">Admin⌄</span></div>
     </header>
     <div class="shell">
       <aside class="sidebar">
         <div class="nav-scroll">
           <div class="nav-group-title"><span>♙</span><span>库存管理</span><span class="chev">⌃</span></div>
-          <div class="nav-item" data-page-nav="inventoryQuery"><span class="mini">▤</span>库存查询</div><div class="nav-item" data-page-nav="processingOrder"><span class="mini">▦</span>加工单</div>
+          <div class="nav-item" data-page-nav="inventoryQuery"><span class="mini">▤</span>库存查询</div>
+          <div class="nav-item" data-page-nav="processingOrder"><span class="mini">▦</span>加工单</div>
           <div class="nav-group-title"><span>♧</span><span>计划管理</span><span class="chev">⌃</span></div>
-          <div class="nav-item" data-page-nav="forecast"><span class="mini">▣</span>需求预测</div><div class="nav-item" data-page-nav="stock"><span class="mini">▤</span>备货计划</div><div class="nav-item" data-page-nav="purchase"><span class="mini">▥</span>采购计划</div><div class="nav-item active" data-page-nav="shipment"><span class="mini">♨</span>发货计划</div>
+          <div class="nav-item" data-page-nav="forecast"><span class="mini">▣</span>需求预测</div>
+          <div class="nav-item" data-page-nav="stock"><span class="mini">▤</span>备货计划</div>
+          <div class="nav-item" data-page-nav="purchase"><span class="mini">▥</span>采购计划</div>
+          <div class="nav-item active" data-page-nav="shipment"><span class="mini">♨</span>发货计划</div>
           <div class="nav-group-title"><span>▱</span><span>供应链协同</span><span class="chev">⌃</span></div>
-          <div class="nav-item" data-page-nav="purchaseOrder"><span class="mini">▰</span>采购单</div><div class="nav-item" data-page-nav="shipmentOrder"><span class="mini">▤</span>发货单</div>
+          <div class="nav-item" data-page-nav="purchaseOrder"><span class="mini">▰</span>采购单</div>
+          <div class="nav-item" data-page-nav="shipmentOrder"><span class="mini">▤</span>发货单</div>
         </div>
         <div class="collapse">≡</div>
       </aside>
@@ -39,18 +48,34 @@
             <div class="query-item query-combo">
               <select class="control query-type-select" id="codeType" title="编码类型">
                 <option value="sku">SKU</option>
-                <option value="supplierCode">供应商料号</option>
+                <option value="supplierCode">默认供应商料号</option>
                 <option value="lingxingSku">领星SKU</option>
-                <option value="sellerSku">SellerSKU</option>
                 <option value="fnsku">FNSKU</option>
                 <option value="asin">ASIN</option>
               </select>
               <input class="control query-combo-input" id="codeInput" placeholder="请输入编码，多个用逗号或空格隔开" autocomplete="off">
             </div>
-            <div class="query-item q-plan"><input class="control" id="planNo" placeholder="请输入发货计划，多个用逗号或空格隔开" autocomplete="off"></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="pickupWarehouseMulti"><div class="multi-trigger" data-trigger>请选择提货仓</div><div class="dropdown" data-menu></div></div></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="shipWarehouseMulti"><div class="multi-trigger" data-trigger>请选择发货仓</div><div class="dropdown" data-menu></div></div></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="destinationWarehouseMulti"><div class="multi-trigger" data-trigger>请选择目的地仓</div><div class="dropdown" data-menu></div></div></div>
+            <div class="query-item query-combo">
+              <select class="control query-type-select" id="orderType" title="单号类型">
+                <option value="planNo">发货计划</option>
+                <option value="pickupOrderNo">提货单号</option>
+                <option value="shippingOrderNo">发货单号</option>
+                <option value="fbaShipmentNo">FBA 货件号</option>
+              </select>
+              <input class="control query-combo-input" id="orderNoInput" placeholder="请输入单号，多个用逗号或空格隔开" autocomplete="off">
+            </div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="pickupWarehouseMulti">
+                <div class="multi-trigger" data-trigger>请选择提货仓</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="destinationWarehouseMulti">
+                <div class="multi-trigger" data-trigger>请选择目的地仓</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
             <div class="query-item">
               <select class="control" id="destinationType" title="目的地仓类型">
                 <option value="">目的地仓类型</option>
@@ -64,7 +89,8 @@
                 <option value="">头程物流商</option>
               </select>
             </div>
-            <div class="query-item"><input class="control" id="logisticsChannel" placeholder="物流渠道，支持模糊查询" autocomplete="off"></div>
+            <div class="query-item"><input class="control" id="logisticsChannel" placeholder="物流渠道，支持模糊查询"
+                autocomplete="off"></div>
             <div class="query-item">
               <select class="control" id="transportMode" title="运输方式">
                 <option value="">运输方式</option>
@@ -77,10 +103,30 @@
                 <option value="一件代发（8000）">一件代发（8000）</option>
               </select>
             </div>
-            <div class="query-item"><div class="multi ui-multi-select" id="platformMulti"><div class="multi-trigger" data-trigger>请选择平台</div><div class="dropdown" data-menu></div></div></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="countryMulti"><div class="multi-trigger" data-trigger>请选择国家</div><div class="dropdown" data-menu></div></div></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="storeMulti"><div class="multi-trigger" data-trigger>请选择店铺</div><div class="dropdown" data-menu></div></div></div>
-            <div class="query-item"><div class="multi ui-multi-select" id="teamMulti"><div class="multi-trigger" data-trigger>请选择团队</div><div class="dropdown" data-menu></div></div></div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="platformMulti">
+                <div class="multi-trigger" data-trigger>请选择平台</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="countryMulti">
+                <div class="multi-trigger" data-trigger>请选择国家</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="storeMulti">
+                <div class="multi-trigger" data-trigger>请选择店铺</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
+            <div class="query-item">
+              <div class="multi ui-multi-select" id="teamMulti">
+                <div class="multi-trigger" data-trigger>请选择团队</div>
+                <div class="dropdown" data-menu></div>
+              </div>
+            </div>
             <div class="query-item query-date-item">
               <select class="control query-time-type" id="timeType" title="日期类型">
                 <option value="createdAt">创建时间</option>
@@ -94,15 +140,18 @@
                 <input id="endDate" type="date" aria-label="结束时间">
               </div>
             </div>
-            <div class="query-item">
-              <select class="control" id="creatorSelect" title="创建人">
-                <option value="">创建人</option>
+            <div class="query-item query-combo">
+              <select class="control query-type-select" id="ownerType" title="负责人类型">
+                <option value="opsOwner" selected>运营负责人</option>
+                <option value="teamOwner">团队负责人</option>
+                <option value="creator">创建人</option>
+              </select>
+              <select class="control query-combo-input" id="ownerSelect" title="请选择人员">
+                <option value="">全部人员</option>
               </select>
             </div>
-            <div class="query-item q-remark"><input class="control" id="remarkQuery" placeholder="发货计划备注，支持模糊查询" autocomplete="off"></div>
-            <div class="query-item q-order"><input class="control" id="purchaseNoQuery" placeholder="采购单号，多个用逗号或空格隔开" autocomplete="off"></div>
-            <div class="query-item q-order"><input class="control" id="shippingOrderNoQuery" placeholder="发货单号，多个用逗号或空格隔开" autocomplete="off"></div>
-            <div class="query-item q-order"><input class="control" id="fbaShipmentNoQuery" placeholder="货件单号，多个用逗号或空格隔开" autocomplete="off"></div>
+            <div class="query-item q-remark"><input class="control" id="remarkQuery" placeholder="发货计划备注，支持模糊查询"
+                autocomplete="off"></div>
             <div class="query-item">
               <select class="control" id="fbaLinkStatusQuery" title="FBA关联状态">
                 <option value="">FBA 关联状态</option>
@@ -110,10 +159,20 @@
                 <option value="linked">已关联</option>
               </select>
             </div>
+            <div class="query-item">
+              <select class="control" id="planDiffFilter" title="计划差额">
+                <option value="">计划差额</option>
+                <option value="has_diff">有差异（≠0）</option>
+                <option value="no_diff">无差异（=0）</option>
+              </select>
+            </div>
             <div class="query-item query-action-item">
               <div class="query-actions ui-query-actions">
                 <button class="query-inline-expand" id="queryExpand" type="button" aria-expanded="false">
-                  <svg class="query-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+                  <svg class="query-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 4.5 6 8l3.5-3.5" />
+                  </svg>
                   <span class="query-expand-text">展开</span>
                 </button>
                 <button class="btn primary" id="searchBtn" type="button">查询</button>
@@ -127,19 +186,18 @@
         <section class="action-strip ui-action-row" aria-label="操作按钮区">
           <div class="head-actions">
             <button class="btn primary" id="createPlanBtn" type="button">新建发货计划</button>
-            <button class="btn" id="batchEditBtn" type="button">编辑</button>
             <button class="btn success" id="confirmBtn" type="button">确认</button>
+            <button class="btn" id="batchEditBtn" type="button">批量编辑</button>
             <button class="btn" id="linkFbaBtn" type="button">关联货件</button>
             <button class="btn" id="unlinkFbaBtn" type="button">取消关联</button>
-            <button class="btn" id="reviewApproveBtn" type="button">复核通过</button>
-            <button class="btn" id="reviewRejectBtn" type="button">驳回</button>
-            <button class="btn" id="importPlanBtn" type="button">导入发货计划</button>
+            <button class="btn success" id="reviewBtn" type="button">复核</button>
+            <button class="btn" id="exportPlanBtn" type="button">导出</button>
             <button class="btn danger" id="batchVoidBtn" type="button">作废</button>
           </div>
           <button class="column-config-trigger" id="colConfigBtn" type="button" title="列配置" aria-label="列配置">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"/>
+              <rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3" />
             </svg>
           </button>
         </section>
@@ -160,10 +218,7 @@
 
           <footer class="bottom-bar">
             <div class="bottom-left">
-              <label class="spv2-bottom-select">
-                <input type="checkbox" id="bottomSelectAll" aria-label="全选当前页">
-                <span>已选 <b id="selectedCount">0</b> 条结果</span>
-              </label>
+              <span class="spv2-bottom-summary" id="bottomSummary"><b>0</b> 个计划 · <b>0</b> 个 SKU · 计划发货数量 <b>0</b></span>
             </div>
             <div class="bottom-right">
               <span>共 <b id="totalCount">0</b> 条</span>
@@ -201,97 +256,70 @@
           <div class="spv2-batch-nav-list" id="batchEditNavList"></div>
         </aside>
         <div class="spv2-modal-body">
-        <section class="spv2-form-section">
-          <h4 class="spv2-section-title"><i class="spv2-title-bar"></i><span>发货计划</span></h4>
-          <div class="spv2-form-grid">
-            <label class="spv2-field">
-              <span><em>*</em>发货方式</span>
-              <select class="control" id="cShipMethod">
-                <option value="本地仓发货" selected>本地仓发货</option>
-                <option value="工厂直发">工厂直发</option>
-              </select>
-            </label>
-            <label class="spv2-field">
-              <span><em>*</em>发货仓</span>
-              <select class="control" id="cShipWarehouse">
-                <option value="跨跃猫物流仓" selected>跨跃猫物流仓</option>
-              </select>
-            </label>
-            <label class="spv2-field">
-              <span>运输方式</span>
-              <select class="control" id="cTransportMode">
-                <option value="">请选择运输方式</option>
-              </select>
-            </label>
-            <label class="spv2-field">
-              <span>目的地仓</span>
-              <select class="control" id="cDestWarehouse">
-                <option value="">请选择目的地仓</option>
-              </select>
-            </label>
-          </div>
-        </section>
-
-        <section class="spv2-form-section">
-          <h4 class="spv2-section-title"><i class="spv2-title-bar"></i><span>物流轨迹</span></h4>
-          <div class="spv2-form-grid">
-            <label class="spv2-field">
-              <span>预计发货日期</span>
-              <input class="control" id="cEstShipDate" type="date">
-            </label>
-            <label class="spv2-field">
-              <span>预计物流时长(天)</span>
-              <input class="control" id="cEstDays" type="number" min="1" placeholder="请输入天数">
-            </label>
-            <label class="spv2-field">
-              <span>期望到货日期</span>
-              <input class="control" id="cEstArrivalDate" type="date">
-            </label>
-          </div>
-        </section>
-
-        <section class="spv2-detail-section">
-          <div class="spv2-detail-toolbar">
-            <h4 class="spv2-section-title"><i class="spv2-title-bar"></i><span>SKU 明细</span></h4>
-            <button class="btn primary" id="createAddSkuBtn" type="button">添加 SKU</button>
-          </div>
-          <div class="spv2-create-table-wrap">
-            <table class="spv2-create-table">
-              <thead>
-                <tr>
-                  <th class="spv2-c-fix-1">SKU</th>
-                  <th class="spv2-c-fix-2">领星SKU</th>
-                  <th class="spv2-c-fix-3">品名</th>
-                  <th class="spv2-c-fix-4">团队<button class="spv2-batch-trigger" type="button" data-batch-field="team">批量</button></th>
-                  <th>平台<button class="spv2-batch-trigger" type="button" data-batch-field="platform">批量</button></th>
-                  <th>店铺<button class="spv2-batch-trigger" type="button" data-batch-field="store">批量</button></th>
-                  <th>国家</th>
-                  <th>ASIN</th>
-                  <th>FNSKU</th>
-                  <th>运营负责人<button class="spv2-batch-trigger" type="button" data-batch-field="opsOwner">批量</button></th>
-                  <th>包装规格（cm）长宽高</th>
-                  <th>箱规（cm）长宽高</th>
-                  <th>箱规(数量)</th>
-                  <th>箱数</th>
-                  <th><em class="spv2-th-req">*</em>提货仓<button class="spv2-batch-trigger" type="button" data-batch-field="pickupWarehouse">批量</button></th>
-                  <th>计划发货数量<button class="spv2-batch-trigger" type="button" data-batch-field="planShipQty">批量</button></th>
-                  <th>备注<button class="spv2-batch-trigger" type="button" data-batch-field="remark">批量</button></th>
-                  <th>供应商料号</th>
-                  <th class="spv2-c-fix-right">操作</th>
-                </tr>
-              </thead>
-              <tbody id="createSkuBody"></tbody>
-            </table>
-          </div>
-        </section>
+          <section class="spv2-detail-section" style="flex:1 1 auto;min-height:0">
+            <div class="spv2-detail-toolbar">
+              <h4 class="spv2-section-title"><i class="spv2-title-bar"></i><span>SKU 明细</span></h4>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="btn" id="createImportBtn" type="button">导入新建</button>
+                <button class="btn primary" id="createAddSkuBtn" type="button">添加 SKU</button>
+              </div>
+            </div>
+            <div class="spv2-create-table-wrap">
+              <table class="spv2-create-table">
+                <thead>
+                  <tr>
+                    <th class="spv2-c-fix-1">SKU</th>
+                    <th class="spv2-c-fix-2">领星SKU</th>
+                    <th class="spv2-c-fix-3">品名</th>
+                    <th class="spv2-c-fix-4">团队<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="team">批量</button></th>
+                    <th>平台<button class="spv2-batch-trigger" type="button" data-batch-field="platform">批量</button></th>
+                    <th>店铺<button class="spv2-batch-trigger" type="button" data-batch-field="store">批量</button></th>
+                    <th>国家</th>
+                    <th>ASIN</th>
+                    <th>FNSKU</th>
+                    <th>运营负责人<button class="spv2-batch-trigger" type="button" data-batch-field="opsOwner">批量</button>
+                    </th>
+                    <th><em class="spv2-th-req">*</em>发货方式<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="shipMethod">批量</button></th>
+                    <th><em class="spv2-th-req">*</em>发货仓<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="shipWarehouse">批量</button></th>
+                    <th>运输方式<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="transportMode">批量</button></th>
+                    <th>目的地仓<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="destWarehouse">批量</button></th>
+                    <th>预计发货日期<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="estShipDate">批量</button></th>
+                    <th>预计物流时长(天)<button class="spv2-batch-trigger" type="button" data-batch-field="estDays">批量</button>
+                    </th>
+                    <th>期望到货日期<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="estArrivalDate">批量</button></th>
+                    <th>默认供应商料号</th>
+                    <th>包装规格（cm）长宽高</th>
+                    <th>箱规（cm）长宽高</th>
+                    <th>箱规(数量)</th>
+                    <th>箱数</th>
+                    <th><em class="spv2-th-req">*</em>提货仓<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="pickupWarehouse">批量</button></th>
+                    <th>备注<button class="spv2-batch-trigger" type="button" data-batch-field="remark">批量</button></th>
+                    <th class="spv2-c-fix-right-2">计划发货数量<button class="spv2-batch-trigger" type="button"
+                        data-batch-field="planShipQty">批量</button></th>
+                    <th class="spv2-c-fix-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="createSkuBody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </div>
       <footer class="spv2-modal-footer">
         <div class="spv2-footer-stats" id="createFooterStats">
           <span class="spv2-footer-stat hidden" id="statBatchPlansWrap">本次编辑 <em id="statBatchPlans">0</em> 个发货计划</span>
-          <span class="spv2-footer-stat">已选 <em id="statSkuCount">0</em> 个 SKU</span>
-          <span class="spv2-footer-stat">总箱数 <em id="statTotalCartons">0</em> 箱</span>
+          <span class="spv2-footer-stat">共 <em id="statSkuCount">0</em> 个 SKU</span>
           <span class="spv2-footer-stat">计划发货总数 <em id="statTotalQty">0</em> 件</span>
+          <span class="spv2-footer-stat">提货数量共 <em id="statPickupQty">0</em> 个</span>
+          <span class="spv2-footer-stat">发货团队共 <em id="statTeamCount">0</em> 个</span>
         </div>
         <div class="spv2-footer-actions">
           <button class="btn" id="createCancelBtn" type="button">取消</button>
@@ -320,7 +348,8 @@
     <div class="spv2-pw-popover__quota" id="pickupMgrQuota"></div>
     <div class="spv2-pw-popover__selected" id="pickupMgrSelected"></div>
     <div class="spv2-pw-popover__search-wrap">
-      <input class="control spv2-pw-popover__search" id="pickupMgrSearch" type="text" placeholder="搜索提货仓..." autocomplete="off">
+      <input class="control spv2-pw-popover__search" id="pickupMgrSearch" type="text" placeholder="搜索提货仓..."
+        autocomplete="off">
     </div>
     <div class="spv2-pw-popover__list" id="pickupMgrList"></div>
     <div class="spv2-pw-popover__foot">
@@ -347,7 +376,8 @@
           <table class="spv2-picker-table">
             <thead>
               <tr>
-                <th class="spv2-picker-check-col"><input type="checkbox" id="skuPickerSelectAll" aria-label="全选SKU"></th>
+                <th class="spv2-picker-check-col"><input type="checkbox" id="skuPickerSelectAll" aria-label="全选SKU">
+                </th>
                 <th>SKU</th>
                 <th>品名</th>
               </tr>
@@ -375,7 +405,8 @@
       </header>
       <div class="spv2-col-content">
         <div class="spv2-col-options">
-          <input class="spv2-col-search" id="colConfigSearch" type="text" placeholder="搜索字段" aria-label="搜索字段" autocomplete="off">
+          <input class="spv2-col-search" id="colConfigSearch" type="text" placeholder="搜索字段" aria-label="搜索字段"
+            autocomplete="off">
           <div class="spv2-col-checks" id="colConfigChecks"></div>
           <div class="spv2-col-none hidden" id="colConfigNone">没有匹配的字段</div>
         </div>
@@ -427,25 +458,59 @@
     </div>
   </div>
 
-  <!-- 驳回差异复核原因弹窗 -->
-  <div class="purchase-log-modal spv2-reject-modal hidden" id="rejectModalMask" role="dialog" aria-modal="true" aria-label="驳回差异复核">
-    <div class="spv2-reject-dialog">
-      <header class="spv2-reject-head">
-        <h3>驳回差异复核</h3>
+  <!-- 复核发货计划弹窗（对齐采购单审核弹窗样式，上方展示待复核计划差异明细） -->
+  <div class="purchase-log-modal spv2-reject-modal hidden" id="rejectModalMask" role="dialog" aria-modal="true"
+    aria-label="复核发货计划">
+    <div class="spv2-reject-dialog spv2-audit-dialog">
+      <header class="spv2-audit-head">
+        <div>
+          <h3>复核发货计划</h3>
+          <span class="spv2-audit-sub" id="rejectSummaryDesc">已选择 0 条待复核发货计划</span>
+        </div>
         <button class="purchase-log-close" id="rejectCloseBtn" type="button" aria-label="关闭">×</button>
       </header>
-      <div class="spv2-reject-body">
-        <p class="spv2-reject-desc" id="rejectSummaryDesc">确认驳回所选计划的 FBA 差异吗？驳回后将退回「待创建货件」，保留原已关联的 FBA 货件，运营可通过「调整货件」进行追加、减少或更换货件。</p>
-        <label class="spv2-field">
-          <span>驳回原因（选填）</span>
-          <textarea class="control spv2-reject-textarea" id="rejectReasonInput" rows="3" maxlength="200" placeholder="例如：FBA货件超建数量与计划差异过大，请删除原货件按计划数重建"></textarea>
-        </label>
+      <div class="spv2-audit-body">
+        <div class="spv2-review-targets" id="rejectTargetList"></div>
+        <div class="spv2-audit-card">
+          <div class="spv2-audit-label">复核意见</div>
+          <textarea class="control spv2-reject-textarea spv2-audit-textarea" id="rejectReasonInput" rows="4" maxlength="500"
+            placeholder="复核通过可留空，驳回时请填写原因"></textarea>
+          <div class="spv2-audit-meta">
+            <span class="spv2-review-error hidden" id="rejectError"></span>
+            <span id="rejectReasonCount" class="spv2-audit-count">0 / 500</span>
+          </div>
+        </div>
+      </div>
+      <footer class="spv2-modal-footer spv2-audit-footer">
+        <div></div>
+        <div class="spv2-footer-actions">
+          <button class="btn" id="rejectCancelBtn" type="button">取消</button>
+          <button class="btn spv2-btn-reject-outline" id="rejectConfirmBtn" type="button">驳回</button>
+          <button class="btn success" id="reviewApproveSubmitBtn" type="button">通过</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 高风险操作二次确认弹窗（确认 / 取消关联 / 作废） -->
+  <div class="spv2-modal-mask hidden" id="confirmPlanMask"></div>
+  <div class="spv2-modal hidden" id="confirmPlanModal" role="dialog" aria-modal="true" aria-label="操作确认">
+    <div class="spv2-modal-dialog spv2-small-dialog">
+      <header class="spv2-modal-head">
+        <div>
+          <h3 id="confirmPlanTitle">确认发货计划</h3>
+          <span class="spv2-modal-subtitle" id="confirmPlanSubtitle">确认后计划将按团队分流至下游环节</span>
+        </div>
+        <button class="spv2-modal-close" id="confirmPlanCloseBtn" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="spv2-modal-body" style="padding:16px 20px">
+        <p id="confirmPlanDesc" style="margin:0;font-size:13px;line-height:1.6;color:#303133"></p>
       </div>
       <footer class="spv2-modal-footer">
         <div></div>
         <div class="spv2-footer-actions">
-          <button class="btn" id="rejectCancelBtn" type="button">取消</button>
-          <button class="btn danger" id="rejectConfirmBtn" type="button">确认驳回</button>
+          <button class="btn" id="confirmPlanCancelBtn" type="button">取消</button>
+          <button class="btn primary" id="confirmPlanSubmitBtn" type="button">确认提交</button>
         </div>
       </footer>
     </div>
@@ -458,18 +523,20 @@
       <header class="spv2-modal-head">
         <div>
           <h3>关联 FBA 货件</h3>
-          <span class="spv2-modal-subtitle">支持按计划查询勾选已同步的 FBA 货件，或通过 Excel 模板批量导入关联；点击「关联完成」一次性提交</span>
+          <span class="spv2-modal-subtitle">支持按计划查询勾选已同步的 FBA 货件，或通过 Excel 模板批量导入关联；点击「确认关联」一次性提交</span>
         </div>
         <button class="spv2-modal-close" id="v2FbaCloseBtn" type="button" aria-label="关闭">×</button>
       </header>
       <div class="spv2-fba-tabs" role="tablist">
         <button class="active" type="button" role="tab" aria-selected="true" data-fba-tab="query">查询关联</button>
         <button type="button" role="tab" aria-selected="false" data-fba-tab="import">导入关联</button>
+        <button type="button" role="tab" aria-selected="false" data-fba-tab="preview" id="v2FbaPreviewTabBtn" disabled>导入预览</button>
       </div>
       <div class="spv2-fba-link-body" data-fba-panel="query">
         <aside class="spv2-fba-sidebar" id="v2FbaSidebar" aria-label="待关联发货计划">
           <div class="spv2-fba-sidebar-head">
             <span>待关联计划</span>
+            <span style="font-size:11px;font-weight:400;color:#909399">↑↓ 切换</span>
             <em id="v2FbaSidebarProgress">0 / 0</em>
           </div>
           <div class="spv2-fba-sidebar-list" id="v2FbaSidebarList"></div>
@@ -478,22 +545,43 @@
           <div class="spv2-fba-plan-ctx" id="v2FbaPlanCtx"></div>
           <div class="spv2-fba-section">
             <div class="spv2-fba-toolbar">
-              <input class="control spv2-fba-search" id="v2FbaSearchInput" placeholder="请输入 FBA 货件单号（支持多个，用空格或逗号分隔）" autocomplete="off">
+              <input class="control spv2-fba-search" id="v2FbaSearchInput" placeholder="FBA 货件单号（多个用空格或逗号分隔）"
+                autocomplete="off">
+              <input class="control spv2-fba-filter-input" id="v2FbaLxSkuInput" placeholder="领星 SKU" autocomplete="off">
+              <input class="control spv2-fba-filter-input" id="v2FbaFnskuInput" placeholder="FNSKU" autocomplete="off">
+              <select class="control spv2-fba-filter-input" id="v2FbaStoreSelect" title="店铺">
+                <option value="">全部店铺</option>
+              </select>
+              <input class="control spv2-fba-filter-input" id="v2FbaCenterInput" placeholder="物流中心（如 ONT8）"
+                style="width:155px" autocomplete="off">
               <button class="btn primary spv2-btn-sm" id="v2FbaSearchBtn" type="button">查询</button>
               <button class="btn spv2-btn-sm" id="v2FbaSearchResetBtn" type="button">重置</button>
-              <button class="btn spv2-btn-sm" id="v2FbaClearPlanLinksBtn" type="button" style="margin-left:auto" hidden>清空已关联货件</button>
+              <label class="spv2-fba-match-check" style="margin-left:auto">
+                <input type="checkbox" id="v2FbaHideUnrelatedCheck" checked> 隐藏同货件其他无关 SKU
+                <span class="spv2-help-tip" tabindex="0" data-tip="仅展示与当前计划领星 SKU 一致的货件明细；取消勾选可查看同货件内的其他 SKU 明细。"
+                  title="仅展示与当前计划领星 SKU 一致的货件明细；取消勾选可查看同货件内的其他 SKU 明细。">?</span>
+              </label>
+              <label class="spv2-fba-match-check">
+                <input type="checkbox" id="v2FbaHideOccupiedCheck" checked> 隐藏已被其他计划占用
+                <span class="spv2-help-tip" tabindex="0"
+                  data-tip="同一条 FBA 货件明细仅能关联 1 个发货计划；默认隐藏已被其他计划占用的明细，取消勾选可查看占用计划号。"
+                  title="同一条 FBA 货件明细仅能关联 1 个发货计划；默认隐藏已被其他计划占用的明细，取消勾选可查看占用计划号。">?</span>
+              </label>
+              <button class="btn spv2-btn-sm" id="v2FbaClearPlanLinksBtn" type="button" hidden>清空已关联货件</button>
             </div>
             <div class="spv2-fba-table-wrap">
               <table class="spv2-fba-pick-table">
                 <thead>
                   <tr>
-                    <th style="width:40px"><input type="checkbox" id="v2FbaSelectAllVisible" class="spv2-check-lg" aria-label="全选当前列表"></th>
+                    <th style="width:40px"><input type="checkbox" id="v2FbaSelectAllVisible" class="spv2-check-lg"
+                        aria-label="全选当前列表"></th>
                     <th style="width:135px">FBA 货件单号</th>
                     <th style="width:135px">货件名称</th>
-                    <th style="width:125px">SKU / 领星 SKU</th>
+                    <th style="width:125px">领星 SKU</th>
                     <th style="width:105px">FNSKU</th>
                     <th style="width:135px">品名</th>
-                    <th style="width:145px">店铺 / 物流中心</th>
+                    <th style="width:120px">店铺</th>
+                    <th style="width:88px">物流中心</th>
                     <th style="width:72px">申报量</th>
                   </tr>
                 </thead>
@@ -507,54 +595,99 @@
         <div class="ui-import__steps">
           <div class="ui-import__step is-active"><span class="ui-import__step-number">1</span><span>下载模板</span></div>
           <i class="ui-import__line"></i>
-          <div class="ui-import__step" id="v2FbaImportStep2"><span class="ui-import__step-number">2</span><span>选择文件</span></div>
+          <div class="ui-import__step" id="v2FbaImportStep2"><span
+              class="ui-import__step-number">2</span><span>选择文件</span></div>
           <i class="ui-import__line"></i>
-          <div class="ui-import__step" id="v2FbaImportStep3"><span class="ui-import__step-number">3</span><span>确认导入</span></div>
+          <div class="ui-import__step" id="v2FbaImportStep3"><span
+              class="ui-import__step-number">3</span><span>确认导入</span></div>
         </div>
         <div class="ui-import__guide">
           <strong>第一步：使用标准模板整理 FBA 货件关联数据</strong>
-          <p>1. 请勿修改模板表头。支持 .xlsx 文件，单次仅导入一个文件。</p>
-          <p style="color:#f56c6c;margin-top:0">2. 模板必填字段为「发货计划号」「FBA 货件单号」（1 个发货计划对应多个 FBA 货件时可分多行填写）。系统将按计划号与已同步的 FBA 货件明细匹配并汇总该计划对应 SKU 的申报量：累计申报量 = 计划发货数量时自动流转至「待生成发货单」（满足生单条件自动生成草稿发货单）；累计申报量 ≠ 计划发货数量时自动流转至「待复核」。</p>
-          <button class="ui-button" id="v2FbaDownloadTplBtn" type="button">下载模板</button>
+          <p>1. 请勿修改模板表头。仅支持 <code>.xlsx</code> 文件，单次仅导入一个文件。</p>
+          <p style="color:#606266;margin-top:0">2. 模板必填字段为「<b>发货计划号</b>」「<b>发货计划的领星 SKU</b>」「<b>FBA 货件单号</b>」「<b>FBA 货件的领星 SKU</b>」，选填核对字段为「<b>计划发货量</b>」「<b>FBA 货件申报量</b>」（第 2 行为填写说明，导入时自动跳过）。上传文件后将自动跳转至「<b>导入预览</b>」页签展示逐行校验与流转明细。</p>
+          <button class="ui-button" id="v2FbaDownloadTplBtn" type="button">下载标准模板（.xlsx）</button>
         </div>
         <div class="ui-import__upload" id="v2FbaImportDrop">
           <input type="file" accept=".xlsx" id="v2FbaImportFile" hidden>
           <span class="ui-import__upload-icon">↥</span>
           <span>将 Excel 文件拖到此处，或 <b class="ui-import__link" id="v2FbaImportChooseBtn">点击选择文件</b></span>
         </div>
-        <p class="ui-import__tip">选择文件后点击「确认导入」，系统将自动校验文件，校验不通过会提示具体原因。</p>
-        <div class="ui-import__preview" id="v2FbaImportPreview" hidden></div>
+        <p class="ui-import__tip">上传后自动解析校验并跳转至「导入预览」核对明细，全部校验通过后即可点击「确认导入」。</p>
         <div class="ui-import__preview-errors" id="v2FbaImportError" hidden></div>
       </section>
+      <section class="spv2-fba-main" data-fba-panel="preview" style="padding:14px 18px;flex:1 1 0;min-height:0" hidden>
+        <div class="spv2-fba-section" style="flex:1 1 0;min-height:0">
+          <div class="spv2-fba-toolbar" style="justify-content:space-between">
+            <div class="spv2-footer-stats" id="v2FbaPreviewStats"></div>
+            <label class="spv2-fba-match-check">
+              <input type="checkbox" id="v2FbaPreviewOnlyErrCheck"> 仅看异常行
+            </label>
+          </div>
+          <div class="spv2-fba-table-wrap">
+            <table class="spv2-fba-pick-table">
+              <thead>
+                <tr>
+                  <th style="width:68px">行号</th>
+                  <th style="width:125px">发货计划号</th>
+                  <th style="width:130px">发货计划的领星 SKU</th>
+                  <th style="width:125px">FBA 货件单号</th>
+                  <th style="width:130px">FBA 货件的领星 SKU</th>
+                  <th style="width:90px">计划发货量</th>
+                  <th style="width:105px">FBA 货件申报量</th>
+                  <th style="width:82px">计划差额</th>
+                  <th style="width:110px">预计流转状态</th>
+                  <th style="min-width:190px">校验结果</th>
+                </tr>
+              </thead>
+              <tbody id="v2FbaPreviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
       <footer class="spv2-modal-footer" data-fba-footer="query">
-        <div class="spv2-fba-footer-summary" id="v2FbaFooterSummary">请查询并勾选要关联的 FBA 货件</div>
+        <div class="spv2-footer-stats" id="v2FbaFooterSummary"></div>
         <div class="spv2-footer-actions">
           <button class="btn" id="v2FbaCancelBtn" type="button">取消</button>
-          <button class="btn primary" id="v2FbaSubmitBtn" type="button">关联完成</button>
+          <button class="btn primary" id="v2FbaSubmitBtn" type="button">确认关联</button>
         </div>
       </footer>
       <footer class="spv2-modal-footer ui-import__footer" data-fba-footer="import" hidden>
         <span class="ui-import__summary" id="v2FbaImportFileLabel">尚未选择文件</span>
         <div class="spv2-footer-actions">
-          <button class="ui-button" id="v2FbaImportCancelBtn" type="button">取消</button>
-          <button class="ui-button ui-button--primary" id="v2FbaImportConfirmBtn" type="button" disabled>确认导入</button>
+          <button class="ui-button" id="v2FbaImportCancelBtn" type="button">关闭</button>
+        </div>
+      </footer>
+      <footer class="spv2-modal-footer ui-import__footer" data-fba-footer="preview" hidden>
+        <span class="ui-import__summary" id="v2FbaPreviewFileLabel">尚未选择文件</span>
+        <div class="spv2-footer-actions">
+          <button class="btn" id="v2FbaPreviewReuploadBtn" type="button">重新上传</button>
+          <button class="btn primary" id="v2FbaImportConfirmBtn" type="button" disabled>确认导入</button>
         </div>
       </footer>
     </div>
   </div>
 
   <!-- 关联数量差异提交复核二次确认弹窗 -->
-  <div class="purchase-log-modal spv2-reject-modal hidden" id="v2FbaDiffMask" role="dialog" aria-modal="true" aria-label="数量差异复核确认">
+  <div class="purchase-log-modal spv2-reject-modal hidden" id="v2FbaDiffMask" role="dialog" aria-modal="true"
+    aria-label="数量差异复核确认">
     <div class="spv2-reject-dialog" style="width:min(620px,calc(100vw - 32px))">
       <header class="spv2-reject-head">
-        <h3>存在数量差异，是否提交计划复核？</h3>
+        <h3 id="v2FbaDiffTitle">确认关联 FBA 货件？</h3>
         <button class="purchase-log-close" id="v2FbaDiffCloseBtn" type="button" aria-label="关闭">×</button>
       </header>
       <div class="spv2-reject-body">
-        <p class="spv2-reject-desc">以下发货计划关联后的 FBA 累计申报数量与计划发货数量不一致，确认「关联完成」后计划将流转至「待复核」等待计划员审核。</p>
-        <div class="spv2-fba-diff-wrap">
+        <p class="spv2-reject-desc" id="v2FbaDiffDesc"></p>
+        <div class="spv2-fba-diff-wrap" id="v2FbaDiffTableWrap">
           <table class="spv2-fba-pick-table">
-            <thead><tr><th>发货计划</th><th>SKU</th><th>计划发货量</th><th>累计申报量</th><th>计划差额</th></tr></thead>
+            <thead>
+              <tr>
+                <th>发货计划</th>
+                <th>SKU</th>
+                <th>计划发货量</th>
+                <th>累计申报量</th>
+                <th>计划差额</th>
+              </tr>
+            </thead>
             <tbody id="v2FbaDiffBody"></tbody>
           </table>
         </div>
@@ -569,10 +702,12 @@
     </div>
   </div>
 
+  <script src="../../vendor/xlsx.full.min.js"></script>
   <script src="../../ui-kit.js?v=1.0.1"></script>
-  <script src="./app.js?v=1.3.7"></script>
+  <script src="./app.js?v=1.3.9"></script>
   <script src="../../global-export.js?v=1.7.37"></script>
   <script src="../../custom-select.js?v=1.0.0"></script>
   <script src="../../navigation.js?v=1.8.02"></script>
 </body>
+
 </html>

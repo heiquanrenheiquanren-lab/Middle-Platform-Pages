@@ -299,6 +299,10 @@
 - **序号/复选框/日期/操作列** 可使用固定 `width`
 - **长文本列**（如品名、备注）必须开启 `show-overflow-tooltip`，并配合单元格 ellipsis
 - **操作列** 必须留足空间（至少 `min-width="180"`），按钮多时考虑用「更多」下拉
+- **表头/按钮问号提示（`.col-help-icon`）统一规范**（对齐采购单）：
+  - 图标尺寸 `16px × 16px` 圆形、`1px solid #c0c4cc`、`color: #909399`、`font-size: 11px`、`margin-left: 4px`，悬停/聚焦高亮为 `#1677ff`；
+  - 提示气泡使用 `data-tooltip` 伪元素（`rgba(48,49,51,.96)` 深色背景、白色 `12px` 文案、`max-width: 360px`、`padding: 8px 10px`、`border-radius: 4px`）；
+  - 表格表头包含 `.col-help-icon` 时，必须设置 `th:has(.col-help-icon){overflow:visible}`，防止提示气泡被表头裁切。
 
 #### 2.6.5 调试时必查项（浏览器 Console）
 写完表格后必须在控制台执行以下检查，确认横向滚动正常：
