@@ -916,7 +916,7 @@
     pending_confirm: ['createPlanBtn', 'confirmBtn', 'batchEditBtn', 'exportPlanBtn', 'batchVoidBtn'],
     pending_fba_create: ['createPlanBtn', 'batchEditBtn', 'linkFbaBtn', 'exportPlanBtn', 'batchVoidBtn'],
     pending_review: ['createPlanBtn', 'batchEditBtn', 'linkFbaBtn', 'unlinkFbaBtn', 'reviewBtn', 'exportPlanBtn', 'batchVoidBtn'],
-    pending_shipping_order: ['createPlanBtn', 'batchEditBtn', 'unlinkFbaBtn', 'exportPlanBtn', 'batchVoidBtn'],
+    pending_shipping_order: ['createPlanBtn', 'batchEditBtn', 'exportPlanBtn', 'batchVoidBtn'],
     pending_ship: ['createPlanBtn', 'exportPlanBtn', 'batchVoidBtn'],
     pending_arrival: ['createPlanBtn', 'exportPlanBtn'],
     completed: ['createPlanBtn', 'exportPlanBtn'],
@@ -945,8 +945,8 @@
         tip: '请先勾选「待创建货件 / 待复核」状态的亚马逊发货计划'
       },
       unlinkFbaBtn: {
-        ok: selectedRows.some(r => r.team === '亚马逊团队' && Boolean(r.fbaShipmentNo) && ['pending_fba_create', 'pending_review', 'pending_shipping_order'].includes(r.status) && !r.shippingOrderNo),
-        tip: '请先勾选已关联 FBA 货件且尚未生成发货单的亚马逊发货计划'
+        ok: selectedRows.some(r => r.team === '亚马逊团队' && Boolean(r.fbaShipmentNo) && ['pending_fba_create', 'pending_review'].includes(r.status) && !r.shippingOrderNo),
+        tip: '请先勾选「待创建货件 / 待复核」且已关联 FBA 货件的亚马逊发货计划（待生成发货单不允许取消关联）'
       },
       reviewBtn: {
         ok: selectedRows.some(r => r.status === 'pending_review'),
@@ -3207,20 +3207,22 @@
       }
       r.pickupWarehouse = normalizePickupAllocs(r.pickupWarehouse, r.planShipQty);
       const SEED_PICKUP_MAP = {
-        SP2611060001: 'TH20261116003',
-        SP2611040001: 'TH20261112005',
-        SP2611050002: 'TH20261115004',
-        SP2611050003: 'TH20261117002',
-        SP2611040002: 'TH20261110006',
-        SP2611170002: 'TH20261117001'
+        SP2611060001: 'TH2611160003',
+        SP2611040001: 'TH2611120005',
+        SP2611050002: 'TH2611150004',
+        SP2611050003: 'TH2611170002',
+        SP2611040002: 'TH2611100006',
+        SP2611170002: 'TH2611170001'
       };
       if (bridge.pickupOrderLinks && bridge.pickupOrderLinks[r.planNo] !== undefined) {
         r.pickupOrderNo = bridge.pickupOrderLinks[r.planNo];
       } else if (!r.pickupOrderNo && SEED_PICKUP_MAP[r.planNo]) {
         r.pickupOrderNo = SEED_PICKUP_MAP[r.planNo];
       } else if (!r.pickupOrderNo && ['pending_shipping_order', 'pending_ship', 'pending_arrival', 'completed'].includes(r.status)) {
-        const suffix = String(r.planNo || '').replace(/\D/g, '').slice(-6) || String(r.id).padStart(4, '0');
-        r.pickupOrderNo = `TH${suffix}`;
+        const planDigits = String(r.planNo || '').replace(/\D/g, '');
+        const yymmdd = planDigits.length >= 6 ? planDigits.slice(0, 6) : '261118';
+        const tail = planDigits.length >= 10 ? planDigits.slice(-4) : String(r.id).padStart(4, '0');
+        r.pickupOrderNo = `TH${yymmdd}${tail}`;
       }
       if (bridge.shippingOrderLinks && bridge.shippingOrderLinks[r.planNo] !== undefined) {
         r.shippingOrderNo = bridge.shippingOrderLinks[r.planNo];
@@ -4184,9 +4186,9 @@
     openV2FbaLinkModal(selectedRows, 'query');
   });
   $('#unlinkFbaBtn').addEventListener('click', () => {
-    const targets = rows.filter(r => state.selected.has(r.id) && r.team === '亚马逊团队' && Boolean(r.fbaShipmentNo) && ['pending_fba_create', 'pending_review', 'pending_shipping_order'].includes(r.status) && !r.shippingOrderNo);
+    const targets = rows.filter(r => state.selected.has(r.id) && r.team === '亚马逊团队' && Boolean(r.fbaShipmentNo) && ['pending_fba_create', 'pending_review'].includes(r.status) && !r.shippingOrderNo);
     if (!targets.length) {
-      return toast('请先勾选已关联 FBA 货件且尚未生成正式发货单的亚马逊发货计划');
+      return toast('请先勾选「待创建货件 / 待复核」且已关联 FBA 货件的亚马逊发货计划（待生成发货单不允许取消关联）');
     }
     openActionConfirmModal({
       type: 'unlink',

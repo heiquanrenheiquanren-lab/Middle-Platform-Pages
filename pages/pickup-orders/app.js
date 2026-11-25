@@ -11,7 +11,7 @@
   const PENCIL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.9 2.1a1.5 1.5 0 0 1 2.1 2.1l-7.7 7.7-2.8.7.7-2.8 7.7-7.7Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m9.8 3.2 3 3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 
   const BRIDGE_KEY = 'dmp_fba_plan_v2_bridge';
-  const PICKUP_STATE_VER = 13;
+  const PICKUP_STATE_VER = 14;
   const COL_STORAGE_KEY = 'pickup-order-column-config-v8';
   const PICKUP_WAREHOUSE_SUPPLIER_DISPLAY_MAP = {
     '深圳市摩仕达焊接设备有限公司仓库': '深圳市摩仕达焊接设备有限公司',
@@ -150,8 +150,8 @@
     {
       id: 'ANM-2026111601',
       time: '2026-11-16 18:05',
-      pickupNo: 'TH20261115004',
-      batchNo: 'TH20261115004-01',
+      pickupNo: 'TH2611150004',
+      batchNo: 'TH2611150004-01',
       sku: '153US0000031',
       targetTeam: '欧洲运营组',
       category: 'receive_diff',
@@ -302,7 +302,7 @@
   const SEED_ORDERS = [
     makeOrder({
       id: 101,
-      no: 'TH20261117001',
+      no: 'TH2611170001',
       status: '待备货确认',
       target: DEFAULT_TARGET,
       carrier: '摩仕达专车配送',
@@ -325,7 +325,7 @@
     }),
     makeOrder({
       id: 102,
-      no: 'TH20261117002',
+      no: 'TH2611170002',
       status: '待备货确认',
       target: DEFAULT_TARGET,
       carrier: '佳士华东物流车',
@@ -342,7 +342,7 @@
     }),
     makeOrder({
       id: 103,
-      no: 'TH20261116003',
+      no: 'TH2611160003',
       status: '提货中',
       target: DEFAULT_TARGET,
       carrier: '宏达物流专车 · 粤B·8H2K9',
@@ -361,7 +361,7 @@
     }),
     makeOrder({
       id: 104,
-      no: 'TH20261115004',
+      no: 'TH2611150004',
       status: '部分入库',
       target: DEFAULT_TARGET,
       carrier: '自有厢式货车 · 粤B·3D7L2',
@@ -374,16 +374,16 @@
         makeItem({ planNo: 'SP2611050002', shipmentOrderNo: 'DN20260808004', team: '北美大件组', opsOwner: '毛粤风', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: '153US0000031', lingxingSku: '153US0000031', name: '不锈钢焊丝', fnsku: '—', supplierSku: 'SUP-153-31', planShipQty: 24, planQty: 10, receivedQty: 0, platform: '沃尔玛', store: 'WEM_Walmart_US', country: 'US', planRemark: '发货单已发出，部分入库中', destWarehouse: '跨跃猫美西一件代发仓 纽约仓' })
       ],
       batches: [
-        { no: 'TH20261115004-01', date: '2026-11-16 16:40', receiver: '跨跃猫陈仓管', qty: 12, anomalyReason: '货不对板 / 错货退回待下批补发', remark: '第一批到仓签收（2件错货已退回供应商）', details: [{ planNo: 'SP2611050002', pickupWarehouse: '坪山石井本地仓', sku: '153US0000031', qty: 12 }] }
+        { no: 'TH2611150004-01', date: '2026-11-16 16:40', receiver: '跨跃猫陈仓管', qty: 12, anomalyReason: '货不对板 / 错货退回待下批补发', remark: '第一批到仓签收（2件错货已退回供应商）', details: [{ planNo: 'SP2611050002', pickupWarehouse: '坪山石井本地仓', sku: '153US0000031', qty: 12 }] }
       ],
       logs: [
         { type: '编辑', content: '提交进入「提货中」', operator: '张敏', time: '2026-11-15 11:05' },
-        { type: '编辑', content: '批次 TH20261115004-01 入库跨跃猫物流仓 12 件，单据进入「部分入库」', operator: '跨跃猫陈仓管', time: '2026-11-16 16:40' }
+        { type: '编辑', content: '批次 TH2611150004-01 入库跨跃猫物流仓 12 件，单据进入「部分入库」', operator: '跨跃猫陈仓管', time: '2026-11-16 16:40' }
       ]
     }),
     makeOrder({
       id: 105,
-      no: 'TH20261112005',
+      no: 'TH2611120005',
       status: '已完成',
       target: DEFAULT_TARGET,
       carrier: '顺丰零担专车',
@@ -396,7 +396,7 @@
         makeItem({ planNo: 'SP2611040001', shipmentOrderNo: 'DN20260808002', team: '欧洲运营组', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: 'FF123456', lingxingSku: 'FF123456', name: '测试-FF123456', fnsku: 'X003FF1234', supplierSku: 'SUP-FF-03', planShipQty: 60, planQty: 60, receivedQty: 60, platform: '亚马逊', store: 'ARCCAPTAIN_DE', country: 'DE', destWarehouse: 'DE-法兰克福海外仓' })
       ],
       batches: [
-        { no: 'TH20261112005-01', date: '2026-11-13 17:10', receiver: '跨跃猫周主管', qty: 60, remark: '全额签收入库', details: [{ planNo: 'SP2611040001', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: 'FF123456', qty: 60 }] }
+        { no: 'TH2611120005-01', date: '2026-11-13 17:10', receiver: '跨跃猫周主管', qty: 60, remark: '全额签收入库', details: [{ planNo: 'SP2611040001', pickupWarehouse: '常州市佳士精密工业有限公司仓库', sku: 'FF123456', qty: 60 }] }
       ],
       logs: [
         { type: '编辑', content: '提交进入「提货中」', operator: '李晨', time: '2026-11-12 09:25' },
@@ -405,7 +405,7 @@
     }),
     makeOrder({
       id: 106,
-      no: 'TH20261110006',
+      no: 'TH2611100006',
       status: '已作废',
       target: DEFAULT_TARGET,
       carrier: '—',
@@ -628,7 +628,13 @@
   const orderTeams = o => [...new Set((o.items || []).map(i => i.team).filter(Boolean))];
   const orderShipNos = o => [...new Set((o.items || []).map(i => i.shipmentOrderNo).filter(Boolean))];
   const orderFbaNos = o => [...new Set((o.items || []).flatMap(i => String(i.fbaShipmentNo || '').split(/[、,，]+/).map(s => s.trim()).filter(Boolean)))];
-  const nextNo = () => `TH20261117${String(++seq).padStart(3, '0')}`;
+  const nextNo = () => {
+    const d = new Date();
+    const yy = String(d.getFullYear()).slice(-2);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `TH${yy}${mm}${dd}${String(++seq).padStart(4, '0')}`;
+  };
 
   function saveOrdersToBridge(handledKeysOverride) {
     const bridge = readBridge();

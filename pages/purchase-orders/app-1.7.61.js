@@ -1663,7 +1663,7 @@ function seedPickupLinkedPurchaseOrders() {
       remark: '提货入库自动冲减联动示范单（部分到货）', attachments: [], updatedBy: '张敏',
       createdAt: '2026-11-12 10:30', updatedAt: '2026-11-15 11:20',
       items: [
-        { id: 'sync-line-1', sku: 'DD123456', icon: '📦', urgent: true, planNo: 'CGJH2026111201', batchNo: 'PC2026111201', platform: 'Amazon', store: 'ARCCAP', team: '刘绎天', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 24, unitPrice: 18, lastPurchasePrice: 16.5, lastPurchaseTaxIncluded: '是', transitQty: 12, arrivedQty: 24, pendingQty: 12, receiveQty: 12, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '测试-DD123456', lingxingSku: 'LXSKU-360011', sellerSku: 'SELLER-260011', fnsku: 'X00FN103', supplierItemNo: 'SUP-DD-01', firstOrder: false, minOrderQty: 10, grossWeight: 3.2, boxes: 4, leadTime: 15, demandGap: 20, suggestedQty: 20, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 24, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-05', platformStock: 2, platformTransit: 20, overseasStock: 300, overseasPending: 20, overseasTransit: 0, localStock: 7, localPending: 0, supplierStock: 600, receiveBatches: [{ batchNo: 'PC2026111201-01', quantity: 6, receiver: '仓库管理员', date: '2026-11-15', remark: '首批发运签收', isPickupReceive: false }, { batchNo: 'TH20261117003-01', quantity: 6, receiver: '跨跃猫陈仓管', date: '2026-11-18', remark: '首批发运签收', isPickupReceive: true }], receiveRemark: '首批发运签收' },
+        { id: 'sync-line-1', sku: 'DD123456', icon: '📦', urgent: true, planNo: 'CGJH2026111201', batchNo: 'PC2026111201', platform: 'Amazon', store: 'ARCCAP', team: '刘绎天', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 24, unitPrice: 18, lastPurchasePrice: 16.5, lastPurchaseTaxIncluded: '是', transitQty: 12, arrivedQty: 24, pendingQty: 12, receiveQty: 12, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '测试-DD123456', lingxingSku: 'LXSKU-360011', sellerSku: 'SELLER-260011', fnsku: 'X00FN103', supplierItemNo: 'SUP-DD-01', firstOrder: false, minOrderQty: 10, grossWeight: 3.2, boxes: 4, leadTime: 15, demandGap: 20, suggestedQty: 20, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 24, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-05', platformStock: 2, platformTransit: 20, overseasStock: 300, overseasPending: 20, overseasTransit: 0, localStock: 7, localPending: 0, supplierStock: 600, receiveBatches: [{ batchNo: 'PC2026111201-01', quantity: 6, receiver: '仓库管理员', date: '2026-11-15', remark: '首批发运签收', isPickupReceive: false }, { batchNo: 'TH2611170003-01', quantity: 6, receiver: '跨跃猫陈仓管', date: '2026-11-18', remark: '首批发运签收', isPickupReceive: true }], receiveRemark: '首批发运签收' },
         { id: 'sync-line-2', sku: '153US0000024', icon: '🧰', urgent: false, planNo: 'CGJH2026111202', batchNo: 'PC2026111202', platform: 'B2C', store: 'WEM_Walmart_US', team: '北美大件组', receiver: '仓库管理员', receiveDate: '2026-11-15', purchaseQty: 30, unitPrice: 15, lastPurchasePrice: 14.2, lastPurchaseTaxIncluded: '是', transitQty: 30, arrivedQty: 30, pendingQty: 30, receiveQty: 0, materialFee: 0, freight: 0, otherFee: 0, otherInboundFee: 0, name: '焊枪配件套装', lingxingSku: '153US0000024', sellerSku: 'SELLER-15324', fnsku: '—', supplierItemNo: 'SUP-153-24', firstOrder: false, minOrderQty: 10, grossWeight: 1.5, boxes: 2, leadTime: 10, demandGap: 30, suggestedQty: 30, expectedDeliveryDate: '2026-11-20', plannedShipmentQty: 30, expectedShipDate: '2026-11-22', expectedArrivalDate: '2026-12-06', platformStock: 2, platformTransit: 20, overseasStock: 0, overseasPending: 0, overseasTransit: 20, localStock: 0, localPending: 10, supplierStock: 0, receiveBatches: [], receiveRemark: '—' }
       ]
     },
@@ -1776,13 +1776,13 @@ function syncPickupAutoInboundFromBridge() {
   refreshPoAnomalyBadge();
 }
 
-const PO_ANOMALY_SEED_VER = 2;
+const PO_ANOMALY_SEED_VER = 3;
 const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026112401',
     time: '2026-11-24 16:45',
-    pickupNo: 'TH20261124001',
-    batchNo: 'TH20261124001-01',
+    pickupNo: 'TH2611240001',
+    batchNo: 'TH2611240001-01',
     sku: 'DD123456',
     productName: '测试-DD123456',
     targetTeam: '亚马逊团队',
@@ -1796,8 +1796,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026112402',
     time: '2026-11-24 14:10',
-    pickupNo: 'TH20261124002',
-    batchNo: 'TH20261124002-01',
+    pickupNo: 'TH2611240002',
+    batchNo: 'TH2611240002-01',
     sku: 'ARC-MIG200-US',
     productName: '逆变焊机 MIG200',
     targetTeam: '北美大件组',
@@ -1811,8 +1811,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026112301',
     time: '2026-11-23 17:30',
-    pickupNo: 'TH20261123004',
-    batchNo: 'TH20261123004-01',
+    pickupNo: 'TH2611230004',
+    batchNo: 'TH2611230004-01',
     sku: 'ARC-TIG200-US',
     productName: '氩弧焊机 TIG200',
     targetTeam: '沃尔玛团队',
@@ -1830,8 +1830,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026112201',
     time: '2026-11-22 11:20',
-    pickupNo: 'TH20261122003',
-    batchNo: 'TH20261122003-01',
+    pickupNo: 'TH2611220003',
+    batchNo: 'TH2611220003-01',
     sku: '153US0000024',
     productName: '焊枪配件套装',
     targetTeam: '欧洲运营组',
@@ -1845,8 +1845,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026112101',
     time: '2026-11-21 15:05',
-    pickupNo: 'TH20261121006',
-    batchNo: 'TH20261121006-01',
+    pickupNo: 'TH2611210006',
+    batchNo: 'TH2611210006-01',
     sku: 'EE123456',
     productName: '测试-EE123456',
     targetTeam: 'Jasic团队',
@@ -1863,8 +1863,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026111901',
     time: '2026-11-19 10:15',
-    pickupNo: 'TH20261119002',
-    batchNo: 'TH20261119002-01',
+    pickupNo: 'TH2611190002',
+    batchNo: 'TH2611190002-01',
     sku: '140US260008',
     productName: '140US 焊接工具套装',
     targetTeam: 'B端团队',
@@ -1881,8 +1881,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026111803',
     time: '2026-11-18 09:40',
-    pickupNo: 'TH20261118001',
-    batchNo: 'TH20261118001-01',
+    pickupNo: 'TH2611180001',
+    batchNo: 'TH2611180001-01',
     sku: '42101000004',
     productName: '焊接防护手套',
     targetTeam: 'eBay团队',
@@ -1899,8 +1899,8 @@ const SEED_PICKUP_ANOMALIES = [
   {
     id: 'ANM-2026111501',
     time: '2026-11-15 18:00',
-    pickupNo: 'TH20261115002',
-    batchNo: 'TH20261115002-01',
+    pickupNo: 'TH2611150002',
+    batchNo: 'TH2611150002-01',
     sku: 'DD123456',
     productName: '测试-DD123456',
     targetTeam: '北美大件组',
