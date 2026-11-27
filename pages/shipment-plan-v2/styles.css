@@ -3218,3 +3218,115 @@ thead .spv2-c-fix-right {
   color: #303133;
   font-weight: 600;
 }
+
+/* 右上角可交互通知条（提货单自动生成/并入反馈） */
+.spv2-notify-container {
+  position: fixed;
+  top: 64px;
+  right: 20px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.spv2-notify-card {
+  pointer-events: auto;
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
+  border-left: 3px solid #1677ff;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  padding: 12px 14px;
+  color: #303133;
+  font-size: 13px;
+  line-height: 1.55;
+  animation: spv2NotifyIn 0.2s ease-out;
+}
+
+@keyframes spv2NotifyIn {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.spv2-notify-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.spv2-notify-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.spv2-notify-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #52c41a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.spv2-notify-close {
+  border: none;
+  background: transparent;
+  color: #909399;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.spv2-notify-close:hover {
+  color: #303133;
+}
+
+.spv2-notify-list {
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.spv2-notify-tag {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.spv2-notify-tag--created {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.spv2-notify-tag--merged {
+  background: #f6ffed;
+  color: #389e0d;
+}
+
+.spv2-notify-meta {
+  color: #8c8c8c;
+}

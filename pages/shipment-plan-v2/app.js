@@ -649,6 +649,151 @@
     toast._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
+  function shortPickupWarehouseLabel(whName) {
+    const s = String(whName || '');
+    if (s.includes('摩仕达')) return '摩仕达仓';
+    if (s.includes('坪山')) return '坪山石井仓';
+    if (s.includes('佳士')) return '佳士精密仓';
+    return s || '未知提货仓';
+  }
+
+  function nextPickupOrderNo(nowStr, usedSet) {
+    const d = (nowStr || new Date().toISOString().replace('T', ' ').slice(0, 19)).slice(2, 10).replace(/-/g, '');
+    const prefix = `TH${d}`;
+    let maxSeq = 0;
+    const scan = no => {
+      String(no || '').split(/[、,，\s]+/).forEach(tok => {
+        if (tok.startsWith(prefix)) {
+          const n = Number(tok.slice(prefix.length));
+          if (Number.isInteger(n) && n > maxSeq) maxSeq = n;
+        }
+      });
+    };
+    rows.forEach(r => scan(r.pickupOrderNo));
+    if (usedSet) usedSet.forEach(scan);
+    return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
+  }
+
+  function triggerPickupOrdersForPlans(enteredPlans, nowStr) {
+    if (!Array.isArray(enteredPlans) || !enteredPlans.length) {
+      return { results: [], skippedZeroCount: 0 };
+    }
+    const bridge = readFbaBridge();
+    if (!bridge.pickupOrderLinks || typeof bridge.pickupOrderLinks !== 'object') {
+      bridge.pickupOrderLinks = {};
+    }
+    if (!bridge.pendingPickupByWarehouse || typeof bridge.pendingPickupByWarehouse !== 'object') {
+      bridge.pendingPickupByWarehouse = {};
+    }
+    // 扫描已存在的「待生成发货单」计划所关联的单仓提货单，作为同仓已有「待备货确认」提货单池
+    rows.forEach(existing => {
+      if (existing.status !== 'pending_shipping_order' || !existing.pickupOrderNo) return;
+      if (enteredPlans.some(ep => ep.id === existing.id)) return;
+      const allocs = normalizePickupAllocs(existing.pickupWarehouse, existing.planShipQty).filter(a => Number(a.qty) > 0);
+      const nos = String(existing.pickupOrderNo).split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+      if (allocs.length === 1 && nos.length === 1 && !bridge.pendingPickupByWarehouse[allocs[0].warehouse]) {
+        bridge.pendingPickupByWarehouse[allocs[0].warehouse] = nos[0];
+      }
+    });
+
+    const usedNos = new Set(Object.values(bridge.pendingPickupByWarehouse).filter(Boolean));
+    const resultMap = new Map();
+    let skippedZeroCount = 0;
+
+    enteredPlans.forEach(r => {
+      const allocs = normalizePickupAllocs(r.pickupWarehouse, r.planShipQty).filter(a => Number(a.qty) > 0);
+      if (!allocs.length) {
+        skippedZeroCount += 1;
+        return;
+      }
+      const assignedNos = [];
+      allocs.forEach(a => {
+        const wh = a.warehouse;
+        let pickupNo = bridge.pendingPickupByWarehouse[wh];
+        let action = 'MERGED';
+        if (!pickupNo) {
+          pickupNo = nextPickupOrderNo(nowStr, usedNos);
+          bridge.pendingPickupByWarehouse[wh] = pickupNo;
+          usedNos.add(pickupNo);
+          action = 'CREATED';
+        }
+        assignedNos.push(pickupNo);
+        if (!resultMap.has(pickupNo)) {
+          resultMap.set(pickupNo, {
+            pickupOrderNo: pickupNo,
+            action,
+            pickupWarehouse: wh,
+            addedPlanCount: 1
+          });
+        } else {
+          resultMap.get(pickupNo).addedPlanCount += 1;
+        }
+      });
+      const uniqueNos = [...new Set(assignedNos)];
+      r.pickupOrderNo = uniqueNos.join('、');
+      bridge.pickupOrderLinks[r.planNo] = r.pickupOrderNo;
+    });
+
+    writeFbaBridge(bridge);
+    return {
+      results: [...resultMap.values()],
+      skippedZeroCount
+    };
+  }
+
+  function showPickupTriggerNotice({ title, pickupResults = [], skippedZeroCount = 0, autoDraftOrders = 0 }) {
+    let container = document.querySelector('.spv2-notify-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'spv2-notify-container';
+      document.body.appendChild(container);
+    }
+    const itemsHtml = [];
+    pickupResults.forEach(item => {
+      const isCreated = item.action === 'CREATED';
+      const tagCls = isCreated ? 'spv2-notify-tag--created' : 'spv2-notify-tag--merged';
+      const tagText = isCreated ? '新建提货单' : '并入待备货确认';
+      const actionPrefix = isCreated ? '已自动生成提货单' : '已自动并入待备货确认提货单';
+      const href = `../pickup-orders/index.html?pickupNo=${encodeURIComponent(item.pickupOrderNo)}`;
+      itemsHtml.push(
+        `<li><span class="spv2-notify-tag ${tagCls}">${tagText}</span>${actionPrefix} <a class="spv2-doc-link" href="${href}">${esc(item.pickupOrderNo)}</a> <span class="spv2-notify-meta">（${esc(shortPickupWarehouseLabel(item.pickupWarehouse))}，新增 ${item.addedPlanCount} 条计划）</span></li>`
+      );
+    });
+    if (skippedZeroCount > 0) {
+      itemsHtml.push(`<li class="spv2-notify-meta">另有 ${skippedZeroCount} 条计划提货数量为 0，未生成提货单</li>`);
+    }
+    if (autoDraftOrders > 0) {
+      itemsHtml.push(`<li>已同步触发自动生成 <strong>${autoDraftOrders}</strong> 张草稿发货单（流转至「待发货」）</li>`);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'spv2-notify-card';
+    card.setAttribute('role', 'status');
+    card.innerHTML = `
+      <div class="spv2-notify-head">
+        <div class="spv2-notify-title"><span class="spv2-notify-icon">✓</span><span>${esc(title || '已触发提货单')}</span></div>
+        <button type="button" class="spv2-notify-close" data-notify-close aria-label="关闭通知">×</button>
+      </div>
+      <ul class="spv2-notify-list">${itemsHtml.join('')}</ul>
+    `;
+    container.prepend(card);
+
+    let timer = null;
+    const dismiss = () => {
+      clearTimeout(timer);
+      if (card.parentNode) card.parentNode.removeChild(card);
+    };
+    const startTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(dismiss, 6000);
+    };
+    card.addEventListener('mouseenter', () => clearTimeout(timer));
+    card.addEventListener('mouseleave', startTimer);
+    const closeBtn = card.querySelector('[data-notify-close]');
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+    startTimer();
+  }
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
@@ -1501,26 +1646,37 @@
       if (type === 'confirm') {
         const targets = rows.filter(r => idSet.has(r.id) && r.status === 'pending_confirm');
         if (!targets.length) return;
-        let amazonCnt = 0;
-        let nonAmazonCnt = 0;
+        let amazonFbaCnt = 0;
+        const enteredReadyPlans = [];
         targets.forEach(r => {
-          if (r.team === '亚马逊团队') {
+          const isOverseasDest = Boolean(r.destWarehouse && !/FBA/i.test(r.destWarehouse));
+          if (r.team === '亚马逊团队' && !isOverseasDest) {
             r.status = 'pending_fba_create';
-            amazonCnt += 1;
-            addLog(r.id, '确认', `确认发货计划 ${r.planNo}，流转至「待创建货件」（待运营创建并关联 FBA 货件）`);
+            amazonFbaCnt += 1;
+            addLog(r.id, '审核', `确认发货计划 ${r.planNo}，流转至「待创建货件」（待运营创建并关联 FBA 货件）`);
           } else {
             r.status = 'pending_shipping_order';
-            nonAmazonCnt += 1;
-            addLog(r.id, '确认', `确认发货计划 ${r.planNo}（非亚马逊团队），跳过货件步骤，流转至「待生成发货单」`);
+            enteredReadyPlans.push(r);
+            const reasonTag = r.team === '亚马逊团队' ? '亚马逊发海外仓' : '非亚马逊团队';
+            addLog(r.id, '审核', `确认发货计划 ${r.planNo}（${reasonTag}），跳过货件步骤，流转至「待生成发货单」`);
           }
           r.updatedAt = now;
         });
+        const pickupInfo = triggerPickupOrdersForPlans(enteredReadyPlans, now);
         publishV2PlansToBridge();
         applyFilter(false);
         const parts = [];
-        if (amazonCnt) parts.push(`${amazonCnt} 条亚马逊计划进入「待创建货件」`);
-        if (nonAmazonCnt) parts.push(`${nonAmazonCnt} 条非亚马逊计划进入「待生成发货单」`);
-        toast(`已确认 ${targets.length} 条（${parts.join('，')}）`);
+        if (amazonFbaCnt) parts.push(`${amazonFbaCnt} 条进入「待创建货件」`);
+        if (enteredReadyPlans.length) parts.push(`${enteredReadyPlans.length} 条进入「待生成发货单」`);
+        if (pickupInfo.results.length) {
+          showPickupTriggerNotice({
+            title: `已确认 ${targets.length} 条发货计划（${parts.join('，')}）`,
+            pickupResults: pickupInfo.results,
+            skippedZeroCount: pickupInfo.skippedZeroCount
+          });
+        } else {
+          toast(`已确认 ${targets.length} 条（${parts.join('，')}）`);
+        }
       } else if (type === 'void') {
         const allowVoid = new Set(['pending_confirm', 'pending_fba_create', 'pending_review', 'pending_shipping_order', 'pending_ship']);
         const targets = rows.filter(r => idSet.has(r.id) && allowVoid.has(r.status));
@@ -1609,13 +1765,23 @@
         addLog(r.id, '审核', `复核通过，发货计划 ${r.planNo} 流转至「待生成发货单」${reason ? `。意见：${reason}` : ''}`);
       });
       closeRejectModal();
+      const pickupInfo = triggerPickupOrdersForPlans(targets, now);
       publishV2PlansToBridge();
       const autoCount = tryAutoGenerateDraftOrdersFromV2();
       applyFilter(false);
-      toast(autoCount > 0
-        ? `已复核通过 ${targets.length} 条，并自动生成 ${autoCount} 张草稿发货单（流转至「待发货」）`
-        : `已复核通过 ${targets.length} 条，流转至「待生成发货单」`
-      );
+      if (pickupInfo.results.length) {
+        showPickupTriggerNotice({
+          title: `已复核通过 ${targets.length} 条，流转至「待生成发货单」`,
+          pickupResults: pickupInfo.results,
+          skippedZeroCount: pickupInfo.skippedZeroCount,
+          autoDraftOrders: autoCount
+        });
+      } else {
+        toast(autoCount > 0
+          ? `已复核通过 ${targets.length} 条，并自动生成 ${autoCount} 张草稿发货单（流转至「待发货」）`
+          : `已复核通过 ${targets.length} 条，流转至「待生成发货单」`
+        );
+      }
     });
   }
   $('#rejectConfirmBtn').addEventListener('click', () => {
@@ -4047,6 +4213,7 @@
     let reviewCnt = 0;
     let prelinkCnt = 0;
     let unlinkedCnt = 0;
+    const enteredPickupPlans = [];
 
     v2FbaLinkState.items.forEach(item => {
       const r = item.plan;
@@ -4140,7 +4307,8 @@
         r.status = 'pending_shipping_order';
         r.planDiffOverride = 0;
         readyCnt += 1;
-        addLog(r.id, '关联FBA货件', `计划 ${r.planNo} 一次性关联 FBA 货件 ${allNos}（合计 ${stats.syncedQty} 件，与计划一致），流转至「待生成发货单」`);
+        enteredPickupPlans.push(r);
+        addLog(r.id, '编辑', `计划 ${r.planNo} 一次性关联 FBA 货件 ${allNos}（合计 ${stats.syncedQty} 件，与计划一致），流转至「待生成发货单」`);
       } else {
         r.status = 'pending_review';
         r.planDiffOverride = stats.diff;
@@ -4166,6 +4334,7 @@
 
     bridge.fbaShipmentsMeta = metaMap;
     writeFbaBridge(bridge);
+    const pickupInfo = triggerPickupOrdersForPlans(enteredPickupPlans, nowStr);
     publishV2PlansToBridge();
     const autoCount = tryAutoGenerateDraftOrdersFromV2();
     publishV2PlansToBridge();
@@ -4178,7 +4347,16 @@
     if (reviewCnt > 0) msgs.push(`${reviewCnt} 条存在差异已提交「待复核」`);
     if (prelinkCnt > 0) msgs.push(`${prelinkCnt} 条已记录预关联（待领星同步）`);
     if (unlinkedCnt > 0) msgs.push(`${unlinkedCnt} 条已清空关联`);
-    toast(`确认关联成功：${msgs.join('；') || '已更新'}`);
+    if (pickupInfo.results.length) {
+      showPickupTriggerNotice({
+        title: `确认关联成功：${msgs.join('；') || '已更新'}`,
+        pickupResults: pickupInfo.results,
+        skippedZeroCount: pickupInfo.skippedZeroCount,
+        autoDraftOrders: autoCount
+      });
+    } else {
+      toast(`确认关联成功：${msgs.join('；') || '已更新'}`);
+    }
   }
 
   $('#linkFbaBtn').addEventListener('click', () => {
@@ -4543,7 +4721,13 @@
     }
   });
 
-  /* 导入新建发货计划弹窗（14 列 .xlsx 标准模板 + 第 2 行说明 + 多仓简称解析 + 先导后校） */
+  /* 导入新建发货计划弹窗（16 列 .xlsx 标准模板 + 第 2 行说明 + 3 提货仓独立数值列 + 先导后校） */
+  const PLAN_IMPORT_PICKUP_COLS = [
+    { header: '摩仕达仓提货数量', shortLabel: '摩仕达', full: '深圳市摩仕达焊接设备有限公司仓库' },
+    { header: '坪山石井仓提货数量', shortLabel: '坪山石井', full: '坪山石井本地仓' },
+    { header: '佳士精密仓提货数量', shortLabel: '佳士精密', full: '常州市佳士精密工业有限公司仓库' }
+  ];
+
   const PLAN_IMPORT_HEADERS = [
     '*SKU',
     '*团队',
@@ -4552,7 +4736,9 @@
     '店铺',
     'ASIN',
     'FNSKU',
-    '提货仓及数量',
+    '摩仕达仓提货数量',
+    '坪山石井仓提货数量',
+    '佳士精密仓提货数量',
     '*计划发货数量',
     '运营负责人',
     '目的地仓',
@@ -4569,7 +4755,9 @@
     '【选填】填写具体的店铺名称',
     '【选填】填写亚马逊商品 ASIN 编码',
     '【选填】填写亚马逊 FBA 产品条码',
-    '【选填】支持单仓或多仓「简称/全称+数量」拼接，如：摩仕达20+坪山10（单仓可只填仓库名）；填写时各仓数量之和须小于或等于计划发货数量',
+    '【选填】填非负整数，留空或填 0 表示不从「深圳市摩仕达焊接设备有限公司仓库」提货',
+    '【选填】填非负整数，留空或填 0 表示不从「坪山石井本地仓」提货',
+    '【选填】填非负整数，留空或填 0 表示不从「常州市佳士精密工业有限公司仓库」提货',
     '【必填】本次计划发货的数量，必须为大于 0 的整数',
     '【选填】填写负责该计划的运营人员姓名；属于亚马逊团队时请尽量填写，方便运营绑定 FBA 货件',
     '【选填】填写货物到达的目的仓库名称',
@@ -4579,70 +4767,48 @@
   ];
 
   const PLAN_IMPORT_SAMPLE_ROWS = [
-    ['ARC-MIG200-US', '亚马逊团队', 'ARC-MIG200-US', '亚马逊', 'ARCCAPTAIN_US', 'B09MIG200', 'X004MIG200', '摩仕达20+坪山10', 30, '王方圆', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/15', '多仓简称+数量示例'],
-    ['10230100501', '亚马逊团队', '10230100501', '亚马逊', 'ARCCAPTAIN_US', 'B0Q36S82', 'X004Q36S82', '摩仕达25', 25, '王方圆', 'LGB8-美西FBA仓', '海卡（6000）', '2026/12/18', '单仓简称+数量示例'],
-    ['140US260008', '亚马逊团队', '140US260008', '亚马逊', 'ARCCAPTAIN_US', 'B09140US', 'X004140US2', '坪山', 24, '王方圆', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/20', '单仓只填仓库简称'],
-    ['ARC-TIG200-US', '亚马逊团队', 'ARC-TIG200-US', '亚马逊', 'ARCCAPTAIN_US', 'B09TIG200', 'X004TIG200', '佳士25', 40, '王方圆', 'ONT8-美西FBA仓', '海卡（6000）', '2026/12/22', '部分提货（25<40）'],
-    ['153US0000017', '亚马逊团队', '153US0000017', '亚马逊', 'ARCCAPTAIN_US', 'B0915317', 'X004153017', '', 20, '王方圆', 'LGB8-美西FBA仓', '空派（5000）', '2026/12/10', '提货仓留空（跨跃猫直发）'],
-    ['KK123456', '亚马逊团队', 'KK123456', '亚马逊', 'ARCCAPTAIN_US', 'B0KK123456', 'X003KK1234', '常州市佳士精密工业有限公司仓库15+坪山石井本地仓15', 30, '毛粤风', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/25', '多仓全称拼接示例'],
-    ['153US0000024', '北美大件组', '', '沃尔玛', 'WEM_Walmart_US', '', '', '佳士30', 30, '陈晓', '跨跃猫美西一件代发仓 纽约仓', '海卡（6000）', '2026/12/28', '非亚马逊海外仓补货'],
-    ['153US0000031', '北美大件组', '', '沃尔玛', 'WEM_Walmart_US', '', '', '坪山14+佳士10', 24, '陈晓', '跨跃猫美西一件代发仓 纽约仓', '海派（6000）', '2026/12/26', '沃尔玛两仓合提'],
-    ['FF123456', '欧洲运营组', 'FF123456', '亚马逊', 'ARCCAPTAIN_DE', 'B0FF123456', 'X003FF1234', '佳士50', 50, '林思雨', 'DE-法兰克福海外仓', '铁运（5000）', '2027/01/05', '欧洲铁运补货'],
-    ['EE123456', 'Jasic团队', '', 'Ozon', 'Ozon_Direct', '', '', '坪山20', 20, '李明', 'UK-曼彻斯特海外仓', '空派（5000）', '2026/12/16', 'Ozon 渠道补货'],
-    ['DD123456', '刘绎天', '', 'Shopify', 'B端独立站', '', '', '摩仕达16+坪山10', 26, '毛粤风', '跨跃猫美西一件代发仓 纽约仓', '快递（8000）', '2026/12/12', '独立站急单补货'],
-    ['ARC-CUT50-US', '亚马逊团队', 'ARC-CUT50-US', '亚马逊', 'ARCCAPTAIN_US', 'B09CUT50', 'X004CUT50', '摩仕达36', 36, '王方圆', 'LGB8-美西FBA仓', '海派（6000）', '2026/12/30', '常规整批补货']
+    ['ARC-MIG200-US', '亚马逊团队', 'ARC-MIG200-US', '亚马逊', 'ARCCAPTAIN_US', 'B09MIG200', 'X004MIG200', 20, 10, '', 30, '王方圆', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/15', '多仓提货示例（摩仕达+坪山）'],
+    ['10230100501', '亚马逊团队', '10230100501', '亚马逊', 'ARCCAPTAIN_US', 'B0Q36S82', 'X004Q36S82', 25, '', '', 25, '王方圆', 'LGB8-美西FBA仓', '海卡（6000）', '2026/12/18', '单仓摩仕达提货示例'],
+    ['140US260008', '亚马逊团队', '140US260008', '亚马逊', 'ARCCAPTAIN_US', 'B09140US', 'X004140US2', '', 24, '', 24, '王方圆', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/20', '单仓坪山石井提货示例'],
+    ['ARC-TIG200-US', '亚马逊团队', 'ARC-TIG200-US', '亚马逊', 'ARCCAPTAIN_US', 'B09TIG200', 'X004TIG200', '', '', 25, 40, '王方圆', 'ONT8-美西FBA仓', '海卡（6000）', '2026/12/22', '部分提货（25<40）'],
+    ['153US0000017', '亚马逊团队', '153US0000017', '亚马逊', 'ARCCAPTAIN_US', 'B0915317', 'X004153017', '', '', '', 20, '王方圆', 'LGB8-美西FBA仓', '空派（5000）', '2026/12/10', '三仓留空（跨跃猫现货直发）'],
+    ['KK123456', '亚马逊团队', 'KK123456', '亚马逊', 'ARCCAPTAIN_US', 'B0KK123456', 'X003KK1234', '', 15, 15, 30, '毛粤风', 'ONT8-美西FBA仓', '海派（6000）', '2026/12/25', '多仓提货示例（坪山+佳士）'],
+    ['153US0000024', '北美大件组', '', '沃尔玛', 'WEM_Walmart_US', '', '', '', '', 30, 30, '陈晓', '跨跃猫美西一件代发仓 纽约仓', '海卡（6000）', '2026/12/28', '非亚马逊海外仓补货'],
+    ['153US0000031', '北美大件组', '', '沃尔玛', 'WEM_Walmart_US', '', '', '', 14, 10, 24, '陈晓', '跨跃猫美西一件代发仓 纽约仓', '海派（6000）', '2026/12/26', '沃尔玛两仓合提'],
+    ['FF123456', '欧洲运营组', 'FF123456', '亚马逊', 'ARCCAPTAIN_DE', 'B0FF123456', 'X003FF1234', '', '', 50, 50, '林思雨', 'DE-法兰克福海外仓', '铁运（5000）', '2027/01/05', '欧洲铁运补货'],
+    ['EE123456', 'Jasic团队', '', 'Ozon', 'Ozon_Direct', '', '', '', 20, '', 20, '李明', 'UK-曼彻斯特海外仓', '空派（5000）', '2026/12/16', 'Ozon 渠道补货'],
+    ['DD123456', '刘绎天', '', 'Shopify', 'B端独立站', '', '', 16, 10, '', 26, '毛粤风', '跨跃猫美西一件代发仓 纽约仓', '快递（8000）', '2026/12/12', '独立站急单补货'],
+    ['ARC-CUT50-US', '亚马逊团队', 'ARC-CUT50-US', '亚马逊', 'ARCCAPTAIN_US', 'B09CUT50', 'X004CUT50', 36, '', '', 36, '王方圆', 'LGB8-美西FBA仓', '海派（6000）', '2026/12/30', '常规整批补货']
   ];
 
-  const PICKUP_WH_ALIAS_MAP = [
-    { keys: ['深圳市摩仕达焊接设备有限公司仓库', '摩仕达焊接', '摩仕达仓', '摩仕达'], full: '深圳市摩仕达焊接设备有限公司仓库' },
-    { keys: ['坪山石井本地仓', '坪山石井', '坪山仓', '坪山'], full: '坪山石井本地仓' },
-    { keys: ['常州市佳士精密工业有限公司仓库', '常州佳士', '佳士精密', '佳士仓', '佳士'], full: '常州市佳士精密工业有限公司仓库' }
-  ];
-
-  function resolvePickupWarehouseName(rawName) {
-    const s = String(rawName || '').trim();
-    if (!s) return '';
-    for (let i = 0; i < PICKUP_WH_ALIAS_MAP.length; i += 1) {
-      const item = PICKUP_WH_ALIAS_MAP[i];
-      if (item.keys.some(k => s === k || s.includes(k))) return item.full;
+  function parsePickupColumns(cellFn, planQty) {
+    const allocs = [];
+    const colErrs = [];
+    for (let i = 0; i < PLAN_IMPORT_PICKUP_COLS.length; i += 1) {
+      const col = PLAN_IMPORT_PICKUP_COLS[i];
+      const raw = cellFn(col.header);
+      if (raw === '') continue;
+      if (!/^\d+$/.test(raw)) {
+        colErrs.push(`${col.header}必须为非负整数（当前值：${raw}）`);
+        continue;
+      }
+      const qty = Number(raw);
+      if (qty > 0) {
+        allocs.push({ warehouse: col.full, shortLabel: col.shortLabel, qty });
+      }
     }
-    return '';
-  }
-
-  function parsePickupExpr(expr, planQty) {
-    const raw = String(expr || '').trim();
-    if (!raw) return { ok: true, allocs: [] };
-    const parts = raw.split(/[+＋、,，;；]+/).map(p => p.trim()).filter(Boolean);
-    if (!parts.length) return { ok: true, allocs: [] };
-    const merged = new Map();
-    for (let i = 0; i < parts.length; i += 1) {
-      const part = parts[i];
-      const m = part.match(/^(.+?)(\d+)$/);
-      let whNameRaw = part;
-      let qty = NaN;
-      if (m) {
-        whNameRaw = m[1].trim();
-        qty = Number(m[2]);
-      } else if (parts.length === 1) {
-        qty = Number(planQty);
-      } else {
-        return { ok: false, error: `多仓拼接「${part}」缺少数量，请使用如 摩仕达20+坪山10 的格式` };
-      }
-      const fullWh = resolvePickupWarehouseName(whNameRaw);
-      if (!fullWh) {
-        return { ok: false, error: `未识别提货仓「${whNameRaw}」（支持：摩仕达 / 坪山 / 佳士 或全称）` };
-      }
-      if (!Number.isInteger(qty) || qty <= 0) {
-        return { ok: false, error: `提货仓「${whNameRaw}」数量必须为大于 0 的整数` };
-      }
-      merged.set(fullWh, (merged.get(fullWh) || 0) + qty);
+    if (colErrs.length) {
+      return { ok: false, error: colErrs.join('；'), allocs: [] };
     }
-    const allocs = [...merged.entries()].map(([warehouse, qty]) => ({ warehouse, qty }));
     const sum = allocs.reduce((acc, a) => acc + a.qty, 0);
-    if (sum > Number(planQty)) {
-      return { ok: false, error: `提货仓数量合计(${sum})不能大于计划发货数量(${planQty})` };
+    if (Number.isInteger(planQty) && planQty > 0 && sum > planQty) {
+      return { ok: false, error: `各提货仓数量之和(${sum})不能大于计划发货数量(${planQty})`, allocs: [] };
     }
-    return { ok: true, allocs };
+    return {
+      ok: true,
+      allocs: allocs.map(({ warehouse, qty }) => ({ warehouse, qty })),
+      displayList: allocs
+    };
   }
 
   function downloadPlanImportTemplateXlsx() {
@@ -4651,13 +4817,14 @@
     const ws = window.XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = [
       { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 12 }, { wch: 18 },
-      { wch: 14 }, { wch: 14 }, { wch: 30 }, { wch: 14 }, { wch: 14 },
-      { wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 24 }
+      { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
+      { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 14 },
+      { wch: 24 }
     ];
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, '导入创建发货计划模板');
     window.XLSX.writeFile(wb, '导入创建发货计划模板.xlsx');
-    toast(`已下载《导入创建发货计划模板.xlsx》（含第 2 行填写说明与 ${PLAN_IMPORT_SAMPLE_ROWS.length} 条示范数据）`);
+    toast(`已下载《导入创建发货计划模板.xlsx》（16 列，含第 2 行填写说明与 ${PLAN_IMPORT_SAMPLE_ROWS.length} 条示范数据）`);
   }
 
   let lastPlanImportParsed = [];
@@ -4692,7 +4859,7 @@
           const colIdx = {};
           expectedHeaders.forEach(h => { colIdx[h] = fileHeaders.indexOf(h); });
 
-          const previewCols = ['行号', 'SKU', '团队', '领星 SKU', '提货仓及数量', '计划发货数量', '目的地仓', '校验状态'];
+          const previewCols = ['行号', 'SKU', '团队', '领星 SKU', '提货仓分配', '计划发货数量', '目的地仓', '校验状态'];
           const previewRows = [];
           const rowStates = {};
           const rowErrors = {};
@@ -4712,7 +4879,6 @@
             const store = cell('店铺');
             const asin = cell('ASIN');
             const fnsku = cell('FNSKU');
-            const pickupExpr = cell('提货仓及数量');
             const qtyRaw = cell('*计划发货数量');
             const opsOwner = cell('运营负责人');
             const destWarehouse = cell('目的地仓');
@@ -4733,9 +4899,7 @@
             if (!qtyRaw || !Number.isInteger(planShipQty) || planShipQty <= 0) {
               rowErrs.push('计划发货数量必须为大于 0 的整数');
             }
-            const pickupRes = Number.isInteger(planShipQty) && planShipQty > 0
-              ? parsePickupExpr(pickupExpr, planShipQty)
-              : { ok: true, allocs: [] };
+            const pickupRes = parsePickupColumns(cell, planShipQty);
             if (!pickupRes.ok) {
               rowErrs.push(pickupRes.error);
             }
@@ -4765,8 +4929,8 @@
             }
 
             const pickupDisplay = pickupRes.ok
-              ? (pickupRes.allocs.length ? pickupRes.allocs.map(a => `${a.warehouse.replace(/深圳市|有限公司仓库|常州市|本地仓/g, '')}×${a.qty}`).join(' + ') : '—（无需/待定）')
-              : (pickupExpr || '格式异常');
+              ? (pickupRes.displayList.length ? pickupRes.displayList.map(a => `${a.shortLabel}×${a.qty}`).join(' + ') : '—（无需提货）')
+              : '数量异常';
             previewRows.push([
               `第 ${excelRowNo} 行`,
               sku || '—',
@@ -4870,8 +5034,8 @@
         lastPlanImportParsed = [];
         window.UIKit.openImportDialog({
           title: '导入创建发货计划',
-          guideTitle: '第一步：使用 14 列标准模板整理数据（第 2 行为填写说明）',
-          guideText: '必填字段：*SKU、*团队、*计划发货数量；「提货仓及数量」选填，支持「摩仕达20+坪山10」多仓简称拼接且之和须 ≤ 计划发货数量；模板内置 12 条示范数据可直接上传体验。',
+          guideTitle: '第一步：使用 16 列标准模板整理数据（第 2 行为填写说明）',
+          guideText: '必填字段：*SKU、*团队、*计划发货数量；「摩仕达仓提货数量 / 坪山石井仓提货数量 / 佳士精密仓提货数量」选填非负整数（留空或填 0 表示不提），三仓之和须 ≤ 计划发货数量；模板内置 12 条示范数据可直接上传体验。',
           parsePreview: parsePlanImportFile,
           onDownload: downloadPlanImportTemplateXlsx,
           onConfirm: (_file, close) => {

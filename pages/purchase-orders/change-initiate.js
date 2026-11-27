@@ -52,6 +52,7 @@ function checkUnboundSkus(items,supplier){
   if(!supplier)return [];
   const map=buildSkuSupplierMap();
   const unbound=(items||[]).filter(item=>{
+    if(item.removed)return false;
     const set=map.get(item.sku);
     return set&&!set.has(supplier);
   }).map(item=>item.sku);
@@ -61,15 +62,8 @@ function showInitiateSupplierError(orderNo,supplier,skus){
   const content=$id('ciDetailContent');
   if(!content)return;
   content.querySelectorAll('.pb-supplier-error-banner').forEach(el=>el.remove());
-  const html=typeof supplierErrorBannerHtml==='function'
-    ? supplierErrorBannerHtml(orderNo,supplier,skus)
-    : `<div class="pb-supplier-error-banner" role="alert"><span>采购单 <b>${esc(orderNo)}</b> 中 SKU（${skus.map(esc).join('、')}）尚未维护供应商「${esc(supplier)}」，请先前往产品资料维护</span><button class="btn small-btn" type="button" data-goto-product-list>前往产品资料 →</button></div>`;
+  const html=`<div class="pb-supplier-error-banner" role="alert"><span>采购单 <b>${esc(orderNo)}</b> 中 SKU（${skus.map(esc).join('、')}）尚未维护供应商「${esc(supplier)}」，请先前往产品资料维护</span></div>`;
   content.insertAdjacentHTML('afterbegin',html);
-  if(typeof bindGotoProductList==='function'){
-    bindGotoProductList(content);
-  }else{
-    content.querySelectorAll('[data-goto-product-list]').forEach(btn=>btn.onclick=()=>{window.open('../product-list/index.html','_blank');});
-  }
   content.scrollTop=0;
 }
 
@@ -101,10 +95,10 @@ function snapshot(row){
       sku:item.sku,lingxingSku:item.lingxingSku||'—',supplierItemNo:item.supplierItemNo||'—',icon:item.icon||'📦',firstOrder:Boolean(item.firstOrder),urgent:Boolean(item.urgent),
       planNo:item.planNo||'—',team:item.team||'—',
       lastPurchasePrice:Number(item.lastPurchasePrice)||0,lastPurchaseTaxIncluded:item.lastPurchaseTaxIncluded||'否',
-      name:item.name,quantity:Number(item.purchaseQty)||0,received:Number(item.receiveQty)||0,price:Number(item.unitPrice)||0,remark:item.remark||''
+      name:item.name,quantity:Number(item.purchaseQty)||0,received:Number(item.receiveQty)||0,price:Number(item.unitPrice)||0,remark:item.remark||'',removed:false
     }))};
 }
-function total(order){return order.items.reduce((sum,item)=>sum+item.quantity*item.price,0)+Number(order.freight||0)+Number(order.otherFee||0)-Number(order.discount||0);}
+function total(order){return order.items.filter(item=>!item.removed).reduce((sum,item)=>sum+item.quantity*item.price,0)+Number(order.freight||0)+Number(order.otherFee||0)-Number(order.discount||0);}
 
 function navHtml(){
   const rows=modalState.ids.map(id=>purchaseOrders.find(item=>item.id===id)).filter(Boolean);
@@ -223,19 +217,30 @@ function formHtml(){
   ].join('');
   const receivedSkus=new Set(a.items.filter(it=>Number(it.received||0)>0).map(it=>it.sku));
   const skuRows=a.items.map((item,index)=>{
+    const isRemoved=Boolean(item.removed);
+    const beforeItem=current.before.items[index]||item;
     const skuReceived=Number(item.received||0)>0||receivedSkus.has(item.sku);
-    const lockTip=skuReceived?' title="该 SKU 已产生收货数量，不可修改采购数量和采购单价"':'';
+    const lockTip=isRemoved?' title="该 SKU 已标记移除，如需修改请先点击右侧【恢复】"':skuReceived?' title="该 SKU 已产生收货数量，不可修改采购数量和采购单价"':'';
     const lastPriceText=`¥ ${Number(item.lastPurchasePrice||0).toFixed(2)}${Number(item.lastPurchasePrice||0)>0&&item.lastPurchaseTaxIncluded==='是'?'<span class="po-tax-included-tag">含税</span>':''}`;
-    return `<tr>
-      <td><div class="ci-sku-cell"><span class="sku-thumb">${item.icon||'📦'}</span><b>${esc(item.sku)}</b>${item.firstOrder?'<span class="po-first-order-tag">首</span>':''}${item.urgent?'<span class="po-urgent-tag">加急</span>':''}</div></td>
+    const amountHtml=isRemoved
+      ? `<b>¥ 0.00</b><div class="ci-orig">¥ ${money(beforeItem.quantity*beforeItem.price)}</div>`
+      : `¥ ${money(item.quantity*item.price)}`;
+    const opHtml=isRemoved
+      ? `<button type="button" class="ci-row-action is-restore" data-ci-restore-sku="${index}">恢复</button>`
+      : skuReceived
+        ? `<button type="button" class="ci-row-action is-remove" disabled title="该 SKU 已产生收货数量，不可移除">移除</button>`
+        : `<button type="button" class="ci-row-action is-remove" data-ci-remove-sku="${index}">移除</button>`;
+    return `<tr class="${isRemoved?'ci-row-removed':''}">
+      <td><div class="ci-sku-cell"><span class="sku-thumb">${item.icon||'📦'}</span><b>${esc(item.sku)}</b>${item.firstOrder?'<span class="po-first-order-tag">首</span>':''}${item.urgent?'<span class="po-urgent-tag">加急</span>':''}${isRemoved?'<span class="ci-removed-tag">已移除</span>':''}</div></td>
       <td>${esc(item.planNo)}</td>
-      <td><input type="number" class="ci-control ci-num" data-ci-item="${index}" data-key="quantity" min="1" step="1" value="${item.quantity}" ${skuReceived?'disabled':''}${lockTip}>${itemOrigLine(current,index,'quantity')}</td>
-      <td><input type="number" class="ci-control ci-num" data-ci-item="${index}" data-key="price" min="0" step="0.01" value="${item.price}" ${skuReceived?'disabled':''}${lockTip}>${itemOrigLine(current,index,'price')}</td>
+      <td><input type="number" class="ci-control ci-num" data-ci-item="${index}" data-key="quantity" min="1" step="1" value="${item.quantity}" ${(skuReceived||isRemoved)?'disabled':''}${lockTip}>${isRemoved?`<div class="ci-orig">${esc(beforeItem.quantity)}</div>`:itemOrigLine(current,index,'quantity')}</td>
+      <td><input type="number" class="ci-control ci-num" data-ci-item="${index}" data-key="price" min="0" step="0.01" value="${item.price}" ${(skuReceived||isRemoved)?'disabled':''}${lockTip}>${isRemoved?`<div class="ci-orig">${esc(beforeItem.price)}</div>`:itemOrigLine(current,index,'price')}</td>
       <td>${lastPriceText}</td>
       <td>${esc(item.team)}</td>
       <td title="${esc(item.name)}">${esc(item.name)}</td>
       <td>${item.received}</td>
-      <td class="ci-amount" data-ci-amount="${index}">¥ ${money(item.quantity*item.price)}</td>
+      <td class="ci-amount" data-ci-amount="${index}">${amountHtml}</td>
+      <td>${opHtml}</td>
     </tr>`;
   }).join('');
   return `<div class="purchase-detail-layout">
@@ -249,7 +254,7 @@ function formHtml(){
         <div class="purchase-detail-section-head">采购明细</div>
         <div class="ci-detail-table-wrap">
           <table class="ci-sku-table">
-            <thead><tr><th>SKU</th><th>采购计划</th><th>采购数</th><th>采购单价</th><th>上次采购价</th><th>团队</th><th>品名</th><th>累计入库</th><th>货款</th></tr></thead>
+            <thead><tr><th>SKU</th><th>采购计划</th><th>采购数</th><th>采购单价</th><th>上次采购价</th><th>团队</th><th>品名</th><th>累计入库</th><th>货款</th><th>操作</th></tr></thead>
             <tbody>${skuRows}</tbody>
           </table>
         </div>
@@ -327,7 +332,7 @@ function readForm(){
     }
     a[key]=el.value;
   });
-  document.querySelectorAll('#ciForm [data-ci-item]').forEach(el=>{const item=a.items[Number(el.dataset.ciItem)];if(item)item[el.dataset.key]=el.value;});
+  document.querySelectorAll('#ciForm [data-ci-item]').forEach(el=>{const item=a.items[Number(el.dataset.ciItem)];if(item&&!item.removed)item[el.dataset.key]=el.value;});
   const reasonEl=$id('ciReason');
   if(reasonEl)current.reason=reasonEl.value.trim();
 }
@@ -335,7 +340,7 @@ function isDraftChanged(draft){
   const a=draft.after,b=draft.before;
   const baseKeys=['supplier','supplierCode','warehouse','buyer','settlement','prepayRate','taxIncluded','tax','freight','otherFee','discount'];
   const baseChanged=baseKeys.some(key=>!sameValue(key,a[key],b[key]));
-  const itemChanged=a.items.some((item,i)=>!sameValue('quantity',item.quantity,b.items[i].quantity)||!sameValue('price',item.price,b.items[i].price));
+  const itemChanged=a.items.some((item,i)=>Boolean(item.removed)!==Boolean(b.items[i].removed)||(!item.removed&&(!sameValue('quantity',item.quantity,b.items[i].quantity)||!sameValue('price',item.price,b.items[i].price))));
   return baseChanged||itemChanged;
 }
 function validateDraft(draft){
@@ -343,7 +348,9 @@ function validateDraft(draft){
   if(!draft.reason)return '请填写变更原因';
   if(!Number.isInteger(Number(a.prepayRate))||Number(a.prepayRate)<0||Number(a.prepayRate)>100)return '预付比例须为 0-100 的整数';
   for(const key of ['freight','otherFee','discount']){const v=a[key];if(v===''||Number(v)<0||!/^\d+(\.\d{1,2})?$/.test(String(v)))return '运费/其他费用/优惠金额须为非负数，最多 2 位小数';}
-  for(const item of a.items){
+  const activeItems=a.items.filter(item=>!item.removed);
+  if(!activeItems.length)return '采购单至少保留 1 个 SKU，不支持将明细全部移除';
+  for(const item of activeItems){
     if(!Number.isInteger(Number(item.quantity))||Number(item.quantity)<1)return `SKU ${item.sku} 的采购数量须为正整数`;
     if(Number(item.quantity)<Number(item.received))return `SKU ${item.sku} 的采购数量不能小于累计入库数量`;
     if(item.price===''||Number(item.price)<0||!/^\d+(\.\d{1,2})?$/.test(String(item.price)))return `SKU ${item.sku} 的采购单价须为非负数，最多 2 位小数`;
@@ -418,7 +425,18 @@ function submit(){
   try{
     sessionStorage.setItem('pcNewChange',JSON.stringify(created[0]));
     sessionStorage.setItem('pcNewChanges',JSON.stringify(created));
+    const pendingMap=JSON.parse(sessionStorage.getItem('pcPendingChanges')||'{}')||{};
+    created.forEach(item=>{
+      pendingMap[item.orderId]=item.id;
+      const row=purchaseOrders.find(o=>o.midNo===item.orderId||o.id===item.orderId);
+      if(row){
+        row.hasPendingChange=true;
+        row.pendingChangeId=item.id;
+      }
+    });
+    sessionStorage.setItem('pcPendingChanges',JSON.stringify(pendingMap));
   }catch(e){}
+  if(typeof renderTable==='function')renderTable();
   closeInitiate();syncEntry();successToast(created.map(item=>item.id));
 }
 
@@ -435,6 +453,18 @@ function syncEffectiveChangesToOrders(){
       time:'2026-11-01 11:08'
     });
   }
+  let needRender=false;
+  try{
+    const pendingMap=JSON.parse(sessionStorage.getItem('pcPendingChanges')||'{}')||{};
+    purchaseOrders.forEach(row=>{
+      const pid=pendingMap[row.midNo]||pendingMap[row.id]||'';
+      if(Boolean(row.hasPendingChange)!==Boolean(pid)||row.pendingChangeId!==pid){
+        row.hasPendingChange=Boolean(pid);
+        row.pendingChangeId=pid;
+        needRender=true;
+      }
+    });
+  }catch(e){}
   try{
     const effList=JSON.parse(sessionStorage.getItem('pcEffectiveChanges')||'[]');
     if(Array.isArray(effList)&&effList.length){
@@ -465,14 +495,19 @@ function syncEffectiveChangesToOrders(){
           if(a.otherFee!=null)row.otherFee=Number(a.otherFee);
           if(a.discount!=null)row.discount=Number(a.discount);
           if(Array.isArray(a.items)&&Array.isArray(row.items)){
+            const nextItems=[];
             a.items.forEach((it,idx)=>{
               const target=row.items[idx]||row.items.find(r=>r.sku===it.sku&&r.planNo===it.planNo)||row.items.find(r=>r.sku===it.sku);
+              if(it.removed)return;
               if(target){
                 target.purchaseQty=Number(it.quantity);
                 target.unitPrice=Number(it.price);
+                nextItems.push(target);
               }
             });
+            if(nextItems.length)row.items=nextItems;
             row.purchaseQty=row.items.reduce((s,r)=>s+Number(r.purchaseQty||0),0);
+            row.transitQty=row.items.reduce((s,r)=>s+Math.max(0,Number(r.purchaseQty||0)-Number(r.receiveQty||0)),0);
             row.pendingQty=Math.max(0,row.purchaseQty-Number(row.receiveQty||0));
             const merch=row.items.reduce((s,r)=>s+Number(r.purchaseQty||0)*Number(r.unitPrice||0),0);
             row.amount=Math.max(0,merch+Number(row.freight||0)+Number(row.otherFee||0)-Number(row.discount||0));
@@ -480,9 +515,10 @@ function syncEffectiveChangesToOrders(){
           }
         }
       });
-      if(typeof renderTable==='function')renderTable();
+      needRender=true;
     }
   }catch(e){}
+  if(needRender&&typeof renderTable==='function')renderTable();
 }
 
 function mount(){
@@ -564,6 +600,38 @@ function mount(){
   };
   $id('ciForm').addEventListener('input',handleFormEdit);
   $id('ciForm').addEventListener('change',handleFormEdit);
+  $id('ciForm').addEventListener('click',async event=>{
+    const removeBtn=event.target.closest('[data-ci-remove-sku]');
+    if(removeBtn){
+      readForm();
+      const current=currentDraft();if(!current)return;
+      const idx=Number(removeBtn.dataset.ciRemoveSku);
+      const item=current.after.items[idx];if(!item)return;
+      const activeCount=current.after.items.filter(it=>!it.removed).length;
+      if(activeCount<=1){
+        toast('采购单至少保留 1 个 SKU，不支持将明细全部移除','error');
+        return;
+      }
+      if(typeof askConfirm==='function'){
+        const ok=await askConfirm(`确认从采购单 ${current.after.orderId} 中移除 SKU「${item.sku}」（采购计划：${item.planNo}）吗？`,'移除 SKU','确认移除');
+        if(!ok)return;
+      }
+      item.removed=true;
+      renderForm();
+      syncCiNavItem(modalState.activeId);
+      return;
+    }
+    const restoreBtn=event.target.closest('[data-ci-restore-sku]');
+    if(restoreBtn){
+      readForm();
+      const current=currentDraft();if(!current)return;
+      const idx=Number(restoreBtn.dataset.ciRestoreSku);
+      const item=current.after.items[idx];if(!item)return;
+      item.removed=false;
+      renderForm();
+      syncCiNavItem(modalState.activeId);
+    }
+  });
   document.addEventListener('keydown',event=>{
     if(modal.hidden)return;
     if(event.key==='Escape'){closeInitiate();return;}
@@ -588,11 +656,14 @@ function mount(){
     if(!rows.length){toast('请先勾选待到齐采购单','error');return;}
     const eligible=rows.filter(isEligible);
     if(!eligible.length){toast('请勾选待到齐状态的采购单','error');return;}
+    const locked=eligible.find(row=>row.hasPendingChange);
+    if(locked){toast(`该采购单存在待审核的变更单（${locked.pendingChangeId||'待审核'}），请先审核或作废后再发起`,'error');return;}
     openInitiate(eligible);
   };
   if(typeof openPurchaseChange==='function'){
     window.openPurchaseChange=function(row){
       if(!isEligible(row)){toast('仅审核通过且处于待到齐的采购单可以发起变更','error');return;}
+      if(row.hasPendingChange){toast(`该采购单存在待审核的变更单（${row.pendingChangeId||'待审核'}），请先审核或作废后再发起`,'error');return;}
       openInitiate([row]);
     };
   }

@@ -48,7 +48,7 @@ const purchaseOrders=[
 
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function total(order){
-  const itemsSum=(order.items||[]).reduce((sum,item)=>sum+Number(item.quantity||0)*Number(item.price||0),0);
+  const itemsSum=(order.items||[]).filter(item=>!item.removed).reduce((sum,item)=>sum+Number(item.quantity||0)*Number(item.price||0),0);
   return itemsSum+Number(order.freight||0)+Number(order.otherFee||0)-Number(order.discount||0);
 }
 function money(value){return Number(value||0).toFixed(2);}
@@ -213,6 +213,10 @@ function changedContentList(change){
   const beforeItems=change.before.items||[];
   afterItems.forEach((item,idx)=>{
     const old=beforeItems[idx]||{};
+    if(item.removed){
+      list.push(`移除 SKU：${item.sku}（采购计划：${item.planNo||old.planNo||'—'}，原采购数：${number(old.quantity)}，原单价：¥${money(old.price)}）`);
+      return;
+    }
     if(!sameVal('quantity',item.quantity,old.quantity)){
       list.push(`${item.sku} 采购数：${number(old.quantity)} → ${number(item.quantity)}`);
     }
@@ -228,12 +232,14 @@ function changedFields(change){
   baseFieldKeys.forEach(key=>{
     if(!sameVal(key,change.before[key],change.after[key]))fields.push(fieldNames[key]);
   });
-  let quantity=false,price=false;
+  let quantity=false,price=false,removed=false;
   (change.after.items||[]).forEach((item,index)=>{
     const old=(change.before.items||[])[index]||{};
+    if(item.removed){removed=true;return;}
     if(!sameVal('quantity',item.quantity,old.quantity))quantity=true;
     if(!sameVal('price',item.price,old.price))price=true;
   });
+  if(removed)fields.push('移除SKU');
   if(quantity)fields.push('采购数');
   if(price)fields.push('采购单价');
   return fields;
@@ -435,6 +441,22 @@ function openDetail(change,audit){
 
   const skuRows=(a.items||[]).map((item,idx)=>{
     const old=(b.items||[])[idx]||{};
+    if(item.removed){
+      const oldAmt=Number(old.quantity||item.quantity||0)*Number(old.price||item.price||0);
+      return '<tr style="background:#fff5f5;color:#909399">'+
+        '<td><div class="pc-sku-cell"><span class="sku-thumb">📦</span><b style="text-decoration:line-through;color:#909399">'+esc(item.sku)+'</b><span class="status-tag status-rejected" style="margin-left:6px">已移除</span></div></td>'+
+        '<td>'+esc(item.lingxingSku||'—')+'</td>'+
+        '<td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(item.name)+'">'+esc(item.name)+'</td>'+
+        '<td>'+esc(item.supplierItemNo||'—')+'</td>'+
+        '<td>'+esc(item.planNo||'—')+'</td>'+
+        '<td><b style="color:#f56c6c">0</b>'+origLineHtml(number(old.quantity||item.quantity),true)+'</td>'+
+        '<td><b>—</b>'+origLineHtml('¥'+money(old.price||item.price),true)+'</td>'+
+        '<td>¥'+money(item.lastPurchasePrice||0)+(item.lastPurchaseTaxIncluded==='是'?' <span class="status-tag" style="background:#fdf6ec;color:#e6a23c;font-size:10px;padding:0 3px">含税</span>':'')+'</td>'+
+        '<td>'+esc(item.team||'—')+'</td>'+
+        '<td>'+number(item.received||0)+'</td>'+
+        '<td class="pc-amount"><b style="color:#f56c6c">¥0.00</b>'+origLineHtml('¥'+money(oldAmt),true)+'</td>'+
+      '</tr>';
+    }
     const qtyChanged=!sameVal('quantity',item.quantity,old.quantity);
     const priceChanged=!sameVal('price',item.price,old.price);
     const itemAmt=Number(item.quantity||0)*Number(item.price||0);
@@ -660,6 +682,16 @@ function submitResubmit(){
   toast('采购变更已重新提交，等待审核');
 }
 
+function clearPendingChangeForOrder(orderId){
+  try{
+    const pendingMap=JSON.parse(sessionStorage.getItem('pcPendingChanges')||'{}')||{};
+    if(pendingMap[orderId]){
+      delete pendingMap[orderId];
+      sessionStorage.setItem('pcPendingChanges',JSON.stringify(pendingMap));
+    }
+  }catch(e){}
+}
+
 function decide(change,approved){
   const opinion=($('#auditOpinion')?$('#auditOpinion').value:'').trim();
   if(!approved&&!opinion){
@@ -691,6 +723,7 @@ function decide(change,approved){
     text:approved?'审核通过，变更已生效'+(opinion?'（审核意见：'+opinion+'）':'')+(detailText?'；变更内容：'+detailText:''):'驳回申请：'+opinion
   });
   if(approved)applyChangeToOrder(change);
+  clearPendingChangeForOrder(change.orderId);
   state.checkedIds=[];
   closeModal();
   applyFilters();
@@ -719,6 +752,7 @@ function decideBatch(list,approved){
       text:approved?'批量审核通过，变更已生效'+(opinion?'（审核意见：'+opinion+'）':'')+(detailText?'；变更内容：'+detailText:''):'批量驳回申请：'+opinion
     });
     if(approved)applyChangeToOrder(change);
+    clearPendingChangeForOrder(change.orderId);
   });
   state.checkedIds=[];
   closeModal();
@@ -885,6 +919,7 @@ function bindStatic(){
         change.auditor=change.applicant;
         change.auditedAt=now;
         change.logs.push({time:now,user:change.applicant,text:'作废变更单'});
+        clearPendingChangeForOrder(change.orderId);
       });
       state.checkedIds=[];
       closeModal();

@@ -65,7 +65,7 @@
                     value="未税"></el-option></el-select>
                 <div class="query-combo">
                   <el-select v-model="query.dateType" class="query-type-select date-type" aria-label="日期类型">
-                    <el-option label="采购日期" value="purchaseDate"></el-option>
+                    <el-option label="审核通过时间" value="auditApprovedAt"></el-option>
                     <el-option label="最早收货时间" value="firstReceivedAt"></el-option>
                   </el-select>
                   <el-date-picker v-model="query.dateRange" type="daterange" class="query-date"
@@ -148,11 +148,11 @@
                       <th>采购单状态</th>
                       <th>采购仓库</th>
                       <th class="num">本次采购价<span class="col-help-icon"
-                          data-tooltip="本笔采购单明细的 SKU 采购单价，含税/未税口径随采购单；采购变更单审核通过后以变更后价格覆盖；作废、已驳回的采购单不计入本页面。"
-                          aria-label="本笔采购单明细的 SKU 采购单价，含税/未税口径随采购单；采购变更单审核通过后以变更后价格覆盖；作废、已驳回的采购单不计入本页面。">?</span></th>
+                          data-tooltip="本笔已审核通过采购单明细的 SKU 采购单价，含税/未税口径随采购单；采购变更单审核通过后以变更后价格覆盖；待提交、待审核、已作废、已驳回的采购单不计入本页面。"
+                          aria-label="本笔已审核通过采购单明细的 SKU 采购单价，含税/未税口径随采购单；采购变更单审核通过后以变更后价格覆盖；待提交、待审核、已作废、已驳回的采购单不计入本页面。">?</span></th>
                       <th class="num">上次采购价<span class="col-help-icon"
-                          data-tooltip="同 SKU 上一笔有效采购单的采购单价（作废、已驳回的单不参与计算）。跨供应商口径：不区分上一单供应商；同供应商口径：仅取同供应商的上一笔有效采购单（该供应商首单显示「—」），不区分含税口径。"
-                          aria-label="同 SKU 上一笔有效采购单的采购单价（作废、已驳回的单不参与计算）。跨供应商口径：不区分上一单供应商；同供应商口径：仅取同供应商的上一笔有效采购单（该供应商首单显示「—」），不区分含税口径。">?</span>
+                          data-tooltip="按采购单审核通过时间先后，取同 SKU 上一笔已审核通过采购单的采购单价（待提交、待审核、已作废、已驳回的单不参与计算）。跨供应商口径：不区分上一单供应商；同供应商口径：仅取同供应商的上一笔已审核通过采购单（该供应商首单显示「—」），不区分含税口径。"
+                          aria-label="按采购单审核通过时间先后，取同 SKU 上一笔已审核通过采购单的采购单价（待提交、待审核、已作废、已驳回的单不参与计算）。跨供应商口径：不区分上一单供应商；同供应商口径：仅取同供应商的上一笔已审核通过采购单（该供应商首单显示「—」），不区分含税口径。">?</span>
                       </th>
                       <th class="num">价差/涨跌幅<span class="col-help-icon"
                           data-tooltip="价差 = 本次采购价 − 上次采购价；涨跌幅 = 价差 ÷ 上次采购价；↑ 红为涨价、↓ 绿为降价；首单（无上次价）或价差为 0 时显示「—」。"
@@ -160,7 +160,7 @@
                       </th>
                       <th class="num">采购数量</th>
                       <th class="num">收货数量</th>
-                      <th>采购日期</th>
+                      <th>审核通过时间</th>
                       <th>最早收货时间</th>
                     </tr>
                   </thead>
@@ -216,7 +216,7 @@
                       <td class="num" :class="deltaClass(row)">{{deltaText(row)}}</td>
                       <td class="num">{{row.purchaseQty}}</td>
                       <td class="num">{{row.receivedQty}}</td>
-                      <td>{{row.purchaseDate}}</td>
+                      <td>{{row.auditApprovedAt}}</td>
                       <td>{{row.firstReceivedAt||'—'}}</td>
                     </tr>
                     <tr v-if="!pageRows.length">
@@ -240,7 +240,7 @@
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../vendor/xlsx.full.min.js"></script>
   <script src="../../ui-kit.js?v=1.0.5"></script>
-  <script src="app.js?v=1.2.5"></script>
+  <script src="app.js?v=1.2.8"></script>
   <script src="../../global-export.js?v=1.7.37"></script>
   <script src="../../navigation.js?v=1.8.02"></script>
 </body>

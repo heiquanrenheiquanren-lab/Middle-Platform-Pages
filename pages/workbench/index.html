@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../global-export.css?v=1.7.35">
   <link rel="stylesheet" href="./styles.css?v=1.7.35">
   <link rel="stylesheet" href="../supplier-list/styles.css?v=1.7.35">
-  <link rel="stylesheet" href="../warehouse-sku/styles.css?v=1.7.38">
+  <link rel="stylesheet" href="../warehouse-sku/styles.css?v=1.7.40">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../custom-select.css?v=1.0.0">
 </head>
@@ -80,7 +80,7 @@
                 <div class="warehouse-filter-select"><button id="warehouseTypeFilter" class="warehouse-filter-trigger" type="button" data-filter-key="type">仓库类型（全部）</button><div class="warehouse-filter-dropdown"><button type="button" data-filter-select="type" data-filter-value="">仓库类型（全部）</button><button type="button" data-filter-select="type" data-filter-value="自营仓">自营仓</button><button type="button" data-filter-select="type" data-filter-value="供应商仓">供应商仓</button><button type="button" data-filter-select="type" data-filter-value="物流商仓">物流商仓</button><button type="button" data-filter-select="type" data-filter-value="物流中转仓">物流中转仓</button><button type="button" data-filter-select="type" data-filter-value="海外仓">海外仓</button><button type="button" data-filter-select="type" data-filter-value="平台仓">平台仓</button></div></div>
                 <div class="warehouse-filter-select"><button id="warehouseStatusFilter" class="warehouse-filter-trigger" type="button" data-filter-key="status">启用状态（全部）</button><div class="warehouse-filter-dropdown"><button type="button" data-filter-select="status" data-filter-value="">启用状态（全部）</button><button type="button" data-filter-select="status" data-filter-value="启用">启用</button><button type="button" data-filter-select="status" data-filter-value="停用">停用</button></div></div>
                 <div class="warehouse-filter-select"><button id="warehouseCountryFilter" class="warehouse-filter-trigger" type="button" data-filter-key="country">所在国家（全部）</button><div id="warehouseCountryDropdown" class="warehouse-filter-dropdown"><button type="button" data-filter-select="country" data-filter-value="">所在国家（全部）</button></div></div>
-                <div class="warehouse-filter-select"><button id="warehousePlatformFilter" class="warehouse-filter-trigger" type="button" data-filter-key="platform">关联平台（全部）</button><div class="warehouse-filter-dropdown"><button type="button" data-filter-select="platform" data-filter-value="">关联平台（全部）</button><button type="button" data-filter-select="platform" data-filter-value="AliExpress">AliExpress</button><button type="button" data-filter-select="platform" data-filter-value="Amazon">Amazon</button><button type="button" data-filter-select="platform" data-filter-value="Shopee">Shopee</button><button type="button" data-filter-select="platform" data-filter-value="Temu">Temu</button><button type="button" data-filter-select="platform" data-filter-value="—">—</button></div></div>
+                <div class="warehouse-filter-select warehouse-cascade-filter"><button id="warehousePlatformStoreTrigger" class="warehouse-filter-trigger" type="button">请选择关联平台/店铺</button><div id="warehousePlatformStorePanel" class="warehouse-cascade-panel" hidden><div class="warehouse-cascade-col" data-col="left"><p class="warehouse-cascade-col-title">平台</p><div id="warehouseCascadePlatforms"></div></div><div class="warehouse-cascade-col" data-col="right"><p class="warehouse-cascade-col-title">店铺</p><div id="warehouseCascadeStores"></div></div></div></div>
                 <div class="ui-query-actions">
                   <button id="warehouseSearchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
                   <button id="warehouseResetButton" class="ui-query-button" type="button">重置</button>
@@ -90,7 +90,7 @@
             <div class="warehouse-management-toolbar ui-action-row"><button id="warehouseAddButton" class="ui-list-action-button ui-list-action-button--primary" type="button">新增仓库</button></div>
             <div class="warehouse-management-list-card ui-list-card">
               <div class="warehouse-management-table-wrap ui-table-wrap">
-                <table class="warehouse-management-table ui-table"><thead><tr><th class="warehouse-index-col">序号</th><th class="warehouse-name-col">仓库名称</th><th class="warehouse-short-col">简称</th><th>所在国家</th><th>仓库类型</th><th>关联平台</th><th>仓库状态</th><th class="warehouse-address-col">仓库地址</th><th>仓库负责人</th><th class="warehouse-action-col">操作</th></tr></thead><tbody id="warehouseManagementTableBody"></tbody></table>
+                <table class="warehouse-management-table ui-table"><thead><tr><th class="warehouse-index-col">序号</th><th class="warehouse-name-col">仓库名称</th><th class="warehouse-short-col">简称</th><th>所在国家</th><th>仓库类型</th><th>关联平台</th><th class="warehouse-store-col">关联店铺</th><th>仓库状态</th><th class="warehouse-address-col">仓库地址</th><th>仓库负责人</th><th class="warehouse-action-col">操作</th></tr></thead><tbody id="warehouseManagementTableBody"></tbody></table>
               </div>
               <div class="warehouse-management-empty" id="warehouseManagementEmpty" hidden>暂无符合条件的仓库</div>
               <div class="warehouse-management-pagination"><span id="warehouseManagementCount">共 0 条</span><select id="warehouseManagementPageSize"><option>20条/页</option><option>10条/页</option></select><button type="button" id="warehouseManagementPrev">‹</button><span class="warehouse-page-current">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>…</span><span>12</span><button type="button" id="warehouseManagementNext">›</button><span>前往</span><input value="1" aria-label="仓库前往页码"><span>页</span></div>
@@ -101,7 +101,7 @@
     </div>
   </div>
   <script src="../supplier-list/app.js?v=1.7.35"></script>
-  <script src="../warehouse-sku/app.js?v=1.7.38"></script>
+  <script src="../warehouse-sku/app.js?v=1.7.40"></script>
   <script>
     (() => {
       const dashboard = document.querySelector('#workbenchDashboard');
