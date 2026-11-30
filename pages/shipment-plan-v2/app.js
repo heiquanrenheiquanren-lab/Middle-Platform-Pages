@@ -3230,7 +3230,7 @@
       if (linkedPlans.length !== linkedPlanNos.length) return;
       if (!linkedPlans.every(p => p.status === 'pending_shipping_order')) return;
 
-      const orderNo = `DN${nowStr.slice(0, 10).replace(/-/g, '')}${String(Math.floor(100 + Math.random() * 899))}`;
+      const orderNo = `SO${nowStr.slice(2, 10).replace(/-/g, '')}${String(Math.floor(1000 + Math.random() * 8999))}`;
       const items = children.map(c => {
         const pNo = (c.linkedPlans || [])[0] || '';
         const planObj = planMap.get(pNo);
@@ -3243,7 +3243,7 @@
           declare: qty,
           planQty: Number(planObj?.planShipQty || qty),
           pick: 0,
-          ship: 0,
+          ship: qty,
           shipped: 0,
           receive: 0,
           status: '草稿'
@@ -3259,7 +3259,7 @@
         logistics: '未提交',
         from: '跨跃猫物流仓',
         to: mapDestWarehouseFromFba(grp),
-        shipMode: 'FBA直发',
+        shipMode: '本地仓发货',
         channel: '—',
         transport: '海卡（6000）',
         provider: '—',
@@ -3274,7 +3274,7 @@
         planQty: items.reduce((s, it) => s + Number(it.planQty || 0), 0),
         declare: totalDecl,
         pick: 0,
-        ship: 0,
+        ship: totalDecl,
         receive: 0,
         pendingReceive: 0,
         items
@@ -4723,9 +4723,9 @@
 
   /* 导入新建发货计划弹窗（16 列 .xlsx 标准模板 + 第 2 行说明 + 3 提货仓独立数值列 + 先导后校） */
   const PLAN_IMPORT_PICKUP_COLS = [
-    { header: '摩仕达仓提货数量', shortLabel: '摩仕达', full: '深圳市摩仕达焊接设备有限公司仓库' },
-    { header: '坪山石井仓提货数量', shortLabel: '坪山石井', full: '坪山石井本地仓' },
-    { header: '佳士精密仓提货数量', shortLabel: '佳士精密', full: '常州市佳士精密工业有限公司仓库' }
+    { header: '摩仕达提货数量', shortLabel: '摩仕达', full: '深圳市摩仕达焊接设备有限公司仓库' },
+    { header: '坪山石井提货数量', shortLabel: '坪山石井', full: '坪山石井本地仓' },
+    { header: '佳士精密提货数量', shortLabel: '佳士精密', full: '常州市佳士精密工业有限公司仓库' }
   ];
 
   const PLAN_IMPORT_HEADERS = [
@@ -4736,9 +4736,9 @@
     '店铺',
     'ASIN',
     'FNSKU',
-    '摩仕达仓提货数量',
-    '坪山石井仓提货数量',
-    '佳士精密仓提货数量',
+    '摩仕达提货数量',
+    '坪山石井提货数量',
+    '佳士精密提货数量',
     '*计划发货数量',
     '运营负责人',
     '目的地仓',
@@ -5035,7 +5035,7 @@
         window.UIKit.openImportDialog({
           title: '导入创建发货计划',
           guideTitle: '第一步：使用 16 列标准模板整理数据（第 2 行为填写说明）',
-          guideText: '必填字段：*SKU、*团队、*计划发货数量；「摩仕达仓提货数量 / 坪山石井仓提货数量 / 佳士精密仓提货数量」选填非负整数（留空或填 0 表示不提），三仓之和须 ≤ 计划发货数量；模板内置 12 条示范数据可直接上传体验。',
+          guideText: '必填字段：*SKU、*团队、*计划发货数量；「摩仕达提货数量 / 坪山石井提货数量 / 佳士精密提货数量」选填非负整数（留空或填 0 表示不提），三列之和须 ≤ 计划发货数量；模板内置 12 条示范数据可直接上传体验。',
           parsePreview: parsePlanImportFile,
           onDownload: downloadPlanImportTemplateXlsx,
           onConfirm: (_file, close) => {
