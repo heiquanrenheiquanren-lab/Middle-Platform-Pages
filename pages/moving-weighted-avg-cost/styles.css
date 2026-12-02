@@ -4,6 +4,7 @@
 .query-combo .el-input{width:262px}
 .ui-query-flow>.el-input{width:230px}
 .ui-query-flow>.el-select{width:185px}
+.ui-query-flow>.query-warehouse-item{width:190px;min-width:0}
 .ui-query-flow .query-date{flex:0 0 240px;width:240px;min-width:240px}
 .ui-query-actions{margin-left:auto}
 
@@ -97,6 +98,6 @@
 .history-table .link{color:#409eff;font-size:12px}
 .history-table .chg{font-size:12px}
 .history-pager{display:flex;justify-content:flex-end;margin-top:12px}
-@media(max-width:1380px){.content{padding:10px}.ui-query-flow>.el-input{width:210px}.ui-query-flow>.el-select{width:170px}.query-combo .el-input{width:240px}.ui-query-actions{margin-left:0}}
+@media(max-width:1380px){.content{padding:10px}.ui-query-flow>.el-input{width:210px}.ui-query-flow>.el-select{width:170px}.ui-query-flow>.query-warehouse-item{width:172px}.query-combo .el-input{width:240px}.ui-query-actions{margin-left:0}}
 /* 导入记录：失败状态更醒目 */
 .import-records .ui-status-tag--clearance{background:#fde2e2;color:#f56c6c;font-weight:600}

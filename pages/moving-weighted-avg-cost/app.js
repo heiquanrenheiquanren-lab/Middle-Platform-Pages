@@ -8,13 +8,24 @@ const r2 = v => {
   return sign * Math.round(Number((Math.abs(n) * 100).toFixed(6))) / 100;
 };
 
-// 仓库元数据：编码 + 属性。仅海外仓、平台仓涉及头程成本
+// 仓库元数据：编码 + 属性（统一同步共享仓库主数据目录，覆盖海外仓/自营仓/平台仓/物流中转仓/供应商仓）。仅海外仓、平台仓涉及头程成本
 const warehouseMeta = {
-  '东莞2仓': {code:'DG02', attr:'自营仓'},
-  'SZ01东莞仓': {code:'SZ01', attr:'平台仓'},
-  '深圳采购仓': {code:'SZCG', attr:'供应商仓'},
-  '跨越美国洛杉矶仓': {code:'KY-LAX-01', attr:'海外仓'}
+  '坪山自营仓': {code:'SZ-PS01', attr:'自营仓'},
+  '耗材仓-东莞2号': {code:'DG-HC02', attr:'自营仓'},
+  '亚马逊ONT8仓': {code:'ONT8', attr:'平台仓'},
+  'AE平台仓波兰1仓': {code:'SMT-AEPL-GFC', attr:'平台仓'},
+  'JASIC 精密供应商仓': {code:'JS-SZ-001', attr:'供应商仓'},
+  '跨跃猫物流仓': {code:'CNSZ-KYM-01', attr:'物流中转仓'},
+  '美通物流中转仓': {code:'MT-US-001', attr:'物流中转仓'},
+  '跨越美国洛杉矶仓': {code:'KY-LAX-01', attr:'海外仓'},
+  '跨跃猫美西一件代发仓 美西洛杉矶仓': {code:'USLA02', attr:'海外仓'},
+  '万邑通 USWC Warehouse': {code:'USLA-WYT-01', attr:'海外仓'}
 };
+if (window.WarehouseAttributes && Array.isArray(window.WarehouseAttributes.catalog)) {
+  window.WarehouseAttributes.catalog.forEach(item => {
+    warehouseMeta[item.name] = {code: item.code, attr: item.type};
+  });
+}
 const whMeta = name => warehouseMeta[name] || {code:'—', attr:''};
 const whLabel = name => `${name}（${whMeta(name).code}）`;
 const mappedSku = row => whMeta(row.warehouse).attr === '平台仓' ? row.fnsku : row.overseasSku;
@@ -22,20 +33,31 @@ const mappedSku = row => whMeta(row.warehouse).attr === '平台仓' ? row.fnsku 
 const hasFreight = row => ['海外仓', '平台仓'].includes(whMeta(row.warehouse).attr);
 
 const _seed = [
-  {id:1, sku:'010724', overseasSku:'US-010724', fnsku:'B08WM8960A', product:'1套1件 WM8960 音频编解码模块支持 STM32', warehouse:'东莞2仓', type:'良品仓', qty:120, amount:4963.20, freight:528.00, lastInboundAt:'2026-10-30 09:26'},
-  {id:2, sku:'FBBA0032-001', overseasSku:'US-FBBA0032', fnsku:'B0ESP32C6Z', product:'ESP32-C6-Zero 开发板 WiFi6 蓝牙模块', warehouse:'东莞2仓', type:'良品仓', qty:86, amount:1977.14, freight:215.00, lastInboundAt:'2026-10-30 10:08'},
-  {id:3, sku:'FBCB0015-001', overseasSku:'US-FBCB0015', fnsku:'B0RP2350LC', product:'RP2350-LCD-0.96 微控制器开发板', warehouse:'东莞2仓', type:'良品仓', qty:40, amount:1740.00, freight:96.00, lastInboundAt:'2026-10-29 14:32'},
-  {id:4, sku:'X-HX0042B', overseasSku:'US-HX0042B', fnsku:'B0CHG4242B', product:'TYPE-C 5-9V 5-20W 无线充电器模块', warehouse:'SZ01东莞仓', type:'良品仓', qty:230, amount:4278.00, freight:230.00, lastInboundAt:'2026-10-31 08:42'},
-  {id:5, sku:'XJ0058-03', overseasSku:'US-XJ005803', fnsku:'B0XJ005803', product:'无线充电器模块发射端 PCBA 电路板', warehouse:'SZ01东莞仓', type:'良品仓', qty:500, amount:4250.00, freight:450.00, lastInboundAt:'2026-10-31 08:45'},
+  {id:1, sku:'010724', overseasSku:'US-010724', fnsku:'B08WM8960A', product:'1套1件 WM8960 音频编解码模块支持 STM32', warehouse:'坪山自营仓', type:'良品仓', qty:120, amount:4963.20, freight:528.00, lastInboundAt:'2026-10-30 09:26'},
+  {id:2, sku:'FBBA0032-001', overseasSku:'US-FBBA0032', fnsku:'B0ESP32C6Z', product:'ESP32-C6-Zero 开发板 WiFi6 蓝牙模块', warehouse:'耗材仓-东莞2号', type:'良品仓', qty:86, amount:1977.14, freight:215.00, lastInboundAt:'2026-10-30 10:08'},
+  {id:3, sku:'FBCB0015-001', overseasSku:'US-FBCB0015', fnsku:'B0RP2350LC', product:'RP2350-LCD-0.96 微控制器开发板', warehouse:'跨跃猫物流仓', type:'良品仓', qty:40, amount:1740.00, freight:96.00, lastInboundAt:'2026-10-29 14:32'},
+  {id:4, sku:'X-HX0042B', overseasSku:'US-HX0042B', fnsku:'B0CHG4242B', product:'TYPE-C 5-9V 5-20W 无线充电器模块', warehouse:'亚马逊ONT8仓', type:'良品仓', qty:230, amount:4278.00, freight:230.00, lastInboundAt:'2026-10-31 08:42'},
+  {id:5, sku:'XJ0058-03', overseasSku:'US-XJ005803', fnsku:'B0XJ005803', product:'无线充电器模块发射端 PCBA 电路板', warehouse:'AE平台仓波兰1仓', type:'良品仓', qty:500, amount:4250.00, freight:450.00, lastInboundAt:'2026-10-31 08:45'},
   {id:6, sku:'KBAB0057-009', overseasSku:'US-KBAB0057', fnsku:'B0WELDMASK', product:'重型牛皮阻燃焊接头罩自动变光款', warehouse:'跨越美国洛杉矶仓', type:'良品仓', qty:320, amount:27520.00, freight:2880.00, lastInboundAt:'2026-10-28 13:15'},
-  {id:7, sku:'SPU-1001-BL', overseasSku:'US-SPU1001BL', fnsku:'B0CASE1001', product:'蓝牙耳机硅胶保护套（黑）', warehouse:'东莞2仓', type:'良品仓', qty:1500, amount:6735.00, freight:750.00, lastInboundAt:'2026-10-30 16:20'},
-  {id:8, sku:'SPU-3002', overseasSku:'US-SPU3002', fnsku:'B0CLOTH302', product:'多功能清洁布 50 片装', warehouse:'SZ01东莞仓', type:'良品仓', qty:800, amount:2896.00, freight:320.00, lastInboundAt:'2026-10-29 11:05'},
-  {id:9, sku:'010725', overseasSku:'US-010725', fnsku:'B0WM8960BM', product:'1套1件 WM8960 音频模块（带咪头版）', warehouse:'深圳采购仓', type:'良品仓', qty:60, amount:2586.00, freight:270.00, lastInboundAt:'2026-10-27 17:40'}
+  {id:7, sku:'SPU-1001-BL', overseasSku:'US-SPU1001BL', fnsku:'B0CASE1001', product:'蓝牙耳机硅胶保护套（黑）', warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓', type:'良品仓', qty:1500, amount:6735.00, freight:750.00, lastInboundAt:'2026-10-30 16:20'},
+  {id:8, sku:'SPU-3002', overseasSku:'US-SPU3002', fnsku:'B0CLOTH302', product:'多功能清洁布 50 片装', warehouse:'万邑通 USWC Warehouse', type:'良品仓', qty:800, amount:2896.00, freight:320.00, lastInboundAt:'2026-10-29 11:05'},
+  {id:9, sku:'010725', overseasSku:'US-010725', fnsku:'B0WM8960BM', product:'1套1件 WM8960 音频模块（带咪头版）', warehouse:'JASIC 精密供应商仓', type:'良品仓', qty:60, amount:2586.00, freight:270.00, lastInboundAt:'2026-10-27 17:40'}
 ];
 
 // 追加生成数据，让列表更饱满（确定性生成，无随机）
 const goodTemplates = _seed.filter(r => r.type === '良品仓');
-const whPool = ['东莞2仓', 'SZ01东莞仓', '跨越美国洛杉矶仓'];
+const whPool = [
+  '跨跃猫美西一件代发仓 美西洛杉矶仓',
+  '跨越美国洛杉矶仓',
+  '万邑通 USWC Warehouse',
+  '坪山自营仓',
+  '耗材仓-东莞2号',
+  '亚马逊ONT8仓',
+  'AE平台仓波兰1仓',
+  '跨跃猫物流仓',
+  '美通物流中转仓',
+  'JASIC 精密供应商仓'
+];
 const extraList = [];
 for (let i = 0; i < 36; i++) {
   const n = i + 1;
@@ -145,7 +167,7 @@ const match = (v, q) => { const s = String(v || '').toLowerCase(), a = split(q);
 // 日期值统一转 YYYY-MM-DD 字符串（兼容 Date 对象，vendor 的 value-format 不完全可靠）
 const dstr = v => v instanceof Date ? `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}` : String(v || '');
 
-createApp({
+const appInstance = createApp({
   setup() {
     const query = reactive({sku:'', skuType:'sku', product:'', warehouses:[], dateRange:[]});
     const applied = reactive({...query});
@@ -592,4 +614,8 @@ createApp({
 
     return {query, warehouses, page, pageSize, filteredRows, sortedRows, pageRows, sortKey, sortOrder, toggleSort, drawerVisible, current, historyRows, historyTab, historyDateRange, historyDraft, historyPage, goodsHistory, freightHistory, unitHistory, pagedUnitHistory, pagedGoodsHistory, pagedFreightHistory, applyHistoryDate, fmtPrice, chgClass, chgText, whMeta, whLabel, mappedSku, hasFreight, search, reset, openHistory, openImport, exportRows};
   }
-}).use(ElementPlus).mount('#app');
+});
+if (window.WarehouseAttributes && typeof window.WarehouseAttributes.install === 'function') {
+  window.WarehouseAttributes.install(appInstance);
+}
+appInstance.use(ElementPlus).mount('#app');

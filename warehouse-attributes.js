@@ -6,45 +6,45 @@
 
   const normalizeType = (rawType) => (rawType === '物流商仓' ? '物流中转仓' : rawType || '');
 
-  // 仓库主数据目录（同级内部按固定业务常用优先级 priority 升序排列；停用仓库默认在级联筛选中隐藏）
+  // 仓库主数据目录（同级内部按固定业务常用优先级 priority 升序排列；停用仓库默认在级联筛选中隐藏；country 对齐【仓库管理】40 国标准枚举）
   const catalog = Object.freeze([
     // 1. 海外仓（三级：海外仓 -> 服务商 -> 具体仓库）
-    { name: '跨跃猫美西一件代发仓 美西洛杉矶仓', shortName: '跨跃猫美西洛杉矶仓', code: 'USLA02', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 1, status: '启用' },
-    { name: '跨越美国洛杉矶仓', shortName: '跨越洛杉矶仓', code: 'KY-LAX-01', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 2, status: '启用' },
-    { name: '跨跃猫美西一件代发仓 纽约仓', shortName: '跨跃猫纽约仓', code: 'KYMWMS_NY01', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 3, status: '启用' },
-    { name: '跨跃猫美西一件代发仓 多伦多3仓', shortName: '跨跃猫多伦多3仓', code: 'CAON03-KYM-01', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 4, status: '启用' },
-    { name: '跨跃猫美西一件代发仓 德国2仓', shortName: '跨跃猫德国2仓', code: 'DGHB-KYM-01', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 5, status: '启用' },
-    { name: '盘古H097-波兰A2仓', shortName: '波兰A2仓', code: 'PHG097-PLA2', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 6, status: '启用' },
-    { name: '万邑通 USWC Warehouse', shortName: '万邑通美西仓', code: 'USLA-WYT-01', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 1, status: '启用' },
-    { name: '万邑通 USNJ2 Warehouse', shortName: '万邑通美东新泽西仓', code: 'USNJ2-WYT-01', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 2, status: '启用' },
-    { name: '万邑通 USKY5 Warehouse', shortName: '万邑通美中肯塔基仓', code: 'USKY5-WYT-01', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 3, status: '启用' },
-    { name: '万邑通DEBR2 Warehouse', shortName: '万邑通德国不来梅仓', code: 'DEBR2-WYT-01', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 4, status: '启用' },
-    { name: '4PX-法国巴黎2仓', shortName: '法国巴黎2仓', code: '4PX-FR', rawType: '海外仓', subGroup: '4PX', groupOrder: 3, priority: 1, status: '启用' },
+    { name: '跨跃猫美西一件代发仓 美西洛杉矶仓', shortName: '跨跃猫美西洛杉矶仓', code: 'USLA02', country: '美国（US）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 1, status: '启用' },
+    { name: '跨越美国洛杉矶仓', shortName: '跨越洛杉矶仓', code: 'KY-LAX-01', country: '美国（US）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 2, status: '启用' },
+    { name: '跨跃猫美西一件代发仓 纽约仓', shortName: '跨跃猫纽约仓', code: 'KYMWMS_NY01', country: '美国（US）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 3, status: '启用' },
+    { name: '跨跃猫美西一件代发仓 多伦多3仓', shortName: '跨跃猫多伦多3仓', code: 'CAON03-KYM-01', country: '加拿大（CA）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 4, status: '启用' },
+    { name: '跨跃猫美西一件代发仓 德国2仓', shortName: '跨跃猫德国2仓', code: 'DGHB-KYM-01', country: '德国（DE）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 5, status: '启用' },
+    { name: '盘古H097-波兰A2仓', shortName: '波兰A2仓', code: 'PHG097-PLA2', country: '波兰（PL）', rawType: '海外仓', subGroup: '跨跃猫', groupOrder: 1, priority: 6, status: '启用' },
+    { name: '万邑通 USWC Warehouse', shortName: '万邑通美西仓', code: 'USLA-WYT-01', country: '美国（US）', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 1, status: '启用' },
+    { name: '万邑通 USNJ2 Warehouse', shortName: '万邑通美东新泽西仓', code: 'USNJ2-WYT-01', country: '美国（US）', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 2, status: '启用' },
+    { name: '万邑通 USKY5 Warehouse', shortName: '万邑通美中肯塔基仓', code: 'USKY5-WYT-01', country: '美国（US）', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 3, status: '启用' },
+    { name: '万邑通DEBR2 Warehouse', shortName: '万邑通德国不来梅仓', code: 'DEBR2-WYT-01', country: '德国（DE）', rawType: '海外仓', subGroup: '万邑通', groupOrder: 2, priority: 4, status: '启用' },
+    { name: '4PX-法国巴黎2仓', shortName: '法国巴黎2仓', code: '4PX-FR', country: '法国（FR）', rawType: '海外仓', subGroup: '4PX', groupOrder: 3, priority: 1, status: '启用' },
 
     // 2. 自营仓（二级：自营仓 -> 具体仓库）
-    { name: '坪山自营仓', shortName: '坪山总仓', code: 'SZ-PS01', rawType: '自营仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
-    { name: '耗材仓-东莞2号', shortName: '东莞2号耗材仓', code: 'DG-HC02', rawType: '自营仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
+    { name: '坪山自营仓', shortName: '坪山总仓', code: 'SZ-PS01', country: '中国（CN）', rawType: '自营仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
+    { name: '耗材仓-东莞2号', shortName: '东莞2号耗材仓', code: 'DG-HC02', country: '中国（CN）', rawType: '自营仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
 
     // 3. 平台仓（三级：平台仓 -> 平台 -> 具体仓库；库存流水自动排除）
-    { name: '亚马逊ONT8仓', shortName: '美西ONT8仓', code: 'ONT8', rawType: '平台仓', subGroup: 'Amazon', groupOrder: 1, priority: 1, status: '启用' },
-    { name: '亚马逊LAS1仓', shortName: '美西LAS1仓', code: 'LAS1', rawType: '平台仓', subGroup: 'Amazon', groupOrder: 1, priority: 2, status: '启用' },
-    { name: 'AE平台仓波兰1仓', shortName: 'AE波兰1仓', code: 'SMT-AEPL-GFC', rawType: '平台仓', subGroup: 'AliExpress', groupOrder: 2, priority: 1, status: '启用' },
-    { name: 'AE平台仓法国1仓', shortName: 'AE法国1仓', code: 'SMT-AEFR-GFC', rawType: '平台仓', subGroup: 'AliExpress', groupOrder: 2, priority: 2, status: '启用' },
-    { name: 'Temu09-全托管平台仓', shortName: 'Temu09仓', code: 'Temu09', rawType: '平台仓', subGroup: 'Temu', groupOrder: 3, priority: 1, status: '启用' },
+    { name: '亚马逊ONT8仓', shortName: '美西ONT8仓', code: 'ONT8', country: '美国（US）', rawType: '平台仓', subGroup: 'Amazon', groupOrder: 1, priority: 1, status: '启用' },
+    { name: '亚马逊LAS1仓', shortName: '美西LAS1仓', code: 'LAS1', country: '美国（US）', rawType: '平台仓', subGroup: 'Amazon', groupOrder: 1, priority: 2, status: '启用' },
+    { name: 'AE平台仓波兰1仓', shortName: 'AE波兰1仓', code: 'SMT-AEPL-GFC', country: '波兰（PL）', rawType: '平台仓', subGroup: 'AliExpress', groupOrder: 2, priority: 1, status: '启用' },
+    { name: 'AE平台仓法国1仓', shortName: 'AE法国1仓', code: 'SMT-AEFR-GFC', country: '法国（FR）', rawType: '平台仓', subGroup: 'AliExpress', groupOrder: 2, priority: 2, status: '启用' },
+    { name: 'Temu09-全托管平台仓', shortName: 'Temu09仓', code: 'Temu09', country: '中国（CN）', rawType: '平台仓', subGroup: 'Temu', groupOrder: 3, priority: 1, status: '启用' },
 
     // 4. 物流中转仓（二级：物流中转仓 -> 具体仓库；含主数据「物流商仓」统一归入）
-    { name: '跨跃猫物流仓', shortName: '跨跃猫深圳中转仓', code: 'CNSZ-KYM-01', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
-    { name: '美通物流中转仓', shortName: '美通中转仓', code: 'MT-US-001', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
-    { name: '元速跨境物流中转仓', shortName: '元速中转仓', code: 'YS-US-002', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 3, status: '启用' },
-    { name: '顺丰华南物流商仓', shortName: '顺丰物流仓', code: 'SF-SZ-003', rawType: '物流商仓', subGroup: '', groupOrder: 1, priority: 4, status: '启用' },
+    { name: '跨跃猫物流仓', shortName: '跨跃猫深圳中转仓', code: 'CNSZ-KYM-01', country: '中国（CN）', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
+    { name: '美通物流中转仓', shortName: '美通中转仓', code: 'MT-US-001', country: '中国（CN）', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
+    { name: '元速跨境物流中转仓', shortName: '元速中转仓', code: 'YS-US-002', country: '中国（CN）', rawType: '物流中转仓', subGroup: '', groupOrder: 1, priority: 3, status: '启用' },
+    { name: '顺丰华南物流商仓', shortName: '顺丰物流仓', code: 'SF-SZ-003', country: '中国（CN）', rawType: '物流商仓', subGroup: '', groupOrder: 1, priority: 4, status: '启用' },
 
     // 5. 供应商仓（二级：供应商仓 -> 具体仓库）
-    { name: 'JASIC 精密供应商仓', shortName: '佳士精密仓', code: 'JS-SZ-001', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
-    { name: '深圳市华英科技有限公司', shortName: '华英科技仓', code: 'HY-SZ-001', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
-    { name: '梧州供应商仓', shortName: '梧州仓', code: 'WZ-GX-001', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 3, status: '启用' },
-    { name: '台州华熙灯饰有限公司', shortName: '华熙灯饰仓', code: 'TZ-ZJ-001', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 4, status: '启用' },
-    { name: '宁波测试供应商仓', shortName: '宁波测试仓', code: 'NB-TEST-001', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 5, status: '启用' },
-    { name: '供应商仓-深圳焊材仓', shortName: '深圳焊材仓', code: 'SUP-SZ01', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 99, status: '停用' }
+    { name: 'JASIC 精密供应商仓', shortName: '佳士精密仓', code: 'JS-SZ-001', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 1, status: '启用' },
+    { name: '深圳市华英科技有限公司', shortName: '华英科技仓', code: 'HY-SZ-001', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 2, status: '启用' },
+    { name: '梧州供应商仓', shortName: '梧州仓', code: 'WZ-GX-001', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 3, status: '启用' },
+    { name: '台州华熙灯饰有限公司', shortName: '华熙灯饰仓', code: 'TZ-ZJ-001', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 4, status: '启用' },
+    { name: '宁波测试供应商仓', shortName: '宁波测试仓', code: 'NB-TEST-001', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 5, status: '启用' },
+    { name: '供应商仓-深圳焊材仓', shortName: '深圳焊材仓', code: 'SUP-SZ01', country: '中国（CN）', rawType: '供应商仓', subGroup: '', groupOrder: 1, priority: 99, status: '停用' }
   ].map((item) => {
     const type = normalizeType(item.rawType);
     return Object.freeze({
@@ -57,16 +57,96 @@
 
   const byNameMap = {};
   const codesMap = {};
+  const countriesMap = {};
   const itemByName = {};
   catalog.forEach((item) => {
     byNameMap[item.name] = item.type;
     codesMap[item.name] = item.code;
+    countriesMap[item.name] = item.country || '';
     itemByName[item.name] = item;
   });
 
   const values = TYPE_ORDER;
   const byName = Object.freeze(byNameMap);
   const codes = Object.freeze(codesMap);
+  const countries = Object.freeze(countriesMap);
+
+  // 【仓库管理 V2.1】40 国标准枚举按 5 大地区分组（常用核心国家置顶，完整覆盖全部 40 国）
+  const COUNTRY_REGION_GROUPS = Object.freeze([
+    Object.freeze({
+      region: '美洲',
+      label: '美洲',
+      items: Object.freeze([
+        { label: '美国（US）', en: 'United States' },
+        { label: '加拿大（CA）', en: 'Canada' },
+        { label: '墨西哥（MX）', en: 'Mexico' },
+        { label: '巴西（BR）', en: 'Brazil' },
+        { label: '阿根廷（AR）', en: 'Argentina' }
+      ])
+    }),
+    Object.freeze({
+      region: '欧洲',
+      label: '欧洲',
+      items: Object.freeze([
+        { label: '英国（GB）', en: 'United Kingdom' },
+        { label: '德国（DE）', en: 'Germany' },
+        { label: '法国（FR）', en: 'France' },
+        { label: '意大利（IT）', en: 'Italy' },
+        { label: '西班牙（ES）', en: 'Spain' },
+        { label: '波兰（PL）', en: 'Poland' },
+        { label: '荷兰（NL）', en: 'Netherlands' },
+        { label: '瑞典（SE）', en: 'Sweden' },
+        { label: '比利时（BE）', en: 'Belgium' },
+        { label: '奥地利（AT）', en: 'Austria' },
+        { label: '瑞士（CH）', en: 'Switzerland' },
+        { label: '丹麦（DK）', en: 'Denmark' },
+        { label: '挪威（NO）', en: 'Norway' },
+        { label: '芬兰（FI）', en: 'Finland' },
+        { label: '葡萄牙（PT）', en: 'Portugal' },
+        { label: '爱尔兰（IE）', en: 'Ireland' },
+        { label: '俄罗斯（RU）', en: 'Russia' }
+      ])
+    }),
+    Object.freeze({
+      region: '亚洲',
+      label: '亚洲',
+      items: Object.freeze([
+        { label: '中国（CN）', en: 'China' },
+        { label: '日本（JP）', en: 'Japan' },
+        { label: '韩国（KR）', en: 'South Korea' },
+        { label: '新加坡（SG）', en: 'Singapore' },
+        { label: '马来西亚（MY）', en: 'Malaysia' },
+        { label: '泰国（TH）', en: 'Thailand' },
+        { label: '越南（VN）', en: 'Vietnam' },
+        { label: '菲律宾（PH）', en: 'Philippines' },
+        { label: '印度尼西亚（ID）', en: 'Indonesia' },
+        { label: '印度（IN）', en: 'India' }
+      ])
+    }),
+    Object.freeze({
+      region: '澳洲',
+      label: '澳洲',
+      items: Object.freeze([
+        { label: '澳大利亚（AU）', en: 'Australia' },
+        { label: '新西兰（NZ）', en: 'New Zealand' }
+      ])
+    }),
+    Object.freeze({
+      region: '中东与非洲',
+      label: '中东与非洲',
+      items: Object.freeze([
+        { label: '阿联酋（AE）', en: 'United Arab Emirates' },
+        { label: '沙特阿拉伯（SA）', en: 'Saudi Arabia' },
+        { label: '土耳其（TR）', en: 'Turkey' },
+        { label: '以色列（IL）', en: 'Israel' },
+        { label: '南非（ZA）', en: 'South Africa' },
+        { label: '埃及（EG）', en: 'Egypt' }
+      ])
+    })
+  ].map((group) => Object.freeze({
+    ...group,
+    countries: Object.freeze(group.items.map((item) => item.label))
+  })));
   const labelOf = (name) => {
     const item = itemByName[name];
     return item ? item.label : (codesMap[name] ? `${name}（${codesMap[name]}）` : String(name || ''));
@@ -937,14 +1017,388 @@
     });
   }
 
+  function createCountryRegionCascaderComponent() {
+    if (!window.Vue) return null;
+    const { defineComponent, ref, computed, watch, nextTick } = window.Vue;
+
+    return defineComponent({
+      name: 'CountryRegionCascader',
+      props: {
+        modelValue: { type: Array, default: () => [] },
+        placeholder: { type: String, default: '请选择国家（地区）' }
+      },
+      emits: ['update:modelValue', 'change'],
+      setup(props, { emit }) {
+        const popoverVisible = ref(false);
+        const hovering = ref(false);
+        const searchKeyword = ref('');
+        const searchInputRef = ref(null);
+        const groups = COUNTRY_REGION_GROUPS;
+        const activeRegion = ref(groups[0].region);
+        const lastClickedCountry = ref('');
+
+        const allCountryValues = computed(() => groups.flatMap((g) => g.countries));
+        const selectedList = computed(() => (Array.isArray(props.modelValue) ? props.modelValue : []));
+        const selectedSet = computed(() => new Set(selectedList.value));
+
+        watch(popoverVisible, (open) => {
+          if (open) {
+            searchKeyword.value = '';
+            lastClickedCountry.value = '';
+            const first = selectedList.value[0];
+            if (first) {
+              const matched = groups.find((g) => g.countries.includes(first));
+              if (matched) activeRegion.value = matched.region;
+            } else {
+              activeRegion.value = groups[0].region;
+            }
+            nextTick(() => {
+              searchInputRef.value?.focus?.();
+            });
+          }
+        });
+
+        const currentGroup = computed(() => groups.find((g) => g.region === activeRegion.value) || groups[0]);
+
+        const allLeaves = computed(() =>
+          groups.flatMap((g) =>
+            g.items.map((item) => ({
+              value: item.label,
+              label: item.label,
+              region: g.region,
+              searchText: `${g.region} ${item.label} ${item.en}`.toLowerCase()
+            }))
+          )
+        );
+
+        const filteredLeaves = computed(() => {
+          const kw = searchKeyword.value.trim().toLowerCase();
+          if (!kw) return [];
+          return allLeaves.value.filter((item) => item.searchText.includes(kw));
+        });
+
+        const updateSelection = (nextArray) => {
+          const seen = new Set();
+          const deduped = [];
+          nextArray.forEach((val) => {
+            if (val && !seen.has(val)) {
+              seen.add(val);
+              deduped.push(val);
+            }
+          });
+          emit('update:modelValue', deduped);
+          emit('change', deduped);
+        };
+
+        const countSelectedIn = (countryList) => countryList.reduce((acc, c) => acc + (selectedSet.value.has(c) ? 1 : 0), 0);
+        const isGroupAllChecked = (countryList) => countryList.length > 0 && countSelectedIn(countryList) === countryList.length;
+        const isGroupIndeterminate = (countryList) => {
+          const c = countSelectedIn(countryList);
+          return c > 0 && c < countryList.length;
+        };
+
+        const isAllChecked = computed(() => isGroupAllChecked(allCountryValues.value));
+        const isAllIndeterminate = computed(() => isGroupIndeterminate(allCountryValues.value));
+
+        const toggleAll = () => {
+          if (isAllChecked.value) {
+            updateSelection([]);
+          } else {
+            updateSelection([...allCountryValues.value]);
+          }
+        };
+
+        const toggleGroup = (countryList) => {
+          if (isGroupAllChecked(countryList)) {
+            const removeSet = new Set(countryList);
+            updateSelection(selectedList.value.filter((v) => !removeSet.has(v)));
+          } else {
+            updateSelection([...selectedList.value, ...countryList]);
+          }
+        };
+
+        const handleLeafClick = (val, event) => {
+          const list = currentGroup.value.countries;
+          if (event && event.shiftKey && lastClickedCountry.value && list.includes(lastClickedCountry.value) && list.includes(val)) {
+            const idxA = list.indexOf(lastClickedCountry.value);
+            const idxB = list.indexOf(val);
+            const [start, end] = idxA < idxB ? [idxA, idxB] : [idxB, idxA];
+            const rangeVals = list.slice(start, end + 1);
+            const shouldCheck = !selectedSet.value.has(val);
+            if (shouldCheck) {
+              updateSelection([...selectedList.value, ...rangeVals]);
+            } else {
+              const removeSet = new Set(rangeVals);
+              updateSelection(selectedList.value.filter((v) => !removeSet.has(v)));
+            }
+            lastClickedCountry.value = val;
+            return;
+          }
+          if (selectedSet.value.has(val)) {
+            updateSelection(selectedList.value.filter((v) => v !== val));
+          } else {
+            updateSelection([...selectedList.value, val]);
+          }
+          lastClickedCountry.value = val;
+        };
+
+        const clearAll = () => updateSelection([]);
+        const selectAllFiltered = () => updateSelection([...selectedList.value, ...filteredLeaves.value.map((i) => i.value)]);
+
+        // 智能聚合标签：全选 40 国显示「全部国家（地区）」，某地区全选显示「美洲（全部）」等
+        const displayTokens = computed(() => {
+          if (!selectedList.value.length) return [];
+          if (isAllChecked.value) {
+            return [{ label: '全部国家（地区）', values: [...allCountryValues.value] }];
+          }
+          const tokens = [];
+          const consumed = new Set();
+          groups.forEach((g) => {
+            if (isGroupAllChecked(g.countries)) {
+              tokens.push({ label: `${g.label}（全部）`, values: [...g.countries] });
+              g.countries.forEach((c) => consumed.add(c));
+            }
+          });
+          selectedList.value.forEach((val) => {
+            if (!consumed.has(val)) {
+              tokens.push({ label: val, values: [val] });
+            }
+          });
+          return tokens;
+        });
+
+        const removeFirstToken = () => {
+          if (!displayTokens.value.length) return;
+          const removeSet = new Set(displayTokens.value[0].values);
+          updateSelection(selectedList.value.filter((v) => !removeSet.has(v)));
+        };
+
+        const firstTokenLabel = computed(() => displayTokens.value[0]?.label || '');
+        const restTokenLabels = computed(() => displayTokens.value.slice(1).map((t) => t.label));
+        const showClearIcon = computed(() => hovering.value && selectedList.value.length > 0);
+
+        return {
+          popoverVisible,
+          hovering,
+          searchKeyword,
+          searchInputRef,
+          groups,
+          activeRegion,
+          allCountryValues,
+          selectedList,
+          selectedSet,
+          currentGroup,
+          filteredLeaves,
+          countSelectedIn,
+          isGroupAllChecked,
+          isGroupIndeterminate,
+          isAllChecked,
+          isAllIndeterminate,
+          toggleAll,
+          toggleGroup,
+          handleLeafClick,
+          clearAll,
+          selectAllFiltered,
+          removeFirstToken,
+          firstTokenLabel,
+          restTokenLabels,
+          showClearIcon
+        };
+      },
+      template: `
+        <el-popover
+          v-model:visible="popoverVisible"
+          trigger="click"
+          placement="bottom-start"
+          :width="440"
+          :show-arrow="false"
+          :offset="4"
+          popper-class="wh-cascader-popper"
+          teleported
+        >
+          <template #reference>
+            <div
+              class="wh-cascader-trigger"
+              :class="{ 'is-focus': popoverVisible, 'has-value': selectedList.length > 0 }"
+              tabindex="0"
+              role="combobox"
+              :aria-expanded="popoverVisible"
+              :aria-label="placeholder"
+              @mouseenter="hovering = true"
+              @mouseleave="hovering = false"
+              @keydown.enter.prevent="popoverVisible = !popoverVisible"
+            >
+              <div class="wh-cascader-trigger__content">
+                <span v-if="!selectedList.length" class="wh-cascader-trigger__placeholder">{{ placeholder }}</span>
+                <template v-else>
+                  <span class="wh-cascader-tag wh-cascader-tag--primary" :title="firstTokenLabel">
+                    <span class="wh-cascader-tag__text">{{ firstTokenLabel }}</span>
+                    <button type="button" class="wh-cascader-tag__close" aria-label="移除所选国家" @click.stop="removeFirstToken">×</button>
+                  </span>
+                  <el-tooltip v-if="restTokenLabels.length" placement="top" effect="light">
+                    <template #content>
+                      <div class="wh-cascader-tooltip-list">
+                        <div v-for="item in restTokenLabels" :key="item">{{ item }}</div>
+                      </div>
+                    </template>
+                    <span class="wh-cascader-tag wh-cascader-tag--count">+{{ restTokenLabels.length }}</span>
+                  </el-tooltip>
+                </template>
+              </div>
+              <span class="wh-cascader-trigger__suffix">
+                <button
+                  v-if="showClearIcon"
+                  type="button"
+                  class="wh-cascader-trigger__clear"
+                  aria-label="清空国家（地区）筛选"
+                  @click.stop="clearAll"
+                >×</button>
+                <svg v-else class="wh-cascader-trigger__arrow" :class="{ 'is-reverse': popoverVisible }" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <path d="M831.872 340.864 512 652.672 192.128 340.864a30.592 30.592 0 0 0-42.752 0 29.12 29.12 0 0 0 0 41.6L489.664 714.24a32 32 0 0 0 44.672 0l340.288-331.712a29.12 29.12 0 0 0 0 41.728 30.592 30.592 0 0 0-42.752 0z" fill="currentColor"></path>
+                </svg>
+              </span>
+            </div>
+          </template>
+
+          <div class="wh-cascader-panel" @click.stop @keydown.esc.stop="popoverVisible = false">
+            <div class="wh-cascader-search">
+              <el-input
+                ref="searchInputRef"
+                v-model="searchKeyword"
+                clearable
+                placeholder="搜索国家名称 / 二位代码（如：美国、US、欧洲）..."
+              ></el-input>
+            </div>
+
+            <div v-if="searchKeyword.trim()" class="wh-cascader-search-list">
+              <template v-if="filteredLeaves.length">
+                <label
+                  v-for="item in filteredLeaves"
+                  :key="item.value"
+                  class="wh-cascader-search-item"
+                  :class="{ 'is-checked': selectedSet.has(item.value) }"
+                  @click.prevent="handleLeafClick(item.value, null)"
+                >
+                  <span class="wh-check-box" :class="{ 'is-checked': selectedSet.has(item.value) }"></span>
+                  <span class="wh-cascader-search-item__path">{{ item.region }}</span>
+                  <span class="wh-cascader-search-item__name">{{ item.label }}</span>
+                </label>
+              </template>
+              <div v-else class="wh-cascader-empty">未找到匹配的国家（地区）</div>
+            </div>
+
+            <div v-else class="wh-cascader-columns is-two-cols">
+              <div class="wh-cascader-col wh-cascader-col--type">
+                <div class="wh-cascader-col__header">地区</div>
+                <div class="wh-cascader-col__list">
+                  <div
+                    class="wh-cascader-row wh-cascader-row--select-all"
+                    role="checkbox"
+                    :aria-checked="isAllChecked"
+                    aria-label="全选全部国家（地区）"
+                    @click="toggleAll"
+                  >
+                    <span
+                      class="wh-check-box"
+                      :class="{
+                        'is-checked': isAllChecked,
+                        'is-indeterminate': isAllIndeterminate
+                      }"
+                    ></span>
+                    <span class="wh-cascader-row__label">全选</span>
+                    <span class="wh-cascader-row__count" :class="{ 'has-selected': selectedList.length > 0 }">
+                      {{ selectedList.length > 0 ? selectedList.length + '/' + allCountryValues.length : allCountryValues.length }}
+                    </span>
+                  </div>
+
+                  <div
+                    v-for="group in groups"
+                    :key="group.region"
+                    class="wh-cascader-row"
+                    :class="{ 'is-active': activeRegion === group.region }"
+                    @mouseenter="activeRegion = group.region"
+                    @click="activeRegion = group.region"
+                  >
+                    <span
+                      class="wh-check-box"
+                      :class="{
+                        'is-checked': isGroupAllChecked(group.countries),
+                        'is-indeterminate': isGroupIndeterminate(group.countries)
+                      }"
+                      role="checkbox"
+                      :aria-checked="isGroupAllChecked(group.countries)"
+                      :aria-label="'全选' + group.label"
+                      @click.stop="toggleGroup(group.countries); activeRegion = group.region"
+                    ></span>
+                    <span class="wh-cascader-row__label">{{ group.label }}</span>
+                    <span class="wh-cascader-row__count" :class="{ 'has-selected': countSelectedIn(group.countries) > 0 }">
+                      {{ countSelectedIn(group.countries) > 0 ? countSelectedIn(group.countries) + '/' + group.countries.length : group.countries.length }}
+                    </span>
+                    <span class="wh-cascader-row__chevron">›</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wh-cascader-col wh-cascader-col--leaf">
+                <div class="wh-cascader-col__header">国家（地区）</div>
+                <div class="wh-cascader-col__list">
+                  <div
+                    v-for="countryName in currentGroup.countries"
+                    :key="countryName"
+                    class="wh-cascader-leaf-row"
+                    :class="{ 'is-checked': selectedSet.has(countryName) }"
+                    role="checkbox"
+                    :aria-checked="selectedSet.has(countryName)"
+                    @click="handleLeafClick(countryName, $event)"
+                  >
+                    <span class="wh-check-box" :class="{ 'is-checked': selectedSet.has(countryName) }"></span>
+                    <span class="wh-cascader-leaf-row__text" :title="countryName">
+                      <span class="wh-cascader-leaf-row__name">{{ countryName }}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wh-cascader-footer">
+              <span class="wh-cascader-footer__summary">已选 <b>{{ selectedList.length }}</b> 个国家 <small class="wh-cascader-footer__hint">· 按住 Shift 可快速多选</small></span>
+              <div class="wh-cascader-footer__actions">
+                <button
+                  v-if="searchKeyword.trim() && filteredLeaves.length"
+                  type="button"
+                  class="wh-cascader-footer__link"
+                  @click="selectAllFiltered"
+                >全选搜索结果</button>
+                <button
+                  type="button"
+                  class="wh-cascader-footer__link"
+                  :disabled="!selectedList.length"
+                  @click="clearAll"
+                >清空已选</button>
+                <button
+                  type="button"
+                  class="wh-cascader-footer__confirm"
+                  @click="popoverVisible = false"
+                >确定</button>
+              </div>
+            </div>
+          </div>
+        </el-popover>
+      `
+    });
+  }
+
   window.WarehouseAttributes = Object.freeze({
     values,
     catalog,
     byName,
     codes,
+    countries,
+    countryRegionGroups: COUNTRY_REGION_GROUPS,
     flowTypeGroups: FLOW_TYPE_GROUPS,
     of: (name) => byName[name] || '',
     codeOf: (name) => codes[name] || '',
+    countryOf: (name) => countries[name] || '',
     labelOf,
     buildCascadeTree,
     matchesFlowTypes,
@@ -954,6 +1408,8 @@
       if (whComp) app.component('WarehouseCascader', whComp);
       const flowComp = createFlowTypeCascaderComponent();
       if (flowComp) app.component('FlowTypeCascader', flowComp);
+      const countryComp = createCountryRegionCascaderComponent();
+      if (countryComp) app.component('CountryRegionCascader', countryComp);
       return app;
     }
   });

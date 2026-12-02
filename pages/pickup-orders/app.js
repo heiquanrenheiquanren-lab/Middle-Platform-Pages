@@ -2335,9 +2335,6 @@
   }
   function openDetail(o) {
     const plan = sum(o.items, 'planQty'), received = sum(o.items, 'receivedQty');
-    const batchRows = o.batches.length
-      ? o.batches.map(b => `<tr><td>${esc(b.no)}</td><td>${esc(b.date)}</td><td>${esc(b.receiver)}</td><td>${b.qty}</td><td>${esc(b.remark || '—')}</td></tr>`).join('')
-      : '<tr><td colspan="5" style="text-align:center;color:#909399">暂无入库签收记录</td></tr>';
     modal(`<section class="ui-dialog detail-dialog"><header class="ui-dialog__header"><div><h2>提货单详情</h2><p>${esc(o.no)}</p></div><button class="ui-dialog__close" data-close>×</button></header><div class="ui-dialog__body">
 <div class="detail-grid">${[
       ['提货单号', o.no],
@@ -2357,7 +2354,6 @@
     ].map(([l, v]) => `<div class="detail-field"><label>${l}</label><span>${esc(v)}</span></div>`).join('')}
 <div class="detail-field wide"><label>备注</label><span>${esc(o.remark || '—')}</span></div></div>
 <section class="detail-section"><div class="detail-section-title">提货明细（发货计划明细）</div><div class="ui-table-wrap">${detailRowTemplate(o, 1).replace(/^<tr class="detail-row"><td colspan="1"><div class="detail-wrap">/, '').replace(/<\/div><\/td><\/tr>$/, '')}</div></section>
-<section class="detail-section"><div class="detail-section-title">入库签收批次（${o.batches.length}）</div><div class="ui-table-wrap"><table class="pickup-detail-table" style="min-width:680px"><thead><tr><th>批次号</th><th>入库时间</th><th>签收人</th><th>入库数量</th><th>备注</th></tr></thead><tbody>${batchRows}</tbody></table></div></section>
 </div><footer class="ui-dialog__footer"><div class="footer-summary">共 ${orderPlans(o).length} 条发货计划，${o.items.length} 条分仓提货明细</div><div class="footer-actions"><button class="btn" data-close>关闭</button></div></footer></section>`);
   }
 

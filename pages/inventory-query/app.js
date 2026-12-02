@@ -76,34 +76,29 @@
   // 仅供原型展示；正式数量应从采购计划/请购等待采购业务数据汇总。
   const pendingPurchaseSamples={'跨跃猫物流仓|FF123456|TikTok':60,'美通物流中转仓|FF123456|TikTok':45,'元速跨境物流中转仓|U00US260010|TikTok':80,'深圳市华英科技有限公司|140US260008|eBay':120};
   const flowSource=[
-    {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',category:'在库',opType:'调拨入库',before:120,after:180,opNo:'RK20260918005',bizNo:'DN20260829002',operator:'系统',operatedAt:'2026-09-18 11:20'},
-    {sku:'FF123456',warehouse:'跨越美国洛杉矶仓',category:'在库',opType:'调拨入库',before:80,after:120,opNo:'RK20260916008',bizNo:'DN20260825009',operator:'系统',operatedAt:'2026-09-16 14:10'},
-    {sku:'U00US160015',warehouse:'万邑通 USWC Warehouse',category:'在库',opType:'调拨入库',before:100,after:140,opNo:'RK20260917003',bizNo:'DN20260827004',operator:'系统',operatedAt:'2026-09-17 09:45'},
-    {sku:'U00US160015',warehouse:'坪山自营仓',category:'在库',opType:'采购入库',before:0,after:90,opNo:'RK20260912002',bizNo:'PO20260905003',operator:'系统',operatedAt:'2026-09-12 15:20'},
-    {sku:'FF123456',warehouse:'耗材仓-东莞2号',category:'在库',opType:'采购入库',before:0,after:60,opNo:'RK20260915001',bizNo:'PO20260910002',operator:'系统',operatedAt:'2026-09-15 10:30'},
-    {sku:'FF123456',warehouse:'跨跃猫物流仓',category:'在库',opType:'采购入库',before:0,after:200,opNo:'RK20260916003',bizNo:'TH20260915001',operator:'系统',operatedAt:'2026-09-16 16:00'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',category:'在库',opType:'采购入库',before:0,after:100,opNo:'RK20260828016',bizNo:'CG20260820001',operator:'系统',operatedAt:'2026-08-28 10:30'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',category:'在库',opType:'销售出库',before:100,after:70,opNo:'XS20260901012',bizNo:'XS20260901012',operator:'刘敏',operatedAt:'2026-09-01 09:15'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',category:'冻结',opType:'库存冻结',before:0,after:10,opNo:'DJ20260902003',bizNo:'DJ20260902003',operator:'郑豪阳',operatedAt:'2026-09-02 14:20'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',category:'在库',opType:'调拨出库',before:70,after:50,opNo:'DB20260903002',bizNo:'DB20260903002',operator:'系统',operatedAt:'2026-09-03 11:05'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',category:'在途',opType:'调拨入库',before:0,after:50,opNo:'DB20260903002',bizNo:'DB20260903002',operator:'系统',operatedAt:'2026-09-03 11:05'},
-    {sku:'U00US160015',warehouse:'美通物流中转仓',category:'在库',opType:'采购入库',before:0,after:80,opNo:'RK20260718021',bizNo:'CG20260715008',operator:'系统',operatedAt:'2026-07-18 10:00'},
-    {sku:'U00US160015',warehouse:'美通物流中转仓',category:'在库',opType:'采购入库',before:80,after:150,opNo:'RK20260824011',bizNo:'CG20260820003',operator:'系统',operatedAt:'2026-08-24 10:00'},
-    {sku:'U00US160015',warehouse:'美通物流中转仓',category:'冻结',opType:'库存冻结',before:0,after:5,opNo:'DJ20260825001',bizNo:'DJ20260825001',operator:'颜文',operatedAt:'2026-08-25 16:40'},
-    {sku:'U00US260010',warehouse:'元速跨境物流中转仓',category:'在途',opType:'采购在途',before:0,after:100,opNo:'CG20260910004',bizNo:'CG20260910004',operator:'杨琴',operatedAt:'2026-09-10 09:30'},
-    {sku:'U00US260010',warehouse:'元速跨境物流中转仓',category:'在库',opType:'采购入库',before:0,after:30,opNo:'RK20260901007',bizNo:'DB20260901007',operator:'系统',operatedAt:'2026-09-01 10:20'},
-    {sku:'130US160003',warehouse:'亚马逊LAS1仓',category:'在库',opType:'FBA入仓',before:0,after:120,opNo:'FBA20260715003',bizNo:'FBA20260715003',operator:'系统',operatedAt:'2026-07-15 09:00'},
-    {sku:'130US160003',warehouse:'亚马逊LAS1仓',category:'在库',opType:'FBA入仓',before:120,after:220,opNo:'FBA20260826011',bizNo:'FBA20260826011',operator:'系统',operatedAt:'2026-08-26 09:00'},
-    {sku:'130US160003',warehouse:'亚马逊LAS1仓',category:'冻结',opType:'库存冻结',before:0,after:8,opNo:'DJ20260827002',bizNo:'DJ20260827002',operator:'郑豪阳',operatedAt:'2026-08-27 15:10'},
-    {sku:'130US160003',warehouse:'亚马逊LAS1仓',category:'在途',opType:'FBA在途',before:0,after:80,opNo:'FBA20260905001',bizNo:'FBA20260905001',operator:'系统',operatedAt:'2026-09-05 08:50'},
-    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',category:'在库',opType:'采购入库',before:0,after:12,opNo:'RK20260812031',bizNo:'CG20260810005',operator:'系统',operatedAt:'2026-08-12 10:00'},
-    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',category:'在库',opType:'采购入库',before:12,after:33,opNo:'RK20260822018',bizNo:'CG20260820006',operator:'系统',operatedAt:'2026-08-22 10:00'},
-    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',category:'在途',opType:'采购在途',before:0,after:250,opNo:'CG20260915007',bizNo:'CG20260915007',operator:'杨琴',operatedAt:'2026-09-15 09:40'},
-    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',category:'待确认',opType:'待确认入库',before:0,after:30,opNo:'SH20260918002',bizNo:'SH20260918002',operator:'颜文',operatedAt:'2026-09-18 17:05'},
-    {sku:'34001001110',warehouse:'梧州供应商仓',category:'在库',opType:'采购入库',before:0,after:26,opNo:'WZ-RK20260808012',bizNo:'CG20260806002',operator:'系统',operatedAt:'2026-08-08 10:00'},
-    {sku:'34001001110',warehouse:'梧州供应商仓',category:'在库',opType:'采购入库',before:26,after:56,opNo:'WZ-RK20260819007',bizNo:'CG20260818004',operator:'系统',operatedAt:'2026-08-19 10:00'},
-    {sku:'34001001110',warehouse:'梧州供应商仓',category:'冻结',opType:'库存冻结',before:0,after:2,opNo:'DJ20260821003',bizNo:'DJ20260821003',operator:'颜文',operatedAt:'2026-08-21 11:30'},
-    {sku:'U00US160015',warehouse:'台州华熙灯饰有限公司',category:'在库',opType:'采购入库',before:0,after:50,opNo:'TZ-RK20260903006',bizNo:'CG20260901003',operator:'系统',operatedAt:'2026-09-03 10:00'}
+    {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',category:'在库',opType:'调拨入库',before:120,after:180,opNo:'RK20260918005',bizNo:'DN20260829002',operator:'系统',operatedAt:'2026-09-18 11:20'},
+    {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'独立站',category:'在库',opType:'调拨入库',before:65,after:95,opNo:'RK20260918006',bizNo:'DN20260829003',operator:'系统',operatedAt:'2026-09-18 11:25'},
+    {sku:'FF123456',warehouse:'跨越美国洛杉矶仓',team:'TikTok',category:'在库',opType:'调拨入库',before:80,after:120,opNo:'RK20260916008',bizNo:'DN20260825009',operator:'系统',operatedAt:'2026-09-16 14:10'},
+    {sku:'FF123456',warehouse:'跨越美国洛杉矶仓',team:'eBay',category:'在库',opType:'调拨入库',before:40,after:60,opNo:'RK20260916009',bizNo:'DN20260825010',operator:'系统',operatedAt:'2026-09-16 14:15'},
+    {sku:'U00US160015',warehouse:'万邑通 USWC Warehouse',team:'TikTok',category:'在库',opType:'调拨入库',before:100,after:140,opNo:'RK20260917003',bizNo:'DN20260827004',operator:'系统',operatedAt:'2026-09-17 09:45'},
+    {sku:'U00US160015',warehouse:'坪山自营仓',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:90,opNo:'RK20260912002',bizNo:'PO20260905003',operator:'系统',operatedAt:'2026-09-12 15:20'},
+    {sku:'FF123456',warehouse:'耗材仓-东莞2号',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:60,opNo:'RK20260915001',bizNo:'PO20260910002',operator:'系统',operatedAt:'2026-09-15 10:30'},
+    {sku:'FF123456',warehouse:'跨跃猫物流仓',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:200,opNo:'RK20260916003',bizNo:'TH20260915001',operator:'系统',operatedAt:'2026-09-16 16:00'},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:100,opNo:'RK20260828016',bizNo:'CG20260820001',operator:'系统',operatedAt:'2026-08-28 10:30'},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',category:'在库',opType:'销售出库',before:100,after:70,opNo:'XS20260901012',bizNo:'XS20260901012',operator:'刘敏',operatedAt:'2026-09-01 09:15'},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'eBay',category:'在库',opType:'加工入库',before:30,after:50,opNo:'JGP20260905002',bizNo:'PT2609050002',operator:'系统',operatedAt:'2026-09-05 14:20'},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',category:'在库',opType:'调拨出库',before:70,after:50,opNo:'DB20260903002',bizNo:'DB20260903002',operator:'系统',operatedAt:'2026-09-03 11:05'},
+    {sku:'U00US160015',warehouse:'美通物流中转仓',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:80,opNo:'RK20260718021',bizNo:'CG20260715008',operator:'系统',operatedAt:'2026-07-18 10:00'},
+    {sku:'U00US160015',warehouse:'美通物流中转仓',team:'TikTok',category:'在库',opType:'采购入库',before:80,after:150,opNo:'RK20260824011',bizNo:'CG20260820003',operator:'系统',operatedAt:'2026-08-24 10:00'},
+    {sku:'U00US160015',warehouse:'顺丰华南物流商仓',team:'TikTok',category:'在库',opType:'调拨入库',before:0,after:45,opNo:'RK20260911006',bizNo:'DB20260910004',operator:'系统',operatedAt:'2026-09-11 11:00'},
+    {sku:'U00US260010',warehouse:'元速跨境物流中转仓',team:'eBay',category:'在库',opType:'调拨入库',before:0,after:30,opNo:'RK20260901007',bizNo:'DB20260901007',operator:'系统',operatedAt:'2026-09-01 10:20'},
+    {sku:'140US260008',warehouse:'JASIC 精密供应商仓',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:80,opNo:'JS-RK20260914001',bizNo:'PO20260908005',operator:'系统',operatedAt:'2026-09-14 14:20'},
+    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',team:'eBay',category:'在库',opType:'采购入库',before:0,after:12,opNo:'RK20260812031',bizNo:'CG20260810005',operator:'系统',operatedAt:'2026-08-12 10:00'},
+    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',team:'eBay',category:'在库',opType:'采购入库',before:12,after:33,opNo:'RK20260822018',bizNo:'CG20260820006',operator:'系统',operatedAt:'2026-08-22 10:00'},
+    {sku:'140US260008',warehouse:'深圳市华英科技有限公司',team:'B端团队',category:'在库',opType:'销售退件入库',before:0,after:10,opNo:'RK20260910004',bizNo:'TH20260910004',operator:'颜文',operatedAt:'2026-09-10 17:05'},
+    {sku:'34001001110',warehouse:'梧州供应商仓',team:'亚马逊团队',category:'在库',opType:'采购入库',before:0,after:26,opNo:'WZ-RK20260808012',bizNo:'CG20260806002',operator:'系统',operatedAt:'2026-08-08 10:00'},
+    {sku:'34001001110',warehouse:'梧州供应商仓',team:'亚马逊团队',category:'在库',opType:'采购入库',before:26,after:56,opNo:'WZ-RK20260819007',bizNo:'CG20260818004',operator:'系统',operatedAt:'2026-08-19 10:00'},
+    {sku:'U00US160015',warehouse:'台州华熙灯饰有限公司',team:'TikTok',category:'在库',opType:'采购入库',before:0,after:50,opNo:'TZ-RK20260903006',bizNo:'CG20260901003',operator:'系统',operatedAt:'2026-09-03 10:00'}
   ];
 
   const unavailableOf=team=>team&&team.unavailable!=null?Number(team.unavailable||0):Number(team?.occupied||0)+Number(team?.frozen||0);
@@ -117,12 +112,12 @@
   };
   const weightedAge=teams=>{const batches=teams.flatMap(team=>team.availableBatches||allocateAvailableBatches(team));const total=batches.reduce((sum,batch)=>sum+batch.availableQty,0);return total?Math.round(batches.reduce((sum,batch)=>sum+batch.availableQty*batch.age,0)/total):null};
   const normalizeTeam=team=>{const unavailable=unavailableOf(team);const available=Math.max(0,Number(team.onHand||0)-unavailable);const availableBatches=allocateAvailableBatches(team);return {...team,unavailable,available,availableBatches,weightedAge:weightedAge([{...team,availableBatches}])}};
-  const summarize=(row,teams,aggregated=false)=>{const warehouseAttribute=window.WarehouseAttributes.of(row.warehouse);const batchEnabled=batchWarehouseAttributes.has(warehouseAttribute);const normalized=teams.map(team=>({...normalizeTeam(batchEnabled?team:{...team,batches:[]}),pendingPurchase:pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?Number(pendingPurchaseSamples[`${row.warehouse}|${row.sku}|${team.team}`]||0):null}));const team=aggregated?'':(normalized[0]?.team||'');const sum=key=>normalized.reduce((total,item)=>total+Number(item[key]||0),0);const available=sum('available'),unavailable=sum('unavailable'),occupied=sum('occupied'),frozen=sum('frozen'),inTransit=sum('inTransit'),inStockTotal=available+unavailable,overseasInTransit=normalized.find(item=>item.overseasInTransit!=null)?.overseasInTransit??null;const pendingPurchase=pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?normalized.reduce((total,item)=>total+Number(item.pendingPurchase||0),0):null;return {...row,team,aggregated,warehouseAttribute,batchEnabled,warehouseCode:warehouseCodes[row.warehouse]||'-',rowKey:aggregated?`${row.warehouse}|${row.sku}|__ALL__`:`${row.warehouse}|${row.sku}|${team}`,teams:normalized,lingxingSku:normalized[0]?.lingxingSku||'-',overseasSku:normalized[0]?.overseasSku||'-',fnsku:normalized[0]?.fnsku||'-',onHand:sum('onHand'),unavailable,occupied,frozen,available,inTransit,pendingPurchase,total:inStockTotal+inTransit,inStockTotal,overseasInTransit,weightedAge:aggregated?null:(batchEnabled?weightedAge(normalized):null)};};
+  const summarize=(row,teams,aggregated=false)=>{const warehouseAttribute=window.WarehouseAttributes.of(row.warehouse);const warehouseCountry=window.WarehouseAttributes.countryOf(row.warehouse)||'';const batchEnabled=batchWarehouseAttributes.has(warehouseAttribute);const normalized=teams.map(team=>({...normalizeTeam(batchEnabled?team:{...team,batches:[]}),pendingPurchase:pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?Number(pendingPurchaseSamples[`${row.warehouse}|${row.sku}|${team.team}`]||0):null}));const team=aggregated?'':(normalized[0]?.team||'');const sum=key=>normalized.reduce((total,item)=>total+Number(item[key]||0),0);const available=sum('available'),unavailable=sum('unavailable'),occupied=sum('occupied'),frozen=sum('frozen'),inTransit=sum('inTransit'),inStockTotal=available+unavailable,overseasInTransit=normalized.find(item=>item.overseasInTransit!=null)?.overseasInTransit??null;const pendingPurchase=pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?normalized.reduce((total,item)=>total+Number(item.pendingPurchase||0),0):null;return {...row,team,aggregated,warehouseAttribute,warehouseCountry,batchEnabled,warehouseCode:warehouseCodes[row.warehouse]||'-',rowKey:aggregated?`${row.warehouse}|${row.sku}|__ALL__`:`${row.warehouse}|${row.sku}|${team}`,teams:normalized,lingxingSku:normalized[0]?.lingxingSku||'-',overseasSku:normalized[0]?.overseasSku||'-',fnsku:normalized[0]?.fnsku||'-',onHand:sum('onHand'),unavailable,occupied,frozen,available,inTransit,pendingPurchase,total:inStockTotal+inTransit,inStockTotal,overseasInTransit,weightedAge:aggregated?null:(batchEnabled?weightedAge(normalized):null)};};
 
   const appInstance=createApp({
     setup(){
       const rows=ref(clone(sourceRows));
-      const filters=reactive({codeType:'sku',codes:'',productName:'',warehouses:[],teams:[],developers:[]});
+      const filters=reactive({codeType:'sku',codes:'',productName:'',warehouses:[],countries:[],teams:[],developers:[]});
       const applied=reactive(clone(filters));
       const page=ref(1),pageSize=ref(20),updatedAt=ref('2026-09-20 10:30'),hideZero=ref(true),groupByWarehouseSku=ref(false);
       const sortState=reactive({prop:'',order:''});
@@ -155,7 +150,8 @@
       // —— 库存流水弹窗（查询项/字段与 inventory-flow 页面一致；平台仓无流水数据）——
       const dateShortcuts=window.WarehouseAttributes.createDateShortcuts();
       const flowRows=ref(clone(flowSource).filter(row=>window.WarehouseAttributes.of(row.warehouse)!=='平台仓').map(row=>({...row,warehouseAttribute:window.WarehouseAttributes.of(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'X00'+row.sku})));
-      const flowFilters=reactive({skuType:'sku',sku:'',warehouses:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});
+      const flowTeamOptions=[...new Set([...teams,...flowRows.value.map(row=>row.team).filter(Boolean)])];
+      const flowFilters=reactive({skuType:'sku',sku:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});
       const flowApplied=reactive(clone(flowFilters));
       const flowPage=ref(1),flowPageSize=ref(20);
       const flowDocPlaceholder=computed(()=>flowFilters.docType==='opNo'?'请输入操作单号，支持多个':'请输入来源单据，支持多个');
@@ -167,6 +163,7 @@
         const skus=splitValues(flowApplied.sku);
         if(skus.length && !skus.some(k=>String(row[skuField]||'').toUpperCase().includes(k.toUpperCase())))return false;
         if(flowApplied.warehouses.length && !flowApplied.warehouses.includes(row.warehouse))return false;
+        if(flowApplied.teams.length && !flowApplied.teams.includes(row.team))return false;
         if(!window.WarehouseAttributes.matchesFlowTypes(flowApplied.opTypes,row))return false;
         const nos=splitValues(flowApplied.no);
         const docField=flowApplied.docType==='opNo'?'opNo':'bizNo';
@@ -178,7 +175,7 @@
       });
       const flowPagedRows=computed(()=>flowFilteredRows.value.slice((flowPage.value-1)*flowPageSize.value,flowPage.value*flowPageSize.value));
       const flowQuery=()=>{Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;ElMessage.success(`查询完成，共 ${flowFilteredRows.value.length} 条流水记录`)};
-      const flowReset=()=>{Object.assign(flowFilters,{warehouses:currentRow.value?.warehouse?[currentRow.value.warehouse]:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1};
+      const flowReset=()=>{Object.assign(flowFilters,{warehouses:currentRow.value?.warehouse?[currentRow.value.warehouse]:[],teams:detailTeam.value?[detailTeam.value]:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1};
       const signed=value=>{const n=Number(value||0);return n>0?'+'+n.toLocaleString('zh-CN'):n.toLocaleString('zh-CN')};
 
       const filteredRows=computed(()=>{
@@ -195,6 +192,7 @@
           const productName=applied.productName.trim().toLowerCase();
           if(productName&&!row.name.toLowerCase().includes(productName))return false;
           if(applied.warehouses.length&&!applied.warehouses.includes(row.warehouse))return false;
+          if(applied.countries.length&&!applied.countries.includes(row.warehouseCountry))return false;
           if(applied.developers.length&&!applied.developers.includes(row.developer))return false;
           const zeroValues=[row.available,row.unavailable,row.inTransit,row.inStockTotal,row.pendingPurchase].filter(value=>value!==null&&value!==undefined);
           const zero=zeroValues.length>0&&zeroValues.every(value=>value===0);
@@ -256,11 +254,11 @@
       const isOverseasRow=row=>Boolean(row&&row.warehouseAttribute==='海外仓');
       const getSummaries=({columns})=>{const firstDataIndex=columns.findIndex(column=>column.type!=='selection');return columns.map((column,index)=>{if(index===firstDataIndex)return'合计';if(column.property==='overseasInTransit')return'—';if(!summaryFields.includes(column.property))return'';if(column.property==='pendingPurchase'&&!filteredRows.value.some(row=>row.pendingPurchase!==null))return'—';if(column.property==='inStockTotal'&&filteredRows.value.some(row=>row.inStockTotal==null))return'—';return qty(filteredRows.value.reduce((sum,row)=>sum+Number(row[column.property]||0),0));});};
       const query=()=>{Object.assign(applied,clone(filters));page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条库存记录`)};
-      const resetFilters=()=>{Object.assign(filters,{codeType:'sku',codes:'',productName:'',warehouses:[],teams:[],developers:[]});Object.assign(applied,clone(filters));hideZero.value=true;page.value=1};
+      const resetFilters=()=>{Object.assign(filters,{codeType:'sku',codes:'',productName:'',warehouses:[],countries:[],teams:[],developers:[]});Object.assign(applied,clone(filters));hideZero.value=true;page.value=1};
       const openMetric=(row,mode,team=row.team||'')=>{
         if((mode==='batch'||mode==='age')&&!row.batchEnabled){ElMessage.info('该仓库类型暂不记录库存批次');return;}
         currentRow.value=row;detailMode.value=mode;detailTeam.value=team;
-        if(mode==='flow'){Object.assign(flowFilters,{skuType:'sku',sku:row.sku,warehouses:[row.warehouse],opTypes:[],docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;}
+        if(mode==='flow'){Object.assign(flowFilters,{skuType:'sku',sku:row.sku,warehouses:[row.warehouse],teams:team?[team]:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;}
         detailVisible.value=true;
       };
       const ownershipItemOf=row=>({warehouse:row.warehouse||'',sku:row.sku||'',name:row.name||'',team:row.team||'',available:Number(row.available||0),quantity:'',targetTeam:'',remark:''});
@@ -290,7 +288,7 @@
       const fallbackCopy=text=>{const input=document.createElement('textarea');input.value=text;input.setAttribute('readonly','');input.style.position='fixed';input.style.left='-9999px';input.style.top='0';input.style.opacity='0';document.body.appendChild(input);input.focus();input.select();input.setSelectionRange(0,text.length);const copied=document.execCommand('copy');document.body.removeChild(input);if(!copied)throw new Error('copy failed')};
       const copySku=async(sku,rowKey)=>{try{let copied=false;if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(sku);copied=true}catch(error){copied=false}}if(!copied)fallbackCopy(sku);copiedRowKey.value=rowKey;window.setTimeout(()=>{if(copiedRowKey.value===rowKey)copiedRowKey.value=''},1500);ElMessage.success(`已复制 SKU：${sku}`)}catch(error){ElMessage.error('复制失败，请手动复制 SKU')}};
 
-      return{filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,ageBuckets,productThumbnail,qty,docTypeLabel,ageText,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
+      return{filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,ageBuckets,productThumbnail,qty,docTypeLabel,ageText,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowTeamOptions,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
     }
   });
   window.WarehouseAttributes.install(appInstance);
