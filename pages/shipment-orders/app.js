@@ -1,7 +1,7 @@
 const { createApp, ref, reactive, computed, nextTick, watch } = Vue;
 createApp({
   setup() {
-    const statuses = ['全部', '草稿', '待发货', '待收货', '部分收货', '已完成', '已作废', '已取消'];
+    const statuses = ['全部', '草稿', '待发货', '待收货', '部分收货', '已完成', '异常', '已作废', '已取消'];
     const BRIDGE_KEY = 'dmp_fba_plan_v2_bridge';
     const readV2Bridge = () => {
       try {
@@ -46,6 +46,129 @@ createApp({
     const platformOptions = ['Amazon US', 'Amazon DE', 'Walmart'],
       teamOptions = ['北美一组', '北美二组', '欧洲组'];
     const docs = reactive([
+      {
+        id: 'SO20261201001',
+        creator: '领星同步',
+        status: '异常',
+        logistics: '已发货',
+        from: '跨跃猫物流仓',
+        to: 'ONT8-美西FBA仓',
+        plans: 1,
+        skus: 1,
+        declare: 100,
+        pick: 100,
+        ship: 0,
+        declarePickDiff: '0',
+        pickShipDiff: '0',
+        shipReceiveDiff: '0',
+        declareReceiveDiff: '100',
+        receive: 0,
+        pendingReceive: 100,
+        channel: '美森快船卡派',
+        transport: '海卡（6000）',
+        provider: '跨越猫头程',
+        providerNo: 'KYM20261201001',
+        country: '美国 - US',
+        yicangNo: '—',
+        lingxingNo: 'SP2612010088',
+        shipmentNo: 'FBA19ARC1201',
+        shipMode: '本地仓发货',
+        created: '2026-12-01 09:30:12',
+        expectedShipDate: '2026-12-01',
+        expectedTransitDuration: '28 天',
+        expectedPortDate: '2026-12-22',
+        eta: '2026-12-29',
+        receiveOrderNo: '—',
+        logisticsNo: 'LX-FBA-2026120101',
+        actualFreight: '¥8,600.00',
+        customsFee: '¥1,200.00',
+        otherLogisticsFee: '¥0.00',
+        firstLegTotal: '¥9,800.00',
+        remark: '领星已点发货，中台自动扣库存失败转异常',
+        exceptionReason: '跨跃猫物流仓可用库存不足，自动扣减失败（库存补足后请手动点击「确认发货」）',
+        exceptionItems: [
+          'SKU SPU-1001-BL（亚马逊）：需扣减 100 件，当前跨跃猫物流仓可用 60 件（缺口 40 件）'
+        ],
+        items: [
+          {
+            sku: 'SPU-1001-BL',
+            name: '智能蓝牙降噪耳机 Pro',
+            plan: 'FP20261201001',
+            team: '亚马逊',
+            declare: 100,
+            pick: 100,
+            ship: 0,
+            shipped: 0,
+            receive: 0,
+            status: '异常',
+            remark: '领星同步发货量 100 件',
+          },
+        ],
+        batches: [],
+        logs: [
+          { time: '2026-12-01 09:35:00', operator: '系统', type: '同步', content: '领星发货单 SP2612010088 状态变更为「已发货」，自动扣减跨跃猫物流仓[亚马逊]库存失败（SKU SPU-1001-BL 需扣 100，当前可用 60），发货单转入「异常」状态' }
+        ],
+      },
+      {
+        id: 'SO20261201002',
+        creator: '领星同步',
+        status: '待收货',
+        logistics: '已发货',
+        from: '跨跃猫物流仓',
+        to: 'LGB8-美西FBA仓',
+        plans: 0,
+        skus: 1,
+        declare: 80,
+        pick: 0,
+        ship: 80,
+        shipped: 80,
+        declarePickDiff: '0',
+        pickShipDiff: '80',
+        shipReceiveDiff: '-80',
+        declareReceiveDiff: '80',
+        receive: 0,
+        pendingReceive: 80,
+        channel: '美森快船卡派',
+        transport: '海卡（6000）',
+        provider: '跨越猫头程',
+        providerNo: 'KYM20261201002',
+        country: '美国 - US',
+        yicangNo: '—',
+        lingxingNo: 'SP2612010099',
+        shipmentNo: 'FBA19ARC1202',
+        shipMode: '本地仓发货',
+        created: '2026-12-01 10:15:00',
+        expectedShipDate: '2026-12-01',
+        expectedTransitDuration: '26 天',
+        expectedPortDate: '2026-12-20',
+        eta: '2026-12-27',
+        receiveOrderNo: '—',
+        logisticsNo: 'LX-FBA-2026120102',
+        actualFreight: '¥6,400.00',
+        customsFee: '¥960.00',
+        otherLogisticsFee: '¥0.00',
+        firstLegTotal: '¥7,360.00',
+        remark: '领星已发货先落库（暂未关联中台发货计划，默认扣亚马逊团队库存）',
+        items: [
+          {
+            sku: 'SPU-1001-BL',
+            name: '智能蓝牙降噪耳机 Pro',
+            plan: '—',
+            team: '亚马逊',
+            declare: 80,
+            pick: 0,
+            ship: 80,
+            shipped: 80,
+            receive: 0,
+            status: '待收货',
+            remark: '待运营补关联发货计划后自动回写',
+          },
+        ],
+        batches: [],
+        logs: [
+          { time: '2026-12-01 10:15:00', operator: '系统', type: '同步', content: '领星发货单 SP2612010099（FBA19ARC1202）同步落库，暂未关联中台发货计划；按默认归属团队「亚马逊」自动扣减跨跃猫物流仓可用库存 80 件并转入「待收货」' }
+        ],
+      },
       {
         id: 'SO20260808001',
         creator: 'Admin',
@@ -2778,9 +2901,20 @@ createApp({
     const statusBadgeClass = (s) => {
       if (['已完成', '已签收'].includes(s)) return 'is-done';
       if (s === '待发货') return 'is-ready';
+      if (s === '异常') return 'is-exception';
       if (['待收货', '部分收货'].includes(s)) return 'is-transit';
       if (['已作废', '已取消'].includes(s)) return 'is-void';
       return 'is-draft';
+    };
+    const openExceptionDetail = (row) => {
+      const items = Array.isArray(row.exceptionItems) && row.exceptionItems.length
+        ? row.exceptionItems.map((line, idx) => `<div style="margin-top:6px;color:#303133">${idx + 1}. ${line}</div>`).join('')
+        : '';
+      const msg = `<div style="font-size:13px;line-height:1.6"><div style="color:#cf1322;font-weight:600">${row.exceptionReason || '自动扣减库存失败，请核对库存后手动点击「确认发货」'}</div>${items}</div>`;
+      ElementPlus.ElMessageBox.alert(msg, `发货异常详情｜${row.id}`, {
+        dangerouslyUseHTMLString: true,
+        confirmButtonText: '我知道了',
+      });
     };
     const createVisible = ref(false),
       createFormRef = ref(),
@@ -5051,7 +5185,7 @@ createApp({
     const shipQtyTotal = computed(() => shipSelection.value.reduce((sum, row) => sum + Number(row.shipQty || 0), 0));
     const shipAfterRemaining = computed(() => Math.max(shipRemainingTotal.value - shipQtyTotal.value, 0));
     const openShip = (row) => {
-      if (row.status !== '待发货') {
+      if (!['待发货', '异常'].includes(row.status)) {
         ElementPlus.ElMessage.warning('当前状态不允许发货');
         return;
       }
@@ -5061,14 +5195,15 @@ createApp({
           shipped = Number(item.ship || 0),
           declared = Number(item.declare || 0),
           baseLimit = picked > 0 ? picked : declared;
+        const remain = Math.max(baseLimit - shipped, 0);
         return {
           ...item,
           key: `${item.sku}-${item.plan}-${index}`,
           picked: baseLimit,
           shipped,
           declared,
-          remain: Math.max(baseLimit - shipped, 0),
-          shipQty: null,
+          remain,
+          shipQty: row.status === '异常' ? remain : null,
           shipRemark: '',
           diffReason: '',
         };
@@ -5142,10 +5277,13 @@ createApp({
           if (detail.diffReason) item.shipDiffReason = detail.diffReason;
         }
       });
+      const wasException = shipDoc.value.status === '异常';
       shipDoc.value.ship = shipDoc.value.items.reduce((sum, item) => sum + Number(item.ship || 0), 0);
       shipDoc.value.pendingReceive = Math.max(shipDoc.value.ship - Number(shipDoc.value.receive || 0), 0);
       shipDoc.value.status = '待收货';
       shipDoc.value.logistics = '已发货';
+      shipDoc.value.exceptionReason = '';
+      shipDoc.value.exceptionItems = [];
       shipDoc.value.actualShipDate = formatOperationTime().slice(0, 10);
       shipDoc.value.items.forEach((item) => {
         item.status = '待收货';
@@ -5167,7 +5305,7 @@ createApp({
       syncShipmentOrdersToV2Bridge(shipDoc.value);
       shipSubmitting.value = false;
       shipVisible.value = false;
-      ElementPlus.ElMessage.success(`发货成功，发货单已进入待收货`);
+      ElementPlus.ElMessage.success(wasException ? '确认发货成功，发货异常已解除，发货单已进入待收货' : '发货成功，发货单已进入待收货');
     };
     const receiveVisible = ref(false),
       receiveDoc = ref(null),
@@ -6828,6 +6966,7 @@ createApp({
       onExpandChange,
       toggleExpandAll,
       statusBadgeClass,
+      openExceptionDetail,
       onDocSelection,
       completeVisible,
       completeDoc,

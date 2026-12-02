@@ -4,18 +4,28 @@
   const clone=value=>JSON.parse(JSON.stringify(value));
   const fmt=value=>Number(value||0).toLocaleString('zh-CN');
   const signed=value=>{const n=Number(value||0);return n>0?'+'+fmt(n):fmt(n)};
-  const getToday=()=>{
-    const now=new Date();
-    const pad=value=>String(value).padStart(2,'0');
-    return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-  };
+  const pad=value=>String(value).padStart(2,'0');
+  const formatDate=date=>`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
+  const daysAgoAt=(days,time='10:30')=>{const d=new Date();d.setDate(d.getDate()-days);return `${formatDate(d)} ${time}`};
+  const lastMonthAt=(day=18,time='14:15')=>{const now=new Date();const d=new Date(now.getFullYear(),now.getMonth()-1,day);return `${formatDate(d)} ${time}`};
   const defaultDateRange=()=>[];
 
-  // 库存流水示例数据：仅记录可用库存的增减，不记录在途、冻结和待确认状态变化
+  // 库存流水示例数据：覆盖常用出入库类型与各快捷时间段（今天/昨天/近7天/近30天/本月/上月）
   const sourceFlows=[
-    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'采购入库',before:0,after:100,opNo:'RK20260828016',bizNo:'CG20260820001',batchNos:['PC2608280001'],operator:'系统',operatedAt:'2026-08-28 10:30'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'销售出库',before:100,after:70,opNo:'XS20260901012',bizNo:'XS20260901012',batchNos:['PC2608280001'],operator:'刘敏',operatedAt:'2026-09-01 09:15'},
-    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'调拨出库',before:70,after:50,opNo:'DB20260903002',bizNo:'DB20260903002',batchNos:['PC2608280001','PC2608210001'],operator:'系统',operatedAt:'2026-09-03 11:05'},
+    {sku:'FF123456',warehouse:'跨跃猫物流仓',team:'TikTok',opType:'采购入库',before:0,after:200,opNo:'RK20261130003',bizNo:'TH20261130001',batchNos:['PC2611300003'],operator:'系统',operatedAt:daysAgoAt(0,'10:45')},
+    {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'销售出库',before:210,after:180,opNo:'XS20261130019',bizNo:'SO20261130088',batchNos:[],operator:'系统',operatedAt:daysAgoAt(0,'09:20')},
+    {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'调拨入库',before:150,after:210,opNo:'RK20261129005',bizNo:'DN20261110002',batchNos:[],operator:'系统',operatedAt:daysAgoAt(1,'16:20')},
+    {sku:'U00US160015',warehouse:'万邑通 USWC Warehouse',team:'TikTok',opType:'货权转移出库',before:160,after:140,opNo:'HQ20261129002',bizNo:'TF2611290002',batchNos:[],operator:'张敏',operatedAt:daysAgoAt(1,'11:10')},
+    {sku:'U00US160015',warehouse:'万邑通 USWC Warehouse',team:'独立站',opType:'货权转移入库',before:40,after:60,opNo:'HQ20261129003',bizNo:'TF2611290002',batchNos:[],operator:'张敏',operatedAt:daysAgoAt(1,'11:10')},
+    {sku:'FF123456',warehouse:'跨越美国洛杉矶仓',team:'TikTok',opType:'调拨入库',before:80,after:120,opNo:'RK20261126008',bizNo:'DN20261105009',batchNos:[],operator:'系统',operatedAt:daysAgoAt(4,'14:10')},
+    {sku:'U00US160015',warehouse:'坪山自营仓',team:'TikTok',opType:'加工入库',before:60,after:90,opNo:'JG20261125004',bizNo:'PT2611250004',batchNos:['PC2611250002'],operator:'郑豪阳',operatedAt:daysAgoAt(5,'15:20')},
+    {sku:'FF123456',warehouse:'耗材仓-东莞2号',team:'TikTok',opType:'盘亏出库',before:65,after:60,opNo:'PK20261120001',bizNo:'SY2611200001',batchNos:['PC2611150001'],operator:'王磊',operatedAt:daysAgoAt(10,'17:05')},
+    {sku:'FF123456',warehouse:'耗材仓-东莞2号',team:'TikTok',opType:'采购入库',before:0,after:65,opNo:'RK20261115001',bizNo:'PO20261110002',batchNos:['PC2611150001'],operator:'系统',operatedAt:daysAgoAt(15,'10:30')},
+    {sku:'U00US160015',warehouse:'顺丰华南物流商仓',team:'TikTok',opType:'调拨入库',before:0,after:45,opNo:'RK20261111006',bizNo:'DB20261110004',batchNos:['PC2611110006'],operator:'系统',operatedAt:daysAgoAt(19,'11:00')},
+    {sku:'140US260008',warehouse:'JASIC 精密供应商仓',team:'TikTok',opType:'采购入库',before:0,after:80,opNo:'JS-RK20261022001',bizNo:'PO20261018005',batchNos:['JS-RK20261022001'],operator:'系统',operatedAt:lastMonthAt(22,'14:20')},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'采购入库',before:0,after:100,opNo:'RK20261015016',bizNo:'PO20261010001',batchNos:['PC2610150001'],operator:'系统',operatedAt:lastMonthAt(15,'10:30')},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'销售出库',before:100,after:70,opNo:'XS20261018012',bizNo:'XS20261018012',batchNos:['PC2610150001'],operator:'刘敏',operatedAt:lastMonthAt(18,'09:15')},
+    {sku:'FF123456',warehouse:'美通物流中转仓',team:'TikTok',opType:'调拨出库',before:70,after:50,opNo:'DB20261025002',bizNo:'DB20261025002',batchNos:['PC2610150001','PC2608210001'],operator:'系统',operatedAt:lastMonthAt(25,'11:05')},
     {sku:'U00US160015',warehouse:'美通物流中转仓',team:'TikTok',opType:'采购入库',before:0,after:80,opNo:'RK20260718021',bizNo:'CG20260715008',batchNos:['PC2607180001'],operator:'系统',operatedAt:'2026-07-18 10:00'},
     {sku:'U00US160015',warehouse:'美通物流中转仓',team:'TikTok',opType:'采购入库',before:80,after:150,opNo:'RK20260824011',bizNo:'CG20260820003',batchNos:['PC2608240001'],operator:'系统',operatedAt:'2026-08-24 10:00'},
     {sku:'U00US260010',warehouse:'元速跨境物流中转仓',team:'TikTok',opType:'采购入库',before:0,after:30,opNo:'RK20260901007',bizNo:'DB20260901007',batchNos:['PC2609010001'],operator:'系统',operatedAt:'2026-09-01 10:20'},
@@ -28,18 +38,16 @@
   const productNames={FF123456:'自动变光焊接面罩基础款',U00US160015:'ARC160焊机美规套装',U00US260010:'CUT55 ProLux等离子切割机','130US160003':'ARC160（AC-美规）','140US260008':'CUT55 ProLux','34001001110':'焊接帽子迷彩2-6 7/8'};
   const supportedFlows=sourceFlows.filter(row=>window.WarehouseAttributes.of(row.warehouse)!=='平台仓');
 
-  createApp({
+  const appInstance=createApp({
     setup(){
       const flows=ref(clone(supportedFlows).map(row=>({...row,name:productNames[row.sku]||'—',warehouseCode:window.WarehouseAttributes.codeOf(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'-'})));
-      const filters=reactive({skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],directions:[],no:'',dateRange:defaultDateRange()});
+      const filters=reactive({skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});
       const applied=reactive(clone(filters));
       const page=ref(1),pageSize=ref(20);
 
-      const warehouses=[...new Set(supportedFlows.map(row=>row.warehouse))];
-      const warehouseOptions=warehouses.map(value=>({value,label:`${value}（${window.WarehouseAttributes.codeOf(value)||'-'}）`}));
       const teams=[...new Set(supportedFlows.map(row=>row.team))];
-      const opTypes=[...new Set(supportedFlows.map(row=>row.opType))];
-      const directions=['出库','入库'];
+      const dateShortcuts=window.WarehouseAttributes.createDateShortcuts();
+      const docPlaceholder=computed(()=>filters.docType==='opNo'?'请输入操作单号，支持多个，以逗号、空格或换行隔开':'请输入来源单据，支持多个，以逗号、空格或换行隔开');
 
       const splitValues=value=>String(value||'').split(/[,，、;；\s\n]+/).map(item=>item.trim()).filter(Boolean);
 
@@ -51,10 +59,10 @@
         if(productName&&!row.name.toLowerCase().includes(productName))return false;
         if(applied.warehouses.length && !applied.warehouses.includes(row.warehouse))return false;
         if(applied.teams.length && !applied.teams.includes(row.team))return false;
-        if(applied.opTypes.length && !applied.opTypes.includes(row.opType))return false;
-        if(applied.directions.length && !applied.directions.includes(row.direction))return false;
+        if(!window.WarehouseAttributes.matchesFlowTypes(applied.opTypes,row))return false;
         const nos=splitValues(applied.no);
-        if(nos.length && !nos.some(k=>String(row.opNo).toUpperCase().includes(k.toUpperCase())||String(row.bizNo).toUpperCase().includes(k.toUpperCase())))return false;
+        const docField=applied.docType==='opNo'?'opNo':'bizNo';
+        if(nos.length && !nos.some(k=>String(row[docField]||'').toUpperCase().includes(k.toUpperCase())))return false;
         const start=applied.dateRange?.[0],end=applied.dateRange?.[1];
         if(start||end){
           const day=row.operatedAt.slice(0,10);
@@ -66,10 +74,12 @@
       const pagedRows=computed(()=>filteredRows.value.slice((page.value-1)*pageSize.value,page.value*pageSize.value));
 
       const query=()=>{Object.assign(applied,clone(filters));page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条流水记录`)};
-      const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],directions:[],no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
+      const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
       const exportPlaceholder=()=>ElMessage.info('导出功能开发中，敬请期待');
 
-      return{filters,warehouses,warehouseOptions,teams,opTypes,directions,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
+      return{filters,teams,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
     }
-  }).use(window.ElementPlus).mount('#app');
+  });
+  window.WarehouseAttributes.install(appInstance);
+  appInstance.use(window.ElementPlus).mount('#app');
 })();

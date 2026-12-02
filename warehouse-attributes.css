@@ -1,3 +1,76 @@
 .warehouse-attribute-inline{display:flex;align-items:center;gap:6px;min-width:0;width:100%}
 .warehouse-attribute-inline__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .warehouse-attribute-inline .el-tag{flex:none;overflow:visible;white-space:nowrap}
+
+/* 共享仓库级联多选筛选组件（对齐 Element Plus 查询控件 32px 标准尺寸） */
+.wh-cascader-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;height:32px;padding:0 8px 0 11px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;font-size:13px;line-height:30px;cursor:pointer;user-select:none;transition:border-color .15s ease,box-shadow .15s ease;outline:none}
+.wh-cascader-trigger:hover{border-color:#c0c4cc}
+.wh-cascader-trigger.is-focus,.wh-cascader-trigger:focus-visible{border-color:#409eff;box-shadow:0 0 0 1px rgba(64,158,255,.2)}
+.wh-cascader-trigger__content{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow:hidden}
+.wh-cascader-trigger__placeholder{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a8abb2;font-size:13px}
+.wh-cascader-tag{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border-radius:3px;background:#f0f2f5;color:#606266;font-size:12px;line-height:20px;white-space:nowrap}
+.wh-cascader-tag--primary{min-width:0;flex:0 1 auto;max-width:100%}
+.wh-cascader-tag__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cascader-tag__close{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:#909399;font-size:12px;line-height:1;cursor:pointer}
+.wh-cascader-tag__close:hover{background:#909399;color:#fff}
+.wh-cascader-tag--count{flex:none;padding:0 6px;background:#ecf5ff;color:#1677ff;font-weight:500}
+.wh-cascader-trigger__suffix{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;color:#a8abb2}
+.wh-cascader-trigger__arrow{width:12px;height:12px;transition:transform .2s ease}
+.wh-cascader-trigger__arrow.is-reverse{transform:rotate(180deg)}
+.wh-cascader-trigger__clear{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;padding:0;border:1px solid #c0c4cc;border-radius:50%;background:#fff;color:#909399;font-size:11px;line-height:1;cursor:pointer}
+.wh-cascader-trigger__clear:hover{border-color:#909399;color:#606266}
+.wh-cascader-tooltip-list{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;font-size:12px;line-height:18px;color:#303133}
+
+/* 级联弹层面板 */
+.el-popover.wh-cascader-popper{max-width:calc(100vw - 24px)!important;padding:0!important;border:1px solid #e4e7ed!important;border-radius:6px!important;box-shadow:0 8px 24px rgba(15,27,45,.14)!important;overflow:hidden}
+.wh-cascader-panel{display:flex;flex-direction:column;background:#fff;font-size:13px;color:#303133}
+.wh-cascader-search{padding:10px 12px;border-bottom:1px solid #ebeef5;background:#fafbfd}
+.wh-cascader-columns{display:grid;grid-template-columns:158px 132px minmax(0,1fr);height:284px;min-height:0}
+.wh-cascader-columns.is-two-cols{grid-template-columns:158px minmax(0,1fr)}
+.wh-cascader-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #ebeef5}
+.wh-cascader-col--leaf{border-right:0}
+.wh-cascader-col__header{height:32px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid #f0f2f5;background:#fafbfc;color:#909399;font-size:12px;font-weight:500;flex:none}
+.wh-cascader-col__list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 0}
+.wh-cascader-row,.wh-cascader-leaf-row{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 10px 4px 12px;cursor:pointer;user-select:none;transition:background-color .12s ease}
+.wh-cascader-row:hover,.wh-cascader-leaf-row:hover{background:#f5f7fa}
+.wh-cascader-row.is-active{background:#ecf5ff;color:#1677ff;font-weight:500}
+.wh-cascader-leaf-row.is-checked .wh-cascader-leaf-row__name{color:#1677ff;font-weight:500}
+.wh-cascader-row__label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cascader-row__count{flex:none;padding:0 5px;border-radius:999px;background:#f2f4f7;color:#8a94a1;font-size:11px;line-height:18px;font-weight:400}
+.wh-cascader-row__count.has-selected{background:#e1effe;color:#1677ff;font-weight:600}
+.wh-cascader-row__chevron{flex:none;color:#c0c4cc;font-size:15px;line-height:1}
+.wh-cascader-row.is-active .wh-cascader-row__chevron{color:#1677ff}
+.wh-cascader-leaf-row__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px}
+.wh-cascader-leaf-row__code{color:#8a94a1;font-size:12px;font-weight:400}
+
+/* 轻量复选框（全选 / 半选 / 选中） */
+.wh-check-box{position:relative;width:14px;height:14px;flex:0 0 14px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;transition:all .12s ease}
+.wh-cascader-row:hover .wh-check-box,.wh-cascader-leaf-row:hover .wh-check-box{border-color:#409eff}
+.wh-check-box.is-checked,.wh-check-box.is-indeterminate{border-color:#1677ff;background:#1677ff}
+.wh-check-box.is-checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.wh-check-box.is-indeterminate::after{content:"";position:absolute;left:2px;top:5px;width:8px;height:1.8px;background:#fff}
+
+/* 搜索结果列表与底部操作栏 */
+.wh-cascader-search-list{height:284px;overflow-y:auto;padding:4px 0}
+.wh-cascader-search-item{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 12px;cursor:pointer;user-select:none}
+.wh-cascader-search-item:hover{background:#f5f7fa}
+.wh-cascader-search-item.is-checked .wh-cascader-search-item__name{color:#1677ff;font-weight:500}
+.wh-cascader-search-item__path{flex:none;padding:1px 6px;border-radius:3px;background:#f2f4f7;color:#606266;font-size:11px;line-height:18px}
+.wh-cascader-search-item__name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cascader-search-item__name small{color:#8a94a1;font-size:12px;font-weight:400}
+.wh-cascader-empty{display:flex;align-items:center;justify-content:center;height:100%;color:#909399;font-size:13px}
+.wh-cascader-footer{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-top:1px solid #ebeef5;background:#fafbfd;color:#606266;font-size:12px}
+.wh-cascader-footer__summary b{color:#1677ff;font-weight:600}
+.wh-cascader-footer__actions{display:flex;align-items:center;gap:12px}
+.wh-cascader-footer__link{padding:0;border:0;background:transparent;color:#1677ff;font:inherit;font-size:12px;cursor:pointer}
+.wh-cascader-footer__link:hover:not(:disabled){text-decoration:underline}
+.wh-cascader-footer__link:disabled{color:#c0c4cc;cursor:not-allowed}
+.wh-cascader-footer__confirm{height:24px;padding:0 12px;border:1px solid #1677ff;border-radius:4px;background:#1677ff;color:#fff;font:inherit;font-size:12px;line-height:22px;cursor:pointer}
+.wh-cascader-footer__confirm:hover{border-color:#4096ff;background:#4096ff}
+
+/* 共享单号类型 + 批量输入框组合控件（对齐 3.9.2 组合查询项规范） */
+.doc-combo{display:flex;align-items:center;min-width:0}
+.doc-combo .doc-type-select{flex:0 0 108px;width:108px!important}
+.doc-combo .doc-type-select .el-select__wrapper,.doc-combo .doc-type-select .el-input__wrapper{border-radius:4px 0 0 4px;border-right:0}
+.doc-combo .doc-combo-input{flex:1 1 auto;min-width:0}
+.doc-combo .doc-combo-input .el-input__wrapper{border-radius:0 4px 4px 0}
