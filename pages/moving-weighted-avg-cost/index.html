@@ -41,7 +41,7 @@
               </div>
               <el-input v-model="query.product" clearable placeholder="请输入产品名称"></el-input>
               <div class="query-warehouse-item"><warehouse-cascader v-model="query.warehouses" scope="inventory-query" placeholder="请选择仓库"></warehouse-cascader></div>
-              <el-date-picker v-model="query.dateRange" type="daterange" class="query-date" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" aria-label="最新入库/变更日期范围"></el-date-picker>
+              <el-date-picker v-model="query.dateRange" type="daterange" :shortcuts="dateShortcuts" class="query-date" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" aria-label="最新入库/变更日期范围"></el-date-picker>
               <div class="ui-query-actions">
                 <button class="ui-button ui-button--primary" @click="search">查询</button>
                 <button class="ui-button" @click="reset">重置</button>
@@ -202,9 +202,9 @@
 <script src="../../vendor/vue.global.prod.js"></script>
 <script src="../../vendor/element-plus.js"></script>
 <script src="../../vendor/xlsx.full.min.js"></script>
-<script src="../../ui-kit.js?v=1.0.5"></script>
+<script src="../../ui-kit.js?v=1.0.6"></script>
 <script src="../../warehouse-attributes.js?v=1.0.3"></script>
-<script src="app.js?v=1.0.46"></script>
+<script src="app.js?v=1.0.47"></script>
 <script src="../../global-export.js?v=1.7.37"></script>
 <script src="../../navigation.js?v=1.8.02"></script>
 </body>

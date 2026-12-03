@@ -612,10 +612,11 @@ const appInstance = createApp({
       ElementPlus.ElMessage.success(`已导出 ${data.length} 条数据`);
     };
 
-    return {query, warehouses, page, pageSize, filteredRows, sortedRows, pageRows, sortKey, sortOrder, toggleSort, drawerVisible, current, historyRows, historyTab, historyDateRange, historyDraft, historyPage, goodsHistory, freightHistory, unitHistory, pagedUnitHistory, pagedGoodsHistory, pagedFreightHistory, applyHistoryDate, fmtPrice, chgClass, chgText, whMeta, whLabel, mappedSku, hasFreight, search, reset, openHistory, openImport, exportRows};
+    const dateShortcuts = window.UIKit ? window.UIKit.createDateShortcuts() : [];
+    return {query, warehouses, dateShortcuts, page, pageSize, filteredRows, sortedRows, pageRows, sortKey, sortOrder, toggleSort, drawerVisible, current, historyRows, historyTab, historyDateRange, historyDraft, historyPage, goodsHistory, freightHistory, unitHistory, pagedUnitHistory, pagedGoodsHistory, pagedFreightHistory, applyHistoryDate, fmtPrice, chgClass, chgText, whMeta, whLabel, mappedSku, hasFreight, search, reset, openHistory, openImport, exportRows};
   }
 });
 if (window.WarehouseAttributes && typeof window.WarehouseAttributes.install === 'function') {
   window.WarehouseAttributes.install(appInstance);
 }
-appInstance.use(ElementPlus).mount('#app');
+appInstance.use(ElementPlus, { locale: window.UIKit && window.UIKit.elLocaleZhCn }).mount('#app');

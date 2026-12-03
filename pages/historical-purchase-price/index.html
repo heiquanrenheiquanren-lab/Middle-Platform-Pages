@@ -68,7 +68,7 @@
                     <el-option label="审核通过时间" value="auditApprovedAt"></el-option>
                     <el-option label="最早收货时间" value="firstReceivedAt"></el-option>
                   </el-select>
-                  <el-date-picker v-model="query.dateRange" type="daterange" class="query-date"
+                  <el-date-picker v-model="query.dateRange" type="daterange" :shortcuts="dateShortcuts" class="query-date"
                     value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期"
                     aria-label="日期范围查询"></el-date-picker>
                 </div>
@@ -239,8 +239,8 @@
   <script src="../../vendor/vue.global.prod.js"></script>
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../vendor/xlsx.full.min.js"></script>
-  <script src="../../ui-kit.js?v=1.0.5"></script>
-  <script src="app.js?v=1.2.8"></script>
+  <script src="../../ui-kit.js?v=1.0.6"></script>
+  <script src="app.js?v=1.2.9"></script>
   <script src="../../global-export.js?v=1.7.37"></script>
   <script src="../../navigation.js?v=1.8.02"></script>
 </body>

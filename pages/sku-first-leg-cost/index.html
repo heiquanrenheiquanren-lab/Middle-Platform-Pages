@@ -52,7 +52,7 @@
               <div class="query-item"><el-select v-model="query.platforms" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择平台" class="query-select"><el-option v-for="item in platforms" :key="item" :label="item" :value="item"></el-option></el-select></div>
               <div class="query-item"><el-select v-model="query.stores" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择店铺" class="query-select"><el-option v-for="item in stores" :key="item" :label="item" :value="item"></el-option></el-select></div>
               <div class="query-item"><el-select v-model="query.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择团队" class="query-select"><el-option v-for="item in teams" :key="item" :label="item" :value="item"></el-option></el-select></div>
-              <div class="query-item query-advanced-item query-date-item"><el-date-picker v-model="query.createdRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker" aria-label="创建日期范围"></el-date-picker></div>
+              <div class="query-item query-advanced-item query-date-item"><el-date-picker v-model="query.createdRange" type="daterange" :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker" aria-label="创建日期范围"></el-date-picker></div>
               <div class="query-item query-advanced-item"><el-select v-model="query.hasDiff" clearable placeholder="请选择分摊差异" class="query-select"><el-option label="有差异" value="yes"></el-option><el-option label="无差异" value="no"></el-option></el-select></div>
               <div class="query-item query-advanced-item"><el-select v-model="query.hasAnomaly" clearable placeholder="请选择是否异常" class="query-select"><el-option label="是" value="yes"></el-option><el-option label="否" value="no"></el-option></el-select></div>
               <div class="query-item query-action-item">
@@ -170,7 +170,8 @@
 <script src="../../vendor/vue.global.prod.js"></script>
 <script src="../../vendor/element-plus.js"></script>
 <script src="../../vendor/xlsx.full.min.js"></script>
-<script src="app.js?v=1.7.38"></script>
+<script src="../../ui-kit.js?v=1.0.6"></script>
+<script src="app.js?v=1.7.39"></script>
 <script src="../../global-export.js?v=1.7.38"></script>
   <script src="../../navigation.js?v=1.8.02"></script>
 </body>

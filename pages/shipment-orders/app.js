@@ -7152,8 +7152,9 @@ createApp({
       isAmazonOption,
       extractNumber,
       formatAddress,
+      dateShortcuts: window.UIKit ? window.UIKit.createDateShortcuts() : [],
     };
   },
 })
-  .use(ElementPlus)
+  .use(ElementPlus, { locale: window.UIKit && window.UIKit.elLocaleZhCn })
   .mount('#app');

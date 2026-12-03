@@ -180,3 +180,37 @@
 .ui-batch-fill-button:hover{border-color:#c0c4cc;color:#409eff}
 .ui-batch-fill-button--primary{border-color:#a0cfff;background:#ecf5ff;color:#409eff}
 .ui-batch-fill-button--primary:hover{border-color:#409eff;color:#409eff}
+
+/* 全站统一双月范围日期选择器（左侧快捷日期 + 中文双月面板，对齐 Element Plus daterange） */
+.ui-daterange-popover{position:fixed;z-index:2600;display:flex;background:#fff;border:1px solid #e4e7ed;border-radius:4px;box-shadow:0 2px 12px 0 rgba(0,0,0,.1);color:#606266;font:12px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+.ui-daterange-popover[hidden]{display:none!important}
+.ui-daterange-sidebar{width:110px;flex:none;padding:8px 0;border-right:1px solid #e4e7ed;background:#fff}
+.ui-daterange-shortcut{display:block;width:100%;height:28px;padding:0 14px;border:0;background:transparent;color:#606266;font:13px/28px inherit;text-align:left;cursor:pointer;transition:color .15s,background-color .15s}
+.ui-daterange-shortcut:hover{color:#409eff;background:#f5f7fa}
+.ui-daterange-panels{display:flex}
+.ui-daterange-panel{width:322px;padding:16px}
+.ui-daterange-panel+.ui-daterange-panel{border-left:1px solid #e4e7ed}
+.ui-daterange-head{display:flex;align-items:center;justify-content:space-between;height:30px;margin-bottom:10px}
+.ui-daterange-nav-group{display:flex;align-items:center;gap:4px;min-width:48px}
+.ui-daterange-nav-group--right{justify-content:flex-end}
+.ui-daterange-nav{width:22px;height:22px;padding:0;border:0;background:transparent;color:#606266;font-size:15px;line-height:22px;cursor:pointer;border-radius:3px}
+.ui-daterange-nav:hover{color:#409eff;background:#f5f7fa}
+.ui-daterange-title{font-size:15px;font-weight:500;color:#303133;letter-spacing:.3px}
+.ui-daterange-week{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #ebeef5;padding-bottom:6px;margin-bottom:6px}
+.ui-daterange-week span{text-align:center;color:#606266;font-size:12px;line-height:24px}
+.ui-daterange-days{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+.ui-daterange-cell{position:relative;height:30px;padding:3px 0;border:0;background:transparent;cursor:pointer;font:12px/24px inherit;color:#606266;text-align:center}
+.ui-daterange-cell span{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;transition:color .12s,background-color .12s}
+.ui-daterange-cell.is-other{color:#c0c4cc}
+.ui-daterange-cell.is-today:not(.is-start):not(.is-end) span{color:#409eff;font-weight:700}
+.ui-daterange-cell:not(.is-other):hover span{color:#409eff}
+.ui-daterange-cell.is-in-range{background:#f2f6fc}
+.ui-daterange-cell.is-start{background:linear-gradient(to right,transparent 50%,#f2f6fc 50%)}
+.ui-daterange-cell.is-end{background:linear-gradient(to left,transparent 50%,#f2f6fc 50%)}
+.ui-daterange-cell.is-start.is-end{background:transparent}
+.ui-daterange-cell.is-start span,.ui-daterange-cell.is-end span{background:#409eff;color:#fff!important;font-weight:600}
+.ui-daterange-host{position:relative}
+.ui-daterange-input{cursor:pointer!important}
+.ui-daterange-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:16px;height:16px;padding:0;border:0;border-radius:50%;background:#c0c4cc;color:#fff;font-size:11px;line-height:16px;text-align:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background-color .15s;z-index:2}
+.ui-daterange-clear:hover{background:#909399}
+.ui-daterange-host.has-value:hover .ui-daterange-clear,.ui-daterange-host.has-value:focus-within .ui-daterange-clear{opacity:1;pointer-events:auto}

@@ -1080,4 +1080,28 @@
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { if (selectedId) closeDrawer(); else closeCenter(); } });
   window.GlobalTodoCenter = { open: openCenter, getItems: function () { return items.slice(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mountEntry, 0); }); else setTimeout(mountEntry, 0);
+
+  // Ensure every page using navigation.js automatically gets shared UIKit dual-month date range pickers.
+  (function bootSharedDateRangePickers() {
+    function run() {
+      if (window.UIKit && typeof window.UIKit.initDateRangePickers === 'function') {
+        window.UIKit.initDateRangePickers(document);
+        return;
+      }
+      var navScript = Array.prototype.slice.call(document.scripts).find(function (s) {
+        return s.src && s.src.indexOf('navigation.js') > -1;
+      });
+      var kitUrl = navScript ? navScript.src.replace(/navigation\.js(\?.*)?$/, 'ui-kit.js?v=1.0.6') : '../../ui-kit.js?v=1.0.6';
+      var script = document.createElement('script');
+      script.src = kitUrl;
+      script.onload = function () {
+        if (window.UIKit && typeof window.UIKit.initDateRangePickers === 'function') {
+          window.UIKit.initDateRangePickers(document);
+        }
+      };
+      document.head.appendChild(script);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+  }());
 })();

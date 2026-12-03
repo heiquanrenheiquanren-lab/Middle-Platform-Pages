@@ -292,5 +292,5 @@
     }
   });
   window.WarehouseAttributes.install(appInstance);
-  appInstance.use(window.ElementPlus).mount('#app');
+  appInstance.use(window.ElementPlus,{locale:window.UIKit&&window.UIKit.elLocaleZhCn}).mount('#app');
 })();

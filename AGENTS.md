@@ -22,7 +22,7 @@
 - 模板与事件绑定同步修改时，须逐一核对模板中的 `data-*` 钩子在 `bindXxx()` 中均有对应监听，防止漏绑。
 
 ## 4. PRD 与文档落盘规范
-- 页面级需求、字段、弹窗、交互、提示文案与验收标准写入 `PRD/` 目录，遵循 `.agents/skills/pm-requirement-workflow/references/prd-template.md`。
+- 页面级需求、字段、弹窗、交互、提示文案与验收标准写入 `PRD/` 目录，遵循 `.agents/skills/pm-requirement-workflow/references/prd-template.md`；**PRD 一级标题下直接写正文，禁止添加“文档版本、需求模式、所属模块、关联原型、更新日期”等顶部元信息列表及分隔线**。
 - PRD 中的流程图统一使用 **Mermaid 代码块**（```` ```mermaid ````）。
 - 仅属于页面展示或交互细节的内容只写对应 PRD；涉及跨模块长期遵守的业务规则变更时，先与用户确认后再写入 `docs/BUSINESS_LOGIC.md`。
 

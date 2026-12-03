@@ -64,7 +64,8 @@
       const query=()=>{Object.assign(applied,clone(filters));page.value=1;selectedRows.value=[];ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条批次库存`);};
       const resetFilters=()=>{Object.assign(filters,{keywordType:'batchNo',keyword:'',skuType:'sku',skus:'',productName:'',warehouses:[],teams:[],inboundTypes:[],inboundRange:[]});Object.assign(applied,clone(filters));page.value=1;selectedRows.value=[];};
       const exportPlaceholder=()=>ElMessage.info(`已按当前筛选条件准备导出 ${filteredRows.value.length} 条批次库存`);
-      return{filters,warehouses,warehouseOptions,teams,inboundTypes,page,pageSize,selectedRows,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,fmtQty,getSummaries,query,resetFilters,exportPlaceholder};
+      const dateShortcuts=window.UIKit?window.UIKit.createDateShortcuts():[];
+      return{filters,warehouses,warehouseOptions,teams,inboundTypes,dateShortcuts,page,pageSize,selectedRows,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,fmtQty,getSummaries,query,resetFilters,exportPlaceholder};
     }
-  }).use(window.ElementPlus).mount('#app');
+  }).use(window.ElementPlus,{locale:window.UIKit&&window.UIKit.elLocaleZhCn}).mount('#app');
 })();

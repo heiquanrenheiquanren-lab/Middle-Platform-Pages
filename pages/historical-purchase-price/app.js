@@ -124,6 +124,7 @@ createApp({
       if (!list.length) { ElementPlus.ElMessage.warning(`当前页面没有可复制的${label}`); return; }
       writeClipboard(list.join('\n'), `已复制 ${list.length} 个 ${label}`);
     };
-    return { query, priceScope, buyers, statuses, warehouses, page, pageSize, selected, filteredRows, pageRows, allSelected, lastPriceOf, deltaText, deltaClass, skuPlaceholder, search, reset, toggleAll, exportRows, copyText, copyBatch };
+    const dateShortcuts = window.UIKit ? window.UIKit.createDateShortcuts() : [];
+    return { query, priceScope, buyers, statuses, warehouses, dateShortcuts, page, pageSize, selected, filteredRows, pageRows, allSelected, lastPriceOf, deltaText, deltaClass, skuPlaceholder, search, reset, toggleAll, exportRows, copyText, copyBatch };
   }
-}).use(ElementPlus).mount('#app');
+}).use(ElementPlus, { locale: window.UIKit && window.UIKit.elLocaleZhCn }).mount('#app');
