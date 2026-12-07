@@ -227,7 +227,7 @@
     if (customSelect) customSelect.classList.toggle('is-invalid', Boolean(invalid));
   }
   function clearWarehouseValidation() {
-    ['#warehouseEditName', '#warehouseEditCountry', '#warehouseEditType', '#warehouseEditRelation'].forEach(function (sel) { setFieldInvalid(sel, false); });
+    ['#warehouseEditCode', '#warehouseEditName', '#warehouseEditCountry', '#warehouseEditType', '#warehouseEditRelation'].forEach(function (sel) { setFieldInvalid(sel, false); });
     var err = document.querySelector('#warehouseEditError');
     if (err) err.textContent = '';
   }
@@ -311,7 +311,7 @@
           '<div class="ui-dialog__body">' +
             '<div class="ui-form-card warehouse-form-card">' +
               '<div class="ui-form-grid warehouse-form-grid">' +
-                '<div class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>仓库编码</span><input id="warehouseEditCode" class="wsku-input is-readonly" readonly></div>' +
+                '<div class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>仓库编码</span><input id="warehouseEditCode" class="wsku-input" placeholder="请输入仓库编码"></div>' +
                 '<div class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>仓库名称</span><input id="warehouseEditName" class="wsku-input" placeholder="请输入仓库名称"></div>' +
                 '<div class="ui-field"><span class="ui-field__label">简称</span><input id="warehouseEditShortName" class="wsku-input" placeholder="请输入简称"></div>' +
                 '<div class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>所在国家</span><select id="warehouseEditCountry">' + countryOptions + '</select></div>' +
@@ -319,7 +319,7 @@
                 '<div class="ui-field warehouse-related-field" id="warehouseEditRelatedWrap" hidden><span class="ui-field__label" id="warehouseEditRelatedLabel"><em class="ui-field__required">*</em>关联对象</span><select id="warehouseEditRelation"></select></div>' +
                 '<div class="ui-field warehouse-related-field" id="warehouseEditStoreWrap" hidden><span class="ui-field__label">关联店铺</span><div class="warehouse-modal-multi" id="warehouseEditStoreMulti"><button class="warehouse-modal-multi-trigger" id="warehouseEditStoreTrigger" type="button" disabled>请选择关联店铺</button><div class="warehouse-modal-multi-dropdown" id="warehouseEditStoreDropdown"><div id="warehouseEditStoreOptions"></div></div></div></div>' +
                 '<div class="ui-field"><span class="ui-field__label">仓库负责人</span><input id="warehouseEditOwner" class="wsku-input" placeholder="请输入负责人"></div>' +
-                '<div class="ui-field"><span class="ui-field__label">站点</span><select id="warehouseEditStation"><option value="">请选择站点</option></select></div>' +
+                '<div class="ui-field" hidden><span class="ui-field__label">站点</span><select id="warehouseEditStation"><option value="">请选择站点</option></select></div>' +
                 '<div class="ui-field"><span class="ui-field__label">海外仓箱唛尺寸(mm)</span><select id="warehouseEditSize"><option value="">请选择箱唛尺寸</option><option value="100*100">100*100</option><option value="100*150">100*150</option></select></div>' +
                 '<div class="ui-field"><span class="ui-field__label">条码类型</span><select id="warehouseEditBarcodeType"><option value="">请选择条码类型</option><option value="条形码">条形码</option><option value="二维码">二维码</option></select></div>' +
                 '<div class="ui-field"><span class="ui-field__label">条码尺寸(mm)</span><select id="warehouseEditBarcodeSize"><option value="">请选择条码尺寸</option><option value="70*30">70*30</option><option value="70*50">70*50</option><option value="50*30">50*30</option></select></div>' +
@@ -397,8 +397,44 @@
     document.querySelector('#warehouseEditName').focus();
   }
   function closeWarehouseModal() { document.querySelector('#warehouseEditModal').hidden = true; }
+  function logFieldText(value) {
+    if (Array.isArray(value)) return value.length ? value.join('、') : '未填写';
+    var str = String(value == null ? '' : value).trim();
+    return (!str || str === '—') ? '未填写' : str;
+  }
+  function buildWarehouseEditDiff(oldRow, nextForm) {
+    var oldRelLabel = oldRow.type === '供应商仓' ? '关联供应商' : oldRow.type === '平台仓' ? '关联平台' : oldRow.type === '物流中转仓' ? '关联头程服务商' : oldRow.type === '海外仓' ? '关联海外仓服务商' : '关联对象';
+    var newRelLabel = nextForm.type === '供应商仓' ? '关联供应商' : nextForm.type === '平台仓' ? '关联平台' : nextForm.type === '物流中转仓' ? '关联头程服务商' : nextForm.type === '海外仓' ? '关联海外仓服务商' : oldRelLabel;
+    var fields = [
+      ['仓库编码', oldRow.code, nextForm.code],
+      ['仓库名称', oldRow.name, nextForm.name],
+      ['简称', oldRow.shortName, nextForm.shortName],
+      ['所在国家', oldRow.country, nextForm.country],
+      ['仓库类型', oldRow.type, nextForm.type],
+      [newRelLabel, oldRow.relation, nextForm.relation],
+      ['关联店铺', oldRow.stores, nextForm.stores],
+      ['仓库负责人', oldRow.owner, nextForm.owner],
+      ['海外仓箱唛尺寸(mm)', oldRow.size, nextForm.size],
+      ['条码类型', oldRow.barcodeType, nextForm.barcodeType],
+      ['条码尺寸(mm)', oldRow.barcodeSize, nextForm.barcodeSize],
+      ['联系电话', oldRow.phone, nextForm.phone],
+      ['仓库地址', oldRow.address, nextForm.address],
+      ['仓库功能', oldRow.func, nextForm.func],
+      ['邮编', oldRow.postal, nextForm.postal],
+      ['官网链接', oldRow.website, nextForm.website],
+      ['仓库状态', oldRow.status, nextForm.status]
+    ];
+    var changes = [];
+    fields.forEach(function (pair) {
+      var prev = logFieldText(pair[1]);
+      var curr = logFieldText(pair[2]);
+      if (prev !== curr) changes.push(pair[0] + '：' + prev + ' → ' + curr);
+    });
+    return changes.join('；');
+  }
   function saveWarehouse() {
     clearWarehouseValidation();
+    var code = document.querySelector('#warehouseEditCode').value.trim();
     var name = document.querySelector('#warehouseEditName').value.trim();
     var shortName = document.querySelector('#warehouseEditShortName').value.trim() || '—';
     var country = document.querySelector('#warehouseEditCountry').value;
@@ -407,14 +443,16 @@
     var station = document.querySelector('#warehouseEditStation').value;
     var error = document.querySelector('#warehouseEditError');
     var needRelation = Boolean(type && warehouseRelationOptions[type] && warehouseRelationOptions[type].length);
-    if (!name || !country || !type) {
+    if (!code || !name || !country || !type) {
+      setFieldInvalid('#warehouseEditCode', !code);
       setFieldInvalid('#warehouseEditName', !name);
       setFieldInvalid('#warehouseEditCountry', !country);
       setFieldInvalid('#warehouseEditType', !type);
-      if (!name && country && type) error.textContent = '请输入仓库名称';
-      else if (name && !country && type) error.textContent = '请选择所在国家';
-      else if (name && country && !type) error.textContent = '请选择仓库类型';
-      else error.textContent = '请填写仓库名称、所在国家和仓库类型';
+      if (!code && name && country && type) error.textContent = '请输入仓库编码';
+      else if (code && !name && country && type) error.textContent = '请输入仓库名称';
+      else if (code && name && !country && type) error.textContent = '请选择所在国家';
+      else if (code && name && country && !type) error.textContent = '请选择仓库类型';
+      else error.textContent = '请填写仓库编码、仓库名称、所在国家和仓库类型';
       return;
     }
     if (needRelation && !relation) {
@@ -426,9 +464,14 @@
     var timestamp = nowText();
     var addressParts = { province: document.querySelector('#warehouseEditProvince').value.trim(), city: document.querySelector('#warehouseEditCity').value.trim(), district: document.querySelector('#warehouseEditDistrict').value.trim(), detail: document.querySelector('#warehouseEditAddress').value.trim() };
     var address = [addressParts.province, addressParts.city, addressParts.district, addressParts.detail].filter(Boolean).join(' ') || '—';
-    var form = { name: name, shortName: shortName, code: document.querySelector('#warehouseEditCode').value, country: country, type: type, platform: type === '平台仓' ? relation : '—', stores: type === '平台仓' ? warehouseEditStoreSelections.slice() : [], station: station, status: document.querySelector('#warehouseEditStatus').value, address: address, addressParts: addressParts, owner: document.querySelector('#warehouseEditOwner').value.trim() || '—', phone: document.querySelector('#warehouseEditPhone').value.trim() || '—', website: document.querySelector('#warehouseEditWebsite').value.trim() || '—', relation: relation, size: document.querySelector('#warehouseEditSize').value, barcodeType: document.querySelector('#warehouseEditBarcodeType').value, barcodeSize: document.querySelector('#warehouseEditBarcodeSize').value, func: document.querySelector('#warehouseEditFunction').value, postal: document.querySelector('#warehouseEditPostal').value.trim() };
-    if (editingWarehouse) { var oldType = editingWarehouse.type; editingWarehouse.name = form.name; editingWarehouse.shortName = form.shortName; editingWarehouse.country = form.country; editingWarehouse.type = form.type; editingWarehouse.platform = form.platform; editingWarehouse.stores = form.stores; editingWarehouse.station = form.station; editingWarehouse.status = form.status; editingWarehouse.address = form.address; editingWarehouse.addressParts = form.addressParts; editingWarehouse.owner = form.owner; editingWarehouse.phone = form.phone; editingWarehouse.website = form.website; editingWarehouse.relation = form.relation; editingWarehouse.size = form.size; editingWarehouse.barcodeType = form.barcodeType; editingWarehouse.barcodeSize = form.barcodeSize; editingWarehouse.func = form.func; editingWarehouse.postal = form.postal; editingWarehouse.logs.unshift({ type: '编辑', content: oldType === form.type ? '编辑仓库基础信息' : '仓库类型：' + oldType + ' → ' + form.type, operator: 'Admin', time: timestamp }); }
-    else { form.id = warehouseRows.length + 1; form.logs = [{ type: '新增', content: '创建仓库，仓库类型为' + form.type, operator: 'Admin', time: timestamp }]; warehouseRows.push(form); }
+    var form = { name: name, shortName: shortName, code: code, country: country, type: type, platform: type === '平台仓' ? relation : '—', stores: type === '平台仓' ? warehouseEditStoreSelections.slice() : [], station: station, status: document.querySelector('#warehouseEditStatus').value, address: address, addressParts: addressParts, owner: document.querySelector('#warehouseEditOwner').value.trim() || '—', phone: document.querySelector('#warehouseEditPhone').value.trim() || '—', website: document.querySelector('#warehouseEditWebsite').value.trim() || '—', relation: relation, size: document.querySelector('#warehouseEditSize').value, barcodeType: document.querySelector('#warehouseEditBarcodeType').value, barcodeSize: document.querySelector('#warehouseEditBarcodeSize').value, func: document.querySelector('#warehouseEditFunction').value, postal: document.querySelector('#warehouseEditPostal').value.trim() };
+    if (editingWarehouse) {
+      var diffText = buildWarehouseEditDiff(editingWarehouse, form);
+      editingWarehouse.name = form.name; editingWarehouse.shortName = form.shortName; editingWarehouse.code = form.code; editingWarehouse.country = form.country; editingWarehouse.type = form.type; editingWarehouse.platform = form.platform; editingWarehouse.stores = form.stores; editingWarehouse.station = form.station; editingWarehouse.status = form.status; editingWarehouse.address = form.address; editingWarehouse.addressParts = form.addressParts; editingWarehouse.owner = form.owner; editingWarehouse.phone = form.phone; editingWarehouse.website = form.website; editingWarehouse.relation = form.relation; editingWarehouse.size = form.size; editingWarehouse.barcodeType = form.barcodeType; editingWarehouse.barcodeSize = form.barcodeSize; editingWarehouse.func = form.func; editingWarehouse.postal = form.postal;
+      if (diffText) editingWarehouse.logs.unshift({ type: '编辑', content: diffText, operator: 'Admin', time: timestamp });
+    } else {
+      form.id = warehouseRows.length + 1; form.logs = [{ type: '新增', content: '创建仓库，仓库类型为' + form.type, operator: 'Admin', time: timestamp }]; warehouseRows.push(form);
+    }
     closeWarehouseModal(); filterWarehouses(); showToast('仓库保存成功');
   }
   function openWarehouseLog(row) { document.querySelector('#warehouseLogSubtitle').textContent = row.name + '（' + row.code + '）'; var body = document.querySelector('#warehouseLogBody'); var logs = row.logs || []; body.innerHTML = logs.map(function (log) { return '<tr><td>' + escapeHtml(log.type) + '</td><td>' + escapeHtml(log.content) + '</td><td>' + escapeHtml(log.operator) + '</td><td>' + escapeHtml(log.time) + '</td></tr>'; }).join(''); document.querySelector('#warehouseLogCount').textContent = '共 ' + logs.length + ' 条'; document.querySelector('#warehouseLogEmpty').hidden = logs.length > 0; document.querySelector('#warehouseLogModal').hidden = false; }
@@ -487,6 +530,7 @@
     document.querySelectorAll('[data-filter-select]').forEach(function (option) { option.addEventListener('click', function () { var key = this.getAttribute('data-filter-select'); var value = this.getAttribute('data-filter-value') || ''; var label = this.textContent.trim(); updateWarehouseFilterTrigger(key, value, label); this.parentElement.querySelectorAll('[data-filter-select]').forEach(function (item) { item.classList.toggle('selected', item === option); }); this.closest('.warehouse-filter-select').classList.remove('is-open'); }); });
     document.addEventListener('click', function () { document.querySelectorAll('.warehouse-filter-select.is-open, .warehouse-modal-multi.is-open').forEach(function (item) { item.classList.remove('is-open'); }); document.querySelector('#warehousePlatformStorePanel').hidden = true; });
     document.querySelector('#warehouseManagementTableBody').addEventListener('click', function (event) { var button = event.target.closest('[data-warehouse-action]'); if (!button) return; var row = warehouseRows.find(function (item) { return String(item.id) === button.getAttribute('data-id'); }); if (!row) return; var action = button.getAttribute('data-warehouse-action'); if (action === 'edit') openWarehouseModal(row); if (action === 'log') openWarehouseLog(row); if (action === 'delete') openWarehouseDelete(row); });
+    document.querySelector('#warehouseEditCode').addEventListener('input', function () { if (this.value.trim()) setFieldInvalid('#warehouseEditCode', false); });
     document.querySelector('#warehouseEditName').addEventListener('input', function () { if (this.value.trim()) setFieldInvalid('#warehouseEditName', false); });
     document.querySelector('#warehouseEditType').addEventListener('change', function () { setFieldInvalid('#warehouseEditType', false); updateWarehouseRelationFields(this.value, '', []); });
     document.querySelector('#warehouseEditRelation').addEventListener('change', function () { setFieldInvalid('#warehouseEditRelation', false); var type = document.querySelector('#warehouseEditType').value; if (type === '平台仓') { updateWarehouseStoreOptions(this.value, []); updateWarehouseStationOptions(this.value, ''); } });

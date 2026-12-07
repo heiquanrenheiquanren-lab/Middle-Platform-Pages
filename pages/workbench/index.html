@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../global-export.css?v=1.7.35">
   <link rel="stylesheet" href="./styles.css?v=1.7.35">
   <link rel="stylesheet" href="../supplier-list/styles.css?v=1.7.35">
-  <link rel="stylesheet" href="../warehouse-sku/styles.css?v=1.7.40">
+  <link rel="stylesheet" href="../warehouse-sku/styles.css?v=1.7.41">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../custom-select.css?v=1.0.0">
 </head>
@@ -101,7 +101,7 @@
     </div>
   </div>
   <script src="../supplier-list/app.js?v=1.7.35"></script>
-  <script src="../warehouse-sku/app.js?v=1.7.40"></script>
+  <script src="../warehouse-sku/app.js?v=1.7.41"></script>
   <script>
     (() => {
       const dashboard = document.querySelector('#workbenchDashboard');
@@ -161,7 +161,7 @@
         event.preventDefault();
         showWarehouseSku();
       });
-      if (location.hash === '#warehouseSku') showWarehouseSku(); else if (location.hash === '#basic') showBasePage(); else showDashboard();
+      if (location.hash === '#warehouseSku') showWarehouseSku(); else showBasePage();
     })();
   </script>
   <script src="../../global-export.js?v=1.7.37"></script>

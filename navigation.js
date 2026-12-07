@@ -2,7 +2,6 @@
   'use strict';
 
   var modules = [
-    { label: '工作台', icon: 'dashboard', page: 'workbench', path: '../workbench/index.html' },
     { label: '基础', icon: 'basic', page: 'base', path: '../workbench/index.html#basic' },
     { label: '财务', icon: 'finance', page: 'movingWeightedAverageCost', path: '../moving-weighted-avg-cost/index.html' },
     { label: '供应链', icon: 'supplyChain', page: 'inventoryQuery', path: '../inventory-query/index.html' },
@@ -906,12 +905,18 @@
 
   function mountTopNavigation() {
     applyTheme(getTheme());
-    document.querySelectorAll('.global-left .top-icon').forEach(function (button) {
-      if ((button.textContent || '').trim() === '企业工单') button.remove();
-    });
     mountBasicModuleButton();
+    var removedActive = false;
+    document.querySelectorAll('.global-left .top-icon').forEach(function (button) {
+      var text = (button.textContent || '').trim();
+      if (text === '企业工单' || text === '工作台') {
+        if (text === '工作台' && button.classList.contains('active')) removedActive = true;
+        button.remove();
+      }
+    });
     var buttons = Array.prototype.slice.call(document.querySelectorAll('.global-left .top-icon'));
     if (!buttons.length) return;
+    if (removedActive) selectModule(buttons, 0);
 
     mountSidebarCollapse();
     mountMenuIcons(buttons);
@@ -933,7 +938,7 @@
       else button.removeAttribute('aria-current');
     });
 
-    if (location.hash === '#basic') selectModule(buttons, 1);
+    if (location.hash === '#basic' || location.hash === '#warehouseSku') selectModule(buttons, 0);
 
     document.addEventListener('click', function (event) {
       var button = event.target.closest('.global-left .top-icon');

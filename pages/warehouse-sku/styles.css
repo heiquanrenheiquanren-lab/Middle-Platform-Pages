@@ -1432,6 +1432,17 @@
     font-size: 12px
 }
 
+.warehouse-management-log-table th:nth-child(1) { width: 96px; }
+.warehouse-management-log-table th:nth-child(3) { width: 100px; }
+.warehouse-management-log-table th:nth-child(4) { width: 160px; }
+.warehouse-management-log-table td:nth-child(2) {
+    height: auto;
+    padding: 10px 12px;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.55
+}
+
 .warehouse-management-log-table tbody tr:last-child td {
     border-bottom: 0
 }
