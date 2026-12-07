@@ -207,6 +207,81 @@
     return { close: function () { closeMask(mask, trigger); } };
   }
 
+  /** Shared enterprise secondary confirmation dialog (replaces ad-hoc confirm modals across all pages). */
+  function openConfirmDialog(options) {
+    var cfg = Object.assign({
+      title: '确认操作',
+      message: '',
+      subMessage: '',
+      type: 'warning',
+      confirmText: '确认',
+      cancelText: '取消',
+      confirmVariant: '',
+      onConfirm: function () {},
+      onCancel: function () {}
+    }, options || {});
+    var variant = cfg.confirmVariant || (cfg.type === 'danger' ? 'danger' : cfg.type === 'success' ? 'success' : 'primary');
+    var iconChar = cfg.type === 'danger' || cfg.type === 'warning' ? '!' : '?';
+    var trigger = document.activeElement;
+    var mask = document.createElement('div');
+    mask.className = 'ui-dialog-mask ui-dialog-mask--confirm';
+    mask.innerHTML = ''
+      + '<section class="ui-dialog ui-dialog--confirm" role="alertdialog" aria-modal="true" aria-label="' + escapeHtml(cfg.title) + '">'
+      + '<div class="ui-confirm__main">'
+      + '<span class="ui-confirm__icon ui-confirm__icon--' + escapeHtml(cfg.type) + '" aria-hidden="true">' + iconChar + '</span>'
+      + '<div class="ui-confirm__content">'
+      + '<div class="ui-confirm__head"><h2 class="ui-confirm__title">' + escapeHtml(cfg.title) + '</h2><button class="ui-confirm__close" type="button" data-ui-cancel aria-label="关闭">×</button></div>'
+      + (cfg.message ? '<p class="ui-confirm__message">' + escapeHtml(cfg.message) + '</p>' : '')
+      + (cfg.subMessage ? '<p class="ui-confirm__sub">' + escapeHtml(cfg.subMessage) + '</p>' : '')
+      + '</div></div>'
+      + '<footer class="ui-confirm__footer">'
+      + '<button class="ui-button" type="button" data-ui-cancel>' + escapeHtml(cfg.cancelText) + '</button>'
+      + '<button class="ui-button ui-button--' + escapeHtml(variant) + '" type="button" data-ui-confirm>' + escapeHtml(cfg.confirmText) + '</button>'
+      + '</footer></section>';
+    function close(fromCancel) {
+      document.removeEventListener('keydown', onKeyDown);
+      closeMask(mask, trigger);
+      if (fromCancel && typeof cfg.onCancel === 'function') cfg.onCancel();
+    }
+    function onKeyDown(event) {
+      if (event.key === 'Escape') { event.stopPropagation(); close(true); }
+    }
+    mask.addEventListener('click', function (event) { if (event.target === mask) close(true); });
+    mask.querySelectorAll('[data-ui-cancel]').forEach(function (btn) { btn.addEventListener('click', function () { close(true); }); });
+    mask.querySelector('[data-ui-confirm]').addEventListener('click', function () {
+      document.removeEventListener('keydown', onKeyDown);
+      closeMask(mask, trigger);
+      if (typeof cfg.onConfirm === 'function') cfg.onConfirm();
+    });
+    document.addEventListener('keydown', onKeyDown);
+    document.body.appendChild(mask);
+    mask.querySelector('[data-ui-confirm]').focus();
+    return { close: function () { close(false); } };
+  }
+
+  /** Unified document void confirmation dialog shared by all order types. */
+  function openVoidConfirmDialog(options) {
+    var cfg = Object.assign({
+      docType: '单据',
+      count: 1,
+      docNo: '',
+      subMessage: '作废后单据不可恢复，且不会产生库存或财务变动。',
+      onConfirm: function () {}
+    }, options || {});
+    var target = cfg.count === 1 && cfg.docNo
+      ? cfg.docType + ' ' + cfg.docNo
+      : '已选择的 ' + cfg.count + ' 张' + cfg.docType;
+    return openConfirmDialog({
+      title: '作废' + cfg.docType,
+      message: '确定作废' + target + '吗？',
+      subMessage: cfg.subMessage,
+      type: 'danger',
+      confirmText: '确认作废',
+      cancelText: '取消',
+      onConfirm: cfg.onConfirm
+    });
+  }
+
   function inspectPage(root) {
     var scope = root || document;
     var issues = [];
@@ -635,6 +710,8 @@
   global.UIKit = Object.freeze({
     createImportFlow: createImportFlow,
     openImportDialog: openImportDialog,
+    openConfirmDialog: openConfirmDialog,
+    openVoidConfirmDialog: openVoidConfirmDialog,
     inspectPage: inspectPage,
     elLocaleZhCn: elLocaleZhCn,
     createDateShortcuts: createDateShortcuts,

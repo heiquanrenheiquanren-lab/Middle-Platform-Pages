@@ -71,6 +71,25 @@
 
 /* Dialog primitives. */
 .ui-dialog-mask{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(31,35,41,.42)}
+.ui-dialog-mask--confirm{z-index:1200}
+.ui-dialog--confirm{width:min(440px,calc(100vw - 32px));border-radius:10px;background:#fff;box-shadow:0 24px 64px rgba(15,27,45,.18),0 6px 20px rgba(15,27,45,.08)}
+.ui-confirm__main{display:flex;align-items:flex-start;gap:14px;padding:24px 24px 16px}
+.ui-confirm__icon{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px;font-weight:700;line-height:1;margin-top:1px}
+.ui-confirm__icon--danger{background:#fef0f0;color:#f56c6c}
+.ui-confirm__icon--warning{background:#fff7e6;color:#e6a23c}
+.ui-confirm__icon--primary{background:#ecf5ff;color:#1677ff}
+.ui-confirm__icon--success{background:#f0f9eb;color:#67c23a}
+.ui-confirm__content{flex:1 1 auto;min-width:0}
+.ui-confirm__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ui-confirm__title{margin:0;color:#1f2d3d;font-size:16px;font-weight:600;line-height:24px}
+.ui-confirm__close{flex:none;width:26px;height:26px;margin:-2px -6px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:#909399;font-size:20px;line-height:24px;cursor:pointer}
+.ui-confirm__close:hover{background:#f5f7fa;color:#303133}
+.ui-confirm__message{margin:8px 0 0;color:#4e5969;font-size:13px;line-height:22px;word-break:break-word}
+.ui-confirm__sub{margin:6px 0 0;color:#86909c;font-size:12px;line-height:20px;word-break:break-word}
+.ui-confirm__footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px 24px 22px;background:#fff}
+.ui-confirm__footer .ui-button{height:32px;min-width:76px;padding:0 16px;border-radius:6px;font-size:13px;line-height:30px}
+.ui-button--success{border-color:var(--ui-color-success);background:var(--ui-color-success);color:#fff}
+.ui-button--success:hover{border-color:#85ce61;background:#85ce61;color:#fff}
 .ui-dialog{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--ui-radius-dialog);background:#fff;box-shadow:var(--ui-shadow-dialog)}
 .ui-dialog__header{height:var(--ui-dialog-header-height);display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ebeef5;flex:none}
 .ui-dialog__header h2{margin:0;color:var(--ui-color-text);font-size:18px;font-weight:600}.ui-dialog__header p,.ui-dialog__header span{display:block;margin:4px 0 0;color:var(--ui-color-text-secondary);font-size:12px}

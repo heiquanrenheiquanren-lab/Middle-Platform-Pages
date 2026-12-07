@@ -23,6 +23,8 @@
 .multi-clear{right:26px}
 .multi-trigger.has-value~.multi-clear{display:flex}
 .input-clear{position:relative;display:inline-block;vertical-align:middle}
-.input-clear input{padding-right:26px}
+.input-clear>input{width:100%;min-width:0;padding-right:26px}
+.query-item>.input-clear,.top-field>.input-clear,.field>.input-clear{display:block;width:100%;min-width:0}
+.query-combo>.input-clear,.picker-combo>.input-clear{display:block;flex:1;min-width:0}
 .input-clear-btn{right:6px}
 .input-clear input:not(:placeholder-shown)~.input-clear-btn{display:flex}

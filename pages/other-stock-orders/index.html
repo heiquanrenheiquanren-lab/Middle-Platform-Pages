@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>其它出入库</title>
+  <link rel="stylesheet" href="../transfer-orders/styles.css?v=1.0.25">
+  <link rel="stylesheet" href="../../document-list.css?v=1.0.1">
+  <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
+  <link rel="stylesheet" href="../../custom-select.css?v=1.0.1">
+  <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
+  <link rel="stylesheet" href="./styles.css?v=1.0.10">
+</head>
+<body data-ui-kit-page="standard" class="ui-page-canvas">
+  <div class="app">
+    <header class="global-bar">
+      <div class="global-left"><span class="brand-shield"></span><button class="top-icon">工作台</button><button class="top-icon" data-module="basic">基础</button><button class="top-icon">财务</button><button class="top-icon active">供应链</button><button class="top-icon">运营</button><button class="top-icon">产品</button></div>
+      <div class="global-right"><span class="admin">Admin⌄</span></div>
+    </header>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="nav-scroll">
+          <div class="nav-group-title"><span>♙</span><span>库存管理</span><span class="chev">⌃</span></div>
+          <div class="nav-item" data-page-nav="inventoryQuery">库存查询</div>
+          <div class="nav-item" data-page-nav="processingOrder">加工单</div>
+          <div class="nav-item" data-page-nav="transferOrder">调拨单</div>
+          <div class="nav-item" data-page-nav="inventoryAdjustment">损益单</div>
+          <div class="nav-item active" data-page-nav="otherStockOrder">其它出入库</div>
+          <div class="nav-group-title"><span>♧</span><span>计划管理</span><span class="chev">⌃</span></div>
+          <div class="nav-item" data-page-nav="forecast">需求预测</div><div class="nav-item" data-page-nav="stock">备货计划</div><div class="nav-item" data-page-nav="purchase">采购计划</div><div class="nav-item" data-page-nav="shipment">发货计划</div>
+          <div class="nav-group-title"><span>▱</span><span>供应链协同</span><span class="chev">⌃</span></div>
+          <div class="nav-item" data-page-nav="purchaseOrder">采购单</div><div class="nav-item" data-page-nav="shipmentOrder">发货单</div>
+        </div>
+        <div class="collapse">≡</div>
+      </aside>
+      <main class="main other-stock-main">
+        <section class="direction-bar" id="directionBar" role="tablist" aria-label="其它出入库类型切换">
+          <button class="direction-tab active" type="button" role="tab" aria-selected="true" data-direction="outbound">其它出库</button>
+          <button class="direction-tab" type="button" role="tab" aria-selected="false" data-direction="inbound">其它入库</button>
+        </section>
+
+        <section class="query-panel ui-query-card query-collapsed" id="queryCard">
+          <div class="query-grid ui-query-flow" id="queryGrid">
+            <div class="query-item query-combo">
+              <select class="control query-type-select" id="docNoType" aria-label="单据号类型">
+                <option value="no">其它出库单</option>
+                <option value="refNo">关联单号</option>
+              </select>
+              <input class="control query-combo-input" id="docNoText" placeholder="请输入其它出库单，支持输入多个，用逗号、空格或换行隔开">
+            </div>
+            <div class="query-item query-combo query-sku-combo">
+              <select class="control query-type-select" id="skuType" aria-label="SKU类型">
+                <option value="sku">SKU</option>
+                <option value="lingxingSku">领星 SKU</option>
+              </select>
+              <input class="control query-combo-input" id="skuText" placeholder="请输入SKU，支持输入多个，用逗号、空格或换行隔开">
+            </div>
+            <div class="query-item"><input class="control" id="productNameText" placeholder="请输入品名"></div>
+            <div class="query-item"><div class="multi" id="bizTypeMulti"><div class="multi-trigger" data-trigger>请选择业务类型</div><div class="dropdown" data-menu></div></div></div>
+            <div class="query-item"><div id="warehouseCascaderMount"></div></div>
+            <div class="query-item"><div class="multi" id="teamMulti"><div class="multi-trigger" data-trigger>请选择团队</div><div class="dropdown" data-menu></div></div></div>
+            <div class="query-item query-combo">
+              <select class="control query-type-select" id="remarkType" aria-label="备注类型">
+                <option value="orderRemark">单据备注</option>
+                <option value="itemRemark">明细备注</option>
+              </select>
+              <input class="control query-combo-input" id="remarkText" placeholder="请输入单据备注">
+            </div>
+            <div class="query-item"><div class="multi" id="creatorMulti"><div class="multi-trigger" data-trigger>请选择创建人</div><div class="dropdown" data-menu></div></div></div>
+            <div class="query-item query-date-item">
+              <select class="control query-time-type" id="timeType">
+                <option value="createdAt">创建时间</option>
+                <option value="completedAt">完成时间</option>
+              </select>
+              <div class="date-group"><input id="startDate" type="date" aria-label="开始日期"><span>至</span><input id="endDate" type="date" aria-label="结束日期"></div>
+            </div>
+            <div class="query-item query-action-item">
+              <div class="query-actions">
+                <button class="query-inline-expand" id="queryExpand" type="button" hidden><span class="query-arrow">⌄</span><span class="query-expand-text">展开</span></button>
+                <button class="btn primary" id="searchBtn" type="button">查询</button>
+                <button class="btn" id="resetBtn" type="button">重置</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="action-strip ui-action-row">
+          <div class="head-actions">
+            <button class="btn primary" id="newBtn" type="button">新建其它出库单</button>
+            <button class="btn" id="importBtn" type="button">导入新建</button>
+            <button class="btn success" id="confirmPostBtn" type="button">确认出库</button>
+            <button class="btn danger" id="voidBtn" type="button">作废</button>
+            <button class="btn" id="exportBtn" type="button" data-custom-export="true">导出</button>
+          </div>
+        </section>
+
+        <section class="list-card ui-list-card">
+          <section class="status-bar"><div class="status-tabs" id="statusTabs"></div></section>
+          <section class="table-area ui-table-wrap">
+            <table class="other-stock-table document-list ui-table" id="orderTable"><colgroup id="tableColgroup"></colgroup><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+            <div class="empty" id="empty" hidden>暂无符合条件的单据</div>
+          </section>
+          <footer class="bottom-bar">
+            <div class="bottom-left"><span class="sum-stats" id="orderSummary"></span></div>
+            <div class="pager">
+              <span>共 <b id="totalCount">0</b> 张</span>
+              <select class="control page-size" id="pageSize"><option value="10">10张/页</option><option value="20">20张/页</option><option value="50">50张/页</option></select>
+              <button class="page-btn" id="prevPage" type="button">‹</button>
+              <span id="pageButtons"></span>
+              <button class="page-btn" id="nextPage" type="button">›</button>
+            </div>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="../../vendor/xlsx.full.min.js"></script>
+  <script src="../../ui-kit.js?v=1.0.7"></script>
+  <script src="../../warehouse-attributes.js?v=1.0.4"></script>
+  <script src="./app.js?v=1.0.22"></script>
+  <script src="../../custom-select.js?v=1.0.0"></script>
+  <script src="../../navigation.js?v=1.8.02"></script>
+</body>
+</html>

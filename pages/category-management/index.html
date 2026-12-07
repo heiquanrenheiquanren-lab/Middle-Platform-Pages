@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>分类管理｜产品</title>
+  <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
+  <link rel="stylesheet" href="../../custom-select.css?v=1.0.3">
+  <link rel="stylesheet" href="../../ui-kit.css?v=1.0.5">
+  <link rel="stylesheet" href="./styles.css?v=1.1.0">
+  <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
+</head>
+
+<body data-ui-kit-page="standard" class="ui-page-canvas">
+  <div class="category-page ui-page-canvas">
+    <header class="product-topbar">
+      <div class="global-left" aria-label="全局导航">
+        <span class="brand-shield" aria-label="品牌标识"></span>
+        <button class="top-icon" type="button">工作台</button>
+        <button class="top-icon" type="button">财务</button>
+        <button class="top-icon" type="button">供应链</button>
+        <button class="top-icon" type="button">运营</button>
+        <button class="top-icon active" type="button">产品</button>
+      </div>
+      <div class="global-right"><span class="admin">Admin⌄</span></div>
+    </header>
+
+    <div class="product-body">
+      <aside class="product-sidebar">
+        <div class="nav-section"><span class="nav-symbol">▦</span><span>产品管理</span><span class="nav-chevron">⌃</span></div>
+        <button class="nav-item" type="button" data-page-nav="productList"><span class="nav-symbol">▤</span><span>产品列表</span></button>
+        <button class="nav-item active" type="button" data-page-nav="categoryManagement"><span class="nav-symbol">▦</span><span>分类管理</span></button>
+        <button class="nav-item" type="button" data-page-nav="overseasSkuMapping"><span class="nav-symbol">▥</span><span>SKU 映射</span></button>
+      </aside>
+
+      <main class="category-main">
+        <section class="query-panel ui-query-card" aria-label="分类查询条件">
+          <div class="query-row ui-query-flow">
+            <input id="keywordInput" class="category-search-input" type="text" placeholder="分类名称 / 分类编码（命中子级自动展开路径）" aria-label="分类名称或分类编码">
+            <select id="levelFilter" class="category-select" aria-label="分类层级">
+              <option value="">分类层级（全部）</option>
+              <option value="1">一级分类</option>
+              <option value="2">二级分类</option>
+              <option value="3">三级分类</option>
+            </select>
+            <select id="statusFilter" class="category-select" aria-label="启用状态">
+              <option value="">状态（全部）</option>
+              <option value="enabled">启用</option>
+              <option value="disabled">停用</option>
+            </select>
+            <div class="query-actions ui-query-actions">
+              <button id="searchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
+              <button id="resetButton" class="ui-query-button" type="button">重置</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="action-strip ui-action-row" aria-label="分类操作栏">
+          <div class="action-left">
+            <button id="addRootButton" class="ui-list-action-button ui-list-action-button--primary" type="button">+ 新增一级分类</button>
+            <button id="expandAllButton" class="ui-list-action-button" type="button">展开全部</button>
+            <button id="expandLevel2Button" class="ui-list-action-button" type="button">仅展开至二级</button>
+            <button id="collapseAllButton" class="ui-list-action-button" type="button">全部收起</button>
+            <button id="importButton" class="ui-list-action-button" type="button">导入分类</button>
+            <button id="exportButton" class="ui-list-action-button" type="button">导出</button>
+          </div>
+          <div class="view-switcher" role="tablist" aria-label="视图切换">
+            <button id="viewColumnsButton" class="view-switch-btn is-active" type="button" role="tab" aria-selected="true" data-view-mode="columns">三级分栏</button>
+            <button id="viewTreeButton" class="view-switch-btn" type="button" role="tab" aria-selected="false" data-view-mode="tree">树形表格</button>
+          </div>
+        </section>
+
+        <section class="list-card ui-list-card" aria-label="分类数据展示区">
+          <div id="millerColumnsView" class="view-pane miller-pane">
+            <div class="miller-breadcrumb">
+              <div class="miller-path-wrap">
+                <span class="miller-breadcrumb-label">当前选中：</span>
+                <div id="millerPath" class="miller-path-items"></div>
+              </div>
+              <div id="millerActiveActions" class="miller-active-actions"></div>
+            </div>
+            <div class="cascader-panel">
+              <div class="miller-col" data-miller-level="1">
+                <header class="miller-col-head">
+                  <div class="miller-col-title">
+                    <span class="level-dot level-dot--1"></span>
+                    <strong>一级分类</strong>
+                    <span id="millerCount1" class="miller-count">0</span>
+                  </div>
+                  <button type="button" class="miller-head-add" data-miller-add="1">+ 新增</button>
+                </header>
+                <div class="miller-col-search">
+                  <input id="colFilter1" type="text" placeholder="筛选一级分类..." aria-label="筛选一级分类">
+                </div>
+                <div id="millerList1" class="miller-col-body"></div>
+              </div>
+
+              <div class="miller-col" data-miller-level="2">
+                <header class="miller-col-head">
+                  <div class="miller-col-title">
+                    <span class="level-dot level-dot--2"></span>
+                    <strong>二级分类</strong>
+                    <span id="millerCount2" class="miller-count">0</span>
+                  </div>
+                  <button type="button" class="miller-head-add" id="millerAdd2" data-miller-add="2">+ 新增</button>
+                </header>
+                <div class="miller-col-search">
+                  <input id="colFilter2" type="text" placeholder="筛选二级分类..." aria-label="筛选二级分类">
+                </div>
+                <div id="millerList2" class="miller-col-body"></div>
+              </div>
+
+              <div class="miller-col" data-miller-level="3">
+                <header class="miller-col-head">
+                  <div class="miller-col-title">
+                    <span class="level-dot level-dot--3"></span>
+                    <strong>三级分类</strong>
+                    <span id="millerCount3" class="miller-count">0</span>
+                  </div>
+                  <button type="button" class="miller-head-add" id="millerAdd3" data-miller-add="3">+ 新增</button>
+                </header>
+                <div class="miller-col-search">
+                  <input id="colFilter3" type="text" placeholder="筛选三级分类..." aria-label="筛选三级分类">
+                </div>
+                <div id="millerList3" class="miller-col-body"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="treeTableView" class="view-pane" hidden>
+            <div class="table-wrap ui-table-wrap">
+              <table class="category-table ui-table">
+                <thead>
+                  <tr>
+                    <th class="col-name">分类名称</th>
+                    <th class="col-code">分类编码</th>
+                    <th class="col-level">层级</th>
+                    <th class="col-sku">关联 SKU 数</th>
+                    <th class="col-sort">排序</th>
+                    <th class="col-status">状态</th>
+                    <th class="col-updated">更新人 / 更新时间</th>
+                    <th class="col-op">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="treeTableBody"></tbody>
+              </table>
+            </div>
+            <div id="treeEmptyState" class="category-empty" hidden>暂无符合条件的分类数据</div>
+          </div>
+
+          <footer class="category-footer">
+            <span id="categorySummary">共 0 个分类</span>
+            <span class="category-footer-tip">层级上限：3 级 · 修改实时生效并写入操作日志</span>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 新增 / 编辑分类弹窗 -->
+  <div id="categoryModalMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog category-form-dialog" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+      <header class="ui-dialog__header">
+        <h2 id="categoryModalTitle">新增分类</h2>
+        <button id="categoryModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body">
+        <form id="categoryForm" class="category-form" novalidate>
+          <div class="category-field">
+            <label class="category-label" for="parentSelect">上级分类</label>
+            <div class="category-control">
+              <select id="parentSelect"></select>
+              <small id="parentHelpText" class="field-hint">不选则作为一级分类；仅允许选择一级或二级分类（最多 3 级）</small>
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="nameInput"><i class="req">*</i>分类名称</label>
+            <div class="category-control">
+              <input id="nameInput" type="text" maxlength="40" placeholder="请输入分类名称（同父级下不可重复）">
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="codeInput"><i class="req">*</i>分类编码</label>
+            <div class="category-control">
+              <input id="codeInput" type="text" maxlength="20" placeholder="如 MIG、WACC-TIG（大写字母/数字/短横线，全局唯一）">
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="sortInput">排序号</label>
+            <div class="category-control">
+              <input id="sortInput" type="number" min="1" max="9999" placeholder="数字越小越靠前，默认 10">
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="statusInput">状态</label>
+            <div class="category-control">
+              <select id="statusInput">
+                <option value="enabled">启用</option>
+                <option value="disabled">停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="category-field category-field--top">
+            <label class="category-label" for="remarkInput">备注</label>
+            <div class="category-control">
+              <textarea id="remarkInput" rows="3" maxlength="200" placeholder="选填，说明该分类适用产品范围或编码用途"></textarea>
+            </div>
+          </div>
+          <p id="formError" class="category-form-error" role="alert"></p>
+        </form>
+      </div>
+      <footer class="ui-dialog__footer category-modal-footer">
+        <label id="continueWrap" class="continue-checkbox">
+          <input id="continueCheckbox" type="checkbox">
+          <span>保存并继续新增同级分类</span>
+        </label>
+        <div class="footer-btns">
+          <button id="categoryModalCancel" class="ui-button" type="button">取消</button>
+          <button id="categoryModalSubmit" class="ui-button ui-button--primary" type="button">保存</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 二次确认弹窗（删除 / 停用 / 启用） -->
+  <div id="confirmModalMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog ui-dialog--confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <header class="ui-dialog__header">
+        <h2 id="confirmTitle">操作确认</h2>
+        <button id="confirmClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body">
+        <p id="confirmMessage" class="confirm-message"></p>
+      </div>
+      <footer class="ui-dialog__footer">
+        <button id="confirmCancel" class="ui-button" type="button">取消</button>
+        <button id="confirmOk" class="ui-button ui-button--primary" type="button">确认</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 操作日志弹窗 -->
+  <div id="logModalMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog ui-dialog--log" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+      <header class="ui-dialog__header">
+        <div>
+          <h2 id="logModalTitle">操作日志</h2>
+          <p id="logModalSub" class="log-subtitle"></p>
+        </div>
+        <button id="logModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body log-body">
+        <div class="log-table-card">
+          <table class="ui-table log-table">
+            <thead>
+              <tr>
+                <th style="width:96px">操作类型</th>
+                <th>日志内容</th>
+                <th style="width:104px">操作人</th>
+                <th style="width:168px">操作时间</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="category-toast" hidden role="status"></div>
+
+  <script src="../../custom-select.js?v=1.0.3"></script>
+  <script src="../../ui-kit.js?v=1.0.6"></script>
+  <script src="../../global-export.js?v=1.7.37"></script>
+  <script src="./app.js?v=1.1.0"></script>
+  <script src="../../navigation.js?v=1.8.03"></script>
+</body>
+
+</html>

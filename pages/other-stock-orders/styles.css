@@ -1,0 +1,214 @@
+/* 其它出入库：复用调拨单/损益单、UI Kit 与库存查询仓库级联组件，严格遵循全站 10px 间距与 1.8 新建单据弹窗基线 */
+.other-stock-main{grid-template-rows:42px auto 32px minmax(0,1fr);padding:10px;background:#f5f7fa;gap:10px}
+.other-stock-main>*{min-width:0}
+.other-stock-main>.query-panel{margin:0!important;border:1px solid var(--ui-card-border,#e5e7eb);border-radius:8px;background:#fff}
+.other-stock-main .action-strip{height:32px;min-height:0!important;margin:0!important;padding:0;border:0;background:transparent;overflow-x:auto;white-space:nowrap}
+.other-stock-main>.list-card{margin-left:0!important;margin-right:0!important}
+
+/* 顶部双业务 Tab：其它出库 / 其它入库（遵循 UI_SPEC 4.5：纯文字 + 底部蓝色激活条，不放气泡） */
+.direction-bar{display:flex;align-items:center;gap:28px;height:42px;padding:0 18px;border:1px solid var(--ui-card-border,#e5e7eb);border-radius:8px;background:#fff}
+.direction-tab{position:relative;display:inline-flex;align-items:center;height:42px;padding:0 2px;border:0;background:transparent;color:#606266;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.direction-tab:hover{color:#1677ff}
+.direction-tab.active{color:#1677ff;font-weight:600}
+.direction-tab.active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#1677ff}
+
+/* 列表卡片与状态栏 */
+.list-card{min-width:0;min-height:0;display:grid;grid-template-rows:50px minmax(0,1fr) 53px;border:1px solid var(--ui-card-border,#e5e7eb);border-radius:8px;background:#fff;overflow:hidden}
+.list-card .status-bar{height:50px;margin:0;padding:0 16px;border:0;border-bottom:1px solid #ebeef5;border-radius:0;overflow-x:auto}
+.list-card .status-tabs{height:48px;gap:25px}
+.list-card .status-tab em{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;margin-left:6px;padding:0 6px;border-radius:10px;background:#f2f4f7;color:#909399}
+.list-card .status-tab.active em{background:#ecf5ff;color:#409eff}
+.list-card .table-area{min-width:0;overflow:auto;margin:0;border:0;border-radius:0;background:#fff}
+
+/* 一二级可折叠/展开单据列表（完全对齐采购计划 pages/purchase-plan-2 视觉与交互） */
+.other-stock-table{width:100%;min-width:1580px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
+.other-stock-table>thead>tr>th{position:sticky;top:0;z-index:4;height:47px;padding:0 12px;background:#f5f7fa;color:#606266;font-weight:500;text-align:left;border:0;border-bottom:1px solid #e4e9f2;white-space:nowrap}
+.other-stock-table>tbody>tr.parent-row>td{height:56px;padding:6px 12px;color:#606266;text-align:left;vertical-align:middle;border:0;border-bottom:1px solid #e4e9f2;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.other-stock-table>tbody>tr.parent-row:hover>td{background:#f5faff}
+.other-stock-table>tbody>tr.parent-row.is-expanded>td{background:#fff}
+.other-stock-table .col-check{width:44px}
+.other-stock-table .col-expand{width:32px}
+.other-stock-table .col-no{width:236px}
+.other-stock-table .col-biz{width:108px}
+.other-stock-table .col-wh{width:186px}
+.other-stock-table .col-qty{width:82px}
+.other-stock-table .col-amt{width:98px}
+.other-stock-table .col-partner{width:146px}
+.other-stock-table .col-ref{width:152px}
+.other-stock-table .col-remark{width:auto}
+.other-stock-table .col-creator{width:74px}
+.other-stock-table .col-created{width:136px}
+.other-stock-table .col-completed{width:136px}
+.other-stock-table .col-ops{width:132px}
+.other-stock-table>thead>tr>th:first-child,.other-stock-table .parent-row>td:first-child{text-align:left}
+.other-stock-table>thead>tr>th:nth-child(2),.other-stock-table .parent-row>td:nth-child(2){padding-left:4px;padding-right:0;text-align:left}
+.other-stock-table .document-expand.expand-all{margin:0}
+.other-stock-table .head-check,.other-stock-table .row-check{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--blue);cursor:pointer}
+
+/* 一级表固定左列（勾选 + 展开 + 单据号）与固定右列（操作） */
+.other-stock-table>thead>tr>th:nth-child(1),.other-stock-table .parent-row>td:nth-child(1){position:sticky;left:0;z-index:5}
+.other-stock-table>thead>tr>th:nth-child(2),.other-stock-table .parent-row>td:nth-child(2){position:sticky;left:44px;z-index:5}
+.other-stock-table>thead>tr>th:nth-child(3),.other-stock-table .parent-row>td:nth-child(3){position:sticky;left:76px;z-index:5}
+.other-stock-table>thead>tr>th:nth-child(1),.other-stock-table>thead>tr>th:nth-child(2),.other-stock-table>thead>tr>th:nth-child(3){z-index:7;background:#f5f7fa}
+.other-stock-table>thead>tr>th:last-child,.other-stock-table .parent-row>td:last-child{position:sticky;right:0;z-index:5}
+.other-stock-table>thead>tr>th:last-child{z-index:7;background:#f5f7fa}
+.other-stock-table .parent-row>td:nth-child(1),.other-stock-table .parent-row>td:nth-child(2),.other-stock-table .parent-row>td:nth-child(3),.other-stock-table .parent-row>td:last-child{background:#fff}
+.other-stock-table .parent-row:hover>td:nth-child(1),.other-stock-table .parent-row:hover>td:nth-child(2),.other-stock-table .parent-row:hover>td:nth-child(3),.other-stock-table .parent-row:hover>td:last-child{background:#f5faff}
+.other-stock-table .parent-row.is-expanded>td:nth-child(1),.other-stock-table .parent-row.is-expanded>td:nth-child(2),.other-stock-table .parent-row.is-expanded>td:nth-child(3),.other-stock-table .parent-row.is-expanded>td:last-child{background:#fff}
+
+/* 单据号、复制图标、操作列按钮 */
+.other-stock-table .doc-line{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.other-stock-table .doc-no{padding:0;border:0;background:transparent;color:#1677ff;font-size:13px;font-weight:400;cursor:pointer;font-family:inherit}
+.other-stock-table .doc-no:hover{text-decoration:underline}
+.other-stock-table .wh-cell{display:flex;align-items:center;gap:6px;min-width:0}
+.other-stock-table .wh-cell__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.other-stock-table .ref-cell{display:inline-flex;align-items:center;gap:2px;max-width:100%;vertical-align:middle}
+.other-stock-table .ref-cell__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.other-stock-table .parent-num{font-weight:600}
+.other-stock-table .parent-num.in-num{color:#67c23a}
+.other-stock-table .parent-num.out-num{color:#f56c6c}
+.other-stock-table .ops-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.other-stock-table .op-link{padding:0;border:0;background:transparent;color:#1677ff;font-size:13px;cursor:pointer;font-family:inherit}
+.other-stock-table .op-link:hover{text-decoration:underline}
+.other-stock-table .op-link.danger{color:#f56c6c}
+.copy-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:3px;padding:0;border:0;border-radius:3px;background:transparent;color:#909399;cursor:pointer;flex:none;vertical-align:middle}
+.copy-icon-btn:hover{background:#ecf5ff;color:#1677ff}
+.other-stock-table .doc-line .copy-icon-btn{margin-left:0}
+
+/* 状态标签与业务类型标签（对齐采购计划 .pp-status 风格） */
+.other-stock-table .status-tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:3px;font-size:12px;line-height:24px;white-space:nowrap;flex:none}
+.other-stock-table .status-tag.status-draft{background:#f4f4f5;color:#909399}
+.other-stock-table .status-tag.status-done{background:#e9f8f1;color:#19a974}
+.other-stock-table .status-tag.status-void{background:#fef0f0;color:#f56c6c}
+.biz-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:3px;font-size:12px;white-space:nowrap}
+.biz-tag.outbound{background:#fef0f0;color:#e04f4f}
+.biz-tag.inbound{background:#f0f9eb;color:#4ea832}
+.wh-type-tag{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:3px;background:#f2f4f7;color:#606266;font-size:11px;flex:none}
+
+/* 单据备注与明细备注内联编辑（对齐采购计划 .batch-remark） */
+.batch-remark{display:flex;align-items:center;gap:6px;min-width:0}
+.batch-remark__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-remark{display:inline-flex;align-items:center;gap:4px;max-width:100%;vertical-align:middle}
+.detail-remark__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip-remark-edit{display:inline-flex;flex:none;align-items:center;justify-content:center;width:22px;height:22px;padding:2px;border:0;border-radius:3px;background:transparent;color:#909399;cursor:pointer}
+.strip-remark-edit:hover,.strip-remark-edit:focus-visible{background:#ecf5ff;color:#409eff;outline:0}
+.strip-remark-edit svg{width:15px;height:15px}
+.remark-popover{position:fixed;z-index:900;width:330px;padding:12px 14px;border:1px solid #e4e7ed;border-radius:6px;background:#fff;box-shadow:0 6px 20px rgba(31,35,41,.18)}
+.remark-popover-title{margin-bottom:8px;color:#303133;font-size:13px;font-weight:500}
+.remark-popover textarea{width:100%;height:88px;padding:8px 10px;border:1px solid #dcdfe6;border-radius:4px;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box}
+.remark-popover-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+
+/* 展开行：SKU 二级明细子表（完全对齐采购计划 .detail-row / .detail-wrap / .purchase-detail-table，始终 100% 铺满容器） */
+.other-stock-table .detail-row>td{height:auto!important;padding:0!important;position:static!important;box-shadow:none!important;background:#f7f9fc!important;border-bottom:1px solid #e4e9f2}
+.other-stock-table .detail-wrap{padding:12px 18px 12px 3px;overflow:auto}
+.other-detail-table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff}
+.order-detail-table{width:100%;min-width:1120px;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff}
+.other-detail-table th,.other-detail-table td{position:static!important;height:40px!important;padding:7px 10px!important;border:0!important;border-bottom:1px solid #e6ebf2!important;box-shadow:none!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.other-detail-table th{background:#f3f6fa!important;color:#606266!important;font-weight:500}
+.other-detail-table td{background:#fff!important;color:#606266!important}
+.other-detail-table tbody tr:hover td{background:#f5faff!important}
+.order-detail-table th{height:38px;padding:0 10px;border-right:0;border-bottom:1px solid #ebeef5;background:#f5f7fa;color:#646a73;font-size:12px;font-weight:600;text-align:center;white-space:nowrap}
+.order-detail-table td{height:40px;padding:5px 10px;border-right:0;border-bottom:1px solid #f0f2f5;background:#fff;color:#606266;text-align:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-detail-table tr:last-child td{border-bottom:0}
+.other-detail-table .in-num,.order-detail-table .in-num{color:#67c23a!important;font-weight:600}
+.other-detail-table .out-num,.order-detail-table .out-num{color:#f56c6c!important;font-weight:600}
+
+/* 品名列前置商品占位图（不撑高 40px 行高） */
+.detail-product{display:inline-flex;align-items:center;gap:8px;max-width:100%;vertical-align:middle}
+.detail-product-thumb{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;border:1px solid #ebeef5;border-radius:4px;background:#f5f7fa;color:#c0c4cc}
+.detail-product-thumb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.detail-product-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 问号提示图标（严格遵循 UI_SPEC 2.6.4：16x16 圆形、悬停 #1677ff，配合全局防裁切浮层气泡） */
+.col-help-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border:1px solid #c0c4cc;border-radius:50%;color:#909399;font-size:11px;font-style:normal;font-weight:400;line-height:1;vertical-align:middle;cursor:help;user-select:none;transition:border-color .15s,color .15s}
+.col-help-icon:hover,.col-help-icon:focus-visible{border-color:#1677ff;color:#1677ff;outline:0}
+th:has(.col-help-icon){overflow:visible}
+.help-tooltip-float{position:fixed;z-index:2000;max-width:340px;padding:8px 10px;border-radius:4px;background:rgba(48,49,51,.96);color:#fff;font-size:12px;line-height:1.55;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;white-space:normal}
+
+/* 复用库存查询页仓库级联弹层（原生浮层挂载，视觉与 warehouse-attributes.css 100% 一致） */
+.wh-cascader-float{position:fixed;z-index:1600;border:1px solid #e4e7ed;border-radius:6px;background:#fff;box-shadow:0 8px 24px rgba(15,27,45,.16);overflow:hidden;max-width:calc(100vw - 24px)}
+.wh-cascader-search input{width:100%;height:30px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font-size:12px;outline:none}
+.wh-cascader-search input:focus{border-color:#409eff}
+.wh-cascader-trigger .wh-cascader-trigger__clear{display:none}
+.wh-cascader-trigger:hover .wh-cascader-trigger__clear,.wh-cascader-trigger.is-focus .wh-cascader-trigger__clear{display:inline-flex}
+.wh-cascader-trigger.has-value:hover .wh-cascader-trigger__arrow,.wh-cascader-trigger.has-value.is-focus .wh-cascader-trigger__arrow{display:none}
+.wh-cascader-trigger--single .wh-cascader-trigger__val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#303133;font-size:13px}
+.wh-cascader-trigger--single .wh-cascader-trigger__type{flex:none;height:18px;padding:0 5px;border-radius:3px;background:#f2f4f7;color:#606266;font-size:11px;line-height:18px}
+.other-stock-main .query-panel .wh-cascader-trigger{font-size:12px}
+.other-stock-main .query-panel .wh-cascader-trigger__placeholder{font-size:12px}
+
+/* 底部统计与分页 */
+.bottom-bar{margin:0;border:0;border-top:1px solid #e4e9f2}
+.bottom-bar .bottom-left{display:flex;align-items:center;gap:18px;min-width:0;overflow:hidden}
+.bottom-bar .sum-stats{font-size:12px;color:#909399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom-bar .sum-stats b{color:#303133;font-weight:600}
+
+/* 新建/编辑单据弹窗：遵循 1.8 新建单据弹窗设计基线 */
+.editor-dialog{width:min(1500px,calc(100vw - 48px));height:auto;max-height:min(90vh,900px);border-radius:10px;box-shadow:0 24px 64px rgba(15,27,45,.18),0 6px 20px rgba(15,27,45,.08)}
+.editor-dialog .dialog-header{padding:16px 22px;border-bottom:1px solid #eef1f6;background:#fff}
+.editor-dialog .dialog-header h2{font-size:16px;font-weight:600;color:#1f2a37}
+.editor-dialog .dialog-header p{margin-top:2px;font-size:12px;color:#909399}
+.editor-body{padding:16px 20px;background:#f7f9fc;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1 1 auto;min-height:0}
+.section-card{border:1px solid #e7ecf3;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(31,45,61,.04)}
+.section-card--meta{flex:none;padding:14px 16px}
+.section-card--items{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.section-card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-card--items .section-card__head{margin-bottom:0;padding:12px 16px;border-bottom:1px solid #f0f2f5}
+.section-card__title{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#1f2a37}
+.section-card__title::before{content:'';width:3px;height:14px;border-radius:2px;background:#1677ff;display:inline-block}
+.section-card__tools{display:inline-flex;align-items:center;gap:8px}
+.form-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.top-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.top-field.span-2{grid-column:span 2}
+.top-field.span-4{grid-column:1/-1}
+.top-field>label{display:inline-flex;align-items:center;font-size:12px;color:#606266;line-height:18px}
+.top-field.required>label::before{content:'*';margin-right:3px;color:#f56c6c}
+.top-field .control,.top-field .custom-select{width:100%}
+.top-field textarea.control{height:58px;padding:7px 10px;resize:vertical}
+.wh-notice{margin-top:10px;padding:8px 12px;border-radius:6px;background:#f0f7ff;border:1px solid #cce4ff;color:#1d4ed8;font-size:12px;line-height:1.5}
+.wh-notice.warn{background:#fff8eb;border-color:#fde2b3;color:#b45309}
+.editor-table-wrap{flex:1 1 auto;min-height:200px;max-height:340px;overflow:auto;position:relative}
+.editor-table{min-width:1120px;width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.editor-table th{position:sticky;top:0;z-index:3;height:38px;padding:6px 10px;border:0;border-bottom:1px solid #ebeef5;background:#f5f7fa;color:#606266;font-size:12px;font-weight:600;text-align:center;white-space:nowrap}
+.editor-table td{height:44px;padding:6px 10px;border:0;border-bottom:1px solid #f0f2f5;background:#fff;font-size:12px;color:#303133;text-align:center}
+.editor-table tbody tr:hover td{background:#f5faff}
+.editor-table tfoot td{position:sticky;bottom:0;z-index:2;height:38px;background:#fafbfc;border-top:1px solid #e4e9f2;border-bottom:0;font-weight:600;color:#1f2a37;box-shadow:0 -2px 6px rgba(15,27,45,.04)}
+.editor-table .control{width:100%;height:30px}
+.editor-table input[type=number]{text-align:center}
+.editor-table .product-cell{text-align:left}
+.editor-table .th-required{margin-right:2px;font-style:normal;color:#f56c6c}
+.editor-table .over-stock{border-color:#f56c6c!important;background:#fff5f5}
+.editor-empty{padding:48px 16px;text-align:center;color:#909399}
+.editor-empty strong{display:block;margin-top:8px;font-size:13px;font-weight:500;color:#606266}
+.editor-empty p{margin-top:4px;font-size:12px;color:#909399}
+.editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid #eef1f6;background:#fff}
+.footer-pills{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.footer-pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;background:#f5f7fa;color:#606266;font-size:12px}
+.footer-pill b{color:#1f2a37;font-weight:600}
+.footer-actions{display:inline-flex;align-items:center;gap:8px}
+.footer-actions .btn{height:32px;min-width:72px;border-radius:6px}
+
+/* 表头「批量」触发按钮与浮层 */
+.batch-edit-btn{margin-left:4px;padding:0;border:0;background:none;color:#1677ff;font-size:12px;font-weight:400;cursor:pointer;white-space:nowrap}
+.batch-edit-btn:hover{text-decoration:underline}
+.batch-popover{position:fixed;z-index:960;width:252px;padding:12px 14px;border:1px solid #e4e7ed;border-radius:6px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+.batch-popover-title{margin-bottom:10px;color:#303133;font-size:13px;font-weight:500}
+.batch-popover-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* SKU 选择弹窗 & 详情弹窗 & 确认弹窗 */
+.picker-dialog{width:min(1100px,calc(100vw - 80px));height:auto;max-height:calc(100vh - 48px)}
+.picker-search{display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:12px}
+.picker-search>.control{flex:1 1 0;min-width:0}
+.picker-table th.num,.picker-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.detail-dialog{width:min(1200px,calc(100vw - 48px));height:min(78vh,740px)}
+.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px;padding:16px;border:1px solid #e7ecf3;border-radius:8px;background:#fff}
+.detail-field{min-width:0}
+.detail-field label{display:block;margin-bottom:4px;color:#909399;font-size:12px}
+.detail-field span{display:block;color:#303133;font-size:13px;word-break:break-word}
+.detail-field.wide{grid-column:span 2}
+.detail-items{overflow:auto;border:1px solid #e7ecf3;border-radius:8px;background:#fff}
+.link.danger-link{color:#f56c6c}
+
+/* 查询区小号字体（与损益单/采购单一致） */
+.other-stock-main .query-panel .control,.other-stock-main .query-panel .multi-trigger,.other-stock-main .query-panel .date-group input,.other-stock-main .query-panel .date-group span,.other-stock-main .query-panel .query-actions .btn,.other-stock-main .query-panel .query-inline-expand{font-size:12px}
+@media(max-width:1100px){.form-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

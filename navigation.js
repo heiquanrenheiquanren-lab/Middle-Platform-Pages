@@ -35,10 +35,12 @@
     processingOrder: '../processing-orders/index.html',
     transferOrder: '../transfer-orders/index.html',
     inventoryAdjustment: '../inventory-adjustments/index.html',
+    otherStockOrder: '../other-stock-orders/index.html',
     pickupOrder: '../pickup-orders/index.html',
     supplierList: '../supplier-list/index.html',
     warehouseSku: '../workbench/index.html#warehouseSku',
     productList: '../product-list/index.html',
+    categoryManagement: '../category-management/index.html',
     overseasSkuMapping: '../overseas-sku-mapping/index.html'
   });
 
@@ -262,6 +264,23 @@
       item.classList.remove('active');
       if (location.pathname.indexOf('/inventory-adjustments/') >= 0) item.classList.add('active');
       item.innerHTML = '<span class="mini">±</span>损益单';
+      source.insertAdjacentElement('afterend', item);
+    });
+  }
+
+  function mountOtherStockOrderNav() {
+    var titles = Array.prototype.slice.call(document.querySelectorAll('.nav-group-title, .nav-section-title, .side-nav > .nav-section, .workbench-nav-title'));
+    titles.forEach(function (title) {
+      if (!/(库存|仓储)管理/.test(title.textContent || '')) return;
+      var container = title.parentElement;
+      if (!container || container.querySelector('[data-page-nav="otherStockOrder"]')) return;
+      var source = container.querySelector('[data-page-nav="inventoryAdjustment"]');
+      if (!source) return;
+      var item = source.cloneNode(true);
+      item.setAttribute('data-page-nav', 'otherStockOrder');
+      item.classList.remove('active');
+      if (location.pathname.indexOf('/other-stock-orders/') >= 0) item.classList.add('active');
+      item.innerHTML = '<span class="mini">⇅</span>其它出入库';
       source.insertAdjacentElement('afterend', item);
     });
   }
@@ -794,6 +813,7 @@
     mountThemeSwitcher(sidebar);
     mountTransferNav();
     mountInventoryAdjustmentNav();
+    mountOtherStockOrderNav();
     mountPickupOrderNav();
     mountInventoryFlowNav();
     mountBatchInventoryNav();
@@ -1066,7 +1086,7 @@
       if (action === 'reset') { filters = { keyword: '', business: '', urgency: '' }; var m = document.querySelector('.tdc-modal'); m.querySelector('.tdc-search input').value = ''; m.querySelector('.tdc-business-filter').value = ''; m.querySelector('.tdc-urgency-filter').value = ''; renderCenter(); }
       if (action === 'read-all') { items.forEach(function (x) { if (x.scope === 'notice') x.status = 'read'; }); saveItems(); updateBadge(); renderCenter(); toast('消息已全部标为已读'); }
       if (action === 'navigate-business') {
-        var routeMap = { '采购单': 'purchaseOrder', '发货单': 'shipmentOrder', '调拨单': 'transferOrder', '损益单': 'inventoryAdjustment' };
+        var routeMap = { '采购单': 'purchaseOrder', '发货单': 'shipmentOrder', '调拨单': 'transferOrder', '损益单': 'inventoryAdjustment', '其它出入库': 'otherStockOrder' };
         var page = routeMap[actionNode.dataset.business];
         if (page) { closeCenter(); if (window.parent !== window) window.parent.postMessage({ type: 'prototype:navigate', page: page }, '*'); else toast('正在进入' + actionNode.dataset.business + '审核页'); }
       }
