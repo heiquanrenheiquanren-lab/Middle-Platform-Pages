@@ -9297,6 +9297,72 @@
        border-radius: 6px
     }
 
+    .pb-detail-filter {
+       display: flex;
+       align-items: center;
+       flex-wrap: wrap;
+       gap: 8px;
+       flex: 1;
+       min-width: 0;
+       margin-left: 12px
+    }
+
+    .pb-detail-code-group {
+       display: flex;
+       align-items: center;
+       width: 260px
+    }
+
+    .pb-detail-code-type {
+       width: 96px;
+       flex: none;
+       height: 30px;
+       border-top-right-radius: 0;
+       border-bottom-right-radius: 0;
+       font-size: 12px
+    }
+
+    .pb-detail-code-input {
+       flex: 1;
+       min-width: 0;
+       height: 30px;
+       margin-left: -1px;
+       border-top-left-radius: 0;
+       border-bottom-left-radius: 0;
+       font-size: 12px
+    }
+
+    .pb-detail-name {
+       width: 150px;
+       height: 30px;
+       font-size: 12px
+    }
+
+    .pb-detail-team {
+       width: 128px;
+       height: 30px;
+       font-size: 12px
+    }
+
+    .pb-detail-hit {
+       color: #606266;
+       font-size: 12px;
+       white-space: nowrap
+    }
+
+    #purchase-detail-sku .purchase-detail-section-head {
+       display: flex;
+       align-items: center;
+       justify-content: space-between;
+       flex-wrap: wrap;
+       gap: 10px
+    }
+
+    #purchase-detail-sku .purchase-detail-section-head .pb-detail-filter {
+       margin-left: auto;
+       flex: 0 1 auto
+    }
+
     .purchase-create-dialog .purchase-create-table th,
     .purchase-create-dialog .purchase-create-table td {
        border-right: 0;

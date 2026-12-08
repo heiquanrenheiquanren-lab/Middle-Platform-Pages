@@ -207,6 +207,15 @@
 .purchase-plan-stat{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#f5f7fa;color:#909399;font-size:12px;line-height:18px;white-space:nowrap}
 .purchase-plan-stat em{margin:0 3px;color:#303133;font-weight:600;font-style:normal}
 .purchase-plan-toolbar__actions{flex:none;justify-content:flex-end}
+.purchase-plan-detail-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;flex:1;min-width:0;margin-left:16px}
+.purchase-plan-detail-code-group{display:flex;align-items:center;width:290px}
+.purchase-plan-detail-code-type{width:102px;flex:none}
+.purchase-plan-detail-code-type .el-input__wrapper{border-top-right-radius:0;border-bottom-right-radius:0}
+.purchase-plan-detail-code-input{flex:1;min-width:0}
+.purchase-plan-detail-code-input .el-input__wrapper{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px}
+.purchase-plan-detail-name{width:170px}
+.purchase-plan-detail-team{width:168px}
+.purchase-plan-detail-hit{flex:none;color:#606266;font-size:12px;white-space:nowrap}
 .purchase-plan-dialog .purchase-plan-items{flex:1 1 auto;min-height:0;overflow:hidden;border:0;border-radius:0;background:#fff}
 .purchase-plan-dialog .purchase-plan-items-table tbody tr:hover>td.el-table__cell{background:#f5faff}
 .purchase-plan-dialog-footer{justify-content:space-between;padding:0 20px}

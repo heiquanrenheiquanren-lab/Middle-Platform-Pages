@@ -381,9 +381,51 @@ function syncPurchaseAllocationTable(modal) {
   const empty = table.querySelector('.detail-empty');
   if (empty) empty.colSpan = headers.length;
 }
+const detailModalFilter = { codeType: 'sku', code: '', productName: '', team: '' };
+function detailItemMatchesFilter(item, f) {
+  const codeTokens = String(f.code || '').trim().split(/[\s,，;；]+/).map(v => v.trim().toLowerCase()).filter(Boolean);
+  const nameKw = String(f.productName || '').trim().toLowerCase();
+  const team = f.team || '';
+  const codeKey = f.codeType || 'sku';
+  if (codeTokens.length && !codeTokens.some(token => String(item[codeKey] || '').toLowerCase().includes(token))) return false;
+  if (nameKw && !String(item.name || '').toLowerCase().includes(nameKw)) return false;
+  if (team && item.team !== team) return false;
+  return true;
+}
+function applyPurchaseDetailFilter(modal, row) {
+  const sec = modal.querySelector('#purchase-detail-sku');
+  if (!sec || !row) return;
+  const items = row.items || [];
+  const rows = [...sec.querySelectorAll('tbody tr:not(.pd-detail-empty-filter)')];
+  let visible = 0;
+  rows.forEach((tr, idx) => {
+    const item = items[idx];
+    const show = Boolean(item && detailItemMatchesFilter(item, detailModalFilter));
+    tr.hidden = !show;
+    if (show) visible++;
+  });
+  let emptyRow = sec.querySelector('.pd-detail-empty-filter');
+  if (!emptyRow && sec.querySelector('tbody')) {
+    const cols = sec.querySelectorAll('thead th').length || 12;
+    sec.querySelector('tbody').insertAdjacentHTML('beforeend', `<tr class="pd-detail-empty-filter" hidden><td colspan="${cols}" class="detail-empty">当前筛选条件下无匹配明细</td></tr>`);
+    emptyRow = sec.querySelector('.pd-detail-empty-filter');
+  }
+  if (emptyRow) emptyRow.hidden = !(items.length > 0 && visible === 0);
+  const active = Boolean(String(detailModalFilter.code || '').trim() || String(detailModalFilter.productName || '').trim() || detailModalFilter.team);
+  const hitEl = sec.querySelector('[data-pd-filter-hit]');
+  if (hitEl) {
+    hitEl.hidden = !active;
+    hitEl.textContent = `已筛选 ${visible} / 共 ${items.length} 条`;
+  }
+  const resetBtn = sec.querySelector('[data-pd-filter-reset]');
+  if (resetBtn) resetBtn.hidden = !active;
+}
 function renderPurchaseDetailModalV2(row) {
   const erpNo = row.erpSource === '易仓' ? row.ecNo : row.lxNo, receiveRows = receiveDetailRows(row);
-  return '<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：' + row.midNo + '</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>' + detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', erpNo + '（' + row.erpSource + '）'], ['采购单状态', '<span class="status-tag status-' + (row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : 'pending') + '">' + row.status + '</span>'], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['预付比例', row.prepayRate + '%'], ['是否含税', row.taxIncluded], ['税率', row.tax + '%'], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]]) + '<div class="purchase-detail-remark"><span>备注</span><p>' + (row.remark || '—') + '</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head">采购明细</div>' + renderDetailNoCopy(row) + '</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-receive-detail-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>备注</th><th>是否提货收货</th><th>操作</th></tr></thead><tbody>' + (receiveRows.length ? renderPurchaseReceiveDetailRows(row) : '<tr><td colspan="13" class="detail-empty">暂无收货记录</td></tr>') + '</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button></nav></div></div>';
+  const teamOptions = [...new Set((row.items || []).map(item => item.team).filter(Boolean))];
+  if (detailModalFilter.team && !teamOptions.includes(detailModalFilter.team)) detailModalFilter.team = '';
+  const skuFilterHtml = (row.items || []).length ? `<div class="pb-detail-filter"><div class="pb-detail-code-group"><select class="purchase-create-control pb-detail-code-type" data-pd-filter="codeType"><option value="sku"${detailModalFilter.codeType === 'sku' ? ' selected' : ''}>SKU</option><option value="lingxingSku"${detailModalFilter.codeType === 'lingxingSku' ? ' selected' : ''}>领星 SKU</option><option value="supplierItemNo"${detailModalFilter.codeType === 'supplierItemNo' ? ' selected' : ''}>供应商料号</option><option value="fnsku"${detailModalFilter.codeType === 'fnsku' ? ' selected' : ''}>FNSKU</option></select><input class="purchase-create-control pb-detail-code-input" data-pd-filter="code" value="${escapeCopyAttr(detailModalFilter.code)}" placeholder="编码，支持多个"></div><input class="purchase-create-control pb-detail-name" data-pd-filter="productName" value="${escapeCopyAttr(detailModalFilter.productName)}" placeholder="请输入品名"><select class="purchase-create-control pb-detail-team" data-pd-filter="team"><option value="">全部团队</option>${teamOptions.map(t => `<option value="${escapeCopyAttr(t)}"${detailModalFilter.team === t ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="pb-detail-hit" data-pd-filter-hit hidden></span><button class="link-btn" type="button" data-pd-filter-reset hidden>查看全部</button></div>` : '';
+  return '<div class="purchase-detail-dialog"><header class="purchase-detail-header"><div><h2>采购单详情</h2><span>中台跟踪号：' + row.midNo + '</span></div><button class="purchase-detail-close" type="button" aria-label="关闭采购单详情">×</button></header><div class="purchase-detail-layout"><main class="purchase-detail-content"><section id="purchase-detail-info" class="purchase-detail-section"><div class="purchase-detail-section-head">采购单信息</div>' + detailFields([['中台跟踪号', row.midNo], ['ERP采购单号', erpNo + '（' + row.erpSource + '）'], ['采购单状态', '<span class="status-tag status-' + (row.status === '已完成' ? 'done' : row.status === '已作废' ? 'void' : 'pending') + '">' + row.status + '</span>'], ['供应商名称', row.supplier], ['供应商代码', row.supplierCode], ['采购仓库', row.warehouse], ['采购负责人', row.purchaseOwner], ['采购主体', row.purchaseSubject], ['结算方式', row.settlement], ['预付比例', row.prepayRate + '%'], ['是否含税', row.taxIncluded], ['税率', row.tax + '%'], ['创建人', row.creator], ['创建时间', row.createdAt], ['更新人', row.updatedBy], ['更新时间', row.updatedAt]]) + '<div class="purchase-detail-remark"><span>备注</span><p>' + (row.remark || '—') + '</p></div></section><section id="purchase-detail-sku" class="purchase-detail-section"><div class="purchase-detail-section-head"><span>采购明细</span>' + skuFilterHtml + '</div>' + renderDetailNoCopy(row) + '</section><section id="purchase-detail-receive" class="purchase-detail-section"><div class="purchase-detail-section-head">收货明细</div><div class="purchase-detail-table-wrap"><table class="purchase-detail-record-table purchase-receive-detail-table"><thead><tr><th>序号</th><th>计划号</th><th>批次号</th><th>SKU</th><th>采购数</th><th>收货数量</th><th>分摊费用类型</th><th>在途数</th><th>收货人</th><th>收货时间</th><th>备注</th><th>是否提货收货</th><th>操作</th></tr></thead><tbody>' + (receiveRows.length ? renderPurchaseReceiveDetailRows(row) : '<tr><td colspan="13" class="detail-empty">暂无收货记录</td></tr>') + '</tbody></table></div></section></main><nav class="purchase-detail-anchor"><button class="purchase-detail-anchor-item active" data-detail-target="purchase-detail-info">采购单信息</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-sku">采购明细</button><button class="purchase-detail-anchor-item" data-detail-target="purchase-detail-receive">收货明细</button></nav></div></div>';
 }
 function updatePurchaseReceiveTotals(row) {
   row.items.forEach(item => { const batches = Array.isArray(item.receiveBatches) ? item.receiveBatches : []; item.receiveQty = batches.reduce((sum, batch) => sum + Number(batch.quantity || 0), 0); });
@@ -398,6 +440,21 @@ function bindPurchaseDetailModal(row) {
   modal.onclick = event => { if (event.target === modal) closePurchaseDetail(); };
   modal.querySelectorAll('[data-detail-target]').forEach(button => button.onclick = () => { const section = modal.querySelector('#' + button.dataset.detailTarget); if (section) content.scrollTo({ top: section.offsetTop - 12, behavior: 'smooth' }); });
   content.onscroll = syncPurchaseDetailAnchor;
+  modal.querySelectorAll('[data-pd-filter]').forEach(ctrl => {
+    const handler = () => {
+      detailModalFilter[ctrl.dataset.pdFilter] = ctrl.value;
+      applyPurchaseDetailFilter(modal, row);
+    };
+    ctrl.oninput = handler;
+    ctrl.onchange = handler;
+  });
+  const resetPdFilter = modal.querySelector('[data-pd-filter-reset]');
+  if (resetPdFilter) resetPdFilter.onclick = () => {
+    Object.assign(detailModalFilter, { codeType: 'sku', code: '', productName: '', team: '' });
+    modal.querySelectorAll('[data-pd-filter]').forEach(ctrl => { ctrl.value = ctrl.dataset.pdFilter === 'codeType' ? 'sku' : ''; });
+    applyPurchaseDetailFilter(modal, row);
+  };
+  applyPurchaseDetailFilter(modal, row);
   modal.querySelectorAll('[data-receive-detail-action="edit"]').forEach(button => button.onclick = () => { row.editingReceiveBatchId = button.dataset.batchId; mountPurchaseDetailModal(row, 'purchase-detail-receive'); });
   modal.querySelectorAll('[data-receive-detail-action="cancel"]').forEach(button => button.onclick = () => { row.editingReceiveBatchId = null; mountPurchaseDetailModal(row, 'purchase-detail-receive'); });
   modal.querySelectorAll('[data-receive-detail-action="save"]').forEach(button => button.onclick = () => {
@@ -414,7 +471,19 @@ function mountPurchaseDetailModal(row, targetId) {
   if (targetId) { const section = modal.querySelector('#' + targetId); if (section) modal.querySelector('.purchase-detail-content').scrollTop = Math.max(0, section.offsetTop - 12); }
   syncPurchaseDetailAnchor();
 }
-function openPurchaseDetail(row, targetId) { if (targetId === undefined) row.editingReceiveBatchId = null; mountPurchaseDetailModal(row, targetId); }
+function openPurchaseDetail(row, targetId) {
+  if (targetId === undefined) {
+    row.editingReceiveBatchId = null;
+    const outerType = $('#skuQueryType')?.value || 'sku';
+    Object.assign(detailModalFilter, {
+      codeType: outerType === 'sellerSku' ? 'supplierItemNo' : outerType,
+      code: $('#skuInput')?.value?.trim() || '',
+      productName: $('#productName')?.value?.trim() || '',
+      team: state.teams?.length === 1 ? state.teams[0] : ''
+    });
+  }
+  mountPurchaseDetailModal(row, targetId);
+}
 let purchaseLogState = { row: null, page: 1, pageSize: 10 };
 function renderPurchaseLogModal(row) {
   const logs = purchaseLogs(row), pages = Math.max(1, Math.ceil(logs.length / purchaseLogState.pageSize)), page = Math.min(purchaseLogState.page, pages), start = (page - 1) * purchaseLogState.pageSize, rows = logs.slice(start, start + purchaseLogState.pageSize);
@@ -1097,7 +1166,7 @@ function buildSupplierTransferOrder(source, lines, newSupplier) {
   return doc;
 }
 // ===== 批量编辑采购单 =====
-const batchEditState = { ids: [], activeId: null, drafts: {}, originals: {}, checkedByOrder: {}, splitIds: new Set(), singleMode: false };
+const batchEditState = { ids: [], activeId: null, drafts: {}, originals: {}, checkedByOrder: {}, splitIds: new Set(), singleMode: false, detailFilter: { codeType: 'sku', code: '', productName: '', team: '' } };
 function batchEditSnapshot(row) {
   return {
     supplier: row.supplier || '', warehouse: row.warehouse || '', purchaseOwner: row.purchaseOwner || loginAccount,
@@ -1125,6 +1194,48 @@ function batchEditIsDirty(id) {
     return !o || item.id !== o.id || Number(item.orderQty) !== Number(o.orderQty) || Number(item.unitPrice) !== Number(o.unitPrice) || String(item.remark || '') !== String(o.remark || '');
   });
 }
+function batchEditItemMatches(item) {
+  const f = batchEditState.detailFilter;
+  const codeTokens = String(f.code || '').trim().split(/[\s,，;；]+/).map(v => v.trim().toLowerCase()).filter(Boolean);
+  const nameKw = String(f.productName || '').trim().toLowerCase();
+  const team = f.team || '';
+  const codeKey = f.codeType || 'sku';
+  if (codeTokens.length && !codeTokens.some(token => String(item[codeKey] || '').toLowerCase().includes(token))) return false;
+  if (nameKw && !String(item.name || '').toLowerCase().includes(nameKw)) return false;
+  if (team && item.team !== team) return false;
+  return true;
+}
+function hasBatchDetailFilter() {
+  const f = batchEditState.detailFilter;
+  return Boolean(String(f.code || '').trim() || String(f.productName || '').trim() || f.team);
+}
+function applyBatchDetailFilter(modal) {
+  const draft = batchEditState.drafts[batchEditState.activeId];
+  if (!modal || !draft) return;
+  let visible = 0;
+  modal.querySelectorAll('[data-batch-item-row]').forEach(tr => {
+    const item = draft.items[Number(tr.dataset.batchItemRow)];
+    const show = Boolean(item && batchEditItemMatches(item));
+    tr.hidden = !show;
+    if (show) visible++;
+  });
+  const emptyFilterRow = modal.querySelector('.pb-detail-empty-filter');
+  if (emptyFilterRow) emptyFilterRow.hidden = !(draft.items.length > 0 && visible === 0);
+  const activeFilter = hasBatchDetailFilter();
+  const hitEl = modal.querySelector('[data-batch-filter-hit]');
+  if (hitEl) {
+    hitEl.hidden = !activeFilter;
+    hitEl.textContent = `已筛选 ${visible} / 共 ${draft.items.length} 条`;
+  }
+  const resetBtn = modal.querySelector('[data-batch-filter-reset]');
+  if (resetBtn) resetBtn.hidden = !activeFilter;
+  const selectAll = modal.querySelector('[data-batch-select-all]');
+  if (selectAll) {
+    const set = batchEditState.checkedByOrder[batchEditState.activeId] || new Set();
+    const visibleItems = draft.items.filter(item => batchEditItemMatches(item));
+    selectAll.checked = visibleItems.length > 0 && visibleItems.every(item => set.has(item.id));
+  }
+}
 function openBatchEditModal(rows, opts) {
   if (!rows || !rows.length) return;
   batchEditState.singleMode = Boolean(opts?.singleMode);
@@ -1133,6 +1244,13 @@ function openBatchEditModal(rows, opts) {
   batchEditState.originals = {};
   batchEditState.checkedByOrder = {};
   batchEditState.splitIds = new Set();
+  const outerType = $('#skuQueryType')?.value || 'sku';
+  batchEditState.detailFilter = {
+    codeType: outerType === 'sellerSku' ? 'supplierItemNo' : outerType,
+    code: $('#skuInput')?.value?.trim() || '',
+    productName: $('#productName')?.value?.trim() || '',
+    team: state.teams?.length === 1 ? state.teams[0] : ''
+  };
   rows.forEach(row => {
     batchEditState.drafts[row.id] = batchEditSnapshot(row);
     batchEditState.originals[row.id] = batchEditSnapshot(row);
@@ -1165,7 +1283,14 @@ function renderBatchEditModal() {
     purchaseCreateField('优惠金额', `<div class="purchase-create-suffix"><input class="purchase-create-control" data-batch-form="discount" type="number" min="0" step="0.01" value="${draft.discount}"><span>¥</span></div>`) +
     purchaseCreateField('其他费用', `<div class="purchase-create-suffix"><input class="purchase-create-control" data-batch-form="otherFee" type="number" min="0" step="0.01" value="${draft.otherFee}"><span>¥</span></div>`) +
     purchaseCreateField('备注', `<textarea class="purchase-create-textarea" data-batch-form="remark" placeholder="请输入备注">${draft.remark}</textarea>`);
-  const itemRows = draft.items.length ? draft.items.map((item, index) => `<tr><td><input type="checkbox" data-batch-item-check="${index}" ${checkedSet.has(item.id) ? 'checked' : ''}></td><td>${index + 1}</td><td>${item.planNo}</td><td><b>${item.sku}</b></td><td class="purchase-create-name"><span class="sku-thumb">${item.icon || '📦'}</span><span>${item.name}</span></td><td>${item.team || '—'}</td><td>${item.platform || '—'}</td><td>${item.store || '—'}</td><td>${item.plannedQty}</td><td><input class="purchase-create-control pb-item-input" data-batch-item="${index}" data-batch-field="orderQty" type="number" min="${item.minOrderQty || 1}" value="${item.orderQty}"></td><td><input class="purchase-create-control pb-item-input" data-batch-item="${index}" data-batch-field="unitPrice" type="number" min="0" step="0.01" value="${item.unitPrice}"></td><td data-batch-amount="${index}">${money(item.orderQty * item.unitPrice)}</td><td>${Number(item.boxes) || 0}</td><td><span class="purchase-create-readonly-date">${item.planOrderDate || '—'}</span></td><td>${item.planDeliveryDate || '—'}</td><td><input class="purchase-create-control" data-batch-item="${index}" data-batch-field="remark" value="${item.remark}" placeholder="请输入备注"></td></tr>`).join('') : `<tr><td colspan="16" class="purchase-create-empty"><div class="purchase-create-empty-inner"><p>该采购单暂无明细，请至少保留一个采购 SKU</p></div></td></tr>`;
+  const df = batchEditState.detailFilter;
+  const teamOptions = [...new Set((draft.items || []).map(item => item.team).filter(Boolean))];
+  if (df.team && !teamOptions.includes(df.team)) df.team = '';
+  const itemRows = draft.items.length ? draft.items.map((item, index) => {
+    const lastPriceHtml = `${money(Number(item.lastPurchasePrice) || 0)}${Number(item.lastPurchasePrice || 0) > 0 && item.lastPurchaseTaxIncluded === '是' ? '<span class="po-tax-included-tag">含税</span>' : ''}`;
+    const hiddenAttr = batchEditItemMatches(item) ? '' : ' hidden';
+    return `<tr data-batch-item-row="${index}"${hiddenAttr}><td><input type="checkbox" data-batch-item-check="${index}" ${checkedSet.has(item.id) ? 'checked' : ''}></td><td>${index + 1}</td><td>${item.planNo}</td><td><b>${item.sku}</b></td><td class="purchase-create-name"><span class="sku-thumb">${item.icon || '📦'}</span><span>${item.name}</span></td><td>${item.lingxingSku || '—'}</td><td>${item.supplierItemNo || '—'}</td><td>${item.team || '—'}</td><td>${item.platform || '—'}</td><td>${item.store || '—'}</td><td>${item.plannedQty}</td><td><input class="purchase-create-control pb-item-input" data-batch-item="${index}" data-batch-field="orderQty" type="number" min="${item.minOrderQty || 1}" value="${item.orderQty}"></td><td><input class="purchase-create-control pb-item-input" data-batch-item="${index}" data-batch-field="unitPrice" type="number" min="0" step="0.01" value="${item.unitPrice}"></td><td>${lastPriceHtml}</td><td data-batch-amount="${index}">${money(item.orderQty * item.unitPrice)}</td><td>${Number(item.boxes) || 0}</td><td><span class="purchase-create-readonly-date">${item.planOrderDate || '—'}</span></td><td>${item.planDeliveryDate || '—'}</td><td><input class="purchase-create-control" data-batch-item="${index}" data-batch-field="remark" value="${item.remark}" placeholder="请输入备注"></td></tr>`;
+  }).join('') + `<tr class="pb-detail-empty-filter" hidden><td colspan="19" class="purchase-create-empty"><div class="purchase-create-empty-inner"><p>当前筛选条件下无匹配明细</p></div></td></tr>` : `<tr><td colspan="19" class="purchase-create-empty"><div class="purchase-create-empty-inner"><p>该采购单暂无明细，请至少保留一个采购 SKU</p></div></td></tr>`;
   const totalPlanned = draft.items.reduce((sum, item) => sum + (Number(item.plannedQty) || 0), 0);
   const totalQty = draft.items.reduce((sum, item) => sum + (Number(item.orderQty) || 0), 0);
   const totalAmount = draft.items.reduce((sum, item) => sum + (Number(item.orderQty) || 0) * (Number(item.unitPrice) || 0), 0);
@@ -1174,6 +1299,7 @@ function renderBatchEditModal() {
   const modalTitle = batchEditState.singleMode && batchEditState.ids.length === 1 ? '编辑采购单' : '批量编辑采购单';
   const modalSub = batchEditState.singleMode && batchEditState.ids.length === 1 ? (row.status === '已驳回' ? '编辑已驳回采购单，可保存到待提交或直接提交审核' : '编辑采购单信息，底部按钮统一生效') : `已选 ${batchEditState.ids.length} 张待提交采购单 · 切换单据自动暂存，底部按钮统一生效`;
   const splitBtnHtml = row.status === '待提交' ? '<button class="btn small-btn" type="button" data-batch-split>拆单</button>' : '';
+  const filterHtml = draft.items.length ? `<div class="pb-detail-filter"><div class="pb-detail-code-group"><select class="purchase-create-control pb-detail-code-type" data-batch-filter="codeType"><option value="sku"${df.codeType === 'sku' ? ' selected' : ''}>SKU</option><option value="lingxingSku"${df.codeType === 'lingxingSku' ? ' selected' : ''}>领星 SKU</option><option value="supplierItemNo"${df.codeType === 'supplierItemNo' ? ' selected' : ''}>供应商料号</option><option value="fnsku"${df.codeType === 'fnsku' ? ' selected' : ''}>FNSKU</option></select><input class="purchase-create-control pb-detail-code-input" data-batch-filter="code" value="${escapeCopyAttr(df.code)}" placeholder="编码，支持多个"></div><input class="purchase-create-control pb-detail-name" data-batch-filter="productName" value="${escapeCopyAttr(df.productName)}" placeholder="请输入品名"><select class="purchase-create-control pb-detail-team" data-batch-filter="team"><option value="">全部团队</option>${teamOptions.map(t => `<option value="${escapeCopyAttr(t)}"${df.team === t ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="pb-detail-hit" data-batch-filter-hit hidden></span><button class="link-btn" type="button" data-batch-filter-reset hidden>查看全部</button></div>` : '';
   modal.innerHTML = `<div class="purchase-batch-dialog">
     <header class="purchase-create-header pb-head"><div><h2>${modalTitle}</h2><span class="pb-head-sub">${modalSub}</span></div><button class="purchase-create-close" type="button" data-batch-close aria-label="关闭">✕</button></header>
     <div class="purchase-batch-body">
@@ -1181,13 +1307,14 @@ function renderBatchEditModal() {
       <div class="purchase-batch-panel">
         <div class="pb-panel-head"><b>当前编辑：${row.midNo}</b><span>${batchEditState.ids.length > 1 ? '点击左侧或按 ↑ ↓ 键切换采购单' : '当前仅编辑该采购单'}</span></div>
         <section class="purchase-create-section"><div class="purchase-create-section-title"><i class="purchase-create-title-bar"></i>采购单资料</div><div class="purchase-create-grid">${baseGrid}</div></section>
-        <section class="purchase-create-section"><div class="purchase-create-plan-toolbar"><div class="purchase-create-plan-title"><i class="purchase-create-title-bar"></i><b>采购明细</b></div><div class="purchase-create-plan-actions">${splitBtnHtml}<button class="btn danger small-btn" type="button" data-batch-remove-skus>移除</button></div></div><div class="purchase-create-table-wrap pb-item-table-wrap"><table class="purchase-create-table"><thead><tr><th><input type="checkbox" data-batch-select-all ${allChecked ? 'checked' : ''}></th><th>序号</th><th>采购计划</th><th>SKU</th><th>品名</th><th>团队</th><th>平台</th><th>店铺</th><th>计划采购数量</th><th>采购数量</th><th>采购单价</th><th>采购金额</th><th>箱规数量</th><th>计划下单日期</th><th>计划交货日期</th><th>备注</th></tr></thead><tbody>${itemRows}</tbody><tfoot><tr><td></td><td>合计</td><td></td><td></td><td></td><td></td><td></td><td></td><td data-batch-total="planned">${totalPlanned}</td><td data-batch-total="qty">${totalQty}</td><td></td><td data-batch-total="amount">${money(totalAmount)}</td><td data-batch-total="boxes">${totalBoxes}</td><td></td><td></td><td></td></tr></tfoot></table></div></section>
+        <section class="purchase-create-section"><div class="purchase-create-plan-toolbar"><div class="purchase-create-plan-title"><i class="purchase-create-title-bar"></i><b>采购明细</b></div>${filterHtml}<div class="purchase-create-plan-actions">${splitBtnHtml}<button class="btn danger small-btn" type="button" data-batch-remove-skus>移除</button></div></div><div class="purchase-create-table-wrap pb-item-table-wrap"><table class="purchase-create-table"><thead><tr><th><input type="checkbox" data-batch-select-all ${allChecked ? 'checked' : ''}></th><th>序号</th><th>采购计划</th><th>SKU</th><th>品名</th><th>领星SKU</th><th>供应商料号</th><th>团队</th><th>平台</th><th>店铺</th><th>计划采购数量</th><th>采购数量</th><th>采购单价</th><th>上次采购价</th><th>采购金额</th><th>箱规数量</th><th>计划下单日期</th><th>计划交货日期</th><th>备注</th></tr></thead><tbody>${itemRows}</tbody><tfoot><tr><td></td><td>合计</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td data-batch-total="planned">${totalPlanned}</td><td data-batch-total="qty">${totalQty}</td><td></td><td></td><td data-batch-total="amount">${money(totalAmount)}</td><td data-batch-total="boxes">${totalBoxes}</td><td></td><td></td><td></td></tr></tfoot></table></div></section>
       </div>
     </div>
     <footer class="purchase-create-footer pb-footer"><div class="purchase-create-footer-stats"><span class="purchase-create-stat">共 <em data-batch-stat="count">${draft.items.length}</em> 个 SKU</span><span class="purchase-create-stat">采购数量 <em data-batch-stat="qty">${totalQty}</em></span><span class="purchase-create-stat">采购金额 <em data-batch-stat="amount">${money(totalAmount)}</em></span></div><div class="pb-footer-actions"><button class="btn" type="button" data-batch-close2>取消</button><button class="btn" type="button" data-batch-save>保存到待提交</button><button class="btn primary" type="button" data-batch-review>提交审核</button></div></footer>
   </div>`;
   modal.hidden = false;
   if (typeof normalizePurchaseLabels === 'function') normalizePurchaseLabels(modal);
+  applyBatchDetailFilter(modal);
   bindBatchEditModal();
 }
 function syncBatchNavItem(modal, id) {
@@ -1237,13 +1364,35 @@ function bindBatchEditModal() {
     };
     input.oninput = handler; input.onchange = handler;
   });
+  modal.querySelectorAll('[data-batch-filter]').forEach(ctrl => {
+    const handler = () => {
+      batchEditState.detailFilter[ctrl.dataset.batchFilter] = ctrl.value;
+      applyBatchDetailFilter(modal);
+    };
+    ctrl.oninput = handler;
+    ctrl.onchange = handler;
+  });
+  const resetFilterBtn = modal.querySelector('[data-batch-filter-reset]');
+  if (resetFilterBtn) resetFilterBtn.onclick = () => {
+    batchEditState.detailFilter = { codeType: 'sku', code: '', productName: '', team: '' };
+    modal.querySelectorAll('[data-batch-filter]').forEach(ctrl => {
+      ctrl.value = ctrl.dataset.batchFilter === 'codeType' ? 'sku' : '';
+    });
+    applyBatchDetailFilter(modal);
+  };
   const selectAll = modal.querySelector('[data-batch-select-all]');
   if (selectAll) selectAll.onchange = () => {
     const activeId = batchEditState.activeId, draft = batchEditState.drafts[activeId];
     if (!draft) return;
     const set = batchEditState.checkedByOrder[activeId] || (batchEditState.checkedByOrder[activeId] = new Set());
-    draft.items.forEach(item => selectAll.checked ? set.add(item.id) : set.delete(item.id));
-    modal.querySelectorAll('[data-batch-item-check]').forEach(cb => { cb.checked = selectAll.checked; });
+    modal.querySelectorAll('[data-batch-item-row]').forEach(tr => {
+      if (tr.hidden) return;
+      const item = draft.items[Number(tr.dataset.batchItemRow)];
+      const cb = tr.querySelector('[data-batch-item-check]');
+      if (!item || !cb) return;
+      selectAll.checked ? set.add(item.id) : set.delete(item.id);
+      cb.checked = selectAll.checked;
+    });
   };
   modal.querySelectorAll('[data-batch-item-check]').forEach(cb => cb.onchange = () => {
     const activeId = batchEditState.activeId, draft = batchEditState.drafts[activeId];
