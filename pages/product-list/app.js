@@ -1,15 +1,15 @@
 (function () {
   'use strict';
   var products = [
-    { id: 1, sku: 'MIG-200A', lingxingSku: 'LX-MIG-200A-001', barcode: '6975421300012', name: 'MIG-200A 逆变式气体保护焊机', model: 'MIG-200A', brand: '焊虎机', fitType: '普货', category1: '焊接设备', category2: 'MIG焊机', productType: '单品', salesStatus: '常规', unit: '件', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,280.00', createdAt: '2026-09-18 10:32', updatedAt: '2026-09-20 10:30', icon: '⚡' },
-    { id: 2, sku: 'TIG-ROD-316L', lingxingSku: 'LX-TIG-316L-002', barcode: '6975421300067', name: 'TIG 316L 不锈钢氩弧焊丝 1.6mm', model: 'TIG 316L', brand: '焊虎机', fitType: '耗材&辅料', category1: '焊接耗材', category2: '焊接耗材', productType: '单品', salesStatus: '常规', unit: '卷', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 86.50', createdAt: '2026-09-17 14:20', updatedAt: '2026-09-19 15:08', icon: '〰' },
-    { id: 3, sku: 'PLASMA-45', lingxingSku: 'LX-CUT-45-003', barcode: '6975421300135', name: 'CUT-45 等离子切割机 45A', model: 'CUT-45', brand: '焊虎机', fitType: '配件', category1: '焊接设备', category2: '等离子切割机', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: 'Admin', updater: '李四', logistics: '含电', supplier: '宁波锐虎机械有限公司', supplierCount: 3, pushedEchang: false, pushedLingxing: false, price: '¥ 938.00', createdAt: '2026-09-16 09:15', updatedAt: '2026-09-18 09:42', icon: '✦' },
-    { id: 4, sku: 'WELD-HELMET-01', lingxingSku: 'LX-HELMET-004', barcode: '6975421300227', name: '自动变光焊接面罩 Pro', model: 'WELD-HELMET-01', brand: '焊虎机', fitType: '配件', category1: '劳保用品', category2: '面罩防护', productType: '单品', salesStatus: '常规', unit: '件', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '普货', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: false, price: '¥ 198.00', createdAt: '2026-09-12 16:40', updatedAt: '2026-09-15 16:40', icon: '◒' },
-    { id: 5, sku: 'CABLE-35MM', lingxingSku: 'LX-CABLE-005', barcode: '6975421300289', name: '35mm² 铜芯焊把线 10米', model: 'CABLE-35MM', brand: '焊虎机', fitType: '耗材&辅料', category1: '焊接耗材', category2: '焊接线缆', productType: '组合品', comboItems: [{ sku: 'TIG-ROD-316L', quantity: 1 }, { sku: 'GAS-REGULATOR', quantity: 2 }], salesStatus: '清仓', unit: '卷', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 2, pushedEchang: false, pushedLingxing: false, price: '¥ 152.00', createdAt: '2026-09-10 11:08', updatedAt: '2026-09-13 11:08', icon: '⌇' },
-    { id: 6, sku: 'GAS-REGULATOR', lingxingSku: 'LX-AR-25-006', barcode: '6975421300357', name: '氩气减压器带流量计', model: 'AR-25', brand: '焊虎机', category1: '焊接耗材', category2: '气体配件', productType: '单品', salesStatus: '常规', unit: '个', owner: '李四', creator: 'Admin', logistics: '带磁', supplier: '宁波锐虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 68.00', createdAt: '2026-09-08 15:25', icon: '◉' }
+    { id: 1, sku: 'MIG-200A', lingxingSku: 'LX-MIG-200A-001', barcode: '6975421300012', name: 'MIG-200A 逆变式气体保护焊机', model: 'MIG-200A', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,280.00', createdAt: '2026-09-18 10:32', updatedAt: '2026-09-20 10:30', icon: '⚡' },
+    { id: 2, sku: 'TIG-ROD-316L', lingxingSku: 'LX-TIG-316L-002', barcode: '6975421300067', name: 'TIG 316L 不锈钢氩弧焊丝 1.6mm', model: 'TIG 316L', brand: 'JASIC', country: 'GL', color: '银色', size: '', specialTag: 'B端产品', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊材', category3: 'TIG焊丝', productType: '单品', salesStatus: '常规', unit: '卷', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 86.50', createdAt: '2026-09-17 14:20', updatedAt: '2026-09-19 15:08', icon: '〰' },
+    { id: 3, sku: 'PLASMA-45', lingxingSku: 'LX-CUT-45-003', barcode: '6975421300135', name: 'CUT-45 等离子切割机 45A', model: 'CUT-45', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '配件', category1: '电弧焊', category2: 'CUT', category3: '常规系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: 'Admin', updater: '李四', logistics: '含电', supplier: '宁波锐虎机械有限公司', supplierCount: 3, pushedEchang: false, pushedLingxing: false, price: '¥ 938.00', createdAt: '2026-09-16 09:15', updatedAt: '2026-09-18 09:42', icon: '✦' },
+    { id: 4, sku: 'WELD-HELMET-01', lingxingSku: 'LX-HELMET-004', barcode: '6975421300227', name: '自动变光焊接面罩 Pro', model: 'WELD-HELMET-01', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '7 1/2', specialTag: '', fitType: '配件', category1: '电弧焊', category2: '焊帽', category3: '自动变光', productType: '单品', salesStatus: '常规', unit: '件', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '普货', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: false, price: '¥ 198.00', createdAt: '2026-09-12 16:40', updatedAt: '2026-09-15 16:40', icon: '◒' },
+    { id: 5, sku: 'CABLE-35MM', lingxingSku: 'LX-CABLE-005', barcode: '6975421300289', name: '35mm² 铜芯焊把线 + 氩气减压器套装', model: 'CABLE-35MM', brand: '摩瑞斯', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊配', category3: '焊把线', productType: '组合品', comboItems: [{ sku: 'TIG-ROD-316L', quantity: 1 }, { sku: 'GAS-REGULATOR', quantity: 2 }], salesStatus: '清仓', unit: '套', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 2, pushedEchang: false, pushedLingxing: false, price: '¥ 152.00', createdAt: '2026-09-10 11:08', updatedAt: '2026-09-13 11:08', icon: '⌇' },
+    { id: 6, sku: 'GAS-REGULATOR', lingxingSku: 'LX-AR-25-006', barcode: '6975421300357', name: '氩气减压器带流量计', model: 'AR-25', brand: '摩瑞斯', country: 'GL', color: '铜色', size: '', specialTag: '返修件', fitType: '配件', category1: '电弧焊', category2: '焊配', category3: '气体配件', productType: '单品', salesStatus: '常规', unit: '件', owner: '李四', creator: 'Admin', logistics: '带磁', supplier: '宁波锐虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 68.00', createdAt: '2026-09-08 15:25', icon: '◉' }
   ];
-  products.forEach(function (product, index) { if (product.productType === '组合') product.productType = '组合品'; if (product.salesStatus === '常规销售') product.salesStatus = '常规'; if (product.salesStatus === '海外仓新品') product.salesStatus = '新品'; if (product.salesStatus === '清货') product.salesStatus = '清仓'; if (product.fitType === '耗材' || product.fitType === '辅料') product.fitType = '耗材&辅料'; if (!product.fitType) product.fitType = ['普货', '耗材&辅料', '配件', '配件', '耗材&辅料', '配件'][index] || ''; if (!product.relatedSpu) product.relatedSpu = 'SPU-' + String(product.sku).replace(/[^A-Z0-9]/gi, '').slice(0, 10); if (!product.updater) product.updater = product.creator || 'Admin'; if (!product.updatedAt) product.updatedAt = product.createdAt; });
-  var defaultBrands = ['JASIC', 'MROACE', 'B端', 'EC technology', 'Foxonu', 'Aoafun', 'WIZMAKER', 'RGBING', 'ATOMSTACK', 'ARCCAPTIAN'];
+  products.forEach(function (product, index) { if (product.productType === '组合') product.productType = '组合品'; if (product.salesStatus === '常规销售') product.salesStatus = '常规'; if (product.salesStatus === '海外仓新品') product.salesStatus = '新品'; if (product.salesStatus === '清货') product.salesStatus = '清仓'; if (product.fitType === '耗材' || product.fitType === '辅料') product.fitType = '耗材&辅料'; if (!product.fitType) product.fitType = ['普货', '耗材&辅料', '配件', '配件', '耗材&辅料', '配件'][index] || ''; if (!product.relatedSpu) product.relatedSpu = product.productType === '组合品' ? '—' : ('SPU-' + String(product.sku).replace(/[^A-Z0-9]/gi, '').slice(0, 10)); if (!product.updater) product.updater = product.creator || 'Admin'; if (!product.updatedAt) product.updatedAt = product.createdAt; });
+  var defaultBrands = ['ARCCAPTAIN', 'JASIC', '摩瑞斯', 'B端'];
   var supplierCatalog = [
     { code: 'SUP-001', name: '深圳焊虎机电有限公司', buyer: 'Admin' },
     { code: 'SUP-002', name: '东莞市华诚五金有限公司', buyer: '张三' },
@@ -43,15 +43,143 @@
   products.forEach(function (product) { if (typeof product.enabled !== 'boolean') product.enabled = true; if (typeof product.pushedEchang !== 'boolean') product.pushedEchang = false; if (typeof product.pushedLingxing !== 'boolean') product.pushedLingxing = false; if (!Array.isArray(product.operationLogs)) product.operationLogs = defaultOperationLogs(product); });
   function salesStatusClass(status) { return status === '常规' || status === '在售' ? 'sale' : status === '清仓' || status === '停售' ? 'stop' : status === '新品' || status === '未上市' ? 'dev' : 'sale'; }
   function isComboProduct(row) { return row && (row.productType === '组合品' || row.productType === '组合'); }
+  function formatCategoryPath(row) {
+    return [row.category1, row.category2, row.category3].filter(Boolean).join(' / ') || '—';
+  }
   function render() {
     if (count) count.textContent = '共 ' + filtered.length + ' 条'; empty.hidden = filtered.length > 0;
-    body.innerHTML = filtered.map(function (row) { var combo = isComboProduct(row), typeTag = combo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + row.id + '">组合品</button>' : '', statusAction = row.enabled === false ? '启用' : '停用', copySourceRow = row.copySourceSku ? products.find(function (item) { return item.sku === row.copySourceSku; }) : null, copySourceTag = row.copySourceSku ? '<button type="button" class="sku-copy-source' + (copySourceRow ? '' : ' is-missing') + '" ' + (copySourceRow ? 'data-action="view-source" data-id="' + row.id + '" data-source-id="' + copySourceRow.id + '"' : 'disabled') + ' title="复制自 ' + escapeHtml(row.copySourceSku) + '">复制自 ' + escapeHtml(row.copySourceSku) + (copySourceRow ? '' : '（已删除）') + '</button>' : ''; return '<tr><td><input class="row-check" data-id="' + row.id + '" type="checkbox" ' + (selected.has(row.id) ? 'checked' : '') + '></td><td><div class="product-info"><span class="product-thumb product-placeholder" aria-label="暂无产品图片"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.4"></circle><path d="m5.5 17 4.2-4 2.8 2.4 2.1-2 3.9 3.6"></path></svg></span><span class="product-name"><b title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</b><small>型号：' + escapeHtml(row.model || '—') + '</small></span></div></td><td><div class="sku-cell-wrap"><div class="sku-cell"><button type="button" class="link sku-code" data-action="view" data-id="' + row.id + '">' + escapeHtml(row.sku) + '</button>' + typeTag + '</div>' + copySourceTag + '</div></td><td><span class="lingxing-sku">' + escapeHtml(row.lingxingSku || '—') + '</span></td><td><span class="category-text" title="' + escapeHtml((row.category1 || '—') + ' / ' + (row.category2 || '—')) + '">' + escapeHtml(row.category1 || '—') + ' / ' + escapeHtml(row.category2 || '—') + '</span></td><td><span class="status ' + salesStatusClass(row.salesStatus || '常规') + '">' + escapeHtml(row.salesStatus || '常规') + '</span></td><td>' + escapeHtml(row.unit || '—') + '</td><td>' + escapeHtml(row.owner || '—') + '</td><td><span class="supplier-text" title="' + escapeHtml(row.supplier || '') + '">' + escapeHtml(row.supplier || '—') + '</span></td><td><span class="supplier-text" title="' + escapeHtml(row.proxySupplier || '') + '">' + escapeHtml(row.proxySupplier || '—') + '</span></td><td><span class="remark-text" title="' + escapeHtml(row.remark || '') + '">' + escapeHtml(row.remark || '—') + '</span></td><td class="push-status-cell">' + (row.pushedEchang ? '是' : '否') + '</td><td class="push-status-cell">' + (row.pushedLingxing ? '是' : '否') + '</td><td><span class="created-info"><b>' + escapeHtml(row.creator || 'Admin') + '</b><small>' + escapeHtml(row.createdAt) + '</small></span></td><td><span class="created-info"><b>' + escapeHtml(row.updater || row.creator || 'Admin') + '</b><small>' + escapeHtml(row.updatedAt || row.createdAt) + '</small></span></td><td><div class="product-row-actions"><button class="link" data-action="edit" data-id="' + row.id + '">编辑</button><button class="link success-link" data-action="copy" data-id="' + row.id + '">复制</button><button class="link" data-action="toggle-enabled" data-id="' + row.id + '">' + statusAction + '</button><button class="link danger-link" data-action="delete" data-id="' + row.id + '">删除</button><button class="link log-link" data-action="log" data-id="' + row.id + '">日志</button></div></td></tr>'; }).join('');
+    body.innerHTML = filtered.map(function (row) { var combo = isComboProduct(row), typeTag = combo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + row.id + '">组合品</button>' : '', statusAction = row.enabled === false ? '启用' : '停用', copySourceRow = row.copySourceSku ? products.find(function (item) { return item.sku === row.copySourceSku; }) : null, copySourceTag = row.copySourceSku ? '<button type="button" class="sku-copy-source' + (copySourceRow ? '' : ' is-missing') + '" ' + (copySourceRow ? 'data-action="view-source" data-id="' + row.id + '" data-source-id="' + copySourceRow.id + '"' : 'disabled') + ' title="复制自 ' + escapeHtml(row.copySourceSku) + '">复制自 ' + escapeHtml(row.copySourceSku) + (copySourceRow ? '' : '（已删除）') + '</button>' : '', catPath = formatCategoryPath(row); return '<tr><td><input class="row-check" data-id="' + row.id + '" type="checkbox" ' + (selected.has(row.id) ? 'checked' : '') + '></td><td><div class="product-info"><span class="product-thumb product-placeholder" aria-label="暂无产品图片"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.4"></circle><path d="m5.5 17 4.2-4 2.8 2.4 2.1-2 3.9 3.6"></path></svg></span><span class="product-name"><b title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</b><small>型号：' + escapeHtml(row.model || '—') + '</small></span></div></td><td><div class="sku-cell-wrap"><div class="sku-cell"><button type="button" class="link sku-code" data-action="view" data-id="' + row.id + '">' + escapeHtml(row.sku) + '</button>' + typeTag + '</div>' + copySourceTag + '</div></td><td><span class="lingxing-sku">' + escapeHtml(row.lingxingSku || '—') + '</span></td><td><span class="category-text" title="' + escapeHtml(catPath) + '">' + escapeHtml(catPath) + '</span></td><td><span class="status ' + salesStatusClass(row.salesStatus || '常规') + '">' + escapeHtml(row.salesStatus || '常规') + '</span></td><td>' + escapeHtml(row.unit || '—') + '</td><td>' + escapeHtml(row.owner || '—') + '</td><td><span class="supplier-text" title="' + escapeHtml(row.supplier || '') + '">' + escapeHtml(row.supplier || '—') + '</span></td><td><span class="supplier-text" title="' + escapeHtml(row.proxySupplier || '') + '">' + escapeHtml(row.proxySupplier || '—') + '</span></td><td><span class="remark-text" title="' + escapeHtml(row.remark || '') + '">' + escapeHtml(row.remark || '—') + '</span></td><td class="push-status-cell">' + (row.pushedEchang ? '是' : '否') + '</td><td class="push-status-cell">' + (row.pushedLingxing ? '是' : '否') + '</td><td><span class="created-info"><b>' + escapeHtml(row.creator || 'Admin') + '</b><small>' + escapeHtml(row.createdAt) + '</small></span></td><td><span class="created-info"><b>' + escapeHtml(row.updater || row.creator || 'Admin') + '</b><small>' + escapeHtml(row.updatedAt || row.createdAt) + '</small></span></td><td><div class="product-row-actions"><button class="link" data-action="edit" data-id="' + row.id + '">编辑</button><button class="link success-link" data-action="copy" data-id="' + row.id + '">复制</button><button class="link" data-action="toggle-enabled" data-id="' + row.id + '">' + statusAction + '</button><button class="link danger-link" data-action="delete" data-id="' + row.id + '">删除</button><button class="link log-link" data-action="log" data-id="' + row.id + '">日志</button></div></td></tr>'; }).join('');
     document.querySelector('#selectAll').checked = filtered.length > 0 && filtered.every(function (row) { return selected.has(row.id); });
     document.querySelector('#selectedCount').textContent = '已选 ' + selected.size + ' 项';
   }
   function split(v) { return v.split(/[\s,，、;；]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean); }
-  var categoryMap = { '焊接设备': ['MIG焊机', '等离子切割机'], '焊接耗材': ['焊接耗材', '焊接线缆', '气体配件'], '劳保用品': ['面罩防护'] };
-  function syncCategory2() { var category1 = document.querySelector('#category1'), category2 = document.querySelector('#category2'), selected = category2.value, options = category1.value ? (categoryMap[category1.value] || []) : ['MIG焊机', '焊接耗材', '等离子切割机', '面罩防护', '焊接线缆', '气体配件']; category2.innerHTML = '<option value="">二级类别（全部）</option>' + options.map(function (item) { return '<option' + (item === selected ? ' selected' : '') + '>' + item + '</option>'; }).join(''); }
+  var CATEGORY_TREE = [
+    { name: '电弧焊', code: 'DH', children: [
+      { name: 'MIG', children: ['AC系列', 'PRO系列', '全渠道定制'] },
+      { name: 'TIG', children: ['ACDC系列', '常规系列'] },
+      { name: 'MMA', children: ['便携系列', '工业系列'] },
+      { name: 'CUT', children: ['常规系列', 'PRO系列'] },
+      { name: '焊配', children: ['焊枪配件', '焊把线', '气体配件', '导电嘴'] },
+      { name: '焊材', children: ['MIG焊丝', 'TIG焊丝', '焊条'] },
+      { name: '焊帽', children: ['自动变光', '棉质焊帽', '阻燃焊帽'] },
+      { name: '焊接防护', children: ['焊接手套', '焊接服', '防护面罩'] }
+    ] },
+    { name: '激光焊', code: 'JG', children: [
+      { name: '手持激光焊', children: ['风冷系列', '水冷系列'] },
+      { name: '激光配件', children: ['保护镜片', '铜嘴'] }
+    ] },
+    { name: '通用工具', code: 'GJ', children: [
+      { name: '电动工具', children: ['角磨机', '冲击钻'] },
+      { name: '手动工具', children: ['焊工钳', '敲渣锤'] }
+    ] },
+    { name: '通用物料', code: 'WL', children: [
+      { name: '包材辅料', children: ['纸箱', '彩盒', '说明书'] }
+    ] },
+    { name: '汽修汽配', code: 'QX', children: [
+      { name: '车身修复', children: ['介子机', '整形拉锤'] }
+    ] }
+  ];
+  var cascaderState = { l1: '', l2: '', l3: '', draftL1: '', draftL2: '', draftL3: '' };
+  function updateCascaderTrigger() {
+    var textEl = document.querySelector('#categoryCascaderText');
+    var clearEl = document.querySelector('#categoryCascaderClear');
+    var path = [cascaderState.l1, cascaderState.l2, cascaderState.l3].filter(Boolean).join(' / ');
+    if (textEl) {
+      textEl.textContent = path || '产品类目（全部）';
+      textEl.classList.toggle('is-placeholder', !path);
+      textEl.title = path || '产品类目（全部）';
+    }
+    if (clearEl) clearEl.hidden = !path;
+  }
+  function renderCascaderLists() {
+    var l1El = document.querySelector('#casList1'), l2El = document.querySelector('#casList2'), l3El = document.querySelector('#casList3'), prevEl = document.querySelector('#casPreviewPath');
+    if (!l1El || !l2El || !l3El) return;
+    l1El.innerHTML = CATEGORY_TREE.map(function (n1) {
+      var act = n1.name === cascaderState.draftL1 ? ' is-active' : '';
+      return '<button type="button" class="cat-cascader-opt' + act + '" data-cas-l1="' + escapeHtml(n1.name) + '"><span>' + escapeHtml(n1.name) + '</span><em>›</em></button>';
+    }).join('');
+    var node1 = CATEGORY_TREE.find(function (n) { return n.name === cascaderState.draftL1; });
+    var l2List = node1 ? node1.children : [];
+    l2El.innerHTML = l2List.length
+      ? l2List.map(function (n2) {
+          var act = n2.name === cascaderState.draftL2 ? ' is-active' : '';
+          return '<button type="button" class="cat-cascader-opt' + act + '" data-cas-l2="' + escapeHtml(n2.name) + '"><span>' + escapeHtml(n2.name) + '</span><em>›</em></button>';
+        }).join('')
+      : '<div class="cat-cascader-empty">请先选择一级类目</div>';
+    var node2 = l2List.find(function (n) { return n.name === cascaderState.draftL2; });
+    var l3List = node2 ? node2.children : [];
+    l3El.innerHTML = l3List.length
+      ? l3List.map(function (n3) {
+          var act = n3 === cascaderState.draftL3 ? ' is-active' : '';
+          return '<button type="button" class="cat-cascader-opt' + act + '" data-cas-l3="' + escapeHtml(n3) + '"><span>' + escapeHtml(n3) + '</span></button>';
+        }).join('')
+      : '<div class="cat-cascader-empty">' + (node1 ? '请选择二级类目' : '—') + '</div>';
+    if (prevEl) {
+      var dp = [cascaderState.draftL1, cascaderState.draftL2, cascaderState.draftL3].filter(Boolean).join(' / ');
+      prevEl.innerHTML = dp ? ('已选：<b>' + escapeHtml(dp) + '</b>') : '可选择任意层级后点击确定';
+    }
+  }
+  function setupCategoryCascader() {
+    var root = document.querySelector('#categoryCascader'), trigger = document.querySelector('#categoryCascaderTrigger'), panel = document.querySelector('#categoryCascaderPanel');
+    if (!root || !trigger || !panel) return;
+    function closePanel() { panel.hidden = true; root.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); }
+    function openPanel() {
+      cascaderState.draftL1 = cascaderState.l1;
+      cascaderState.draftL2 = cascaderState.l2;
+      cascaderState.draftL3 = cascaderState.l3;
+      renderCascaderLists();
+      panel.hidden = false;
+      root.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+    trigger.addEventListener('click', function (e) {
+      if (e.target.closest('#categoryCascaderClear')) {
+        e.stopPropagation();
+        cascaderState.l1 = cascaderState.l2 = cascaderState.l3 = '';
+        cascaderState.draftL1 = cascaderState.draftL2 = cascaderState.draftL3 = '';
+        updateCascaderTrigger();
+        closePanel();
+        search();
+        return;
+      }
+      e.stopPropagation();
+      if (panel.hidden) openPanel(); else closePanel();
+    });
+    panel.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b1 = e.target.closest('[data-cas-l1]');
+      if (b1) { cascaderState.draftL1 = b1.getAttribute('data-cas-l1'); cascaderState.draftL2 = ''; cascaderState.draftL3 = ''; renderCascaderLists(); return; }
+      var b2 = e.target.closest('[data-cas-l2]');
+      if (b2) { cascaderState.draftL2 = b2.getAttribute('data-cas-l2'); cascaderState.draftL3 = ''; renderCascaderLists(); return; }
+      var b3 = e.target.closest('[data-cas-l3]');
+      if (b3) {
+        cascaderState.draftL3 = b3.getAttribute('data-cas-l3');
+        cascaderState.l1 = cascaderState.draftL1;
+        cascaderState.l2 = cascaderState.draftL2;
+        cascaderState.l3 = cascaderState.draftL3;
+        updateCascaderTrigger();
+        closePanel();
+        return;
+      }
+      if (e.target.closest('#casClearBtn')) {
+        cascaderState.l1 = cascaderState.l2 = cascaderState.l3 = '';
+        cascaderState.draftL1 = cascaderState.draftL2 = cascaderState.draftL3 = '';
+        updateCascaderTrigger();
+        renderCascaderLists();
+        return;
+      }
+      if (e.target.closest('#casConfirmBtn')) {
+        cascaderState.l1 = cascaderState.draftL1;
+        cascaderState.l2 = cascaderState.draftL2;
+        cascaderState.l3 = cascaderState.draftL3;
+        updateCascaderTrigger();
+        closePanel();
+      }
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('#categoryCascader')) closePanel(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+    updateCascaderTrigger();
+  }
   var datePicker = document.querySelector('#productDatePicker');
   if (datePicker) datePicker.hidden = true;
   function formatDateLabel(value) { if (!value) return ''; return String(value).slice(0, 10); }
@@ -78,7 +206,65 @@
   function syncSkuQueryPlaceholder() { var type = document.querySelector('#skuSearchType').value, placeholder = { sku: '请输入 SKU，支持多个，用逗号或空格隔开', lingxingSku: '请输入领星 SKU，支持多个，用逗号或空格隔开', relatedSpu: '请输入关联 SPU，支持多个，用逗号或空格隔开', model: '请输入型号，支持多个，用逗号或空格隔开', identificationCode: '请输入识别码，支持多个，用逗号或空格隔开' }; document.querySelector('#keyword').placeholder = placeholder[type] || placeholder.sku; }
   function setupQueryMultis() { queryMultiControls.fitTypes = window.createUiMultiSelect({ root: '#fitTypeMulti', options: ['普货', '配件', '耗材&辅料'], values: queryMultiState.fitTypes, placeholder: '配货类型（全部）', onChange: function (values) { queryMultiState.fitTypes = values; } }); queryMultiControls.logistics = window.createUiMultiSelect({ root: '#logisticsMulti', options: ['普货', '含电', '纯电', '液体', '粉末', '膏体', '带磁', '纺织品', '木质'], values: queryMultiState.logistics, placeholder: '物流属性（全部）', onChange: function (values) { queryMultiState.logistics = values; } }); }
   function resetQueryMultis() { queryMultiControls.fitTypes.setValues([]); queryMultiControls.logistics.setValues([]); }
-  function search() { var terms = split(document.querySelector('#keyword').value), searchType = document.querySelector('#skuSearchType').value, productName = String(document.querySelector('#productNameQuery').value || '').trim().toLowerCase(), remarkQuery = String(document.querySelector('#remarkQuery').value || '').trim().toLowerCase(), category1 = document.querySelector('#category1').value, category2 = document.querySelector('#category2').value, productType = document.querySelector('#productType').value, isCombo = document.querySelector('#isCombo').value, salesStatus = document.querySelector('#salesStatus').value, owner = document.querySelector('#owner').value, enabledStatus = document.querySelector('#enabledStatus').value, creator = document.querySelector('#creator').value, pushedEchang = document.querySelector('#pushedEchang').value, pushedLingxing = document.querySelector('#pushedLingxing').value, fitTypes = queryMultiState.fitTypes, logistics = queryMultiState.logistics, timeType = document.querySelector('#auditTimeType').value, start = document.querySelector('#startDate').value, end = document.querySelector('#endDate').value; filtered = products.filter(function (row) { var date = String(row[timeType] || '').slice(0, 10), searchable = String(row[searchType] || '').toLowerCase(), names = (String(row.name || '') + ' ' + String(row.englishName || '')).toLowerCase(), combo = isComboProduct(row), isEnabled = row.enabled !== false; return (!terms.length || terms.some(function (term) { return searchable.indexOf(term) > -1; })) && (!productName || names.indexOf(productName) > -1) && (!remarkQuery || String(row.remark || '').toLowerCase().indexOf(remarkQuery) > -1) && (!category1 || row.category1 === category1) && (!category2 || row.category2 === category2) && (!productType || row.productType === productType) && (!isCombo || (isCombo === 'yes' ? combo : !combo)) && (!fitTypes.length || fitTypes.indexOf(row.fitType) > -1) && (!salesStatus || row.salesStatus === salesStatus) && (!owner || row.owner === owner) && (!enabledStatus || (enabledStatus === 'enabled' ? isEnabled : !isEnabled)) && (!creator || row.creator === creator) && (!pushedEchang || (pushedEchang === 'yes' ? Boolean(row.pushedEchang) : !row.pushedEchang)) && (!pushedLingxing || (pushedLingxing === 'yes' ? Boolean(row.pushedLingxing) : !row.pushedLingxing)) && (!logistics.length || logistics.indexOf(row.logistics) > -1) && (!start || date >= start) && (!end || date <= end); }); selected.clear(); render(); }
+  function search() {
+    var terms = split(document.querySelector('#keyword').value),
+      searchType = document.querySelector('#skuSearchType').value,
+      productName = String(document.querySelector('#productNameQuery').value || '').trim().toLowerCase(),
+      remarkQuery = String(document.querySelector('#remarkQuery').value || '').trim().toLowerCase(),
+      category1 = cascaderState.l1,
+      category2 = cascaderState.l2,
+      category3 = cascaderState.l3,
+      brandVal = (document.querySelector('#brandFilter') && document.querySelector('#brandFilter').value) || '',
+      countryVal = (document.querySelector('#countryFilter') && document.querySelector('#countryFilter').value) || '',
+      colorVal = (document.querySelector('#colorFilter') && document.querySelector('#colorFilter').value) || '',
+      sizeVal = (document.querySelector('#sizeFilter') && document.querySelector('#sizeFilter').value) || '',
+      specialVal = (document.querySelector('#specialTagFilter') && document.querySelector('#specialTagFilter').value) || '',
+      productType = document.querySelector('#productType').value,
+      isCombo = document.querySelector('#isCombo').value,
+      salesStatus = document.querySelector('#salesStatus').value,
+      owner = document.querySelector('#owner').value,
+      enabledStatus = document.querySelector('#enabledStatus').value,
+      creator = document.querySelector('#creator').value,
+      pushedEchang = document.querySelector('#pushedEchang').value,
+      pushedLingxing = document.querySelector('#pushedLingxing').value,
+      fitTypes = queryMultiState.fitTypes,
+      logistics = queryMultiState.logistics,
+      timeType = document.querySelector('#auditTimeType').value,
+      start = document.querySelector('#startDate').value,
+      end = document.querySelector('#endDate').value;
+    filtered = products.filter(function (row) {
+      var date = String(row[timeType] || '').slice(0, 10),
+        searchable = String(row[searchType] || '').toLowerCase(),
+        names = (String(row.name || '') + ' ' + String(row.englishName || '')).toLowerCase(),
+        combo = isComboProduct(row),
+        isEnabled = row.enabled !== false;
+      return (!terms.length || terms.some(function (term) { return searchable.indexOf(term) > -1; }))
+        && (!productName || names.indexOf(productName) > -1)
+        && (!remarkQuery || String(row.remark || '').toLowerCase().indexOf(remarkQuery) > -1)
+        && (!category1 || row.category1 === category1)
+        && (!category2 || row.category2 === category2)
+        && (!category3 || row.category3 === category3)
+        && (!brandVal || row.brand === brandVal)
+        && (!countryVal || row.country === countryVal)
+        && (!colorVal || row.color === colorVal)
+        && (!sizeVal || row.size === sizeVal)
+        && (!specialVal || row.specialTag === specialVal)
+        && (!productType || row.productType === productType)
+        && (!isCombo || (isCombo === 'yes' ? combo : !combo))
+        && (!fitTypes.length || fitTypes.indexOf(row.fitType) > -1)
+        && (!salesStatus || row.salesStatus === salesStatus)
+        && (!owner || row.owner === owner)
+        && (!enabledStatus || (enabledStatus === 'enabled' ? isEnabled : !isEnabled))
+        && (!creator || row.creator === creator)
+        && (!pushedEchang || (pushedEchang === 'yes' ? Boolean(row.pushedEchang) : !row.pushedEchang))
+        && (!pushedLingxing || (pushedLingxing === 'yes' ? Boolean(row.pushedLingxing) : !row.pushedLingxing))
+        && (!logistics.length || logistics.indexOf(row.logistics) > -1)
+        && (!start || date >= start)
+        && (!end || date <= end);
+    });
+    selected.clear();
+    render();
+  }
   function openModal(row, options) {
     var readOnly = Boolean(options && options.readOnly);
     var copyMode = Boolean(options && options.copy);
@@ -182,7 +368,7 @@
         var isDefault=index===0;
         var proxyLocked=proxyOwnerIdx>-1&&proxyOwnerIdx!==index;
         var proxyDisabled=!editable||proxyLocked;
-        return '<tr data-purchase-index="'+index+'"><td><span class="purchase-reference '+(!row.code?'empty':'')+'">'+escapeHtml(row.code||'—')+'</span></td><td><div class="purchase-supplier-cell"><select class="purchase-supplier-select" data-purchase-field="name" data-custom-select-searchable="true" data-custom-select-search-placeholder="搜索供应商" '+(editable?'':'disabled')+'>'+purchaseSupplierOptions(row.name,index)+'</select>'+(isDefault?'<span class="purchase-default-tag">默认</span>':'')+'</div></td><td'+(proxyLocked?' title="每个 SKU 最多只能配置 1 个代采供应商"':'')+'><select class="purchase-proxy-select" data-purchase-field="proxySupplier" data-purchase-proxy="true" data-custom-select-searchable="true" data-custom-select-search-placeholder="搜索代采供应商" data-custom-select-addable="true" data-custom-select-add-label="新增代采供应商" data-custom-select-add-placeholder="请输入代采供应商名称" '+(proxyDisabled?'disabled':'')+'>'+proxySupplierOptions(row.proxySupplier)+'</select></td><td><input data-purchase-field="partNo" value="'+escapeHtml(row.partNo)+'" placeholder="请输入" '+(editable?'':'disabled')+'></td><td><input data-purchase-field="cycle" value="'+escapeHtml(row.cycle)+'" placeholder="请输入" inputmode="numeric" '+(editable?'':'disabled')+'></td><td><input data-purchase-field="moq" value="'+escapeHtml(row.moq)+'" placeholder="请输入" inputmode="numeric" '+(editable?'':'disabled')+'></td><td><span class="purchase-reference purchase-buyer '+(!row.buyer?'empty':'')+'">'+escapeHtml(row.buyer||'—')+'</span></td><td><div class="purchase-row-actions"><button type="button" class="link purchase-action-button" data-purchase-action="default" data-purchase-index="'+index+'" '+(isDefault||!editable?'disabled':'')+'>设为默认</button><button type="button" class="link purchase-action-button danger-link" data-purchase-action="delete" data-purchase-index="'+index+'" '+(onlyOne||!editable?'disabled':'')+(onlyOne?' title="至少保留 1 个正式供应商"':'')+'>删除</button></div></td></tr>';
+        return '<tr data-purchase-index="'+index+'"><td><span class="purchase-reference '+(!row.code?'empty':'')+'">'+escapeHtml(row.code||'—')+'</span></td><td><div class="purchase-supplier-cell"><select class="purchase-supplier-select" data-purchase-field="name" data-custom-select-searchable="true" data-custom-select-search-placeholder="搜索供应商" '+(editable?'':'disabled')+'>'+purchaseSupplierOptions(row.name,index)+'</select>'+(isDefault?'<span class="purchase-default-tag">默认</span>':'')+'</div></td><td'+(proxyLocked?' title="每个 SKU 最多只能配置 1 个代采供应商"':'')+'><select class="purchase-proxy-select" data-purchase-field="proxySupplier" data-purchase-proxy="true" data-custom-select-searchable="true" data-custom-select-search-placeholder="搜索代采供应商" '+(proxyDisabled?'disabled':'')+'>'+proxySupplierOptions(row.proxySupplier)+'</select></td><td><input data-purchase-field="partNo" value="'+escapeHtml(row.partNo)+'" placeholder="请输入" '+(editable?'':'disabled')+'></td><td><input data-purchase-field="cycle" value="'+escapeHtml(row.cycle)+'" placeholder="请输入" inputmode="numeric" '+(editable?'':'disabled')+'></td><td><input data-purchase-field="moq" value="'+escapeHtml(row.moq)+'" placeholder="请输入" inputmode="numeric" '+(editable?'':'disabled')+'></td><td><span class="purchase-reference purchase-buyer '+(!row.buyer?'empty':'')+'">'+escapeHtml(row.buyer||'—')+'</span></td><td><div class="purchase-row-actions"><button type="button" class="link purchase-action-button" data-purchase-action="default" data-purchase-index="'+index+'" '+(isDefault||!editable?'disabled':'')+'>设为默认</button><button type="button" class="link purchase-action-button danger-link" data-purchase-action="delete" data-purchase-index="'+index+'" '+(onlyOne||!editable?'disabled':'')+(onlyOne?' title="至少保留 1 个正式供应商"':'')+'>删除</button></div></td></tr>';
       }).join('');
       if (window.enhanceCustomSelects) window.enhanceCustomSelects();
       mask.querySelectorAll('[data-purchase-rows] .custom-select').forEach(function (wrapper) { var source = wrapper.querySelector('select'); if (source) wrapper.classList.toggle('is-disabled', source.disabled); });
@@ -280,12 +466,6 @@
     setEditorMode(!readOnly);
     mask.addEventListener('ui-select-option-added', function (event) {
       if (event.target.matches('[data-field="brand"]')) { persistBrand(event.detail.value); toast(event.detail.isNew ? '已新增品牌「' + event.detail.value + '」' : '已选择品牌「' + event.detail.value + '」'); return; }
-      if (event.target.matches('[data-purchase-proxy="true"]')) {
-        persistProxySupplier(event.detail.value);
-        var proxyRow=event.target.closest('[data-purchase-index]');
-        if(proxyRow){purchaseRows[Number(proxyRow.dataset.purchaseIndex)].proxySupplier=event.detail.value;renderPurchaseRows();}
-        toast(event.detail.isNew?'已新增代采供应商「'+event.detail.value+'」':'已选择代采供应商「'+event.detail.value+'」');
-      }
     });
     mask.addEventListener('input',function(event){if(!event.target.matches('[data-field="sku"]'))return;var titleSku=mask.querySelector('.editor-product h1 b');if(titleSku)titleSku.textContent=event.target.value.trim()||'新建 SKU';});
     mask.addEventListener('input',function(event){if(event.target.matches('[data-field="hsCode"]'))event.target.value=event.target.value.replace(/\D/g,'');if(event.target.matches('[data-field="englishName"]'))event.target.value=event.target.value.replace(/[^\x20-\x7E]/g,'');var sizeGroup=event.target.closest('[data-size-group]');if(sizeGroup)sizeGroup.classList.remove('is-invalid');});
@@ -427,7 +607,30 @@
   var queryLayoutTimer; window.addEventListener('resize', function () { clearTimeout(queryLayoutTimer); queryLayoutTimer = setTimeout(layoutQuery, 80); });
   window.addEventListener('load', layoutQuery);
   layoutQuery();
-  document.querySelector('#searchButton').addEventListener('click', search); document.querySelector('#keyword').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); }); document.querySelector('#skuSearchType').addEventListener('change', syncSkuQueryPlaceholder); document.querySelector('#category1').addEventListener('change', syncCategory2); document.querySelector('#resetButton').addEventListener('click', function () { document.querySelector('#keyword').value = ''; document.querySelector('#productNameQuery').value = ''; document.querySelector('#remarkQuery').value = ''; document.querySelector('#skuSearchType').value = 'sku'; syncSkuQueryPlaceholder(); document.querySelector('#category1').value = ''; document.querySelector('#category2').value = ''; syncCategory2(); document.querySelector('#productType').value = ''; document.querySelector('#isCombo').value = ''; document.querySelector('#salesStatus').value = ''; document.querySelector('#owner').value = ''; document.querySelector('#enabledStatus').value = ''; document.querySelector('#creator').value = ''; document.querySelector('#pushedEchang').value = ''; document.querySelector('#pushedLingxing').value = ''; resetQueryMultis(); document.querySelector('#auditTimeType').value = 'createdAt'; document.querySelector('#startDate').value = ''; document.querySelector('#endDate').value = ''; updateDateLabel('startDate'); updateDateLabel('endDate'); filtered = products.slice(); selected.clear(); render(); });
+  document.querySelector('#searchButton').addEventListener('click', search); document.querySelector('#keyword').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); }); document.querySelector('#skuSearchType').addEventListener('change', syncSkuQueryPlaceholder); document.querySelector('#resetButton').addEventListener('click', function () {
+    document.querySelector('#keyword').value = '';
+    document.querySelector('#productNameQuery').value = '';
+    document.querySelector('#remarkQuery').value = '';
+    document.querySelector('#skuSearchType').value = 'sku';
+    syncSkuQueryPlaceholder();
+    cascaderState.l1 = cascaderState.l2 = cascaderState.l3 = '';
+    cascaderState.draftL1 = cascaderState.draftL2 = cascaderState.draftL3 = '';
+    updateCascaderTrigger();
+    ['#brandFilter', '#countryFilter', '#colorFilter', '#sizeFilter', '#specialTagFilter', '#productType', '#isCombo', '#salesStatus', '#owner', '#enabledStatus', '#creator', '#pushedEchang', '#pushedLingxing'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) { el.value = ''; el.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    resetQueryMultis();
+    var att = document.querySelector('#auditTimeType');
+    if (att) { att.value = 'createdAt'; att.dispatchEvent(new Event('change', { bubbles: true })); }
+    document.querySelector('#startDate').value = '';
+    document.querySelector('#endDate').value = '';
+    updateDateLabel('startDate');
+    updateDateLabel('endDate');
+    filtered = products.slice();
+    selected.clear();
+    render();
+  });
   function toast(text) { var node = document.createElement('div'); node.className = 'toast'; node.textContent = text; document.body.appendChild(node); window.setTimeout(function () { node.remove(); }, 2200); }
   function openComboSummary(row) {
     var items = Array.isArray(row.comboItems) ? row.comboItems : [], mask = document.createElement('div');
@@ -526,7 +729,296 @@
     mask.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(); }); mask.querySelector('#batchSkus').focus();
   }
   document.querySelector('#selectAll').addEventListener('change', function (e) { filtered.forEach(function (row) { if (e.target.checked) selected.add(row.id); else selected.delete(row.id); }); render(); }); body.addEventListener('change', function (e) { if (!e.target.matches('.row-check')) return; var id = Number(e.target.dataset.id); if (e.target.checked) selected.add(id); else selected.delete(id); render(); }); body.addEventListener('click', function (e) { var button = e.target.closest('[data-action]'); if (!button) return; var row = products.find(function (item) { return item.id === Number(button.dataset.id); }); if (!row) return; if (button.dataset.action === 'view-source') { var sourceRow = products.find(function (item) { return item.id === Number(button.dataset.sourceId); }); if (sourceRow) openModal(sourceRow, { readOnly: true }); return; } if (button.dataset.action === 'view') openModal(row, { readOnly: true }); if (button.dataset.action === 'edit') openModal(row, { readOnly: false }); if (button.dataset.action === 'copy') openModal(row, { copy: true }); if (button.dataset.action === 'combo') openComboSummary(row); if (button.dataset.action === 'log') openLog(row); if (button.dataset.action === 'toggle-enabled') { var previousStatus = row.enabled === false ? '停用' : '启用'; row.enabled = !row.enabled; var savedAt = new Date().toISOString().slice(0, 16).replace('T', ' '), statusText = row.enabled ? '启用' : '停用'; Object.assign(row, { updater: 'Admin', updatedAt: savedAt }); addOperationLog(row, '编辑', '产品状态：' + previousStatus + ' → ' + statusText, 'Admin', savedAt); render(); toast('SKU 已' + statusText); } if (button.dataset.action === 'delete') openDeleteConfirm(row); });
-  document.querySelector('#addButton').addEventListener('click', function () { openModal(); }); document.querySelector('#batchButton').addEventListener('click', openBatch);
+  var comboSeqCounter = 1;
+  var COMBO_BRAND_CODES = [
+    { name: 'ARCCAPTAIN', code: 'AR' },
+    { name: 'JASIC', code: 'JS' },
+    { name: '摩瑞斯', code: 'MR' }
+  ];
+  var COMBO_COUNTRY_CODES = [
+    { name: '全球通用', code: 'GL' },
+    { name: '美国', code: 'US' },
+    { name: '欧盟', code: 'EU' },
+    { name: '英国', code: 'UK' },
+    { name: '澳大利亚', code: 'AU' },
+    { name: '加拿大', code: 'CA' }
+  ];
+  function openComboCreateModal() {
+    var mask = document.createElement('div');
+    mask.className = 'combo-create-mask';
+    var selectedMap = {};
+    var seqText = String(comboSeqCounter).padStart(3, '0');
+    var stateCombo = { brandCode: 'AR', countryCode: 'US', catCode: 'DH', searchKw: '' };
+
+    function buildComboCode() {
+      return 'B' + stateCombo.brandCode + stateCombo.countryCode + stateCombo.catCode + seqText;
+    }
+
+    var brandOpts = COMBO_BRAND_CODES.map(function (b) { return '<option value="' + b.code + '">' + b.name + ' (' + b.code + ')</option>'; }).join('');
+    var countryOpts = COMBO_COUNTRY_CODES.map(function (c) { return '<option value="' + c.code + '"' + (c.code === 'US' ? ' selected' : '') + '>' + c.name + ' (' + c.code + ')</option>'; }).join('');
+    var catOpts = CATEGORY_TREE.map(function (c) { return '<option value="' + c.code + '">' + c.name + ' (' + c.code + ')</option>'; }).join('');
+
+    mask.innerHTML =
+      '<section class="combo-create-dialog" role="dialog" aria-modal="true" aria-label="新建组合 SKU">' +
+        '<header class="combo-create-head">' +
+          '<div><h2>新建组合 SKU</h2><p>独立生成 B 开头组合编码，无需关联 SPU；支持多品组合或同品多件套装</p></div>' +
+          '<button type="button" class="combo-create-close" data-cc-close aria-label="关闭">×</button>' +
+        '</header>' +
+        '<div class="combo-create-body">' +
+          '<div class="combo-sku-preview-card">' +
+            '<div class="combo-preview-left">' +
+              '<span class="combo-preview-label">自动生成组合 SKU：</span>' +
+              '<span class="combo-preview-code" data-cc-preview-code></span>' +
+            '</div>' +
+            '<div class="combo-preview-parts" data-cc-preview-parts></div>' +
+          '</div>' +
+          '<div class="combo-form-card">' +
+            '<h3 class="combo-card-title"><span class="combo-card-title-left">组合基础信息</span></h3>' +
+            '<div class="combo-form-grid">' +
+              '<div class="combo-field"><label><i>*</i>品牌</label><select data-cc-field="brand">' + brandOpts + '</select></div>' +
+              '<div class="combo-field"><label><i>*</i>适用国家</label><select data-cc-field="country">' + countryOpts + '</select></div>' +
+              '<div class="combo-field"><label><i>*</i>所属大类</label><select data-cc-field="category">' + catOpts + '</select></div>' +
+              '<div class="combo-field"><label>单位</label><select data-cc-field="unit"><option value="套" selected>套</option><option value="箱">箱</option><option value="件">件</option></select></div>' +
+              '<div class="combo-field combo-field--wide"><label><i>*</i>组合品名称</label><input data-cc-field="name" type="text" maxlength="80" placeholder="如：MIG-200A 焊机 + 氩弧焊丝 2 卷套装"></div>' +
+              '<div class="combo-field"><label>销售状态</label><select data-cc-field="salesStatus"><option value="新品" selected>新品</option><option value="常规">常规</option><option value="在售">在售</option></select></div>' +
+              '<div class="combo-field"><label>特殊标识</label><select data-cc-field="specialTag"><option value="">无</option><option value="B端产品">B端产品</option><option value="返修件">返修件</option></select></div>' +
+              '<div class="combo-field combo-field--wide"><label>备注</label><input data-cc-field="remark" type="text" maxlength="120" placeholder="选填，如包装规格或套装说明"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="combo-form-card">' +
+            '<h3 class="combo-card-title">' +
+              '<span class="combo-card-title-left">选择存量单品 SKU</span>' +
+              '<span class="combo-kind-badge" data-cc-kind-badge hidden></span>' +
+            '</h3>' +
+            '<div class="combo-picker-bar">' +
+              '<input type="text" data-cc-search placeholder="搜索存量单品 SKU / 品名 / 型号...">' +
+              '<span class="combo-picker-hint">直接勾选存量单品即可加入下方明细，同品多件装勾选 1 项并调大数量</span>' +
+            '</div>' +
+            '<div class="combo-source-list">' +
+              '<table class="combo-source-table">' +
+                '<thead><tr><th style="width:42px;text-align:center">选</th><th style="width:140px">单品 SKU</th><th>产品名称</th><th style="width:110px">品牌</th><th style="width:76px">国家</th><th style="width:60px">单位</th></tr></thead>' +
+                '<tbody data-cc-source-body></tbody>' +
+              '</table>' +
+            '</div>' +
+            '<div class="combo-selected-wrap">' +
+              '<table class="combo-selected-table">' +
+                '<thead><tr><th style="width:52px">序号</th><th style="width:146px">已选子 SKU</th><th>产品名称</th><th style="width:104px">品牌 / 国家</th><th style="width:104px">数量</th><th style="width:68px">操作</th></tr></thead>' +
+                '<tbody data-cc-selected-body></tbody>' +
+              '</table>' +
+            '</div>' +
+            '<p class="combo-create-error" data-cc-error></p>' +
+          '</div>' +
+        '</div>' +
+        '<footer class="combo-create-foot">' +
+          '<span class="combo-create-stat" data-cc-stat>已选 <b>0</b> 种单品，共 <b>0</b> 件</span>' +
+          '<div class="combo-create-foot-btns">' +
+            '<button type="button" class="ui-button" data-cc-close>取消</button>' +
+            '<button type="button" class="ui-button ui-button--primary" data-cc-submit>确认创建</button>' +
+          '</div>' +
+        '</footer>' +
+      '</section>';
+    document.body.appendChild(mask);
+
+    function updatePreview() {
+      var code = buildComboCode();
+      mask.querySelector('[data-cc-preview-code]').textContent = code;
+      mask.querySelector('[data-cc-preview-parts]').innerHTML =
+        '<span class="combo-part-pill"><b>B</b>组合前缀</span>' +
+        '<span class="combo-part-pill"><b>' + stateCombo.brandCode + '</b>品牌</span>' +
+        '<span class="combo-part-pill"><b>' + stateCombo.countryCode + '</b>国家</span>' +
+        '<span class="combo-part-pill"><b>' + stateCombo.catCode + '</b>大类</span>' +
+        '<span class="combo-part-pill"><b>' + seqText + '</b>流水码</span>';
+    }
+
+    function renderSourceList() {
+      var kw = stateCombo.searchKw.trim().toLowerCase();
+      var singles = products.filter(function (p) {
+        if (isComboProduct(p)) return false;
+        if (!kw) return true;
+        return (String(p.sku) + ' ' + String(p.name) + ' ' + String(p.model || '')).toLowerCase().indexOf(kw) > -1;
+      });
+      var tbody = mask.querySelector('[data-cc-source-body]');
+      if (!singles.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#909399;padding:18px">暂无匹配的存量单品</td></tr>';
+        return;
+      }
+      tbody.innerHTML = singles.map(function (p) {
+        var checked = Boolean(selectedMap[p.sku]);
+        return '<tr class="' + (checked ? 'is-checked' : '') + '" data-cc-toggle-sku="' + escapeHtml(p.sku) + '">' +
+          '<td style="text-align:center"><input type="checkbox" ' + (checked ? 'checked' : '') + ' aria-label="勾选 ' + escapeHtml(p.sku) + '"></td>' +
+          '<td style="color:#1677ff;font-weight:500">' + escapeHtml(p.sku) + '</td>' +
+          '<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</td>' +
+          '<td>' + escapeHtml(p.brand || '—') + '</td>' +
+          '<td>' + escapeHtml(p.country || 'GL') + '</td>' +
+          '<td>' + escapeHtml(p.unit || '件') + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderSelectedList() {
+      var skus = Object.keys(selectedMap);
+      var tbody = mask.querySelector('[data-cc-selected-body]');
+      var badge = mask.querySelector('[data-cc-kind-badge]');
+      var stat = mask.querySelector('[data-cc-stat]');
+      var totalQty = 0;
+      skus.forEach(function (s) { totalQty += selectedMap[s]; });
+
+      if (!skus.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#909399;padding:18px">请从上方勾选要组合的单品 SKU</td></tr>';
+        badge.hidden = true;
+      } else {
+        tbody.innerHTML = skus.map(function (sku, idx) {
+          var p = products.find(function (item) { return item.sku === sku; });
+          var qty = selectedMap[sku];
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td style="color:#1677ff;font-weight:500">' + escapeHtml(sku) + '</td>' +
+            '<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(p ? p.name : '—') + '</td>' +
+            '<td>' + escapeHtml((p && p.brand || '—') + ' / ' + (p && p.country || 'GL')) + '</td>' +
+            '<td><input type="number" min="1" step="1" class="combo-qty-input" data-cc-qty="' + escapeHtml(sku) + '" value="' + qty + '"></td>' +
+            '<td><button type="button" class="link danger-link" data-cc-remove="' + escapeHtml(sku) + '">移除</button></td>' +
+          '</tr>';
+        }).join('');
+        badge.hidden = false;
+        if (skus.length === 1 && totalQty >= 2) {
+          badge.textContent = '同品多件套装（×' + totalQty + '）';
+          badge.className = 'combo-kind-badge combo-kind-badge--multi-same';
+        } else if (skus.length >= 2) {
+          badge.textContent = '多品组合套装（' + skus.length + ' 种单品）';
+          badge.className = 'combo-kind-badge';
+        } else {
+          badge.textContent = '单品数量为 1，请调大数量或再选其他单品';
+          badge.className = 'combo-kind-badge';
+        }
+      }
+      stat.innerHTML = '已选 <b>' + skus.length + '</b> 种单品，共 <b>' + totalQty + '</b> 件';
+    }
+
+    function close() { mask.remove(); }
+
+    mask.addEventListener('change', function (e) {
+      var field = e.target.getAttribute('data-cc-field');
+      if (field === 'brand') { stateCombo.brandCode = e.target.value; updatePreview(); }
+      if (field === 'country') { stateCombo.countryCode = e.target.value; updatePreview(); }
+      if (field === 'category') { stateCombo.catCode = e.target.value; updatePreview(); }
+      var qtySku = e.target.getAttribute('data-cc-qty');
+      if (qtySku) {
+        var val = Math.max(1, parseInt(e.target.value, 10) || 1);
+        selectedMap[qtySku] = val;
+        e.target.value = String(val);
+        renderSelectedList();
+      }
+    });
+
+    mask.addEventListener('input', function (e) {
+      if (e.target.matches('[data-cc-search]')) {
+        stateCombo.searchKw = e.target.value;
+        renderSourceList();
+      }
+    });
+
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask || e.target.closest('[data-cc-close]')) { close(); return; }
+      var rm = e.target.closest('[data-cc-remove]');
+      if (rm) {
+        delete selectedMap[rm.getAttribute('data-cc-remove')];
+        renderSourceList();
+        renderSelectedList();
+        return;
+      }
+      var rowTr = e.target.closest('[data-cc-toggle-sku]');
+      if (rowTr) {
+        var sku = rowTr.getAttribute('data-cc-toggle-sku');
+        if (selectedMap[sku]) delete selectedMap[sku];
+        else selectedMap[sku] = 1;
+        renderSourceList();
+        renderSelectedList();
+        return;
+      }
+      if (e.target.closest('[data-cc-submit]')) {
+        var errEl = mask.querySelector('[data-cc-error]');
+        errEl.textContent = '';
+        var name = mask.querySelector('[data-cc-field="name"]').value.trim();
+        var unit = mask.querySelector('[data-cc-field="unit"]').value;
+        var salesStatus = mask.querySelector('[data-cc-field="salesStatus"]').value;
+        var specialTag = mask.querySelector('[data-cc-field="specialTag"]').value;
+        var remark = mask.querySelector('[data-cc-field="remark"]').value.trim();
+        var skus = Object.keys(selectedMap);
+        if (!name) { errEl.textContent = '请输入组合品名称'; return; }
+        if (!skus.length) { errEl.textContent = '请至少勾选 1 个存量单品 SKU'; return; }
+        if (skus.length === 1 && selectedMap[skus[0]] < 2) {
+          errEl.textContent = '仅勾选 1 个单品时数量须 ≥ 2（构成同品多件套装），否则请再勾选其他单品';
+          return;
+        }
+        var brandObj = COMBO_BRAND_CODES.find(function (b) { return b.code === stateCombo.brandCode; }) || COMBO_BRAND_CODES[0];
+        var catObj = CATEGORY_TREE.find(function (c) { return c.code === stateCombo.catCode; }) || CATEGORY_TREE[0];
+        var newSku = buildComboCode();
+        comboSeqCounter += 1;
+        var nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        var newRow = {
+          id: Date.now(),
+          sku: newSku,
+          lingxingSku: '—',
+          relatedSpu: '—',
+          name: name,
+          model: newSku,
+          brand: brandObj.name,
+          country: stateCombo.countryCode,
+          color: '',
+          size: '',
+          specialTag: specialTag,
+          fitType: '普货',
+          category1: catObj.name,
+          category2: '组合套装',
+          category3: '',
+          productType: '组合品',
+          comboItems: skus.map(function (s) { return { sku: s, quantity: selectedMap[s] }; }),
+          salesStatus: salesStatus,
+          unit: unit,
+          owner: 'Admin',
+          creator: 'Admin',
+          updater: 'Admin',
+          logistics: '普货',
+          supplier: '—',
+          proxySupplier: '—',
+          remark: remark,
+          pushedEchang: false,
+          pushedLingxing: false,
+          enabled: true,
+          createdAt: nowStr,
+          updatedAt: nowStr,
+          icon: '◈',
+          operationLogs: [{ type: '新增', content: '新建组合 SKU：' + newSku + '（含 ' + skus.length + ' 种单品）', operator: 'Admin', time: nowStr }]
+        };
+        products.unshift(newRow);
+        close();
+        search();
+        toast('已创建组合 SKU：' + newSku);
+      }
+    });
+
+    mask.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    updatePreview();
+    renderSourceList();
+    renderSelectedList();
+  }
+
+  document.querySelector('#addButton').addEventListener('click', function () { openModal(); });
+  var addComboBtn = document.querySelector('#addComboButton');
+  if (addComboBtn) addComboBtn.addEventListener('click', openComboCreateModal);
+  var importProductBtn = document.querySelector('#importProductButton');
+  if (importProductBtn) importProductBtn.addEventListener('click', function () {
+    if (!window.UIKit || typeof window.UIKit.openImportDialog !== 'function') { toast('导入组件未加载'); return; }
+    window.UIKit.openImportDialog({
+      title: '批量导入产品',
+      templateName: '产品资料批量导入模板.xlsx',
+      accepted: '.xlsx',
+      intro: '请按模板填写单品/组合品基础信息、类目、品牌、国家与独立属性；支持 .xlsx 文件，单次仅导入一个文件。',
+      onDownloadTemplate: function () { toast('已下载模板：产品资料批量导入模板.xlsx'); },
+      onConfirm: function (file) { toast('已提交批量导入：' + (file && file.name ? file.name : '产品模板.xlsx')); }
+    });
+  });
+  document.querySelector('#batchButton').addEventListener('click', openBatch);
   document.querySelector('#exportButton').addEventListener('click', function () {
     if (!window.GlobalExportWorkbench) { toast('导出组件未加载，请刷新页面重试'); return; }
     window.GlobalExportWorkbench.createTask({ taskType: '产品资料导出', templateName: '产品资料导出', fileType: 'xlsx' });
@@ -538,5 +1030,5 @@
     menu.addEventListener('click', function (event) { var item = event.target.closest('[data-push-target]'); if (!item) return; closeMenu(); createSyncTask(item.dataset.pushTarget); });
     document.addEventListener('click', function (event) { if (!event.target.closest('.push-menu')) closeMenu(); });
   }());
-  syncCategory2(); syncSkuQueryPlaceholder(); updateDateLabel('startDate'); updateDateLabel('endDate'); render();
+  setupCategoryCascader(); syncSkuQueryPlaceholder(); updateDateLabel('startDate'); updateDateLabel('endDate'); render();
 })();

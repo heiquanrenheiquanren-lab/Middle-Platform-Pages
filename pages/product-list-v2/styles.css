@@ -1,0 +1,405 @@
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#f5f7fb;color:#27364b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}[hidden]{display:none!important}.product-page{min-width:1120px;min-height:100%;background:#f5f7fb}.product-topbar{height:48px;display:flex;align-items:center;justify-content:space-between;background:#12233d;color:#fff}.global-left,.global-right{height:100%;display:flex;align-items:center}.brand-shield{width:48px;height:48px;background:#172b49;position:relative}.brand-shield:after{content:"";position:absolute;left:21px;top:14px;width:12px;height:20px;background:#ef3158;clip-path:polygon(0 0,100% 0,64% 100%)}.top-icon{height:48px;min-width:104px;border:0;background:transparent;color:#f7faff;font-weight:600;font-size:15px;cursor:pointer}.top-icon.active{background:#29466c}.global-right{padding-right:20px;color:#dce7f7}.product-body{display:flex;min-height:calc(100vh - 48px)}.product-sidebar{width:144px;flex:none;background:#12233d;color:#dce8f8;padding-top:4px}.nav-section,.nav-item{width:100%;height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;border:0;background:transparent;color:inherit;text-align:left;font-weight:600}.nav-item{padding-left:28px;font-weight:500;cursor:pointer}.nav-item.active{background:#294b75;color:#7fc0ff;border-right:3px solid #62a8ef}.nav-chevron{margin-left:auto}.nav-symbol{font-size:15px}.product-main{flex:1;min-width:0;padding:10px}.product-query-card,.product-table-card{background:#fff;border:1px solid #e4eaf3;border-radius:6px}.product-query-card{padding:16px 18px}.query-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.query-row-bottom{margin-top:12px}.code-search{width:384px;display:flex;border:1px solid #d8e0eb;border-radius:4px;overflow:hidden;height:34px}.code-search select{width:104px;border:0;border-right:1px solid #d8e0eb;background:#f8fafc;padding:0 9px;color:#405168}.code-search input{flex:1;min-width:0;border:0;padding:0 11px;outline:0}.query-row>select{width:172px;height:34px;border:1px solid #d8e0eb;border-radius:4px;padding:0 10px;color:#738094;background:#fff}.date-field{height:34px;display:flex;align-items:center;gap:8px;color:#5b687a}.date-field input{height:34px;width:138px;border:1px solid #d8e0eb;border-radius:4px;padding:0 8px;color:#738094}.query-actions{margin-left:auto;display:flex;gap:8px}.button{height:34px;border:1px solid #d8e0eb;border-radius:4px;background:#fff;color:#435165;padding:0 14px;cursor:pointer}.button:hover{border-color:#86b7ec;color:#1976d2}.button.primary{border-color:#3489df;background:#3489df;color:#fff}.button.primary:hover{background:#1f79d2}.button:disabled{background:#f6f8fb;color:#aab3c0;border-color:#e4eaf1;cursor:not-allowed}.product-actions{height:64px;display:flex;align-items:center;justify-content:space-between;position:relative}.action-left{display:flex;gap:8px}.column-button{border:0;background:transparent;color:#617086;cursor:pointer}.column-panel{position:absolute;right:0;top:49px;z-index:8;width:168px;padding:12px;background:#fff;border:1px solid #dce4ef;border-radius:6px;box-shadow:0 8px 22px rgba(23,42,68,.14)}.column-panel-title{font-weight:600;margin-bottom:8px}.column-panel label{display:block;padding:6px 0;color:#56657a}.table-header{height:50px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8edf4}.table-header strong{font-size:15px}.table-header span{margin-left:8px;color:#909bad;font-size:12px}.table-tip{color:#8996a8}.table-wrap{overflow:auto}.product-table{width:100%;min-width:1180px;border-collapse:collapse;table-layout:fixed}.product-table th{height:42px;padding:0 12px;background:#f5f7fa;color:#46566c;text-align:left;font-size:13px;font-weight:600;border-bottom:1px solid #e6ebf1;white-space:nowrap}.product-table td{padding:10px 12px;border-bottom:1px solid #edf0f5;color:#526176;font-size:13px;vertical-align:middle}.product-table tr:hover td{background:#f7fbff}.product-table th:nth-child(2){width:270px}.product-table th:nth-child(3){width:142px}.product-table th:nth-child(4){width:142px}.product-table th:nth-child(5){width:112px}.product-table th:nth-child(6){width:100px}.product-table th:nth-child(7){width:100px}.product-table th:nth-child(8){width:170px}.product-table th:nth-child(9){width:100px}.product-table th:nth-child(10){width:156px}.select-col{width:48px!important;text-align:center!important}.product-table td:first-child{text-align:center}.operation-col{width:104px!important}.product-info{display:flex;align-items:center;gap:10px;min-width:0}.product-thumb{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:5px;background:linear-gradient(135deg,#dbeafe,#eff6ff);font-size:20px}.product-name{line-height:19px;color:#2f6fad;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sku-code{color:#2f78c4;font-weight:600}.status{display:inline-block;padding:2px 7px;border-radius:3px;font-size:12px}.status.sale{background:#ecf9ef;color:#23935b}.status.stop{background:#fff1f0;color:#d04d45}.status.dev{background:#edf5ff;color:#4384c5}.logistics{display:inline-block;color:#606f81}.link{border:0;background:transparent;color:#2f7fce;padding:0;cursor:pointer}.link+.link{margin-left:10px}.empty-state{padding:48px;text-align:center;color:#97a3b2}.table-footer{height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;color:#7f8b9d;font-size:12px}.pager{display:flex;gap:5px}.pager button{width:28px;height:26px;border:1px solid #e0e6ef;border-radius:3px;background:#fff;color:#738196}.pager .current{border-color:#4090df;color:#2582d8}.modal-mask{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(15,30,50,.42)}.modal{width:600px;background:#fff;border-radius:8px;box-shadow:0 18px 48px rgba(18,35,61,.25)}.modal header,.modal footer{height:58px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8edf3}.modal footer{border-top:1px solid #e8edf3;border-bottom:0;justify-content:flex-end;gap:8px}.modal h2{font-size:16px;margin:0}.modal-close{border:0;background:transparent;font-size:23px;color:#8190a2;cursor:pointer}.modal-body{padding:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{display:grid;gap:7px;color:#55657a}.form-grid input,.form-grid select{height:34px;border:1px solid #d9e1eb;border-radius:4px;padding:0 9px;color:#37485e}.span-2{grid-column:span 2}.form-error{height:16px;margin:12px 0 0;color:#df4b4b;font-size:12px}.row-expand{border:0;background:#eef5fd;color:#3985cc;border-radius:3px;width:22px;height:22px;cursor:pointer}.expanded-row td{background:#f8fbff!important;padding:0}.sku-detail{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:14px;padding:16px 24px;border-top:1px solid #dceafa;border-bottom:1px solid #dceafa}.sku-detail div{color:#8997a9;font-size:12px}.sku-detail strong{display:block;margin-top:5px;color:#42536a;font-weight:500;font-size:13px}.toast{position:fixed;z-index:80;top:68px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:5px;background:#263b57;color:#fff;box-shadow:0 5px 18px rgba(25,43,66,.2)}.modal.wide{width:760px}.modal-tabs{height:45px;display:flex;gap:24px;padding:0 22px;border-bottom:1px solid #e7edf4}.modal-tabs button{border:0;background:transparent;color:#738196;cursor:pointer}.modal-tabs button.active{color:#2f82ce;border-bottom:2px solid #2f82ce}.log-list{padding:0;margin:0;list-style:none}.log-list li{display:grid;grid-template-columns:150px 1fr 100px;gap:16px;padding:12px 0;border-bottom:1px solid #edf1f5;color:#647287}.log-list b{font-weight:500;color:#3d4f67}.batch-note{padding:9px 12px;background:#f0f7ff;color:#4981ba;border-radius:4px;font-size:13px}.sku-editor-mask{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(31,35,41,.42)}.sku-editor{width:min(1180px,calc(100vw - 48px));height:min(720px,calc(100vh - 48px));display:flex;flex-direction:column;background:#fff;border:0;border-radius:8px;overflow:hidden;box-shadow:0 14px 42px rgba(0,0,0,.28)}.sku-editor-head{height:62px;display:flex;align-items:center;border-bottom:1px solid #ebeef5;padding:0 22px;gap:18px;flex:none}.editor-back{height:32px;padding:0 12px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;cursor:pointer}.editor-back:hover{color:#1677ff;border-color:#a0cfff}.editor-product{display:flex;align-items:center;gap:10px;min-width:0}.editor-thumb{width:34px;height:34px;display:grid;place-items:center;border-radius:4px;background:#ecf5ff;color:#409eff;font-size:18px}.editor-product h1{margin:0;font-size:16px;color:#303133}.editor-product h1 em{font-size:12px;font-style:normal;font-weight:400;background:#f4f4f5;color:#909399;padding:3px 6px;border-radius:3px}.editor-product h1 b{font-size:12px;color:#1677ff;border:1px solid #91caff;padding:3px 7px;border-radius:3px;margin-left:7px}.editor-product p{max-width:600px;margin:4px 0 0;color:#909399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.editor-x{margin-left:auto;border:0;background:transparent;color:#909399;font-size:24px;cursor:pointer}.sku-editor-body{display:flex;min-height:0;flex:1}.editor-nav{width:170px;flex:none;background:#f7f9fc;border-right:1px solid #ebeef5;padding-top:8px}.editor-nav button{width:100%;height:42px;padding:0 20px;border:0;border-left:3px solid transparent;background:transparent;text-align:left;color:#606266;cursor:pointer}.editor-nav button.active{background:#ecf5ff;border-left-color:#409eff;color:#1677ff;font-weight:600}.editor-content{flex:1;overflow:auto;padding:20px 26px;scroll-behavior:smooth}.editor-section{scroll-margin-top:12px;margin-bottom:24px}.editor-section h2{margin:0 0 14px;font-size:15px;color:#303133}.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.editor-grid label{display:flex;align-items:center;gap:8px;min-width:0;color:#606266;white-space:nowrap}.editor-grid i{color:#f56c6c;font-style:normal;margin-right:-6px}.editor-grid input,.editor-grid select,.editor-section textarea{height:34px;min-width:0;flex:1;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;padding:0 10px;font:inherit}.editor-grid input:disabled,.editor-grid select:disabled,.editor-section textarea:disabled{background:#f5f7fa;color:#606266;border-color:#e4e7ed}.editor-grid .wide{grid-column:span 2}.editor-section textarea{display:block;width:100%;height:78px;padding:9px;resize:vertical}.editor-empty{padding:18px;border:1px dashed #d9e3ef;border-radius:4px;color:#909399;text-align:center}.sku-editor-foot{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid #ebeef5;flex:none;color:#909399;font-size:12px}.sku-editor-foot div{display:flex;gap:8px}
+.query-actions{margin-left:0}
+
+/* 产品页复用中台内容卡片、查询控件和列表表格的统一视觉。 */
+.product-main{padding:10px!important;background:#f5f7fa!important;color:#606266!important}
+.product-query-card,.product-table-card{border-color:#e5e9ef!important;border-radius:8px!important;box-shadow:none!important}
+.product-query-card{padding:16px 18px!important}
+.code-search,.query-row>select,.date-field input{height:32px!important;border-color:#dcdfe6!important;border-radius:4px!important;color:#606266!important;font-size:14px!important}
+.code-search select{color:#606266!important;background:#fff!important}
+.code-search input{color:#303133!important}
+.code-search input::placeholder{color:#909399!important}
+.query-actions{margin-left:0!important}
+.product-actions{height:52px!important}
+.button{height:32px!important;border-color:#dcdfe6!important;border-radius:4px!important;color:#606266!important;box-shadow:none!important}
+.button.primary{border-color:#409eff!important;background:#409eff!important;color:#fff!important}
+.table-header{height:48px!important;border-bottom-color:#ebeef5!important}.table-header strong{color:#303133!important;font-weight:600!important}.table-header span,.table-tip{color:#909399!important}
+.product-table th{height:42px!important;background:#f5f7fa!important;color:#303133!important;font-weight:600!important;border-bottom-color:#ebeef5!important}
+.product-table td{height:56px!important;color:#606266!important;border-bottom-color:#ebeef5!important}.product-table tr:hover td{background:#f5faff!important}
+.product-name,.sku-code,.link{color:#1890ff!important}.sku-code{font-weight:400!important}.status{border-radius:3px!important}.table-footer{height:48px!important;color:#909399!important}
+
+/* SKU 信息弹窗：内容区在左，分组导航固定在右侧。 */
+.sku-editor-body .editor-content{order:1}
+.sku-editor-body .editor-nav{order:2;border-right:0;border-left:1px solid #ebeef5;padding-top:8px}
+.sku-editor-body .editor-nav button{border-left:0;border-right:3px solid transparent;text-align:left}
+.sku-editor-body .editor-nav button.active{border-left:0;border-right-color:#409eff;background:#ecf5ff;color:#1677ff}
+.sku-editor-foot{justify-content:flex-end}
+.editor-image-field{display:flex;align-items:center;gap:10px;min-height:34px;flex:1}
+.editor-image-preview{width:34px;height:34px;display:grid;place-items:center;border:1px solid #dcdfe6;border-radius:4px;background:#ecf5ff;color:#409eff;font-size:18px}
+.editor-upload-button{height:32px;padding:0 12px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;cursor:pointer}
+.editor-upload-button:hover{border-color:#a0cfff;color:#1677ff}
+
+/* SKU 弹窗沿用供应商编辑弹窗的紧凑表单节奏，并统一字段标签与控件的起始线。 */
+.sku-editor{width:min(1180px,calc(100vw - 48px));height:min(760px,calc(100vh - 40px))}
+.sku-editor-head{height:64px;padding:0 24px}
+.editor-content{padding:18px 24px 28px}
+.editor-section{margin:0;padding:18px 0 20px;border-bottom:1px solid #edf0f5;scroll-margin-top:12px}
+.editor-section:first-child{padding-top:2px}.editor-section:last-child{border-bottom:0}
+.editor-section h2{display:flex;align-items:center;height:22px;margin:0 0 18px;font-size:15px;font-weight:600;color:#303946}
+.editor-section h2:before{content:"";width:3px;height:16px;margin-right:8px;border-radius:2px;background:#409eff}
+.editor-grid{gap:14px 28px}
+.editor-grid label{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:10px;align-items:center;min-width:0;min-height:34px;color:#505965;font-size:13px;line-height:20px;white-space:nowrap}
+.editor-grid label>i{position:absolute;top:50%;left:0;margin:0;transform:translateY(-50%);font-style:normal;color:#f56c6c}
+.editor-grid label>.editor-field-label{grid-column:1;display:inline-flex;align-items:center;min-width:0}
+.editor-grid label>input,.editor-grid label>select,.editor-grid label>.editor-image-field{grid-column:2;width:100%;min-width:0}
+.editor-grid label.wide{grid-column:1 / -1}.editor-grid label.wide>input,.editor-grid label.wide>select,.editor-grid label.wide>.editor-image-field{grid-column:2 / -1}
+.editor-grid label.editor-note-field{align-items:start}.editor-grid label.editor-note-field>.editor-field-label{padding-top:10px}.editor-grid label.wide>textarea{grid-column:2 / -1}
+.editor-grid input,.editor-grid select{height:34px;border-color:#d8dee8;color:#303946;background:#fff}
+.editor-grid input:focus,.editor-grid select:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.08)}
+.sku-editor-body .editor-nav{width:118px;padding:14px 8px;background:#f8fafc}
+.sku-editor-body .editor-nav button{height:38px;padding:0 10px;border-right-width:3px;border-radius:2px;font-size:13px;line-height:38px}
+.sku-editor-body .editor-nav button.active{background:#ecf5ff;color:#1677ff}
+.sku-editor-foot{height:54px;padding:0 20px}
+/* 物流报关清关：按国家维护清关费用。 */
+.clearance-fee-block{margin-top:18px}
+.clearance-fee-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.clearance-fee-head h3{display:flex;align-items:center;margin:0;color:#303946;font-size:14px;font-weight:600}
+.clearance-fee-head h3:before{content:"";width:3px;height:14px;margin-right:8px;border-radius:2px;background:#409eff}
+.clearance-country-picker{display:none}
+.clearance-table-wrap{border:1px solid #dfe5ee;border-radius:4px;background:#fff}
+.clearance-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.clearance-table th,.clearance-table td{height:46px;padding:7px 10px;border-bottom:1px solid #e5eaf1;color:#303946;font-size:12px;text-align:left;vertical-align:middle}
+.clearance-table th{height:40px;background:#f4f6f9;color:#4d596a;font-weight:600;white-space:nowrap;position:relative}
+.clearance-table tr:last-child td{border-bottom:0}
+.clearance-table th:first-child,.clearance-table td:first-child{width:52px;text-align:center}
+.clearance-table th:nth-child(2){width:190px}
+.clearance-table th:nth-child(3){width:180px}
+.clearance-table th:nth-child(4){width:185px}
+.clearance-table th:nth-child(5){width:125px}
+.clearance-table th:last-child{width:64px;text-align:center}
+.clearance-table td:last-child{text-align:center}
+.clearance-table input{width:100%;height:30px;min-width:0;padding:0 8px;border:1px solid #cbd8e8;border-radius:4px;background:#fff;color:#303946;font:inherit}
+.clearance-table input:focus{border-color:#409eff;outline:0;box-shadow:0 0 0 2px rgba(64,158,255,.1)}
+.clearance-table input::placeholder{color:#a7b0be}
+.clearance-table input:disabled{background:#f5f7fa;color:#c0c4cc;border-color:#e4e7ed;cursor:not-allowed}
+.clearance-table .custom-select{width:100%!important;height:30px}
+.clearance-table .custom-select-trigger{padding:0 8px;font-size:12px}
+.clearance-price{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px}
+.clearance-rate{display:grid;grid-template-columns:minmax(0,1fr) 14px;align-items:center;gap:4px}
+.clearance-rate span{color:#606266;font-size:12px;text-align:right}
+.clearance-add-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #e5eaf1}
+.clearance-add-button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid #1677ff;border-radius:4px;background:#fff;color:#1677ff;font-size:20px;font-weight:300;line-height:1;cursor:pointer}
+.clearance-add-button:hover{background:#ecf5ff}
+.clearance-add-button:disabled{border-color:#e4e7ed;background:#f5f7fa;color:#c0c4cc;cursor:not-allowed}
+.clearance-add-text{color:#606266;font-size:12px}
+.purchase-info-title{margin-bottom:14px}.purchase-info-title h2{margin-bottom:0}
+.purchase-info-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.purchase-info-title h2{margin:0}.purchase-add-button{height:32px!important}
+.purchase-info-table-wrap{overflow:auto;border:1px solid #ebeef5;border-radius:4px;background:#fff}.editor-purchase-table{width:100%;min-width:1280px;border-collapse:separate;border-spacing:0;table-layout:fixed}.editor-purchase-table th,.editor-purchase-table td{padding:8px;border-right:0;border-bottom:1px solid #ebeef5;font-size:12px;vertical-align:middle}.editor-purchase-table th{height:40px;background:#f5f7fa;color:#606266;font-weight:600;text-align:center;white-space:nowrap}.editor-purchase-table th:has(.ui-help-icon){overflow:visible}.editor-purchase-table td{height:50px;background:#fff}.editor-purchase-table th:nth-child(1){width:105px}.editor-purchase-table th:nth-child(2){width:210px}.editor-purchase-table th:nth-child(3){width:190px}.editor-purchase-table th:nth-child(4){width:135px}.editor-purchase-table th:nth-child(5){width:120px}.editor-purchase-table th:nth-child(6){width:100px}.editor-purchase-table th:nth-child(7){width:90px}.editor-purchase-table th:last-child{position:sticky;z-index:2;right:0;width:104px;border-left:0;background:#f5f7fa;box-shadow:var(--ui-shadow-fixed-right)}.editor-purchase-table td:last-child{position:sticky;z-index:1;right:0;width:104px;border-left:0;background:#fff;box-shadow:var(--ui-shadow-fixed-right)}.editor-purchase-table tr:last-child td{border-bottom:0}.editor-purchase-table input,.editor-purchase-table select{width:100%;height:30px;min-width:0;padding:0 7px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;font:inherit}.editor-purchase-table input::placeholder{color:#c0c4cc}.purchase-supplier-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;min-width:0}.purchase-reference{display:block;width:100%;height:30px;padding:5px 7px;border:1px solid #e4e7ed;border-radius:4px;background:#f5f7fa;color:#606266;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.purchase-reference.empty{color:#c0c4cc}.purchase-default-tag{padding:2px 4px;border:1px solid #91caff;border-radius:3px;background:#ecf5ff;color:#1677ff;font-size:11px;white-space:nowrap}.purchase-proxy-tag{padding:2px 4px;border:1px solid #f3d19e;border-radius:3px;background:#fdf6ec;color:#e6a23c;font-size:11px;white-space:nowrap}.purchase-add-menu{position:relative;display:inline-flex;flex:none}.purchase-add-button{display:inline-flex;align-items:center;gap:6px}.purchase-add-button>span{font-size:12px;transition:transform .15s}.purchase-add-menu.is-open .purchase-add-button>span{transform:rotate(180deg)}.purchase-add-panel{position:absolute;z-index:160;top:calc(100% + 4px);right:0;min-width:154px;padding:4px 0;border:1px solid #dcdfe6;border-radius:4px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.14)}.purchase-add-panel[hidden]{display:none}.purchase-add-panel button{display:block;width:100%;height:34px;padding:0 12px;border:0;background:#fff;color:#606266;font:inherit;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap}.purchase-add-panel button:hover:not(:disabled){background:#f5f7fa;color:#1677ff}.purchase-add-panel button:disabled{color:#c0c4cc;cursor:not-allowed;background:#fff}.purchase-row-actions{display:flex;justify-content:center;gap:6px}.purchase-row-actions .link{font-size:12px;white-space:nowrap}.purchase-row-actions .link+.link{margin-left:0}.purchase-action-button:disabled{color:#b7c4d3!important;cursor:default}.purchase-row-actions .danger-link{color:#f56c6c!important}
+.purchase-buyer{cursor:default}
+.purchase-info-title h2 .required-mark,.editor-purchase-table th .required-mark{color:#f56c6c;font-style:normal;margin-right:3px}
+.editor-purchase-table select.purchase-supplier-select.is-invalid,.editor-purchase-table .custom-select.is-invalid .custom-select-trigger{border-color:#f56c6c!important;box-shadow:0 0 0 2px rgba(245,108,108,.12)}
+.editor-size-grid .size-field{position:relative;display:grid;grid-template-columns:146px minmax(0,1fr);column-gap:10px;align-items:center;min-width:0;min-height:34px;color:#505965;font-size:13px;line-height:20px;white-space:nowrap}
+.editor-size-grid .size-field.required>.required-mark{position:absolute;left:-14px;top:50%;margin:0;transform:translateY(-50%);color:#f56c6c;font-style:normal;line-height:15px;z-index:1}
+.size-triple.is-invalid,.size-unit-input.is-invalid{border-color:#f56c6c!important;box-shadow:0 0 0 2px rgba(245,108,108,.12)}
+.editor-size-grid .size-field>.editor-field-label{grid-column:1;display:inline-flex;align-items:center;min-width:0}
+.editor-size-grid .size-field>input,.editor-size-grid .size-triple,.editor-size-grid .size-unit-input{grid-column:2;width:100%;min-width:0}
+.size-triple{display:flex;align-items:center;height:34px;border:1px solid #d8dee8;border-radius:4px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.size-triple:focus-within,.size-unit-input:focus-within{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.08)}
+.size-triple input,.size-unit-input input{flex:1;min-width:0;height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0 8px!important;text-align:center}
+.size-unit-input input{text-align:left;padding:0 10px!important}
+.size-triple .size-sep{flex:none;color:#909399;font-size:12px;padding:0 2px;user-select:none}
+.size-unit-input{display:flex;align-items:center;height:34px;border:1px solid #d8dee8;border-radius:4px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.size-unit{flex:none;display:inline-flex;align-items:center;justify-content:center;height:100%;padding:0 10px;border-left:1px solid #ebeef5;background:#f5f7fa;color:#909399;font-size:12px;user-select:none}
+.sku-editor-mask.is-readonly .size-triple,.sku-editor-mask.is-readonly .size-unit-input{background:#f5f7fa;border-color:#e4e7ed}
+.material-table-wrap{overflow:visible;border:1px solid #dfe5ee;border-radius:4px;background:#fff}.editor-material-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.editor-material-table th,.editor-material-table td{height:48px;padding:8px 12px;border-bottom:1px solid #e5eaf1;color:#303946;font-size:12px;text-align:center;vertical-align:middle}.editor-material-table th{height:40px;background:#f4f6f9;color:#4d596a;font-weight:600}.editor-material-table th:nth-child(1){width:48px}.editor-material-table th:nth-child(2){width:242px;text-align:left}.editor-material-table th:nth-child(3){width:140px}.editor-material-table th:nth-child(4){width:150px}.editor-material-table th:nth-child(5){width:auto}.editor-material-table th:last-child{width:68px}.editor-material-table td:nth-child(2),.editor-material-table td:nth-child(5){text-align:left}.editor-material-table input{width:100%;height:32px;padding:0 9px;border:1px solid #cbd8e8;border-radius:4px;background:#fff;color:#303946;font:inherit}.editor-material-table input::placeholder{color:#a7b0be}.material-help{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #b8c1ce;border-radius:50%;color:#9aa5b2;font-size:10px;font-weight:400}.material-selector{position:relative}.material-picker-input{cursor:pointer}.material-add-row td{height:40px;background:#edf5ff;text-align:left!important}.material-add-row td:first-child{text-align:center!important}.material-add-row span{color:#7e8b9c}.material-add-button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid #1677ff;border-radius:4px;background:#fff;color:#1677ff;font-size:22px;font-weight:300;line-height:1;cursor:pointer}.editor-material-table tfoot td{height:42px;padding:0 12px;border-bottom:0;text-align:left}.editor-material-table tfoot span{float:right;color:#8b96a6}.editor-material-table tfoot b{margin-left:5px;color:#1f2633}.material-remove-button{font-size:12px}.material-picker-popover{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:488px;border:1px solid #d8dee8;border-radius:5px;background:#fff;box-shadow:0 8px 22px rgba(31,48,70,.22);overflow:hidden}.material-catalog-head,.material-catalog-row{display:grid;grid-template-columns:86px minmax(0,1.35fr) minmax(132px,.95fr);align-items:center;gap:8px}.material-catalog-head{height:38px;padding:0 12px;background:#f1f3f6;color:#303946;font-size:12px;font-weight:600;text-align:left}.material-catalog-list{max-height:304px;overflow:auto}.material-catalog-row{width:100%;min-height:48px;padding:6px 12px;border:0;border-bottom:1px solid #e9edf3;background:#fff;color:#303946;text-align:left;cursor:pointer}.material-catalog-row:last-child{border-bottom:0}.material-catalog-row:hover{background:#f3f8ff}.material-catalog-row>span:nth-child(2){min-width:0;line-height:17px}.material-catalog-row b,.material-catalog-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.material-catalog-row b{font-weight:400}.material-catalog-row small{color:#606b79}.material-thumb{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e4e8ee;border-radius:4px;background:#f7f8fa;color:#c1c7d0;font-size:11px}
+.media-tabs{margin-bottom:14px}.media-tab-pane{min-height:220px}.image-upload-notice{margin-bottom:16px;padding:10px 14px;border:1px solid #b7d5ff;border-radius:3px;background:#ecf5ff;color:#303946;font-size:12px;line-height:20px}.image-upload-notice ul{margin:0;padding-left:17px}.image-upload-toolbar{display:flex;align-items:center;gap:8px;min-height:34px}.image-upload-toolbar .button{height:32px!important;padding:0 12px}.image-count{margin-left:8px;color:#606b79;font-size:12px;white-space:nowrap}.image-url-panel{display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px solid #e1e8f1;border-radius:4px;background:#fafcff}.image-url-panel input{height:32px;flex:1;min-width:0;padding:0 10px;border:1px solid #d6dfeb;border-radius:4px;color:#303946;font:inherit}.image-url-panel .button{height:32px!important}.media-preview-gallery{display:flex;flex-wrap:wrap;gap:14px;min-height:132px;margin-top:16px}.media-preview-card{width:140px;margin:0}.media-preview-image{position:relative;width:140px;height:140px;display:grid;place-items:center;overflow:hidden;border:1px solid #dfe5ed;border-radius:4px;background:#f8fbff;color:#409eff;font-size:42px}.media-preview-image img{width:100%;height:100%;object-fit:cover}.media-preview-image b{position:absolute;top:0;right:0;padding:2px 6px;border-radius:0 0 0 4px;background:#35b768;color:#fff;font-size:11px;font-weight:500}.media-preview-card figcaption{margin-top:6px;overflow:hidden;color:#4e5969;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+
+/* 产品档案列表：单行 SKU 视图，主字段直接呈现，不再展开二级明细。 */
+.code-search{width:360px!important}.code-search input{width:100%;padding:0 12px!important}.query-row>select{width:158px!important}.product-table{min-width:1630px!important}.product-table th:nth-child(2){width:270px}.product-table th:nth-child(3){width:135px}.product-table th:nth-child(4){width:185px}.product-table th:nth-child(5){width:92px}.product-table th:nth-child(6){width:112px}.product-table th:nth-child(7){width:68px}.product-table th:nth-child(8){width:100px}.product-table th:nth-child(9){width:205px}.product-table th:nth-child(10){width:105px}.product-table th:nth-child(11){width:165px}.product-table th:nth-child(12){width:104px}.product-info{gap:10px}.product-name{display:block;color:#303946}.product-name b,.product-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.product-name b{color:#1890ff;font-weight:500;line-height:20px}.product-name small{margin-top:2px;color:#9099a8;font-size:12px;line-height:16px}.category-text{color:#4f5f73}.type-tag{display:inline-block;padding:2px 7px;border:1px solid #d7e5f6;border-radius:3px;background:#f5faff;color:#4c83b8;font-size:12px}.supplier-text,.created-info{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.supplier-text{color:#4e5d70}.supplier-text small{margin-left:4px;color:#8c97a6;font-size:12px}.created-info b,.created-info small{display:block;font-weight:400}.created-info b{color:#4d5d70}.created-info small{margin-top:2px;color:#9099a8;font-size:12px}.product-table td{height:64px!important}
+
+/* 与库存查询、调拨单共用的列表字色层级：正文 #606266，重点 #303133，辅助 #909399，操作 #1677ff。 */
+.product-page{color:#606266}.product-query-card,.product-table-card{color:#606266}.product-table th{color:#303133!important}.product-table td{color:#606266!important}.product-name{color:#606266!important}.product-name b{color:#303133!important;font-weight:400}.product-name small{color:#909399!important}.sku-code,.link{color:#1677ff!important}.category-text,.supplier-text,.created-info b,.logistics{color:#606266!important}.supplier-text small,.created-info small{color:#909399!important}.type-tag{border-color:#dcdfe6;background:#f5f7fa;color:#606266}.table-header strong{color:#303133!important}.table-header span,.table-tip,.table-footer{color:#909399!important}.query-row>select,.code-search input,.date-field,.date-field input{color:#606266!important}.code-search input::placeholder{color:#909399!important}.column-button,.column-panel label{color:#606266!important}
+
+/* 操作日志与采购单使用相同的四列表格结构和视觉。 */
+.purchase-log-modal{position:fixed;z-index:170;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:12vh 24px 24px;background:rgba(31,35,41,.42)}
+.purchase-log-dialog{width:min(960px,calc(100vw - 48px));max-height:76vh;display:flex;flex-direction:column;border-radius:8px;background:#fff;box-shadow:0 14px 42px rgba(0,0,0,.28);overflow:hidden}
+.purchase-log-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ebeef5;flex:none}
+.purchase-log-header h2{margin:0;color:#303133;font-size:18px}.purchase-log-header span{display:block;margin-top:4px;color:#909399;font-size:12px}
+.purchase-log-close{width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:#8f959e;font-size:25px;line-height:26px;cursor:pointer}.purchase-log-close:hover{background:#f5f7fa;color:#303133}
+.purchase-log-body{min-height:0;overflow:auto;padding:16px 22px;background:#f7f9fc}
+.purchase-log-table-card{padding:0;border:1px solid #e5eaf1;border-radius:6px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(31,45,61,.04)}
+.purchase-log-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;color:#303133}
+.purchase-log-table th,.purchase-log-table td{padding:10px 12px;border-right:1px solid #e5edf7;border-bottom:1px solid #e5edf7;text-align:center;font-size:12px}
+.purchase-log-table th{height:40px;background:#f5f7fa;color:#606266;font-weight:600}.purchase-log-table td{height:48px}.purchase-log-table th:first-child{width:105px}.purchase-log-table th:nth-child(2){width:auto}.purchase-log-table th:nth-child(3){width:120px}.purchase-log-table th:nth-child(4){width:170px}.purchase-log-table th:last-child,.purchase-log-table td:last-child{border-right:0}.purchase-log-table .purchase-log-content{text-align:left;white-space:normal;word-break:break-word}
+.purchase-log-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-top:1px solid #ebeef5;background:#fff;color:#909399;font-size:12px;flex:none}.purchase-log-footer>div{display:flex;gap:6px}
+.purchase-log-page{min-width:28px;height:28px;padding:0 7px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;font-size:12px;cursor:pointer}.purchase-log-page:hover,.purchase-log-page.active{border-color:#409eff;background:#ecf5ff;color:#409eff}.purchase-log-page:disabled{background:#f5f7fa;color:#c0c4cc;cursor:not-allowed}
+
+/* 产品列表与库存查询共用页面节奏：白色查询面板、灰色内容区、标准列表卡片。 */
+.product-main{padding:10px!important;background:#f5f7fa!important;display:flex!important;flex-direction:column!important;min-height:0}
+.product-query-card{position:relative;padding:14px 16px 12px!important;margin:0!important;border:0!important;border-bottom:1px solid #e5e9f0!important;border-radius:0!important;background:#fff!important}
+.query-row{gap:10px!important}.query-row-bottom{margin-top:10px!important}.code-search{height:32px!important;border-color:#dcdfe6!important;border-radius:4px!important}.query-row>select{height:32px!important;border-color:#dcdfe6!important;border-radius:4px!important;background:#fff!important}.date-field{height:32px!important;color:#606266!important}.date-field input{height:32px!important;border-color:#dcdfe6!important}.query-actions{margin-left:0!important}.button{height:32px!important;border-color:#dcdfe6!important;color:#606266!important}.button.primary{border-color:#1677ff!important;background:#1677ff!important;color:#fff!important}
+.product-actions{height:32px!important;padding:0!important;margin:10px 0 0!important;border-bottom:1px solid #e5e9f0!important;background:#fff!important}.product-table-card{margin:10px 0 0!important;flex:1;min-height:0;display:flex;flex-direction:column;border-color:#e5e9f0!important;border-radius:4px!important;background:#fff!important}.table-header{height:50px!important;border-bottom-color:#e5e9f0!important}.table-wrap{position:relative!important;overflow:auto!important;flex:1;min-height:0}.product-table{border-collapse:separate!important;border-spacing:0!important}.product-table th{height:44px!important;background:#f5f7fa!important}.product-table td{height:64px!important;background:#fff!important}
+
+/* 列表统一使用产品图片占位图，避免以符号图标作为图片展示。 */
+.product-thumb.product-placeholder{width:44px!important;height:44px!important;border:1px solid #edf0f4!important;border-radius:4px!important;background:#f7f8fa!important;color:#aeb7c3!important}.product-thumb.product-placeholder svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* 固定勾选列以及前两项业务列（产品信息、SKU），同时固定操作列。 */
+.product-table th:nth-child(1),.product-table td:nth-child(1){position:sticky;left:0;z-index:4}.product-table th:nth-child(2),.product-table td:nth-child(2){position:sticky;left:48px;z-index:3}.product-table th:nth-child(3),.product-table td:nth-child(3){position:sticky;left:318px;z-index:3}.product-table th:last-child,.product-table td:last-child{position:sticky;right:0;z-index:4}.product-table thead th:nth-child(-n+3),.product-table thead th:last-child{z-index:6;background:#f5f7fa!important}.product-table tbody td:nth-child(-n+3),.product-table tbody td:last-child{background:#fff!important}.product-table tbody tr:hover td:nth-child(-n+3),.product-table tbody tr:hover td:last-child{background:#f5faff!important}.product-table th:nth-child(3),.product-table td:nth-child(3){box-shadow:8px 0 10px -12px rgba(31,45,61,.55)}.product-table th:last-child,.product-table td:last-child{box-shadow:-8px 0 10px -12px rgba(31,45,61,.55)}
+
+/* 查询控件复用库存页的组合查询、下拉选择和日期范围交互，不使用浏览器原生菜单。 */
+.sku-query-combo{display:flex;flex:0 0 390px;width:390px;min-width:0;height:32px}.sku-query-combo>.custom-select{flex:0 0 110px;width:110px!important;height:32px}.sku-query-combo>.custom-select .custom-select-trigger{border-right:0;border-radius:4px 0 0 4px}.sku-query-combo>input{width:100%;min-width:0;height:32px;padding:0 11px;border:1px solid #dcdfe6;border-radius:0 4px 4px 0;outline:0;color:#606266;font:inherit}.sku-query-combo>input:focus{position:relative;border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.12)}.sku-query-combo>input::placeholder{color:#909399}.query-row>.custom-select{width:158px;height:32px}.query-row>.custom-select .custom-select-trigger{height:32px}.query-row-bottom>.custom-select{width:158px}.date-field{display:flex;align-items:center;gap:8px;position:relative;font-style:normal}.date-field>span{white-space:nowrap}.date-field>em{font-style:normal;color:#909399}.date-trigger{display:flex;align-items:center;justify-content:space-between;width:142px;height:32px;padding:0 9px 0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#909399;font:inherit;cursor:pointer}.date-trigger:hover,.date-trigger:focus{border-color:#409eff;outline:0;box-shadow:0 0 0 2px rgba(64,158,255,.12)}.date-trigger i{font-style:normal;color:#606266;font-size:13px}.product-date-picker{position:absolute;z-index:130;top:calc(100% + 4px);left:calc(16px + 506px);width:296px;padding:10px 12px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.14)}.product-date-picker[hidden]{display:none}.calendar-head{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 2px}.calendar-head strong{color:#303133;font-size:14px}.calendar-head button{width:28px;height:28px;border:0;border-radius:3px;background:#fff;color:#606266;font-size:22px;line-height:20px;cursor:pointer}.calendar-head button:hover{background:#f5f7fa;color:#409eff}.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px;text-align:center}.calendar-week span{height:26px;color:#909399;font-size:12px;line-height:26px}.calendar-days{margin-top:0}.calendar-blank,.calendar-day{height:30px;border:0;border-radius:3px;background:transparent;color:#303133;font:inherit;font-size:12px;line-height:30px}.calendar-day{cursor:pointer}.calendar-day:hover{background:#ecf5ff;color:#409eff}.calendar-day.is-today{color:#409eff;font-weight:600}.calendar-day.is-selected{background:#409eff;color:#fff!important}.product-date-picker footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #ebeef5}.product-date-picker footer button{border:0;background:transparent;color:#409eff;font:inherit;font-size:12px;cursor:pointer}
+
+/* SKU、领星 SKU 按业务编码呈现并强制单行；三项业务列与操作列均固定。 */
+.product-table{min-width:1810px!important}.product-table th:nth-child(3){width:150px!important}.product-table th:nth-child(4){width:155px!important}.sku-code,.lingxing-sku{display:block;overflow:visible;white-space:nowrap;word-break:normal}.lingxing-sku{color:#606266}.product-table th:nth-child(3),.product-table td:nth-child(3){left:318px!important;box-shadow:none!important}.product-table th:nth-child(4),.product-table td:nth-child(4){position:sticky;left:468px;z-index:3;box-shadow:8px 0 10px -12px rgba(31,45,61,.55)}.product-table thead th:nth-child(-n+4){z-index:6;background:#f5f7fa!important}.product-table tbody td:nth-child(-n+4){background:#fff!important}.product-table tbody tr:hover td:nth-child(-n+4){background:#f5faff!important}
+
+/* 查询项采用单一筛选流：先填满第一行，再由容器宽度决定换行；日期范围固定在第二行。 */
+.product-query-card>.query-row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.product-query-card>.query-row:first-child>.sku-query-combo{flex:2 1 360px;width:auto}.product-query-card>.query-row:first-child>.custom-select{flex:1 1 148px;width:auto!important}.product-query-card>.query-row-bottom{display:flex;flex-wrap:nowrap;align-items:center;gap:10px}.product-query-card>.query-row-bottom .query-actions{margin-left:0}
+
+/* 产品列表专用查询字段遵循同一筛选流：文本条件与下拉条件使用一致的基础宽度。 */
+.product-query-card>.query-row:first-child>.query-text-input{height:32px;flex:1 1 180px;width:auto;min-width:0;padding:0 11px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;font:inherit;outline:0}.product-query-card>.query-row:first-child>.query-text-input::placeholder{color:#909399}.product-query-card>.query-row:first-child>.query-text-input:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.12)}.query-row-bottom>.custom-select.audit-time-type{width:112px!important;flex:0 0 112px}.query-row-bottom>.custom-select.audit-time-type .custom-select-trigger{height:32px}
+.product-query-card .query-inline-expand{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px;border:0;border-radius:4px;background:transparent;color:#909399;font-size:12px;cursor:pointer}
+.product-query-card .query-inline-expand:hover{color:#409eff;background:#f0f5ff}
+.product-query-card .query-inline-expand[hidden]{display:none}
+.product-query-card .query-inline-expand .query-arrow{display:inline-flex;margin:0;transition:transform .15s}
+.product-query-card .query-inline-expand[aria-expanded="true"] .query-arrow{transform:rotate(180deg)}
+.product-query-card.query-collapsed .query-overflow-item{display:none}
+
+/* 多选查询项复用 UI Kit 的输入边框、菜单与清空行为，和其他查询控件采用相同宽度。 */
+.product-query-card>.query-row:first-child>.query-multi{position:relative;flex:1 1 148px;width:auto;min-width:148px;height:32px}.product-query-card>.query-row:first-child>.custom-select.query-person-select,.query-row-bottom>.custom-select.query-person-select{flex:0 0 158px;width:158px!important;min-width:158px}
+
+/* 组合 SKU 明细：仅在产品类型选择“组合”时展示。 */
+.combo-section[hidden]{display:none!important}.combo-panel{padding:14px 16px;border:1px solid #d9e6f5;border-radius:6px;background:#f8fbff}.combo-panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.combo-panel-head h2{height:auto!important;margin:0 0 4px!important;color:#303133!important;font-size:15px!important}.combo-panel-head h2:before{display:none}.combo-panel-head p{margin:0;color:#909399;font-size:12px}.combo-add-button{height:32px!important;flex:none}.combo-table-wrap{overflow:auto;border:1px solid #e5eaf1;border-radius:4px;background:#fff}.combo-table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;table-layout:fixed}.combo-table th,.combo-table td{height:46px;padding:7px 10px;border-right:1px solid #e5eaf1;border-bottom:1px solid #e5eaf1;color:#606266;font-size:12px;vertical-align:middle}.combo-table th{height:38px;background:#f5f7fa;color:#303133;font-weight:600;text-align:left;white-space:nowrap}.combo-table th:first-child,.combo-table td:first-child{width:58px;text-align:center}.combo-table th:nth-child(2){width:auto}.combo-table th:nth-child(3){width:170px}.combo-table th:last-child,.combo-table td:last-child{width:88px;border-right:0;text-align:center}.combo-table tr:last-child td{border-bottom:0}.combo-table .custom-select{width:100%!important;height:30px}.combo-table .custom-select-trigger{height:30px}.combo-table input{width:100%;height:30px;padding:0 8px;border:1px solid #dcdfe6;border-radius:4px;color:#606266;font:inherit}.combo-table input:focus{border-color:#409eff;outline:0;box-shadow:0 0 0 2px rgba(64,158,255,.1)}.combo-remove-button{color:#f56c6c!important}.combo-empty{padding:22px;text-align:center;color:#909399;font-size:12px}
+
+/* 新增 SKU 的必填标记与字段名保持同一基线，避免标记悬在标签上方。 */
+.editor-grid label.required{position:relative;padding-left:0}
+.editor-grid label.required>.required-mark{position:absolute;left:-14px;top:50%;margin:0;transform:translateY(-50%);color:#f56c6c;font-style:normal;line-height:15px;z-index:1}
+
+/* 销售状态列使用固定单行标签，避免窄列把状态拆成多行。 */
+.product-table th:nth-child(7),.product-table td:nth-child(7){width:112px!important;min-width:112px!important;white-space:nowrap;text-align:center}
+.product-table td:nth-child(7) .status{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:28px;padding:0 8px;line-height:20px;white-space:nowrap;word-break:keep-all;vertical-align:middle}
+
+/* 产品列表当前列结构：产品信息、SKU、领星 SKU 固定，状态与业务字段保持单行。 */
+.product-table{min-width:1500px!important}
+.product-table th:nth-child(2){width:270px!important}.product-table th:nth-child(3){width:150px!important}.product-table th:nth-child(4){width:155px!important}.product-table th:nth-child(5){width:220px!important}.product-table th:nth-child(6){width:112px!important}.product-table th:nth-child(7){width:80px!important}.product-table th:nth-child(8){width:140px!important}.product-table th:nth-child(9){width:150px!important}.product-table th:nth-child(10){width:150px!important}.product-table th:nth-child(11){width:104px!important}
+.remark-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sku-cell-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.sku-copy-source{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;border:0;background:transparent;color:#909399;font-size:12px;line-height:16px;text-align:left;cursor:pointer}
+.sku-copy-source:hover{color:#409eff}
+.sku-copy-source.is-missing{color:#c0c4cc;cursor:default}
+.product-table th:nth-child(6),.product-table td:nth-child(6){width:112px!important;min-width:112px!important;text-align:center;white-space:nowrap}
+.product-table td:nth-child(6) .status{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:28px;padding:0 8px;line-height:20px;white-space:nowrap;word-break:keep-all;vertical-align:middle}
+.product-table th:nth-child(7),.product-table td:nth-child(7){width:80px!important;min-width:80px!important}
+.category-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sku-cell{display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap}.sku-cell .sku-code{display:inline-block;flex:none}.sku-type-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 7px;border:1px solid #dcdfe6;border-radius:3px;background:#f5f7fa;color:#606266;font-size:12px;line-height:20px;white-space:nowrap}.sku-type-tag.combo{border-color:#91caff;background:#ecf5ff;color:#1677ff;cursor:pointer}.sku-type-tag.combo:hover{background:#dceeff}.product-table td:last-child .log-link{color:#909399!important}
+
+/* SKU 点击查看时复用编辑弹窗结构，仅关闭、导航和编辑入口可用。 */
+.sku-editor.is-readonly .editor-upload-button,.sku-editor.is-readonly [data-image-local],.sku-editor.is-readonly [data-image-url]{pointer-events:none}.sku-editor.is-readonly .combo-add-button,.sku-editor.is-readonly .purchase-add-button{pointer-events:none}
+
+/* 组合品标签点击后的子 SKU 数量弹窗。 */
+.combo-summary-mask{position:fixed;inset:0;z-index:230;display:flex;align-items:flex-start;justify-content:center;padding:14vh 24px 24px;background:rgba(31,35,41,.35)}.combo-summary-dialog{width:min(560px,calc(100vw - 48px));max-height:min(520px,76vh);display:flex;flex-direction:column;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 14px 42px rgba(0,0,0,.28)}.combo-summary-dialog>header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ebeef5;flex:none}.combo-summary-dialog h2{margin:0;color:#303133;font-size:16px}.combo-summary-dialog header span{display:block;margin-top:4px;color:#909399;font-size:12px}.combo-summary-close{width:30px;height:30px;border:0;border-radius:4px;background:transparent;color:#8f959e;font-size:24px;cursor:pointer}.combo-summary-close:hover{background:#f5f7fa;color:#303133}.combo-summary-body{overflow:auto;padding:16px 22px;background:#f7f9fc}.combo-summary-body table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff}.combo-summary-body th,.combo-summary-body td{height:42px;padding:8px 12px;border-bottom:1px solid #e5edf7;color:#606266;font-size:12px;text-align:left}.combo-summary-body th{background:#f5f7fa;color:#606266;font-weight:600}.combo-summary-body th:first-child{width:150px}.combo-summary-body th:last-child,.combo-summary-body td:last-child{width:72px;text-align:center}.combo-summary-body tr:last-child td{border-bottom:0}.combo-summary-body .combo-summary-sku{color:#1677ff}.combo-summary-empty{text-align:center!important;color:#909399}
+
+/* 组合 SKU 选择子 SKU 的小弹窗。 */
+.combo-child-product{display:flex;align-items:center;gap:8px;min-width:0}.combo-child-product>div{min-width:0}.combo-child-product b,.combo-child-product small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.combo-child-product b{color:#1677ff;font-weight:500}.combo-child-product small{margin-top:2px;color:#909399}.combo-child-empty{color:#909399}
+.combo-picker-mask{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(31,35,41,.28)}.combo-picker-dialog{width:min(650px,calc(100vw - 48px));max-height:min(620px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:8px;background:#fff;box-shadow:0 14px 42px rgba(0,0,0,.28);overflow:hidden}.combo-picker-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #ebeef5;flex:none}.combo-picker-header h3{margin:0;color:#303133;font-size:16px}.combo-picker-header span{display:block;margin-top:4px;color:#909399;font-size:12px}.combo-picker-close{width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:#909399;font-size:24px;cursor:pointer}.combo-picker-close:hover{background:#f5f7fa;color:#303133}.combo-picker-body{min-height:0;overflow:auto;padding:16px 20px;background:#f7f9fc}.combo-picker-search{display:flex;align-items:center;gap:10px;margin-bottom:12px}.combo-picker-search label{color:#606266;white-space:nowrap}.combo-picker-search input{width:100%;height:34px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font:inherit;outline:0}.combo-picker-search input:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.12)}.combo-picker-table{overflow:hidden;border:1px solid #e5eaf1;border-radius:4px;background:#fff}.combo-picker-table-head,.combo-picker-row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px}.combo-picker-table-head{height:40px;padding:0 12px;background:#f5f7fa;color:#606266;font-size:12px;font-weight:600}.combo-picker-row{width:100%;min-height:58px;padding:8px 12px;border:0;border-bottom:1px solid #ebeef5;background:#fff;color:#606266;text-align:left;font:inherit;cursor:pointer}.combo-picker-row:last-child{border-bottom:0}.combo-picker-row:hover,.combo-picker-row.is-selected{background:#ecf5ff}.combo-picker-sku{color:#1677ff;font-weight:500}.combo-picker-name{display:flex;align-items:center;gap:8px;min-width:0}.combo-picker-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}.combo-picker-thumb{width:36px!important;height:36px!important;flex:none!important}.combo-picker-thumb svg{width:20px!important;height:20px!important}.combo-picker-empty{padding:32px;text-align:center;color:#909399;font-size:12px}.combo-picker-footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #ebeef5;background:#fff;flex:none}
+
+/* 子 SKU 选择器与组合明细共用产品字段和列表节奏，查询必须点击按钮后才执行。 */
+.combo-picker-dialog{width:min(1080px,calc(100vw - 48px));max-height:min(700px,calc(100vh - 48px))}
+.combo-picker-search input{flex:1;min-width:180px}.combo-picker-search .button{flex:none}
+.combo-picker-table{overflow:auto}.combo-picker-table-head,.combo-picker-row{min-width:1020px;grid-template-columns:126px 250px 190px 100px 130px 110px 60px;gap:10px}
+.combo-picker-table-head{padding:0 12px}.combo-picker-row{min-height:64px;padding:8px 12px}.combo-picker-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#606266}.combo-picker-cell .status{white-space:nowrap}
+.combo-picker-thumb.product-placeholder{width:44px!important;height:44px!important;border:1px solid #edf0f4!important;border-radius:4px!important;background:#f7f8fa!important;color:#aeb7c3!important}.combo-picker-thumb.product-placeholder svg{width:23px!important;height:23px!important;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.combo-table{min-width:1210px}.combo-table th:nth-child(1),.combo-table td:nth-child(1){width:52px}.combo-table th:nth-child(2){width:238px}.combo-table th:nth-child(3){width:180px}.combo-table th:nth-child(4){width:90px}.combo-table th:nth-child(5){width:120px}.combo-table th:nth-child(6){width:105px}.combo-table th:nth-child(7){width:62px}.combo-table th:nth-child(8){width:110px}.combo-table th:nth-child(9),.combo-table td:nth-child(9){width:76px}
+.combo-summary-dialog{width:min(980px,calc(100vw - 48px));max-height:min(620px,78vh)}.combo-summary-body{overflow:auto}.combo-summary-body table{min-width:880px}.combo-summary-body th:nth-child(1){width:130px}.combo-summary-body th:nth-child(2){width:220px}.combo-summary-body th:nth-child(3){width:180px}.combo-summary-body th:nth-child(4){width:110px}.combo-summary-body th:nth-child(5){width:120px}.combo-summary-body th:nth-child(6){width:62px}.combo-summary-body th:nth-child(7){width:72px}
+
+/* 产品列表按钮区与页面底色融为一体，不使用白色卡片背景。 */
+.product-actions{background:transparent!important;border-bottom:0!important}
+
+/* 产品列表列宽：补充供应商、代采供应商、推送易仓、推送领星四列，并固定操作列在最右侧（第 16 列）。 */
+.product-table{min-width:2330px!important}
+.product-table th:has(.ui-help-icon){overflow:visible}
+.product-table th:nth-child(8),.product-table td:nth-child(8){width:110px!important;min-width:110px!important}
+.product-table th:nth-child(9),.product-table td:nth-child(9){width:180px!important;min-width:180px!important}
+.product-table th:nth-child(10),.product-table td:nth-child(10){width:160px!important;min-width:160px!important}
+.product-table th:nth-child(11),.product-table td:nth-child(11){width:150px!important;min-width:150px!important}
+.product-table th:nth-child(12),.product-table td:nth-child(12),.product-table th:nth-child(13),.product-table td:nth-child(13){width:92px!important;min-width:92px!important;text-align:center;white-space:nowrap}
+.product-table th:nth-child(14),.product-table td:nth-child(14),.product-table th:nth-child(15),.product-table td:nth-child(15){width:150px!important;min-width:150px!important}
+
+/* 操作列容纳编辑、复制、启停、删除和日志；删除始终使用危险色，复制使用成功色。 */
+.product-table th:nth-child(16),.product-table td:nth-child(16){width:210px!important;min-width:210px!important}
+.product-row-actions{display:flex;align-items:center;gap:10px;white-space:nowrap}.product-row-actions .link+.link{margin-left:0}.product-row-actions .danger-link{color:#f56c6c!important}.product-row-actions .success-link{color:#67c23a!important}
+.product-delete-dialog .ui-dialog__body{padding:24px 22px;background:#fff}.product-delete-dialog .ui-dialog__body p{margin:0;color:#606266;line-height:22px}.product-delete-dialog .ui-dialog__body strong{color:#303133;font-weight:600}
+
+/* 产品批量推送入口：仅承接共享任务进度弹窗，不新增页面级卡片。 */
+.push-menu{position:relative;display:inline-flex;flex:none}.push-menu>button{display:inline-flex;align-items:center;gap:7px}.push-menu>button>span{color:#909399;font-size:12px;transition:transform .15s}.push-menu.is-open>button>span{transform:rotate(180deg)}.push-menu-panel{position:absolute;z-index:140;top:calc(100% + 4px);left:0;width:214px;padding:4px 0;border:1px solid #dcdfe6;border-radius:4px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.14)}.push-menu-panel[hidden]{display:none}.push-menu-panel button{display:block;width:100%;height:34px;padding:0 12px;border:0;background:#fff;color:#606266;font:inherit;font-size:13px;text-align:left;cursor:pointer}.push-menu-panel button:hover{background:#f5f7fa;color:#1677ff}
+.product-push-mask{z-index:260}.product-push-dialog .ui-dialog__body{display:flex;flex:1 1 0;flex-direction:column;overflow:hidden}.product-push-table-wrap{min-height:0;overflow:auto}.product-push-table{min-width:840px}.product-push-table th:nth-child(1){width:150px}.product-push-table th:nth-child(2){width:270px}.product-push-table th:nth-child(3){width:150px}.product-push-table th:nth-child(4){width:126px}.product-push-table td:nth-child(1){color:#1677ff;font-weight:500;white-space:nowrap}.product-push-dialog.is-running .ui-dialog__close{visibility:hidden}
+
+/* 批量编辑复用 UI Kit 弹窗、页签和表单栅格；手工修改只填写需要覆盖的字段。 */
+.product-batch-dialog{width:min(920px,calc(100vw - 48px))!important;height:min(690px,calc(100vh - 48px))!important}
+.product-batch-dialog .ui-dialog__body{padding:0;overflow:auto;background:#f7f9fc}
+.product-batch-dialog .ui-import__body{padding:18px 22px!important;background:#fff}
+.product-batch-tabs{flex:none;padding:0 22px;background:#fff}.product-batch-tabs>button{position:relative;min-width:88px;height:40px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#606266!important;font:inherit!important;cursor:pointer}.product-batch-tabs>button:hover,.product-batch-tabs>button.is-active{color:#409eff!important}.product-batch-tabs>button.is-active{font-weight:600!important}.product-batch-tabs>button.is-active:after{content:"";position:absolute;right:0;bottom:-1px;left:0;height:2px;background:#409eff}
+.product-batch-card{margin:16px 22px 22px}.product-batch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.product-batch-grid>.product-batch-rules,.product-batch-grid>.product-batch-section,.product-batch-grid>.product-batch-skus,.product-batch-grid>.product-batch-error{grid-column:1/-1}.product-batch-section{margin:2px 0 -2px;padding-top:2px;color:#303133;font-size:14px;font-weight:600}.product-batch-rules{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 12px;border:1px solid var(--ui-color-primary-border);border-radius:var(--ui-radius-control);background:var(--ui-color-primary-light);color:var(--ui-color-text-secondary);font-size:12px;line-height:18px}.product-batch-rules span:before{content:"•";margin-right:6px;color:var(--ui-color-primary)}
+.product-batch-skus{align-items:flex-start!important}.product-batch-skus>span{padding-top:8px}.product-batch-skus textarea{width:100%;min-height:70px;resize:vertical;padding:8px 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font:inherit;line-height:20px;outline:0}.product-batch-skus textarea:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.12)}
+.product-batch-help{display:block;margin-top:5px;color:#909399;font-size:12px;line-height:18px}.product-batch-error{min-height:18px;margin:0;color:var(--ui-color-danger);font-size:12px;line-height:18px}.product-batch-error.is-warning{color:var(--ui-color-warning)}.product-batch-error.is-success{color:var(--ui-color-success)}
+
+/* 产品查询项共享一个自动换行容器，时间范围和按钮紧随上一项排列。 */
+.product-query-card>.query-row>.custom-select.query-person-select{flex:0 0 158px;width:158px!important;min-width:158px}
+.product-query-card>.query-row>.custom-select.audit-time-type{flex:0 0 112px;width:112px!important}
+.product-query-card>.query-row>.date-field,.product-query-card>.query-row>.query-actions{flex:none}
+
+/* 查询与列表操作区直接复用调拨单、损益单的共享按钮节奏。 */
+.product-actions{height:32px!important;padding:0!important}
+.product-actions .action-left{gap:var(--ui-button-gap)!important}
+@media (max-width:1500px){
+  .product-query-card>.query-row:first-child>.sku-query-combo{flex:0 0 340px;width:340px}
+  .product-query-card>.query-row:first-child>.query-text-input{flex:0 0 150px;width:150px}
+  .product-query-card>.query-row:first-child>.custom-select:not(.audit-time-type),.product-query-card>.query-row:first-child>.query-multi{flex:0 0 140px;width:140px!important;min-width:140px}
+  .product-query-card>.query-row:first-child>.custom-select.query-person-select{flex-basis:140px;width:140px!important;min-width:140px}
+  .product-query-card>.query-row:first-child>.custom-select.audit-time-type{flex-basis:110px;width:110px!important}
+  .product-query-card>.query-row>.date-field .date-trigger{width:135px}
+}
+@media (max-width:720px){.product-batch-dialog{width:calc(100vw - 24px)!important;height:calc(100vh - 24px)!important}.product-batch-card{margin:12px}.product-batch-tabs{padding:0 12px}.product-batch-grid{grid-template-columns:1fr;gap:12px}.product-batch-grid>.ui-field{grid-column:auto}.product-batch-grid>.product-batch-section,.product-batch-grid>.product-batch-skus,.product-batch-grid>.product-batch-error{grid-column:1}}
+
+/* 新增组合 SKU 按钮强调样式 */
+.combo-create-btn{border-color:#91caff!important;background:#ecf5ff!important;color:#1677ff!important;font-weight:500}
+.combo-create-btn:hover{border-color:#1677ff!important;background:#d9ecff!important;color:#0958d9!important}
+
+/* 查询区：稳定三级级联类目选择器 */
+.cat-cascader{position:relative;flex:0 0 218px;width:218px;height:32px}
+@media (max-width:1500px){.cat-cascader{flex:0 0 186px;width:186px}}
+.cat-cascader-trigger{width:100%;height:32px;display:flex;align-items:center;gap:4px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font:inherit;font-size:13px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.cat-cascader-trigger:hover,.cat-cascader.is-open .cat-cascader-trigger{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.1)}
+.cat-cascader-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-cascader-text.is-placeholder{color:#909399}
+.cat-cascader-clear{flex:none;width:16px;height:16px;display:inline-grid;place-items:center;border-radius:50%;background:#e4e7ed;color:#606266;font-size:12px;line-height:1;cursor:pointer}
+.cat-cascader-clear:hover{background:#c0c4cc;color:#303133}
+.cat-cascader-arrow{flex:none;color:#909399;font-size:12px;transition:transform .15s}
+.cat-cascader.is-open .cat-cascader-arrow{transform:rotate(180deg);color:#1677ff}
+.cat-cascader-panel{position:absolute;z-index:160;top:calc(100% + 4px);left:0;width:540px;background:#fff;border:1px solid #dcdfe6;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,.14);overflow:hidden}
+.cat-cascader-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:244px}
+.cat-cascader-col{display:flex;flex-direction:column;min-width:0;border-right:1px solid #ebeef5}
+.cat-cascader-col:last-child{border-right:0}
+.cat-cascader-col-head{height:34px;padding:0 12px;display:flex;align-items:center;background:#f8fafc;border-bottom:1px solid #ebeef5;color:#606266;font-size:12px;font-weight:600;flex:none}
+.cat-cascader-col-body{flex:1;min-height:0;overflow:auto;padding:4px}
+.cat-cascader-opt{width:100%;height:32px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:#303133;font:inherit;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+.cat-cascader-opt:hover{background:#f5f7fa}
+.cat-cascader-opt.is-active{background:#ecf5ff;color:#1677ff;font-weight:500}
+.cat-cascader-opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-cascader-opt em{font-style:normal;color:#c0c4cc;font-size:13px;flex:none}
+.cat-cascader-opt.is-active em{color:#1677ff}
+.cat-cascader-empty{padding:24px 10px;text-align:center;color:#909399;font-size:12px}
+.cat-cascader-foot{height:44px;padding:0 12px;border-top:1px solid #ebeef5;background:#fafbfd;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat-cascader-preview{font-size:12px;color:#606266;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-cascader-preview b{color:#1677ff;font-weight:500}
+.cat-cascader-foot-btns{display:flex;gap:8px;flex:none}
+
+/* 独立「新建组合 SKU」弹窗 */
+.combo-create-mask{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.45)}
+.combo-create-dialog{width:min(940px,calc(100vw - 48px));max-height:min(780px,calc(100vh - 48px));display:flex;flex-direction:column;background:#fff;border-radius:8px;box-shadow:0 16px 44px rgba(15,23,42,.26);overflow:hidden}
+.combo-create-head{height:60px;padding:0 22px;border-bottom:1px solid #ebeef5;display:flex;align-items:center;justify-content:space-between;flex:none}
+.combo-create-head h2{margin:0;font-size:16px;font-weight:600;color:#303133}
+.combo-create-head p{margin:3px 0 0;font-size:12px;color:#909399}
+.combo-create-close{width:30px;height:30px;border:0;border-radius:4px;background:transparent;color:#909399;font-size:22px;line-height:1;cursor:pointer}
+.combo-create-close:hover{background:#f5f7fa;color:#303133}
+.combo-create-body{flex:1;min-height:0;overflow:auto;padding:18px 22px;background:#f7f9fc;display:flex;flex-direction:column;gap:14px}
+.combo-sku-preview-card{padding:14px 18px;border:1px solid #bae0ff;border-radius:6px;background:linear-gradient(135deg,#f0f7ff 0%,#ffffff 100%);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.combo-preview-left{display:flex;align-items:center;gap:12px}
+.combo-preview-label{font-size:12px;color:#606266}
+.combo-preview-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.6px;color:#1677ff;background:#fff;border:1px solid #91caff;padding:4px 12px;border-radius:5px}
+.combo-preview-parts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.combo-part-pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #d9e8ff;color:#4e5969}
+.combo-part-pill b{color:#1677ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-right:3px}
+.combo-form-card{background:#fff;border:1px solid #e5eaf1;border-radius:6px;padding:16px 18px}
+.combo-card-title{margin:0 0 12px;font-size:14px;font-weight:600;color:#303133;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.combo-card-title-left{display:inline-flex;align-items:center;gap:8px}
+.combo-card-title-left:before{content:"";width:3px;height:14px;border-radius:2px;background:#1677ff}
+.combo-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.combo-field{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:#606266}
+.combo-field--wide{grid-column:1 / -1}
+.combo-field label{text-align:left;white-space:nowrap}
+.combo-field label i{color:#f56c6c;font-style:normal;margin-right:2px}
+.combo-field input,.combo-field select{width:100%;height:32px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font:inherit;outline:0}
+.combo-field input:focus,.combo-field select:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.1)}
+.combo-picker-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.combo-picker-bar input{flex:1;max-width:320px;height:32px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;font:inherit;font-size:13px;outline:0}
+.combo-picker-bar input:focus{border-color:#409eff}
+.combo-picker-hint{font-size:12px;color:#909399}
+.combo-source-list{max-height:176px;overflow:auto;border:1px solid #ebeef5;border-radius:4px;margin-bottom:14px}
+.combo-source-table,.combo-selected-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.combo-source-table th,.combo-selected-table th{height:34px;padding:0 10px;background:#f5f7fa;color:#303133;font-weight:600;text-align:left;border-bottom:1px solid #ebeef5;white-space:nowrap}
+.combo-source-table th{position:sticky;top:0;z-index:1}
+.combo-source-table td,.combo-selected-table td{height:40px;padding:4px 10px;border-bottom:1px solid #ebeef5;color:#606266;vertical-align:middle}
+.combo-source-table tbody tr:hover td{background:#f5faff;cursor:pointer}
+.combo-source-table tbody tr.is-checked td{background:#ecf5ff}
+.combo-selected-wrap{border:1px solid #ebeef5;border-radius:4px;overflow:hidden}
+.combo-qty-input{width:76px!important;height:28px!important;padding:0 8px!important;border:1px solid #dcdfe6;border-radius:4px;text-align:center}
+.combo-kind-badge{font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:#ecf5ff;color:#1677ff;border:1px solid #b3d8ff}
+.combo-kind-badge--multi-same{background:#f0f9eb;color:#529b2e;border-color:#c2e7b0}
+.combo-create-error{margin:0;min-height:18px;font-size:12px;color:#f56c6c}
+.combo-create-foot{height:54px;padding:0 22px;border-top:1px solid #ebeef5;background:#fff;display:flex;align-items:center;justify-content:space-between;flex:none}
+.combo-create-stat{font-size:12px;color:#606266}
+.combo-create-stat b{color:#1677ff;margin:0 2px}
+.combo-create-foot-btns{display:flex;gap:8px}
+
+/* ===== V2 建品：SPU 层 ===== */
+.sku-spu-link {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #909399;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.sku-spu-link:hover { color: #1677ff; text-decoration: underline; }
+.editor-readonly-input,
+input.editor-readonly-input {
+  background: #f5f7fa;
+  color: #606266;
+  cursor: default;
+}
+.spu-dialog { width: 720px; max-width: calc(100vw - 48px); }
+.spu-dialog-sub { margin: 4px 0 0; color: #909399; font-size: 12px; line-height: 18px; }
+.spu-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.spu-rule-hint { grid-column: 1 / -1; color: #909399; font-size: 12px; }
+.spu-picker-dialog { width: 860px; }
+.spu-picker-search { display: flex; gap: 10px; margin-bottom: 12px; }
+.spu-picker-search input { flex: 1; height: 32px; padding: 0 10px; border: 1px solid #dcdfe6; border-radius: 4px; }
+.spu-picker-head,
+.spu-picker-row {
+  display: grid;
+  grid-template-columns: 150px 110px minmax(150px, 1.4fr) minmax(110px, 1fr) 80px 86px;
+  gap: 10px;
+  align-items: center;
+  padding: 0 12px;
+}
+.spu-picker-head { height: 36px; background: #fafafa; color: #909399; font-size: 12px; border-bottom: 1px solid #ebeef5; }
+.spu-picker-body { max-height: 360px; overflow: auto; }
+.spu-picker-row {
+  width: 100%;
+  height: 42px;
+  border: 0;
+  border-bottom: 1px solid #f2f3f5;
+  background: #fff;
+  text-align: left;
+  font-size: 13px;
+  color: #303133;
+  cursor: pointer;
+}
+.spu-picker-row:hover:not(:disabled) { background: #f0f7ff; }
+.spu-picker-row.is-legacy { color: #a8abb2; cursor: not-allowed; background: #fafafa; }
+.spu-picker-code { font-weight: 600; color: #1677ff; }
+.spu-picker-row.is-legacy .spu-picker-code { color: #a8abb2; }
+.spu-picker-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spu-picker-empty { padding: 32px 0; text-align: center; color: #909399; font-size: 13px; }
+.spu-source-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 18px;
+  background: #e8f3ff;
+  color: #1677ff;
+  white-space: nowrap;
+}
+.spu-source-tag.legacy { background: #f4f4f5; color: #909399; }
+.spu-legacy-banner { margin-bottom: 12px; padding: 8px 12px; background: #fdf6ec; color: #b88230; font-size: 12px; border-radius: 4px; }
+.spu-detail-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #606266; font-size: 12px; }
+.spu-variant-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spu-variant-table th { background: #fafafa; color: #909399; font-weight: 400; text-align: left; height: 36px; padding: 0 10px; border-bottom: 1px solid #ebeef5; }
+.spu-variant-table td { height: 40px; padding: 0 10px; border-bottom: 1px solid #f2f3f5; color: #303133; }
+.spu-variant-sku { font-weight: 600; color: #1677ff; }
+.spu-variant-empty { text-align: center; color: #909399; }

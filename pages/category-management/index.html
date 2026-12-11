@@ -4,11 +4,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>分类管理｜产品</title>
+  <title>属性管理｜产品</title>
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
   <link rel="stylesheet" href="../../custom-select.css?v=1.0.3">
   <link rel="stylesheet" href="../../ui-kit.css?v=1.0.5">
-  <link rel="stylesheet" href="./styles.css?v=1.1.0">
+  <link rel="stylesheet" href="./styles.css?v=1.2.0">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
 </head>
 
@@ -30,131 +30,212 @@
       <aside class="product-sidebar">
         <div class="nav-section"><span class="nav-symbol">▦</span><span>产品管理</span><span class="nav-chevron">⌃</span></div>
         <button class="nav-item" type="button" data-page-nav="productList"><span class="nav-symbol">▤</span><span>产品列表</span></button>
-        <button class="nav-item active" type="button" data-page-nav="categoryManagement"><span class="nav-symbol">▦</span><span>分类管理</span></button>
+        <button class="nav-item active" type="button" data-page-nav="categoryManagement"><span class="nav-symbol">▦</span><span>属性管理</span></button>
         <button class="nav-item" type="button" data-page-nav="overseasSkuMapping"><span class="nav-symbol">▥</span><span>SKU 映射</span></button>
       </aside>
 
-      <main class="category-main">
-        <section class="query-panel ui-query-card" aria-label="分类查询条件">
-          <div class="query-row ui-query-flow">
-            <input id="keywordInput" class="category-search-input" type="text" placeholder="分类名称 / 分类编码（命中子级自动展开路径）" aria-label="分类名称或分类编码">
-            <select id="levelFilter" class="category-select" aria-label="分类层级">
-              <option value="">分类层级（全部）</option>
-              <option value="1">一级分类</option>
-              <option value="2">二级分类</option>
-              <option value="3">三级分类</option>
-            </select>
-            <select id="statusFilter" class="category-select" aria-label="启用状态">
-              <option value="">状态（全部）</option>
-              <option value="enabled">启用</option>
-              <option value="disabled">停用</option>
-            </select>
-            <div class="query-actions ui-query-actions">
-              <button id="searchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
-              <button id="resetButton" class="ui-query-button" type="button">重置</button>
-            </div>
+      <div class="attr-workspace" id="attrWorkspace">
+        <!-- 左侧竖向属性导航（参考图 2 排版，中台现代卡片风） -->
+        <aside class="attr-subnav" id="attrSubnav" aria-label="属性类型导航">
+          <div class="attr-subnav-head">
+            <span class="attr-subnav-title">基础属性</span>
+            <button id="toggleSubnavBtn" class="attr-subnav-toggle" type="button" title="收起/展开属性导航" aria-label="收起或展开属性导航">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+            </button>
           </div>
-        </section>
+          <nav class="attr-subnav-list" role="tablist" aria-orientation="vertical">
+            <button class="attr-tab is-active" type="button" role="tab" aria-selected="true" data-attr-tab="category" title="类目">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+              </span>
+              <span class="attr-tab-label">类目</span>
+              <span id="tabCountCategory" class="attr-tab-count">0</span>
+            </button>
+            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="brand" title="品牌">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.2 7.8 2.9a1.4 1.4 0 0 1 1-.4h3.7a1 1 0 0 1 1 1v3.7a1.4 1.4 0 0 1-.4 1l-5.3 5.3a1.4 1.4 0 0 1-2 0L2.5 10.2a1.4 1.4 0 0 1 0-2Z"/><circle cx="10.8" cy="5.2" r=".9" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <span class="attr-tab-label">品牌</span>
+              <span id="tabCountBrand" class="attr-tab-count">0</span>
+            </button>
+            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="color" title="颜色">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2a5.8 5.8 0 1 0 0 11.6h.8a1.4 1.4 0 0 0 1-2.4 1.3 1.3 0 0 1 1-2.2h1.2A2 2 0 0 0 14 7.2 5.3 5.3 0 0 0 8 2.2Z"/><circle cx="5.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <span class="attr-tab-label">颜色</span>
+              <span id="tabCountColor" class="attr-tab-count">0</span>
+            </button>
+            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="size" title="尺码">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="12" height="7" rx="1.2"/><path d="M5 4.5v2.4M8 4.5v3.2M11 4.5v2.4"/></svg>
+              </span>
+              <span class="attr-tab-label">尺码</span>
+              <span id="tabCountSize" class="attr-tab-count">0</span>
+            </button>
+            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="country" title="国家">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M2.4 8h11.2M8 2.2c1.6 1.6 2.4 3.6 2.4 5.8S9.6 12.2 8 13.8C6.4 12.2 5.6 10.2 5.6 8S6.4 3.8 8 2.2Z"/></svg>
+              </span>
+              <span class="attr-tab-label">国家</span>
+              <span id="tabCountCountry" class="attr-tab-count">0</span>
+            </button>
+            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="unit" title="单位">
+              <span class="attr-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 13.2 5v6L8 13.8 2.8 11V5L8 2.2Z"/><path d="M2.8 5 8 7.8 13.2 5M8 7.8v6"/></svg>
+              </span>
+              <span class="attr-tab-label">单位</span>
+              <span id="tabCountUnit" class="attr-tab-count">0</span>
+            </button>
+          </nav>
+        </aside>
 
-        <section class="action-strip ui-action-row" aria-label="分类操作栏">
-          <div class="action-left">
-            <button id="addRootButton" class="ui-list-action-button ui-list-action-button--primary" type="button">+ 新增一级分类</button>
-            <button id="expandAllButton" class="ui-list-action-button" type="button">展开全部</button>
-            <button id="expandLevel2Button" class="ui-list-action-button" type="button">仅展开至二级</button>
-            <button id="collapseAllButton" class="ui-list-action-button" type="button">全部收起</button>
-            <button id="importButton" class="ui-list-action-button" type="button">导入分类</button>
-            <button id="exportButton" class="ui-list-action-button" type="button">导出</button>
-          </div>
-          <div class="view-switcher" role="tablist" aria-label="视图切换">
-            <button id="viewColumnsButton" class="view-switch-btn is-active" type="button" role="tab" aria-selected="true" data-view-mode="columns">三级分栏</button>
-            <button id="viewTreeButton" class="view-switch-btn" type="button" role="tab" aria-selected="false" data-view-mode="tree">树形表格</button>
-          </div>
-        </section>
-
-        <section class="list-card ui-list-card" aria-label="分类数据展示区">
-          <div id="millerColumnsView" class="view-pane miller-pane">
-            <div class="miller-breadcrumb">
-              <div class="miller-path-wrap">
-                <span class="miller-breadcrumb-label">当前选中：</span>
-                <div id="millerPath" class="miller-path-items"></div>
-              </div>
-              <div id="millerActiveActions" class="miller-active-actions"></div>
-            </div>
-            <div class="cascader-panel">
-              <div class="miller-col" data-miller-level="1">
-                <header class="miller-col-head">
-                  <div class="miller-col-title">
-                    <span class="level-dot level-dot--1"></span>
-                    <strong>一级分类</strong>
-                    <span id="millerCount1" class="miller-count">0</span>
-                  </div>
-                  <button type="button" class="miller-head-add" data-miller-add="1">+ 新增</button>
-                </header>
-                <div class="miller-col-search">
-                  <input id="colFilter1" type="text" placeholder="筛选一级分类..." aria-label="筛选一级分类">
+        <!-- 右侧内容工作区 -->
+        <div class="attr-content">
+          <!-- Tab 1：类目（完整保留原分类管理页面） -->
+          <main id="categoryPanel" class="category-main" role="tabpanel" aria-label="类目管理">
+            <section class="query-panel ui-query-card" aria-label="分类查询条件">
+              <div class="query-row ui-query-flow">
+                <input id="keywordInput" class="category-search-input" type="text" placeholder="分类名称 / 分类编码（命中子级自动展开路径）" aria-label="分类名称或分类编码">
+                <select id="levelFilter" class="category-select" aria-label="分类层级">
+                  <option value="">分类层级（全部）</option>
+                  <option value="1">一级分类</option>
+                  <option value="2">二级分类</option>
+                  <option value="3">三级分类</option>
+                </select>
+                <select id="statusFilter" class="category-select" aria-label="启用状态">
+                  <option value="">状态（全部）</option>
+                  <option value="enabled">启用</option>
+                  <option value="disabled">停用</option>
+                </select>
+                <div class="query-actions ui-query-actions">
+                  <button id="searchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
+                  <button id="resetButton" class="ui-query-button" type="button">重置</button>
                 </div>
-                <div id="millerList1" class="miller-col-body"></div>
               </div>
+            </section>
 
-              <div class="miller-col" data-miller-level="2">
-                <header class="miller-col-head">
-                  <div class="miller-col-title">
-                    <span class="level-dot level-dot--2"></span>
-                    <strong>二级分类</strong>
-                    <span id="millerCount2" class="miller-count">0</span>
+            <section class="action-strip ui-action-row" aria-label="分类操作栏">
+              <div class="action-left">
+                <button id="addRootButton" class="ui-list-action-button ui-list-action-button--primary" type="button">+ 新增一级分类</button>
+                <button id="importButton" class="ui-list-action-button" type="button">导入分类</button>
+                <button id="exportButton" class="ui-list-action-button" type="button">导出</button>
+              </div>
+            </section>
+
+            <section class="list-card ui-list-card" aria-label="分类数据展示区">
+              <div id="millerColumnsView" class="view-pane miller-pane">
+                <div class="miller-breadcrumb">
+                  <div class="miller-path-wrap">
+                    <span class="miller-breadcrumb-label">当前选中：</span>
+                    <div id="millerPath" class="miller-path-items"></div>
                   </div>
-                  <button type="button" class="miller-head-add" id="millerAdd2" data-miller-add="2">+ 新增</button>
-                </header>
-                <div class="miller-col-search">
-                  <input id="colFilter2" type="text" placeholder="筛选二级分类..." aria-label="筛选二级分类">
+                  <div id="millerActiveActions" class="miller-active-actions"></div>
                 </div>
-                <div id="millerList2" class="miller-col-body"></div>
-              </div>
-
-              <div class="miller-col" data-miller-level="3">
-                <header class="miller-col-head">
-                  <div class="miller-col-title">
-                    <span class="level-dot level-dot--3"></span>
-                    <strong>三级分类</strong>
-                    <span id="millerCount3" class="miller-count">0</span>
+                <div class="cascader-panel">
+                  <div class="miller-col" data-miller-level="1">
+                    <header class="miller-col-head">
+                      <div class="miller-col-title">
+                        <span class="level-dot level-dot--1"></span>
+                        <strong>一级分类</strong>
+                        <span id="millerCount1" class="miller-count">0</span>
+                      </div>
+                      <button type="button" class="miller-head-add" data-miller-add="1">+ 新增</button>
+                    </header>
+                    <div class="miller-col-search">
+                      <input id="colFilter1" type="text" placeholder="筛选一级分类..." aria-label="筛选一级分类">
+                    </div>
+                    <div id="millerList1" class="miller-col-body"></div>
                   </div>
-                  <button type="button" class="miller-head-add" id="millerAdd3" data-miller-add="3">+ 新增</button>
-                </header>
-                <div class="miller-col-search">
-                  <input id="colFilter3" type="text" placeholder="筛选三级分类..." aria-label="筛选三级分类">
+
+                  <div class="miller-col" data-miller-level="2">
+                    <header class="miller-col-head">
+                      <div class="miller-col-title">
+                        <span class="level-dot level-dot--2"></span>
+                        <strong>二级分类</strong>
+                        <span id="millerCount2" class="miller-count">0</span>
+                      </div>
+                      <button type="button" class="miller-head-add" id="millerAdd2" data-miller-add="2">+ 新增</button>
+                    </header>
+                    <div class="miller-col-search">
+                      <input id="colFilter2" type="text" placeholder="筛选二级分类..." aria-label="筛选二级分类">
+                    </div>
+                    <div id="millerList2" class="miller-col-body"></div>
+                  </div>
+
+                  <div class="miller-col" data-miller-level="3">
+                    <header class="miller-col-head">
+                      <div class="miller-col-title">
+                        <span class="level-dot level-dot--3"></span>
+                        <strong>三级分类</strong>
+                        <span id="millerCount3" class="miller-count">0</span>
+                      </div>
+                      <button type="button" class="miller-head-add" id="millerAdd3" data-miller-add="3">+ 新增</button>
+                    </header>
+                    <div class="miller-col-search">
+                      <input id="colFilter3" type="text" placeholder="筛选三级分类..." aria-label="筛选三级分类">
+                    </div>
+                    <div id="millerList3" class="miller-col-body"></div>
+                  </div>
                 </div>
-                <div id="millerList3" class="miller-col-body"></div>
               </div>
-            </div>
-          </div>
 
-          <div id="treeTableView" class="view-pane" hidden>
-            <div class="table-wrap ui-table-wrap">
-              <table class="category-table ui-table">
-                <thead>
-                  <tr>
-                    <th class="col-name">分类名称</th>
-                    <th class="col-code">分类编码</th>
-                    <th class="col-level">层级</th>
-                    <th class="col-sku">关联 SKU 数</th>
-                    <th class="col-sort">排序</th>
-                    <th class="col-status">状态</th>
-                    <th class="col-updated">更新人 / 更新时间</th>
-                    <th class="col-op">操作</th>
-                  </tr>
-                </thead>
-                <tbody id="treeTableBody"></tbody>
-              </table>
-            </div>
-            <div id="treeEmptyState" class="category-empty" hidden>暂无符合条件的分类数据</div>
-          </div>
+              <footer class="category-footer">
+                <span id="categorySummary">共 0 个分类</span>
+                <span class="category-footer-tip">层级上限：3 级 · 修改实时生效并写入操作日志</span>
+              </footer>
+            </section>
+          </main>
 
-          <footer class="category-footer">
-            <span id="categorySummary">共 0 个分类</span>
-            <span class="category-footer-tip">层级上限：3 级 · 修改实时生效并写入操作日志</span>
-          </footer>
-        </section>
-      </main>
+          <!-- Tab 2/3/4：品牌 / 颜色 / 尺码 共享标准列表面板 -->
+          <main id="dictPanel" class="category-main dict-main" role="tabpanel" aria-label="属性字典管理" hidden>
+            <section class="query-panel ui-query-card" aria-label="属性查询条件">
+              <div class="query-row ui-query-flow">
+                <input id="dictKeywordInput" class="category-search-input dict-search-input" type="text" placeholder="名称 / 编码" aria-label="属性名称或编码">
+                <span id="dictGroupFilterWrap" hidden>
+                  <select id="dictGroupFilter" class="category-select" aria-label="尺码分组">
+                    <option value="">所属分组（全部）</option>
+                    <option value="帽围码">帽围码</option>
+                    <option value="成人服装码">成人服装码</option>
+                    <option value="童装码">童装码</option>
+                  </select>
+                </span>
+                <select id="dictStatusFilter" class="category-select" aria-label="启用状态">
+                  <option value="">状态（全部）</option>
+                  <option value="enabled">启用</option>
+                  <option value="disabled">停用</option>
+                </select>
+                <div class="query-actions ui-query-actions">
+                  <button id="dictSearchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
+                  <button id="dictResetButton" class="ui-query-button" type="button">重置</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="action-strip ui-action-row" aria-label="属性操作栏">
+              <div class="action-left">
+                <button id="dictAddButton" class="ui-list-action-button ui-list-action-button--primary" type="button">+ 新增品牌</button>
+                <button id="dictImportButton" class="ui-list-action-button" type="button">导入</button>
+                <button id="dictExportButton" class="ui-list-action-button" type="button">导出</button>
+              </div>
+              <span id="dictHeaderHint" class="dict-header-hint"></span>
+            </section>
+
+            <section class="list-card ui-list-card" aria-label="属性列表">
+              <div class="table-wrap ui-table-wrap">
+                <table class="dict-table ui-table">
+                  <thead id="dictTableHead"></thead>
+                  <tbody id="dictTableBody"></tbody>
+                </table>
+              </div>
+              <div id="dictEmptyState" class="category-empty" hidden>暂无符合条件的数据</div>
+              <footer class="category-footer">
+                <span id="dictSummary">共 0 条</span>
+                <span class="category-footer-tip">修改实时生效并写入操作日志</span>
+              </footer>
+            </section>
+          </main>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -223,6 +304,83 @@
     </section>
   </div>
 
+  <!-- 新增 / 编辑 品牌/颜色/尺码 弹窗 -->
+  <div id="dictModalMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog category-form-dialog" role="dialog" aria-modal="true" aria-labelledby="dictModalTitle">
+      <header class="ui-dialog__header">
+        <h2 id="dictModalTitle">新增品牌</h2>
+        <button id="dictModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body">
+        <form id="dictForm" class="category-form" novalidate>
+          <div class="category-field">
+            <label class="category-label" for="dictNameInput"><i class="req">*</i><span id="dictNameLabel">品牌名称</span></label>
+            <div class="category-control">
+              <input id="dictNameInput" type="text" maxlength="40" placeholder="请输入名称">
+            </div>
+          </div>
+          <div class="category-field" id="dictEnRow">
+            <label class="category-label" for="dictEnInput">英文名</label>
+            <div class="category-control">
+              <input id="dictEnInput" type="text" maxlength="50" placeholder="选填，如 ARCCAPTAIN / Black">
+            </div>
+          </div>
+          <div class="category-field" id="dictHexRow" hidden>
+            <label class="category-label" for="dictHexInput">色块预览</label>
+            <div class="category-control">
+              <div class="color-picker-row">
+                <input id="dictColorPicker" type="color" value="#1f2329" aria-label="选择颜色">
+                <input id="dictHexInput" type="text" maxlength="16" placeholder="#1F2329">
+              </div>
+            </div>
+          </div>
+          <div class="category-field" id="dictGroupRow" hidden>
+            <label class="category-label" for="dictGroupInput"><i class="req">*</i>所属分组</label>
+            <div class="category-control">
+              <select id="dictGroupInput">
+                <option value="帽围码">帽围码</option>
+                <option value="成人服装码">成人服装码</option>
+                <option value="童装码">童装码</option>
+              </select>
+            </div>
+          </div>
+          <div class="category-field" id="dictCodeRow">
+            <label class="category-label" for="dictCodeInput"><i class="req">*</i><span id="dictCodeLabel">品牌编码</span></label>
+            <div class="category-control">
+              <input id="dictCodeInput" type="text" maxlength="16" placeholder="大写字母或数字，同属性下唯一">
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="dictSortInput">排序号</label>
+            <div class="category-control">
+              <input id="dictSortInput" type="number" min="1" max="9999" placeholder="数字越小越靠前，默认 10">
+            </div>
+          </div>
+          <div class="category-field">
+            <label class="category-label" for="dictStatusInput">状态</label>
+            <div class="category-control">
+              <select id="dictStatusInput">
+                <option value="enabled">启用</option>
+                <option value="disabled">停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="category-field category-field--top">
+            <label class="category-label" for="dictRemarkInput">备注</label>
+            <div class="category-control">
+              <textarea id="dictRemarkInput" rows="2" maxlength="200" placeholder="选填，补充业务使用说明"></textarea>
+            </div>
+          </div>
+          <p id="dictFormError" class="category-form-error" role="alert"></p>
+        </form>
+      </div>
+      <footer class="ui-dialog__footer">
+        <button id="dictModalCancel" class="ui-button" type="button">取消</button>
+        <button id="dictModalSubmit" class="ui-button ui-button--primary" type="button">保存</button>
+      </footer>
+    </section>
+  </div>
+
   <!-- 二次确认弹窗（删除 / 停用 / 启用） -->
   <div id="confirmModalMask" class="ui-dialog-mask" hidden>
     <section class="ui-dialog ui-dialog--confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -273,7 +431,7 @@
   <script src="../../custom-select.js?v=1.0.3"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../global-export.js?v=1.7.37"></script>
-  <script src="./app.js?v=1.1.0"></script>
+  <script src="./app.js?v=1.3.0"></script>
   <script src="../../navigation.js?v=1.8.04"></script>
 </body>
 

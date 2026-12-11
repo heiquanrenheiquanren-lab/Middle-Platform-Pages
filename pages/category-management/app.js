@@ -367,9 +367,8 @@
       listEl.innerHTML = items.map(function (item) {
         var isSel = item.id === selectedId;
         var isMatch = filterInfo.hasFilter && filterInfo.matchedIds.has(item.id);
-        var skuTotal = getTotalSkuCount(item.id);
         var childLen = getChildren(item.id).length;
-        var statText = level < 3 ? (childLen + '子类 · ' + skuTotal + 'SKU') : (skuTotal + ' SKU');
+        var statText = level < 3 ? (childLen + ' 子类') : '';
         return (
           '<div class="miller-item' + (isSel ? ' is-selected' : '') + (isMatch ? ' is-match' : '') + (item.status === 'disabled' ? ' is-disabled' : '') + '" data-miller-select="' + item.id + '" data-miller-lv="' + level + '">' +
             '<div class="miller-item-left">' +
@@ -378,7 +377,7 @@
               '<span class="miller-code-tag">' + highlightText(item.code, colKw) + '</span>' +
             '</div>' +
             '<div class="miller-item-right">' +
-              '<span class="miller-stat">' + statText + '</span>' +
+              (statText ? '<span class="miller-stat">' + statText + '</span>' : '') +
               '<button type="button" class="miller-quick-edit" data-edit-id="' + item.id + '">编辑</button>' +
               (level < 3 ? '<span class="miller-arrow">›</span>' : '') +
             '</div>' +
@@ -414,9 +413,8 @@
     var focusNode = state.miller.focusId ? byId(state.miller.focusId) : null;
     var actEl = document.getElementById('millerActiveActions');
     if (focusNode) {
-      var skuTotal = getTotalSkuCount(focusNode.id);
       actEl.innerHTML =
-        '<span class="miller-active-meta">关联 SKU：<b>' + skuTotal + '</b> · 状态：<b>' + (focusNode.status === 'enabled' ? '启用' : '停用') + '</b></span>' +
+        '<span class="miller-active-meta">状态：<b>' + (focusNode.status === 'enabled' ? '启用' : '停用') + '</b></span>' +
         '<button type="button" class="ui-text-action" data-edit-id="' + focusNode.id + '">编辑</button>' +
         '<button type="button" class="ui-text-action" data-toggle-status="' + focusNode.id + '">' + (focusNode.status === 'enabled' ? '停用' : '启用') + '</button>' +
         '<button type="button" class="ui-text-action ui-text-action--danger" data-delete-id="' + focusNode.id + '">删除</button>' +
@@ -440,22 +438,9 @@
   }
 
   function renderAll() {
-    var isTree = state.viewMode === 'tree';
-    document.getElementById('treeTableView').hidden = !isTree;
-    document.getElementById('millerColumnsView').hidden = isTree;
-    document.getElementById('expandAllButton').hidden = !isTree;
-    document.getElementById('expandLevel2Button').hidden = !isTree;
-    document.getElementById('collapseAllButton').hidden = !isTree;
-
-    document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
-      var active = btn.getAttribute('data-view-mode') === state.viewMode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
-
-    renderTreeTable();
     renderMillerColumns();
     renderSummary();
+    if (typeof updateSubnavCounts === 'function') updateSubnavCounts();
   }
 
   /* ---------- 新增 / 编辑弹窗 ---------- */
@@ -705,13 +690,8 @@
     var node = byId(id);
     if (!node) return;
     var children = getChildren(id);
-    var skuTotal = getTotalSkuCount(id);
     if (children.length > 0) {
       showToast('分类「' + node.name + '」下存在 ' + children.length + ' 个子分类，不可删除，请先迁移或删除子分类');
-      return;
-    }
-    if (skuTotal > 0) {
-      showToast('分类「' + node.name + '」已关联 ' + skuTotal + ' 个 SKU，不可删除，建议改为「停用」');
       return;
     }
     openConfirm('删除分类', '确认删除分类「' + node.name + '（' + node.code + '）」吗？删除后不可恢复。', '确认删除', true, function () {
@@ -764,7 +744,7 @@
   function handleExport() {
     if (window.GlobalExportCenter && typeof window.GlobalExportCenter.createTask === 'function') {
       window.GlobalExportCenter.createTask({
-        pageName: '分类管理',
+        pageName: '属性管理',
         fileName: '产品分类清单_' + new Date().toISOString().slice(0, 10) + '.xlsx',
         rowCount: state.categories.length
       });
@@ -812,61 +792,8 @@
       openCategoryModal('create', { parentId: null, lockParent: false });
     });
 
-    document.getElementById('expandAllButton').addEventListener('click', function () {
-      state.categories.forEach(function (c) {
-        if (getChildren(c.id).length) state.expandedIds.add(c.id);
-      });
-      renderTreeTable();
-    });
-
-    document.getElementById('expandLevel2Button').addEventListener('click', function () {
-      state.expandedIds.clear();
-      getChildren(null).forEach(function (l1) { state.expandedIds.add(l1.id); });
-      renderTreeTable();
-    });
-
-    document.getElementById('collapseAllButton').addEventListener('click', function () {
-      state.expandedIds.clear();
-      renderTreeTable();
-    });
-
     document.getElementById('importButton').addEventListener('click', openImport);
     document.getElementById('exportButton').addEventListener('click', handleExport);
-
-    // 视图切换
-    document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.viewMode = btn.getAttribute('data-view-mode');
-        renderAll();
-      });
-    });
-
-    // 树形表格事件委托
-    document.getElementById('treeTableBody').addEventListener('click', function (e) {
-      var toggle = e.target.closest('[data-toggle-id]');
-      if (toggle) {
-        var tid = toggle.getAttribute('data-toggle-id');
-        if (state.expandedIds.has(tid)) state.expandedIds.delete(tid);
-        else state.expandedIds.add(tid);
-        renderTreeTable();
-        return;
-      }
-      var addChild = e.target.closest('[data-add-child]');
-      if (addChild) { openCategoryModal('create', { parentId: addChild.getAttribute('data-add-child'), lockParent: true }); return; }
-      var editBtn = e.target.closest('[data-edit-id]');
-      if (editBtn) { openCategoryModal('edit', { id: editBtn.getAttribute('data-edit-id') }); return; }
-      var stBtn = e.target.closest('[data-toggle-status]');
-      if (stBtn) { handleToggleStatus(stBtn.getAttribute('data-toggle-status')); return; }
-      var delBtn = e.target.closest('[data-delete-id]');
-      if (delBtn) { handleDelete(delBtn.getAttribute('data-delete-id')); return; }
-      var logBtn = e.target.closest('[data-log-id]');
-      if (logBtn) { openLogModal(logBtn.getAttribute('data-log-id')); return; }
-      var jumpBtn = e.target.closest('[data-jump-sku]');
-      if (jumpBtn) {
-        var node = byId(jumpBtn.getAttribute('data-jump-sku'));
-        if (node) showToast('将跳转至「产品列表」并筛选分类：' + getPathNodes(node.id).map(function (n) { return n.name; }).join(' / '));
-      }
-    });
 
     // 三级分栏事件委托
     document.getElementById('millerColumnsView').addEventListener('click', function (e) {
@@ -932,6 +859,641 @@
     });
   }
 
+  /* ================================================================
+     属性管理扩展：左侧竖向导航（类目 / 品牌 / 颜色 / 尺码）与字典 CRUD
+     ================================================================ */
+  var DICT_META = {
+    brand: {
+      label: '品牌',
+      nameLabel: '品牌名称',
+      codeLabel: '品牌编码',
+      hasCode: true,
+      searchPlaceholder: '品牌名称 / 英文名 / 品牌编码',
+      addLabel: '+ 新增品牌',
+      hint: '参与 SPU 与组合 SKU 编码生成（AR / JS / MR 等），全局唯一',
+      templateName: '产品品牌导入模板.xlsx',
+      exportPrefix: '产品品牌清单_'
+    },
+    color: {
+      label: '颜色',
+      nameLabel: '颜色名称',
+      codeLabel: '颜色编码',
+      hasCode: false,
+      searchPlaceholder: '颜色名称 / 英文名',
+      addLabel: '+ 新增颜色',
+      hint: '仅作为系统独立属性用于建品选择与多标签筛选，不拼入 SKU 编码',
+      templateName: '产品颜色导入模板.xlsx',
+      exportPrefix: '产品颜色清单_'
+    },
+    size: {
+      label: '尺码',
+      nameLabel: '尺码名称',
+      codeLabel: '尺码编码',
+      hasCode: false,
+      searchPlaceholder: '尺码名称 / 所属分组',
+      addLabel: '+ 新增尺码',
+      hint: '仅作为系统独立属性按分组维护（帽围码 / 成人服装码 / 童装码），不拼入 SKU 编码',
+      templateName: '产品尺码导入模板.xlsx',
+      exportPrefix: '产品尺码清单_'
+    },
+    country: {
+      label: '国家',
+      nameLabel: '国家 / 区域名称',
+      codeLabel: '国家编码',
+      hasCode: true,
+      searchPlaceholder: '国家名称 / 英文名 / 国家编码',
+      addLabel: '+ 新增国家',
+      hint: '直接参与单品与组合 SKU 国家位编码生成（如 US / EU / GL 全球通用）',
+      templateName: '产品国家导入模板.xlsx',
+      exportPrefix: '产品国家清单_'
+    },
+    unit: {
+      label: '单位',
+      nameLabel: '单位名称',
+      codeLabel: '单位编码',
+      hasCode: true,
+      searchPlaceholder: '单位名称 / 英文名 / 单位编码',
+      addLabel: '+ 新增单位',
+      hint: '用于产品基础资料、采购与仓储单据的统一计量单位',
+      templateName: '产品单位导入模板.xlsx',
+      exportPrefix: '产品单位清单_'
+    }
+  };
+
+  var SEED_OPERATORS = ['林晓雯', '陈志远', '周明辉', '赵雪梅', '许嘉诚'];
+  var seedOpIdx = 0;
+
+  function makeDictItem(id, name, enName, code, skuCount, sort, extra) {
+    var operator = SEED_OPERATORS[seedOpIdx % SEED_OPERATORS.length];
+    seedOpIdx += 1;
+    var item = Object.assign({
+      id: id,
+      name: name,
+      enName: enName || '',
+      code: code,
+      sort: sort || 10,
+      status: 'enabled',
+      remark: '',
+      updatedBy: operator,
+      updatedAt: '2026-12-06 10:30:00',
+      logs: [{ type: '新建', content: '初始化属性「' + name + '（' + code + '）」', operator: '系统初始化', time: '2026-12-02 09:00:00' }]
+    }, extra || {});
+    return item;
+  }
+
+  var dictState = {
+    activeTab: 'category',
+    subnavCollapsed: false,
+    filters: { keyword: '', group: '', status: '' },
+    modalMode: 'create',
+    editingId: null,
+    data: {
+      brand: [
+        makeDictItem('br-1', 'ARCCAPTAIN', 'ARCCAPTAIN', 'AR', 1097, 10, { remark: '核心自有品牌（跨境主品牌）' }),
+        makeDictItem('br-2', 'JASIC', 'JASIC', 'JS', 132, 20, { remark: '佳士自有品牌线' }),
+        makeDictItem('br-3', 'B端', 'ToB', 'TB', 78, 30, { remark: '品名带 B 端的工程/大客户专属线' }),
+        makeDictItem('br-4', '摩瑞斯 (MROACE)', 'MROACE', 'MR', 20, 40, { remark: '摩瑞斯工具与工业品品牌，编码统一为 MR' })
+      ],
+      color: [
+        makeDictItem('co-1', '黑色', 'Black', '1', 318, 10, { hex: '#1f2329' }),
+        makeDictItem('co-2', '白色', 'White', '2', 24, 20, { hex: '#ffffff' }),
+        makeDictItem('co-3', '铜色', 'Copper', '3', 42, 30, { hex: '#b87333' }),
+        makeDictItem('co-4', '银色', 'Silver', '4', 18, 40, { hex: '#c0c4cc' }),
+        makeDictItem('co-5', '灰色', 'Gray', '5', 56, 50, { hex: '#8c939d' }),
+        makeDictItem('co-6', '红色', 'Red', '6', 64, 60, { hex: '#e53935' }),
+        makeDictItem('co-7', '蓝色', 'Blue', '7', 45, 70, { hex: '#1e88e5' }),
+        makeDictItem('co-8', '黑灰色', 'Black Gray', '8', 22, 80, { hex: '#2c2f33', hex2: '#7b828c' }),
+        makeDictItem('co-9', '黑白色', 'Black White', '9', 15, 90, { hex: '#1f2329', hex2: '#f5f7fa' }),
+        makeDictItem('co-10', '金色', 'Gold', 'A', 12, 100, { hex: '#d4af37' }),
+        makeDictItem('co-11', '绿色', 'Green', 'B', 31, 110, { hex: '#43a047' }),
+        makeDictItem('co-12', '紫色', 'Purple', 'C', 8, 120, { hex: '#8e24aa' }),
+        makeDictItem('co-13', '棕色', 'Brown', 'D', 29, 130, { hex: '#8d5524' }),
+        makeDictItem('co-14', '橙色', 'Orange', 'E', 6, 140, { hex: '#fb8c00' }),
+        makeDictItem('co-15', '深咖色', 'Dark Coffee', 'F', 18, 150, { hex: '#4e342e' }),
+        makeDictItem('co-16', '卡其色', 'Khaki', 'G', 48, 160, { hex: '#c3b091' }),
+        makeDictItem('co-17', '藏蓝色', 'Dark Navy', 'H', 26, 170, { hex: '#1a237e' }),
+        makeDictItem('co-18', '黑红色', 'Black Red', 'I', 28, 180, { hex: '#1f2329', hex2: '#d32f2f' }),
+        makeDictItem('co-19', '橄榄绿', 'Olive Green', 'J', 19, 190, { hex: '#556b2f' }),
+        makeDictItem('co-20', '深蓝色', 'Deep Blue', 'L', 17, 200, { hex: '#0d47a1' }),
+        makeDictItem('co-21', '宝蓝色', 'Royal Blue', 'M', 10, 210, { hex: '#2962ff' }),
+        makeDictItem('co-22', '海军蓝', 'Navy Blue', 'N', 23, 220, { hex: '#1b365d' })
+      ],
+      size: [
+        makeDictItem('sz-1', '6 7/8', '', '1', 21, 10, { group: '帽围码' }),
+        makeDictItem('sz-2', '7', '', '2', 22, 20, { group: '帽围码' }),
+        makeDictItem('sz-3', '7 1/2', '', '3', 23, 30, { group: '帽围码' }),
+        makeDictItem('sz-4', '7 1/4', '', '4', 23, 40, { group: '帽围码' }),
+        makeDictItem('sz-5', '7 1/8', '', '5', 22, 50, { group: '帽围码' }),
+        makeDictItem('sz-6', '7 3/4', '', '6', 23, 60, { group: '帽围码' }),
+        makeDictItem('sz-7', '7 3/8', '', '7', 22, 70, { group: '帽围码' }),
+        makeDictItem('sz-8', '7 5/8', '', '8', 22, 80, { group: '帽围码' }),
+        makeDictItem('sz-9', '7 7/8', '', '9', 22, 90, { group: '帽围码' }),
+        makeDictItem('sz-10', '8', '', 'A', 23, 100, { group: '帽围码' }),
+        makeDictItem('sz-11', 'S', '', 'E', 18, 110, { group: '成人服装码' }),
+        makeDictItem('sz-12', 'M', '', 'B', 24, 120, { group: '成人服装码' }),
+        makeDictItem('sz-13', 'L', '', 'C', 28, 130, { group: '成人服装码' }),
+        makeDictItem('sz-14', 'XL', '', 'D', 26, 140, { group: '成人服装码' }),
+        makeDictItem('sz-15', 'XXL / 2XL', '', 'F', 18, 150, { group: '成人服装码' }),
+        makeDictItem('sz-16', '3XL', '', 'G', 16, 160, { group: '成人服装码' }),
+        makeDictItem('sz-17', '4XL', '', 'H', 10, 170, { group: '成人服装码' }),
+        makeDictItem('sz-18', '5XL', '', 'I', 2, 180, { group: '成人服装码' }),
+        makeDictItem('sz-19', '6码 (5-6岁)', '', 'J', 1, 190, { group: '童装码' }),
+        makeDictItem('sz-20', '8码 (7-8岁)', '', 'K', 1, 200, { group: '童装码' }),
+        makeDictItem('sz-21', '10码 (9-10岁)', '', 'L', 1, 210, { group: '童装码' }),
+        makeDictItem('sz-22', '12码 (11-12岁)', '', 'M', 1, 220, { group: '童装码' })
+      ],
+      country: [
+        makeDictItem('ct-1', '全球通用', 'Global', 'GL', 0, 10, { remark: '适配全球销售的通用产品' }),
+        makeDictItem('ct-2', '美国', 'United States', 'US', 0, 20, { remark: '美规电压/认证专属产品' }),
+        makeDictItem('ct-3', '欧盟', 'European Union', 'EU', 0, 30, { remark: '欧规插头/CE 认证专属产品' }),
+        makeDictItem('ct-4', '英国', 'United Kingdom', 'UK', 0, 40, { remark: '英规插头/UKCA 认证专属产品' }),
+        makeDictItem('ct-5', '澳大利亚', 'Australia', 'AU', 0, 50, { remark: '澳规插头专属产品' }),
+        makeDictItem('ct-6', '加拿大', 'Canada', 'CA', 0, 60, { remark: '加拿大市场专属产品' }),
+        makeDictItem('ct-7', '日本', 'Japan', 'JP', 0, 70, { remark: '日规电压/PSE 认证专属产品' }),
+        makeDictItem('ct-8', '中国', 'China', 'CN', 0, 80, { remark: '国内及国标产品' })
+      ],
+      unit: [
+        makeDictItem('un-1', '台', 'Set', 'SET', 0, 10, { remark: '焊机、切割机等整机设备' }),
+        makeDictItem('un-2', '件', 'Piece', 'PCS', 0, 20, { remark: '常规单品与零配件' }),
+        makeDictItem('un-3', '套', 'Kit', 'KIT', 0, 30, { remark: '组合套装与工具套组' }),
+        makeDictItem('un-4', '盒', 'Box', 'BOX', 0, 40, { remark: '盒装耗材、导电嘴等' }),
+        makeDictItem('un-5', '卷', 'Roll', 'ROLL', 0, 50, { remark: '卷装焊丝、线缆等' }),
+        makeDictItem('un-6', '双', 'Pair', 'PAIR', 0, 60, { remark: '焊接手套、防护鞋等' }),
+        makeDictItem('un-7', '米', 'Meter', 'M', 0, 70, { remark: '按长度计量的气管/线材' }),
+        makeDictItem('un-8', '千克', 'Kilogram', 'KG', 0, 80, { remark: '按重量计量的焊条/焊丝' })
+      ]
+    }
+  };
+
+  function updateSubnavCounts() {
+    var map = {
+      tabCountCategory: state.categories.length,
+      tabCountBrand: dictState.data.brand.length,
+      tabCountColor: dictState.data.color.length,
+      tabCountSize: dictState.data.size.length,
+      tabCountCountry: dictState.data.country.length,
+      tabCountUnit: dictState.data.unit.length
+    };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = String(map[id]);
+    });
+  }
+
+  function renderSwatch(item) {
+    if (!item.hex) return '';
+    var bg = item.hex2
+      ? 'linear-gradient(135deg, ' + item.hex + ' 50%, ' + item.hex2 + ' 50%)'
+      : item.hex;
+    return '<span class="color-swatch" style="background:' + bg + '"></span>';
+  }
+
+  function renderSizeGroupTag(group) {
+    var cls = group === '帽围码' ? 'size-group-tag--hat' : (group === '童装码' ? 'size-group-tag--kids' : 'size-group-tag--adult');
+    return '<span class="size-group-tag ' + cls + '">' + escapeHtml(group || '成人服装码') + '</span>';
+  }
+
+  function switchAttrTab(tabKey) {
+    dictState.activeTab = tabKey;
+    document.querySelectorAll('[data-attr-tab]').forEach(function (btn) {
+      var isAct = btn.getAttribute('data-attr-tab') === tabKey;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+
+    var isCat = tabKey === 'category';
+    document.getElementById('categoryPanel').hidden = !isCat;
+    document.getElementById('dictPanel').hidden = isCat;
+
+    if (!isCat) {
+      dictState.filters = { keyword: '', group: '', status: '' };
+      document.getElementById('dictKeywordInput').value = '';
+      document.getElementById('dictGroupFilter').value = '';
+      document.getElementById('dictStatusFilter').value = '';
+      var tableWrap = document.querySelector('#dictPanel .table-wrap');
+      if (tableWrap) tableWrap.scrollLeft = 0;
+      renderDictPanel();
+    }
+  }
+
+  function getFilteredDictItems(tabKey) {
+    var kw = dictState.filters.keyword.trim().toLowerCase();
+    var grp = dictState.filters.group;
+    var st = dictState.filters.status;
+    return (dictState.data[tabKey] || []).filter(function (item) {
+      if (st && item.status !== st) return false;
+      if (tabKey === 'size' && grp && item.group !== grp) return false;
+      if (kw) {
+        var hay = (item.name + ' ' + (item.enName || '') + ' ' + item.code + ' ' + (item.group || '')).toLowerCase();
+        if (hay.indexOf(kw) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      return a.sort - b.sort || a.code.localeCompare(b.code);
+    });
+  }
+
+  function renderDictPanel() {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    if (!meta) return;
+
+    document.getElementById('dictKeywordInput').placeholder = meta.searchPlaceholder;
+    document.getElementById('dictAddButton').textContent = meta.addLabel;
+    document.getElementById('dictHeaderHint').textContent = meta.hint;
+    var groupWrap = document.getElementById('dictGroupFilterWrap');
+    if (groupWrap) groupWrap.hidden = tabKey !== 'size';
+
+    var thead = document.getElementById('dictTableHead');
+    if (tabKey === 'size') {
+      thead.innerHTML = '<tr>' +
+        '<th style="width:60px">序号</th>' +
+        '<th>尺码名称</th>' +
+        '<th style="width:150px">所属分组</th>' +
+        '<th style="width:84px">排序</th>' +
+        '<th style="width:96px">状态</th>' +
+        '<th style="width:184px">更新人 / 更新时间</th>' +
+        '<th style="width:196px">操作</th>' +
+      '</tr>';
+    } else if (!meta.hasCode) {
+      thead.innerHTML = '<tr>' +
+        '<th style="width:60px">序号</th>' +
+        '<th>' + meta.nameLabel + '</th>' +
+        '<th style="width:180px">英文名</th>' +
+        '<th style="width:84px">排序</th>' +
+        '<th style="width:96px">状态</th>' +
+        '<th style="width:184px">更新人 / 更新时间</th>' +
+        '<th style="width:196px">操作</th>' +
+      '</tr>';
+    } else {
+      thead.innerHTML = '<tr>' +
+        '<th style="width:60px">序号</th>' +
+        '<th>' + meta.nameLabel + '</th>' +
+        '<th style="width:160px">英文名</th>' +
+        '<th style="width:104px">' + meta.codeLabel + '</th>' +
+        '<th style="width:76px">排序</th>' +
+        '<th style="width:90px">状态</th>' +
+        '<th style="width:176px">更新人 / 更新时间</th>' +
+        '<th style="width:190px">操作</th>' +
+      '</tr>';
+    }
+
+    var list = getFilteredDictItems(tabKey);
+    var tbody = document.getElementById('dictTableBody');
+    var emptyEl = document.getElementById('dictEmptyState');
+
+    if (!list.length) {
+      tbody.innerHTML = '';
+      emptyEl.hidden = false;
+    } else {
+      emptyEl.hidden = true;
+      tbody.innerHTML = list.map(function (item, index) {
+        var rowCls = item.status === 'disabled' ? ' class="is-disabled"' : '';
+        var nameCell = tabKey === 'color'
+          ? '<span class="dict-name-cell">' + renderSwatch(item) + '<span>' + escapeHtml(item.name) + '</span></span>'
+          : '<span class="dict-name-cell"><span>' + escapeHtml(item.name) + '</span></span>';
+        var col3 = tabKey === 'size'
+          ? renderSizeGroupTag(item.group)
+          : (item.enName ? escapeHtml(item.enName) : '<span class="sku-zero">-</span>');
+        var statusHtml = item.status === 'enabled'
+          ? '<span class="status-pill status-pill--enabled">启用</span>'
+          : '<span class="status-pill status-pill--disabled">停用</span>';
+        var toggleLabel = item.status === 'enabled' ? '停用' : '启用';
+        return '<tr' + rowCls + '>' +
+          '<td>' + (index + 1) + '</td>' +
+          '<td>' + nameCell + '</td>' +
+          '<td>' + col3 + '</td>' +
+          (meta.hasCode ? '<td><span class="code-badge">' + escapeHtml(item.code) + '</span></td>' : '') +
+          '<td>' + item.sort + '</td>' +
+          '<td>' + statusHtml + '</td>' +
+          '<td><div class="updated-cell"><b>' + escapeHtml(item.updatedBy) + '</b><small>' + escapeHtml(item.updatedAt) + '</small></div></td>' +
+          '<td class="op-cell">' +
+            '<button type="button" class="ui-text-action" data-dict-edit="' + item.id + '">编辑</button>' +
+            '<button type="button" class="ui-text-action" data-dict-toggle="' + item.id + '">' + toggleLabel + '</button>' +
+            '<button type="button" class="ui-text-action ui-text-action--danger" data-dict-delete="' + item.id + '">删除</button>' +
+            '<button type="button" class="ui-text-action" data-dict-log="' + item.id + '">日志</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    var all = dictState.data[tabKey] || [];
+    var enabledCount = all.filter(function (i) { return i.status === 'enabled'; }).length;
+    var disabledCount = all.length - enabledCount;
+    document.getElementById('dictSummary').textContent =
+      '共 ' + all.length + ' 条' + meta.label + '（启用 ' + enabledCount + ' · 停用 ' + disabledCount + '）' +
+      (list.length !== all.length ? ' · 当前命中 ' + list.length + ' 条' : '');
+    updateSubnavCounts();
+  }
+
+  function findDictItem(tabKey, id) {
+    return (dictState.data[tabKey] || []).find(function (i) { return i.id === id; }) || null;
+  }
+
+  function openDictModal(mode, id) {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    if (!meta) return;
+
+    dictState.modalMode = mode;
+    dictState.editingId = id || null;
+
+    document.getElementById('dictModalTitle').textContent = mode === 'create' ? '新增' + meta.label : '编辑' + meta.label;
+    document.getElementById('dictNameLabel').textContent = meta.nameLabel;
+    document.getElementById('dictCodeLabel').textContent = meta.codeLabel;
+    document.getElementById('dictEnRow').hidden = tabKey === 'size';
+    document.getElementById('dictHexRow').hidden = tabKey !== 'color';
+    document.getElementById('dictGroupRow').hidden = tabKey !== 'size';
+    var codeRow = document.getElementById('dictCodeRow');
+    if (codeRow) codeRow.hidden = !meta.hasCode;
+    document.getElementById('dictFormError').textContent = '';
+
+    var nameInput = document.getElementById('dictNameInput');
+    var enInput = document.getElementById('dictEnInput');
+    var hexInput = document.getElementById('dictHexInput');
+    var colorPicker = document.getElementById('dictColorPicker');
+    var groupInput = document.getElementById('dictGroupInput');
+    var codeInput = document.getElementById('dictCodeInput');
+    var sortInput = document.getElementById('dictSortInput');
+    var statusInput = document.getElementById('dictStatusInput');
+    var remarkInput = document.getElementById('dictRemarkInput');
+
+    if (mode === 'create') {
+      var list = dictState.data[tabKey] || [];
+      var nextSort = list.length ? Math.max.apply(null, list.map(function (i) { return i.sort; })) + 10 : 10;
+      nameInput.value = '';
+      enInput.value = '';
+      hexInput.value = '#1F2329';
+      colorPicker.value = '#1f2329';
+      groupInput.value = '成人服装码';
+      codeInput.value = '';
+      sortInput.value = String(nextSort);
+      statusInput.value = 'enabled';
+      remarkInput.value = '';
+    } else {
+      var item = findDictItem(tabKey, id);
+      if (!item) return;
+      nameInput.value = item.name;
+      enInput.value = item.enName || '';
+      hexInput.value = (item.hex || '#1F2329').toUpperCase();
+      colorPicker.value = item.hex || '#1f2329';
+      groupInput.value = item.group || '成人服装码';
+      codeInput.value = item.code;
+      sortInput.value = String(item.sort);
+      statusInput.value = item.status;
+      remarkInput.value = item.remark || '';
+    }
+
+    document.getElementById('dictModalMask').hidden = false;
+    setTimeout(function () { nameInput.focus(); }, 20);
+  }
+
+  function closeDictModal() {
+    document.getElementById('dictModalMask').hidden = true;
+  }
+
+  function saveDictForm() {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    var list = dictState.data[tabKey] || [];
+    var errEl = document.getElementById('dictFormError');
+    errEl.textContent = '';
+
+    var name = document.getElementById('dictNameInput').value.trim();
+    var enName = document.getElementById('dictEnInput').value.trim();
+    var hex = document.getElementById('dictHexInput').value.trim() || '#1F2329';
+    var group = document.getElementById('dictGroupInput').value;
+    var code = document.getElementById('dictCodeInput').value.trim().toUpperCase();
+    var sort = parseInt(document.getElementById('dictSortInput').value, 10) || 10;
+    var status = document.getElementById('dictStatusInput').value;
+    var remark = document.getElementById('dictRemarkInput').value.trim();
+
+    if (!name) { errEl.textContent = '请输入' + meta.nameLabel; return; }
+    if (meta.hasCode) {
+      if (!code) { errEl.textContent = '请输入' + meta.codeLabel; return; }
+      if (!/^[A-Z0-9_-]{1,16}$/.test(code)) {
+        errEl.textContent = meta.codeLabel + '仅支持大写字母、数字、短横线或下划线（最多 16 位）';
+        return;
+      }
+      var dupCode = list.find(function (i) { return i.id !== dictState.editingId && i.code.toUpperCase() === code; });
+      if (dupCode) { errEl.textContent = meta.codeLabel + '「' + code + '」已被「' + dupCode.name + '」占用'; return; }
+    } else {
+      code = '';
+    }
+
+    var dupName = list.find(function (i) { return i.id !== dictState.editingId && i.name === name; });
+    if (dupName) { errEl.textContent = meta.nameLabel + '「' + name + '」已存在'; return; }
+
+    var ts = nowText();
+    if (dictState.modalMode === 'create') {
+      var newId = tabKey.slice(0, 2) + '-' + Date.now();
+      var extra = {};
+      if (tabKey === 'color') extra.hex = hex;
+      if (tabKey === 'size') extra.group = group;
+      var logTitle = code ? ('「' + name + '（' + code + '）」') : ('「' + name + '」');
+      var created = makeDictItem(newId, name, enName, code, 0, sort, Object.assign(extra, {
+        status: status,
+        remark: remark,
+        updatedBy: CURRENT_USER,
+        updatedAt: ts,
+        logs: [{ type: '新建', content: '新增' + meta.label + logTitle, operator: CURRENT_USER, time: ts }]
+      }));
+      list.push(created);
+      closeDictModal();
+      renderDictPanel();
+      showToast('已新增' + meta.label + '「' + name + '」');
+    } else {
+      var item = findDictItem(tabKey, dictState.editingId);
+      if (!item) return;
+      var changes = [];
+      if (item.name !== name) changes.push(meta.nameLabel + '：' + item.name + ' → ' + name);
+      if (item.code !== code) changes.push(meta.codeLabel + '：' + item.code + ' → ' + code);
+      if (tabKey !== 'size' && (item.enName || '') !== enName) changes.push('英文名：' + (item.enName || '空') + ' → ' + (enName || '空'));
+      if (tabKey === 'size' && item.group !== group) changes.push('分组：' + item.group + ' → ' + group);
+      if (item.sort !== sort) changes.push('排序：' + item.sort + ' → ' + sort);
+      if (item.status !== status) changes.push('状态：' + (item.status === 'enabled' ? '启用' : '停用') + ' → ' + (status === 'enabled' ? '启用' : '停用'));
+
+      item.name = name;
+      item.enName = enName;
+      if (tabKey === 'color') { item.hex = hex; delete item.hex2; }
+      if (tabKey === 'size') item.group = group;
+      item.code = code;
+      item.sort = sort;
+      item.status = status;
+      item.remark = remark;
+      item.updatedBy = CURRENT_USER;
+      item.updatedAt = ts;
+      item.logs.unshift({
+        type: '编辑',
+        content: changes.length ? changes.join('；') : '更新基础信息',
+        operator: CURRENT_USER,
+        time: ts
+      });
+      closeDictModal();
+      renderDictPanel();
+      showToast('已保存' + meta.label + '「' + name + '」');
+    }
+  }
+
+  function handleDictToggle(id) {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    var item = findDictItem(tabKey, id);
+    if (!item) return;
+
+    var toDisable = item.status === 'enabled';
+    openConfirm(
+      (toDisable ? '停用' : '启用') + meta.label,
+      toDisable
+        ? '确认停用' + meta.label + '「' + item.name + '（' + item.code + '）」吗？停用后新建产品时将不可再选择该项，存量 SKU 不受影响。'
+        : '确认重新启用' + meta.label + '「' + item.name + '（' + item.code + '）」吗？',
+      toDisable ? '确认停用' : '确认启用',
+      toDisable,
+      function () {
+        var ts = nowText();
+        item.status = toDisable ? 'disabled' : 'enabled';
+        item.updatedBy = CURRENT_USER;
+        item.updatedAt = ts;
+        item.logs.unshift({
+          type: '编辑',
+          content: '状态：' + (toDisable ? '启用 → 停用' : '停用 → 启用'),
+          operator: CURRENT_USER,
+          time: ts
+        });
+        renderDictPanel();
+        showToast('已' + (toDisable ? '停用' : '启用') + meta.label + '「' + item.name + '」');
+      }
+    );
+  }
+
+  function handleDictDelete(id) {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    var item = findDictItem(tabKey, id);
+    if (!item) return;
+
+    openConfirm('删除' + meta.label, '确认删除' + meta.label + '「' + item.name + '（' + item.code + '）」吗？删除后不可恢复。', '确认删除', true, function () {
+      dictState.data[tabKey] = dictState.data[tabKey].filter(function (i) { return i.id !== id; });
+      renderDictPanel();
+      showToast('已删除' + meta.label + '「' + item.name + '」');
+    });
+  }
+
+  function openDictLog(id) {
+    var tabKey = dictState.activeTab;
+    var meta = DICT_META[tabKey];
+    var item = findDictItem(tabKey, id);
+    if (!item) return;
+
+    document.getElementById('logModalTitle').textContent = '操作日志｜' + item.name;
+    document.getElementById('logModalSub').textContent = meta.label + '编码：' + item.code + (item.group ? ' · 分组：' + item.group : '');
+    var tbody = document.getElementById('logTableBody');
+    tbody.innerHTML = item.logs.map(function (log) {
+      var cls = log.type === '编辑' ? 'log-type-tag log-type-tag--edit' : 'log-type-tag';
+      return '<tr>' +
+        '<td><span class="' + cls + '">' + escapeHtml(log.type) + '</span></td>' +
+        '<td>' + escapeHtml(log.content) + '</td>' +
+        '<td>' + escapeHtml(log.operator) + '</td>' +
+        '<td>' + escapeHtml(log.time) + '</td>' +
+      '</tr>';
+    }).join('');
+    document.getElementById('logModalMask').hidden = false;
+  }
+
+  function bindAttrModuleEvents() {
+    // 左侧属性 Tab 切换
+    document.getElementById('attrSubnav').addEventListener('click', function (e) {
+      var tabBtn = e.target.closest('[data-attr-tab]');
+      if (tabBtn) {
+        switchAttrTab(tabBtn.getAttribute('data-attr-tab'));
+      }
+    });
+
+    // 左侧属性导航收起/展开
+    document.getElementById('toggleSubnavBtn').addEventListener('click', function () {
+      dictState.subnavCollapsed = !dictState.subnavCollapsed;
+      document.getElementById('attrSubnav').classList.toggle('is-collapsed', dictState.subnavCollapsed);
+    });
+
+    // 字典查询 / 重置
+    document.getElementById('dictSearchButton').addEventListener('click', function () {
+      dictState.filters.keyword = document.getElementById('dictKeywordInput').value;
+      dictState.filters.group = document.getElementById('dictGroupFilter').value;
+      dictState.filters.status = document.getElementById('dictStatusFilter').value;
+      renderDictPanel();
+    });
+    document.getElementById('dictKeywordInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('dictSearchButton').click();
+    });
+    document.getElementById('dictResetButton').addEventListener('click', function () {
+      dictState.filters = { keyword: '', group: '', status: '' };
+      document.getElementById('dictKeywordInput').value = '';
+      document.getElementById('dictGroupFilter').value = '';
+      document.getElementById('dictStatusFilter').value = '';
+      renderDictPanel();
+    });
+
+    // 字典新增 / 导入 / 导出
+    document.getElementById('dictAddButton').addEventListener('click', function () {
+      openDictModal('create');
+    });
+    document.getElementById('dictImportButton').addEventListener('click', function () {
+      var meta = DICT_META[dictState.activeTab];
+      if (!meta || !window.UIKit || typeof window.UIKit.openImportDialog !== 'function') return;
+      window.UIKit.openImportDialog({
+        title: '导入' + meta.label,
+        templateName: meta.templateName,
+        accepted: '.xlsx',
+        intro: '请按模板填写' + meta.nameLabel + '及' + meta.codeLabel + '（同属性下编码唯一）。支持 .xlsx 文件，单次仅导入一个文件。',
+        onDownloadTemplate: function () { showToast('已下载模板：' + meta.templateName); },
+        onConfirm: function () { showToast('导入成功，' + meta.label + '列表已同步更新'); }
+      });
+    });
+    document.getElementById('dictExportButton').addEventListener('click', function () {
+      var tabKey = dictState.activeTab;
+      var meta = DICT_META[tabKey];
+      var count = (dictState.data[tabKey] || []).length;
+      if (window.GlobalExportCenter && typeof window.GlobalExportCenter.createTask === 'function') {
+        window.GlobalExportCenter.createTask({
+          pageName: '属性管理 - ' + meta.label,
+          fileName: meta.exportPrefix + new Date().toISOString().slice(0, 10) + '.xlsx',
+          rowCount: count
+        });
+        return;
+      }
+      showToast('已提交导出任务：' + meta.exportPrefix + '.xlsx（共 ' + count + ' 条）');
+    });
+
+    // 字典表格行操作委托
+    document.getElementById('dictTableBody').addEventListener('click', function (e) {
+      var editBtn = e.target.closest('[data-dict-edit]');
+      if (editBtn) { openDictModal('edit', editBtn.getAttribute('data-dict-edit')); return; }
+      var toggleBtn = e.target.closest('[data-dict-toggle]');
+      if (toggleBtn) { handleDictToggle(toggleBtn.getAttribute('data-dict-toggle')); return; }
+      var delBtn = e.target.closest('[data-dict-delete]');
+      if (delBtn) { handleDictDelete(delBtn.getAttribute('data-dict-delete')); return; }
+      var logBtn = e.target.closest('[data-dict-log]');
+      if (logBtn) { openDictLog(logBtn.getAttribute('data-dict-log')); return; }
+    });
+
+    // 字典弹窗按钮与色值联动
+    document.getElementById('dictModalClose').addEventListener('click', closeDictModal);
+    document.getElementById('dictModalCancel').addEventListener('click', closeDictModal);
+    document.getElementById('dictModalSubmit').addEventListener('click', saveDictForm);
+    document.getElementById('dictModalMask').addEventListener('click', function (e) {
+      if (e.target === this) closeDictModal();
+    });
+    document.getElementById('dictColorPicker').addEventListener('input', function () {
+      document.getElementById('dictHexInput').value = this.value.toUpperCase();
+    });
+    document.getElementById('dictHexInput').addEventListener('input', function () {
+      var v = this.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById('dictColorPicker').value = v;
+    });
+  }
+
   bindEvents();
+  bindAttrModuleEvents();
   renderAll();
+  updateSubnavCounts();
 })();

@@ -39,6 +39,7 @@
     supplierList: '../supplier-list/index.html',
     warehouseSku: '../workbench/index.html#warehouseSku',
     productList: '../product-list/index.html',
+    productListV2: '../product-list-v2/index.html',
     categoryManagement: '../category-management/index.html',
     overseasSkuMapping: '../overseas-sku-mapping/index.html'
   });
@@ -354,6 +355,24 @@
       item.classList.remove('active');
       if (location.pathname.indexOf('/supplier-list/') >= 0) item.classList.add('active');
       item.innerHTML = '<span class="mini">▤</span>供应商列表';
+      source.insertAdjacentElement('afterend', item);
+    });
+  }
+
+  function mountProductListV2Nav() {
+    document.querySelectorAll('[data-page-nav="productList"]').forEach(function (source) {
+      var container = source.parentElement;
+      if (!container || container.querySelector('[data-page-nav="productListV2"]')) return;
+      var item = source.cloneNode(true);
+      item.setAttribute('data-page-nav', 'productListV2');
+      item.classList.remove('active');
+      if (location.pathname.indexOf('/product-list-v2/') >= 0) item.classList.add('active');
+      var icon = item.querySelector('.mini, .nav-symbol');
+      item.innerHTML = '';
+      if (icon) item.appendChild(icon);
+      var label = document.createElement('span');
+      label.textContent = '产品列表 V2';
+      item.appendChild(label);
       source.insertAdjacentElement('afterend', item);
     });
   }
@@ -818,6 +837,7 @@
     mountBatchInventoryNav();
     mountSupplierNav();
     mountPurchaseChangeNav();
+    mountProductListV2Nav();
     mountHistoricalPurchasePriceNav();
     mountFbaShipmentNav();
     normalizeShipmentPlanNav();

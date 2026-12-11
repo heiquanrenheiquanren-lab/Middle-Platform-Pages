@@ -170,6 +170,66 @@ createApp({
         ],
       },
       {
+        id: 'SO20261201003',
+        creator: '领星同步',
+        status: '待发货',
+        logistics: '未发货',
+        from: '跨跃猫物流仓',
+        to: 'LGB8-美西FBA仓',
+        plans: 1,
+        skus: 1,
+        declare: 120,
+        pick: 0,
+        ship: 120,
+        shipped: 0,
+        declarePickDiff: '0',
+        pickShipDiff: '0',
+        shipReceiveDiff: '0',
+        declareReceiveDiff: '0',
+        receive: 0,
+        pendingReceive: 0,
+        channel: '美森快船卡派',
+        transport: '海卡（6000）',
+        provider: '跨越猫头程',
+        providerNo: 'KYM20261201003',
+        country: '美国 - US',
+        yicangNo: '—',
+        lingxingNo: 'SP2612010105',
+        shipmentNo: 'FBA19ARC1208',
+        shipMode: '本地仓发货',
+        created: '2026-12-01 11:05:00',
+        expectedShipDate: '2026-12-03',
+        expectedTransitDuration: '26 天',
+        expectedPortDate: '2026-12-22',
+        eta: '2026-12-29',
+        receiveOrderNo: '—',
+        logisticsNo: '—',
+        actualFreight: '¥0.00',
+        customsFee: '¥0.00',
+        otherLogisticsFee: '¥0.00',
+        firstLegTotal: '¥0.00',
+        remark: '领星同步待发货（发货与作废以领星为准）',
+        items: [
+          {
+            sku: 'SPU-1001-BL',
+            name: '智能蓝牙降噪耳机 Pro',
+            plan: 'FP20261128006',
+            team: '亚马逊',
+            declare: 120,
+            pick: 0,
+            ship: 120,
+            shipped: 0,
+            receive: 0,
+            status: '待发货',
+            remark: '领星同步明细只读',
+          },
+        ],
+        batches: [],
+        logs: [
+          { time: '2026-12-01 11:05:00', operator: '系统', type: '同步', content: '领星发货单 SP2612010105（FBA19ARC1208）同步落库，当前状态「待发货」，待领星侧发货后自动扣库' }
+        ],
+      },
+      {
         id: 'SO20260808001',
         creator: 'Admin',
         status: '待发货',
@@ -2906,16 +2966,6 @@ createApp({
       if (['已作废', '已取消'].includes(s)) return 'is-void';
       return 'is-draft';
     };
-    const openExceptionDetail = (row) => {
-      const items = Array.isArray(row.exceptionItems) && row.exceptionItems.length
-        ? row.exceptionItems.map((line, idx) => `<div style="margin-top:6px;color:#303133">${idx + 1}. ${line}</div>`).join('')
-        : '';
-      const msg = `<div style="font-size:13px;line-height:1.6"><div style="color:#cf1322;font-weight:600">${row.exceptionReason || '自动扣减库存失败，请核对库存后手动点击「确认发货」'}</div>${items}</div>`;
-      ElementPlus.ElMessageBox.alert(msg, `发货异常详情｜${row.id}`, {
-        dangerouslyUseHTMLString: true,
-        confirmButtonText: '我知道了',
-      });
-    };
     const createVisible = ref(false),
       createFormRef = ref(),
       editingDoc = ref(null);
@@ -3714,7 +3764,7 @@ createApp({
         return;
       }
       if (skuSelection.value.some((x) => Boolean(x.fbaShipmentNo))) {
-        ElementPlus.ElMessage.error('已关联 FBA 货件号的发货计划由 FBA 齐套自动生单，不可在新建发货单中选择');
+        ElementPlus.ElMessage.error('已关联 FBA 货件号的发货计划由领星同步拉取 FBA 发货单，不可在新建发货单中选择');
         return;
       }
       selectedSkus.value = skuSelection.value.map((x) => ({
@@ -4153,6 +4203,25 @@ createApp({
       expandedRowKeys = ref([]),
       editingRemarkId = ref(''),
       inlineRemarkText = ref('');
+    const columnConfig = window.ShipmentOrderColumnConfig;
+    const visibleParentColumns = ref(columnConfig ? columnConfig.columns('parent') : []);
+    const visibleChildColumns = ref(columnConfig ? columnConfig.columns('child') : []);
+    const parentTableKey = ref(0);
+    const childTableKey = ref(0);
+    const openColumnConfig = () => {
+      if (columnConfig) columnConfig.open();
+    };
+    if (columnConfig) {
+      columnConfig.onChange(({ parent, child }) => {
+        visibleParentColumns.value = parent;
+        visibleChildColumns.value = child;
+        parentTableKey.value += 1;
+        childTableKey.value += 1;
+        selectedDocs.value = [];
+        nextTick(() => mainTableRef.value?.doLayout?.());
+        ElementPlus.ElMessage.success('列配置已应用');
+      });
+    }
     const openInlineRemark = (row) => {
       if (editingRemarkId.value === row.id) {
         editingRemarkId.value = '';
@@ -4331,8 +4400,6 @@ createApp({
       const doc = quantityAdjustDoc.value;
       if (!doc) return [];
       const options = [];
-      if (['待加工', '待发货'].includes(doc.status) && Number(doc.pick || 0) > 0)
-        options.push({ value: 'pickup', label: '提货数量' });
       if (doc.status === '待收货' && Number(doc.ship || 0) > 0) options.push({ value: 'shipment', label: '实际发货量' });
       if (['待收货', '部分收货'].includes(doc.status) && Number(doc.receive || 0) > 0)
         options.push({ value: 'receive', label: '收货数量' });
@@ -5179,11 +5246,12 @@ createApp({
       shipSelection = ref([]),
       shipSubmitting = ref(false);
     const diffReasonOptions = ['货物丢失', '货物损坏', '物流扣货', '其他'];
-    const shipSelectable = (row) => row.remain > 0;
+    const shipSelectable = (row) => row.availableStock > 0;
     const isShipSelected = (row) => shipSelection.value.some((x) => x.key === row.key);
-    const shipRemainingTotal = computed(() => shipRows.value.reduce((sum, row) => sum + Number(row.remain || 0), 0));
+    const shipPlanTotal = computed(() => shipRows.value.reduce((sum, row) => sum + Number(row.shipPlan || 0), 0));
+    const shipRemainingTotal = computed(() => shipRows.value.reduce((sum, row) => sum + Number(row.availableStock || 0), 0));
     const shipQtyTotal = computed(() => shipSelection.value.reduce((sum, row) => sum + Number(row.shipQty || 0), 0));
-    const shipAfterRemaining = computed(() => Math.max(shipRemainingTotal.value - shipQtyTotal.value, 0));
+    const shipAfterRemaining = computed(() => Math.max(shipPlanTotal.value - shipQtyTotal.value, 0));
     const openShip = (row) => {
       if (!['待发货', '异常'].includes(row.status)) {
         ElementPlus.ElMessage.warning('当前状态不允许发货');
@@ -5191,19 +5259,14 @@ createApp({
       }
       shipDoc.value = row;
       shipRows.value = row.items.map((item, index) => {
-        const picked = Number(item.pick || 0),
-          shipped = Number(item.ship || 0),
-          declared = Number(item.declare || 0),
-          baseLimit = picked > 0 ? picked : declared;
-        const remain = Math.max(baseLimit - shipped, 0);
+        const shipPlan = Number(item.ship || item.declare || item.pick || 0);
+        const availableStock = Math.max(shipPlan, Number(item.availableStock || shipPlan));
         return {
           ...item,
           key: `${item.sku}-${item.plan}-${index}`,
-          picked: baseLimit,
-          shipped,
-          declared,
-          remain,
-          shipQty: row.status === '异常' ? remain : null,
+          shipPlan,
+          availableStock,
+          shipQty: row.status === '异常' ? shipPlan : null,
           shipRemark: '',
           diffReason: '',
         };
@@ -5222,9 +5285,9 @@ createApp({
         return;
       }
       shipSelection.value.forEach((row) => {
-        row.shipQty = row.remain;
+        row.shipQty = Math.min(row.shipPlan, row.availableStock);
       });
-      ElementPlus.ElMessage.success('已按剩余可发数量填充');
+      ElementPlus.ElMessage.success('已按发货量填充');
     };
     const submitShip = async () => {
       if (!shipSelection.value.length) {
@@ -5232,19 +5295,18 @@ createApp({
         return;
       }
       const qtyInvalid = shipSelection.value.find(
-        (row) => !Number.isInteger(Number(row.shipQty)) || Number(row.shipQty) <= 0 || Number(row.shipQty) > row.remain,
+        (row) => !Number.isInteger(Number(row.shipQty)) || Number(row.shipQty) <= 0 || Number(row.shipQty) > row.availableStock,
       );
       if (qtyInvalid) {
-        ElementPlus.ElMessage.error(`SKU ${qtyInvalid.sku} 的实际发货量必须为正整数，且不能超过剩余可发数量`);
+        ElementPlus.ElMessage.error(`SKU ${qtyInvalid.sku} 的实际发货量必须为正整数，且不能超过发货仓可用库存`);
         return;
       }
       const diffMissing = shipSelection.value.find((row) => {
-        const cumulativeShip = Number(row.shipped || 0) + Number(row.shipQty || 0);
-        const tfDiff = cumulativeShip - Number(row.picked || 0);
-        return tfDiff < 0 && !row.diffReason;
+        const shipDiff = Number(row.shipQty || 0) - Number(row.shipPlan || 0);
+        return shipDiff < 0 && !row.diffReason;
       });
       if (diffMissing) {
-        ElementPlus.ElMessage.error(`SKU ${diffMissing.sku} 提发差异为负数，请选择少发原因`);
+        ElementPlus.ElMessage.error(`SKU ${diffMissing.sku} 发货差异为负数，请选择少发原因`);
         return;
       }
       try {
@@ -5257,29 +5319,28 @@ createApp({
         return;
       }
       shipSubmitting.value = true;
-      const details = shipSelection.value.map((row) => {
-        const cumulativeShip = Number(row.shipped || 0) + Number(row.shipQty || 0);
-        return {
-          sku: row.sku,
-          plan: row.plan,
-          qty: Number(row.shipQty),
-          shipRemark: row.shipRemark || '',
-          diffReason: row.diffReason || '',
-          declareDiff: cumulativeShip - Number(row.declared || 0),
-          pickupShipDiff: cumulativeShip - Number(row.picked || 0),
-        };
-      });
+      const details = shipSelection.value.map((row) => ({
+        sku: row.sku,
+        plan: row.plan,
+        qty: Number(row.shipQty),
+        shipRemark: row.shipRemark || '',
+        diffReason: row.diffReason || '',
+        declareDiff: Number(row.shipQty) - Number(row.shipPlan || 0),
+        pickupShipDiff: Number(row.shipQty) - Number(row.shipPlan || 0),
+      }));
       details.forEach((detail) => {
         const item = shipDoc.value.items.find((x) => x.sku === detail.sku && x.plan === detail.plan);
         if (item) {
-          item.ship = Number(item.ship || 0) + detail.qty;
+          item.shipped = detail.qty;
+          if (!Number(item.ship)) item.ship = detail.qty;
           item.shipRemark = detail.shipRemark;
           if (detail.diffReason) item.shipDiffReason = detail.diffReason;
         }
       });
       const wasException = shipDoc.value.status === '异常';
       shipDoc.value.ship = shipDoc.value.items.reduce((sum, item) => sum + Number(item.ship || 0), 0);
-      shipDoc.value.pendingReceive = Math.max(shipDoc.value.ship - Number(shipDoc.value.receive || 0), 0);
+      shipDoc.value.shipped = shipDoc.value.items.reduce((sum, item) => sum + Number(item.shipped || 0), 0);
+      shipDoc.value.pendingReceive = Math.max(shipDoc.value.shipped - Number(shipDoc.value.receive || 0), 0);
       shipDoc.value.status = '待收货';
       shipDoc.value.logistics = '已发货';
       shipDoc.value.exceptionReason = '';
@@ -6237,8 +6298,6 @@ createApp({
       { id: 'detail-info', creator: 'Admin', label: '发货单信息' },
       { id: 'detail-sku', creator: 'Admin', label: 'SKU 明细' },
       { id: 'detail-box', creator: 'Admin', label: 'SKU 箱信息' },
-      { id: 'detail-pickup', creator: 'Admin', label: '提货明细' },
-      { id: 'detail-processing', creator: 'Admin', label: '加工明细' },
       { id: 'detail-shipment', creator: 'Admin', label: '发货明细' },
       { id: 'detail-receive', creator: 'Admin', label: '收货明细' },
       { id: 'detail-fee', creator: 'Admin', label: '物流费用' },
@@ -6958,6 +7017,11 @@ createApp({
       selectedDocs,
       mainTableRef,
       expandedRowKeys,
+      visibleParentColumns,
+      visibleChildColumns,
+      parentTableKey,
+      childTableKey,
+      openColumnConfig,
       editingRemarkId,
       inlineRemarkText,
       openInlineRemark,
@@ -6966,7 +7030,6 @@ createApp({
       onExpandChange,
       toggleExpandAll,
       statusBadgeClass,
-      openExceptionDetail,
       onDocSelection,
       completeVisible,
       completeDoc,
@@ -7032,6 +7095,7 @@ createApp({
       diffReasonOptions,
       shipSelectable,
       isShipSelected,
+      shipPlanTotal,
       shipRemainingTotal,
       shipQtyTotal,
       shipAfterRemaining,
