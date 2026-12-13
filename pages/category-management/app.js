@@ -370,11 +370,12 @@
         var childLen = getChildren(item.id).length;
         var statText = level < 3 ? (childLen + ' 子类') : '';
         return (
-          '<div class="miller-item' + (isSel ? ' is-selected' : '') + (isMatch ? ' is-match' : '') + (item.status === 'disabled' ? ' is-disabled' : '') + '" data-miller-select="' + item.id + '" data-miller-lv="' + level + '">' +
+          '<div class="miller-item' + (isSel ? ' is-selected' : '') + (isMatch ? ' is-match' : '') + '" data-miller-select="' + item.id + '" data-miller-lv="' + level + '">' +
             '<div class="miller-item-left">' +
-              '<span class="status-dot' + (item.status === 'disabled' ? ' status-dot--disabled' : '') + '" title="' + (item.status === 'enabled' ? '启用' : '停用') + '"></span>' +
               '<span class="miller-item-name" title="' + escapeHtml(item.name) + '">' + highlightText(item.name, colKw) + '</span>' +
-              '<span class="miller-code-tag">' + highlightText(item.code, colKw) + '</span>' +
+            '</div>' +
+            '<div class="miller-item-code">' +
+              '<span class="miller-code-tag" title="类目码：' + escapeHtml(item.code) + '">' + highlightText(item.code, colKw) + '</span>' +
             '</div>' +
             '<div class="miller-item-right">' +
               (statText ? '<span class="miller-stat">' + statText + '</span>' : '') +
@@ -414,27 +415,23 @@
     var actEl = document.getElementById('millerActiveActions');
     if (focusNode) {
       actEl.innerHTML =
-        '<span class="miller-active-meta">状态：<b>' + (focusNode.status === 'enabled' ? '启用' : '停用') + '</b></span>' +
         '<button type="button" class="ui-text-action" data-edit-id="' + focusNode.id + '">编辑</button>' +
-        '<button type="button" class="ui-text-action" data-toggle-status="' + focusNode.id + '">' + (focusNode.status === 'enabled' ? '停用' : '启用') + '</button>' +
-        '<button type="button" class="ui-text-action ui-text-action--danger" data-delete-id="' + focusNode.id + '">删除</button>' +
-        '<button type="button" class="ui-text-action" data-log-id="' + focusNode.id + '">日志</button>';
+        '<button type="button" class="ui-text-action ui-text-action--muted-danger" data-delete-id="' + focusNode.id + '">删除</button>';
     } else {
       actEl.innerHTML = '';
     }
   }
 
   function renderSummary() {
-    var l1 = 0, l2 = 0, l3 = 0, disabled = 0;
+    var l1 = 0, l2 = 0, l3 = 0;
     state.categories.forEach(function (c) {
       var lv = getLevel(c);
       if (lv === 1) l1 += 1;
       else if (lv === 2) l2 += 1;
       else l3 += 1;
-      if (c.status === 'disabled') disabled += 1;
     });
     document.getElementById('categorySummary').textContent =
-      '共 ' + state.categories.length + ' 个分类（一级 ' + l1 + ' / 二级 ' + l2 + ' / 三级 ' + l3 + (disabled ? ' · 已停用 ' + disabled : '') + '）';
+      '共 ' + state.categories.length + ' 个类目（一级 ' + l1 + ' / 二级 ' + l2 + ' / 三级 ' + l3 + '）';
   }
 
   function renderAll() {
@@ -476,8 +473,6 @@
     var parentSelect = document.getElementById('parentSelect');
     var nameInput = document.getElementById('nameInput');
     var codeInput = document.getElementById('codeInput');
-    var sortInput = document.getElementById('sortInput');
-    var statusInput = document.getElementById('statusInput');
     var remarkInput = document.getElementById('remarkInput');
     var continueWrap = document.getElementById('continueWrap');
     var formError = document.getElementById('formError');
@@ -490,11 +485,8 @@
       parentSelect.value = options.parentId || '';
       parentSelect.disabled = Boolean(options.lockParent);
       var siblings = getChildren(options.parentId || null);
-      var nextSort = siblings.length ? Math.max.apply(null, siblings.map(function (s) { return s.sort; })) + 10 : 10;
       nameInput.value = '';
       codeInput.value = '';
-      sortInput.value = String(nextSort);
-      statusInput.value = 'enabled';
       remarkInput.value = '';
       continueWrap.hidden = false;
       document.getElementById('continueCheckbox').checked = false;
@@ -503,14 +495,12 @@
       if (!item) return;
       var subDepth = getSubtreeDepth(item.id);
       var maxParentLv = MAX_LEVEL - subDepth;
-      titleEl.textContent = '编辑分类｜' + item.name;
+      titleEl.textContent = '编辑类目｜' + item.name;
       populateParentOptions(item.id, maxParentLv);
       parentSelect.value = item.parentId || '';
       parentSelect.disabled = false;
       nameInput.value = item.name;
       codeInput.value = item.code;
-      sortInput.value = String(item.sort);
-      statusInput.value = item.status;
       remarkInput.value = item.remark || '';
       continueWrap.hidden = true;
     }
@@ -527,16 +517,13 @@
     var parentId = document.getElementById('parentSelect').value || null;
     var name = document.getElementById('nameInput').value.trim();
     var code = document.getElementById('codeInput').value.trim().toUpperCase();
-    var sortVal = parseInt(document.getElementById('sortInput').value, 10);
-    var sort = isNaN(sortVal) || sortVal < 1 ? 10 : sortVal;
-    var status = document.getElementById('statusInput').value;
     var remark = document.getElementById('remarkInput').value.trim();
     var errEl = document.getElementById('formError');
 
-    if (!name) { errEl.textContent = '请输入分类名称'; return; }
-    if (!code) { errEl.textContent = '请输入分类编码（必填）'; return; }
+    if (!name) { errEl.textContent = '请输入类目名称'; return; }
+    if (!code) { errEl.textContent = '请输入类目码（必填）'; return; }
     if (!/^[A-Z0-9_-]{1,20}$/.test(code)) {
-      errEl.textContent = '分类编码仅支持大写字母、数字、短横线（-）和下划线（_），最长 20 位';
+      errEl.textContent = '类目码仅支持大写字母、数字、短横线（-）和下划线（_），最长 20 位';
       return;
     }
 
@@ -544,7 +531,7 @@
     var targetParentLevel = parentId ? getLevel(byId(parentId)) : 0;
     var subDepth = state.modalMode === 'edit' ? getSubtreeDepth(state.editingId) : 1;
     if (targetParentLevel + subDepth > MAX_LEVEL) {
-      errEl.textContent = '调整后分类层级超过 3 级上限，请重新选择上级分类';
+      errEl.textContent = '调整后类目层级超过 3 级上限，请重新选择上级类目';
       return;
     }
 
@@ -552,13 +539,13 @@
     var dupName = state.categories.some(function (c) {
       return c.id !== state.editingId && c.parentId === parentId && c.name === name;
     });
-    if (dupName) { errEl.textContent = '同一上级下已存在相同分类名称「' + name + '」'; return; }
+    if (dupName) { errEl.textContent = '同一上级下已存在相同类目名称「' + name + '」'; return; }
 
     // 全局编码唯一
     var dupCode = state.categories.some(function (c) {
       return c.id !== state.editingId && c.code.toUpperCase() === code;
     });
-    if (dupCode) { errEl.textContent = '分类编码「' + code + '」已存在，请更换唯一编码'; return; }
+    if (dupCode) { errEl.textContent = '类目码「' + code + '」已存在，请更换唯一类目码'; return; }
 
     var ts = nowText();
 
@@ -569,18 +556,13 @@
         parentId: parentId,
         name: name,
         code: code,
-        sort: sort,
-        status: status,
+        sort: (state.categories.length + 1) * 10,
+        status: 'enabled',
         directSkuCount: 0,
         remark: remark,
         updatedBy: CURRENT_USER,
         updatedAt: ts,
-        logs: [{
-          type: '新增',
-          content: '新建分类（分类名称：' + name + '；分类编码：' + code + '；上级分类：' + (parentId ? byId(parentId).name : '无') + '；状态：' + (status === 'enabled' ? '启用' : '停用') + '）',
-          operator: CURRENT_USER,
-          time: ts
-        }]
+        logs: []
       };
       state.categories.push(newCat);
       if (parentId) {
@@ -592,12 +574,12 @@
       else if (newLv === 3) { state.miller.l2 = parentId; state.miller.l3 = newId; state.miller.focusId = newId; }
 
       renderAll();
-      showToast('已新增分类「' + name + '」');
+      pushDimensionLog('category', '新建', '新增类目「' + name + '（' + code + '）」', CURRENT_USER, ts);
+      showToast('已新增类目「' + name + '」');
 
       if (document.getElementById('continueCheckbox').checked) {
         document.getElementById('nameInput').value = '';
         document.getElementById('codeInput').value = '';
-        document.getElementById('sortInput').value = String(sort + 10);
         document.getElementById('remarkInput').value = '';
         errEl.textContent = '';
         document.getElementById('nameInput').focus();
@@ -610,28 +592,22 @@
       var diffs = [];
       var fmt = function (v) { return v ? v : '空'; };
       if (target.parentId !== parentId) {
-        diffs.push('上级分类：' + (target.parentId ? byId(target.parentId).name : '无') + ' → ' + (parentId ? byId(parentId).name : '无'));
+        diffs.push('上级类目：' + (target.parentId ? byId(target.parentId).name : '无') + ' → ' + (parentId ? byId(parentId).name : '无'));
       }
-      if (target.name !== name) diffs.push('分类名称：' + target.name + ' → ' + name);
-      if (target.code !== code) diffs.push('分类编码：' + target.code + ' → ' + code);
-      if (target.sort !== sort) diffs.push('排序号：' + target.sort + ' → ' + sort);
-      if (target.status !== status) diffs.push('状态：' + (target.status === 'enabled' ? '启用' : '停用') + ' → ' + (status === 'enabled' ? '启用' : '停用'));
+      if (target.name !== name) diffs.push('类目名称：' + target.name + ' → ' + name);
+      if (target.code !== code) diffs.push('类目码：' + target.code + ' → ' + code);
       if ((target.remark || '') !== remark) diffs.push('备注：' + fmt(target.remark) + ' → ' + fmt(remark));
 
       target.parentId = parentId;
       target.name = name;
       target.code = code;
-      target.sort = sort;
-      target.status = status;
       target.remark = remark;
       target.updatedBy = CURRENT_USER;
       target.updatedAt = ts;
-      if (diffs.length) {
-        target.logs.unshift({ type: '编辑', content: diffs.join('；'), operator: CURRENT_USER, time: ts });
-      }
       closeCategoryModal();
       renderAll();
-      showToast('已保存分类「' + name + '」');
+      pushDimensionLog('category', '编辑', '编辑类目「' + name + '（' + code + '）」：' + (diffs.length ? diffs.join('；') : '更新基础信息'), CURRENT_USER, ts);
+      showToast('已保存类目「' + name + '」');
     }
   }
 
@@ -668,21 +644,19 @@
           item.status = 'disabled';
           item.updatedBy = CURRENT_USER;
           item.updatedAt = ts;
-          item.logs.unshift({ type: '编辑', content: '状态：启用 → 停用', operator: CURRENT_USER, time: ts });
         });
+        pushDimensionLog('category', '停启用', '停用分类「' + node.name + '（' + node.code + '）」' + (enabledDesc.length ? '（同步停用 ' + enabledDesc.length + ' 个子分类）' : ''), CURRENT_USER, ts);
         renderAll();
         showToast('已停用分类「' + node.name + '」');
       });
     } else {
-      openConfirm('启用分类', '确认重新启用分类「' + node.name + '」吗？', '确认启用', false, function () {
-        var ts = nowText();
-        node.status = 'enabled';
-        node.updatedBy = CURRENT_USER;
-        node.updatedAt = ts;
-        node.logs.unshift({ type: '编辑', content: '状态：停用 → 启用', operator: CURRENT_USER, time: ts });
-        renderAll();
-        showToast('已启用分类「' + node.name + '」');
-      });
+      var ts = nowText();
+      node.status = 'enabled';
+      node.updatedBy = CURRENT_USER;
+      node.updatedAt = ts;
+      pushDimensionLog('category', '停启用', '启用分类「' + node.name + '（' + node.code + '）」', CURRENT_USER, ts);
+      renderAll();
+      showToast('已启用分类「' + node.name + '」');
     }
   }
 
@@ -696,6 +670,7 @@
     }
     openConfirm('删除分类', '确认删除分类「' + node.name + '（' + node.code + '）」吗？删除后不可恢复。', '确认删除', true, function () {
       state.categories = state.categories.filter(function (c) { return c.id !== id; });
+      pushDimensionLog('category', '删除', '删除分类「' + node.name + '（' + node.code + '）」', CURRENT_USER, nowText());
       renderAll();
       showToast('已删除分类「' + node.name + '」');
     });
@@ -736,6 +711,7 @@
         showToast('已下载模板：产品分类导入模板.xlsx');
       },
       onConfirm: function () {
+        pushDimensionLog('category', '导入', '批量导入产品分类模板，分类树已同步更新', CURRENT_USER, nowText());
         showToast('导入成功，分类树已同步更新');
       }
     });
@@ -758,7 +734,7 @@
     document.getElementById('searchButton').addEventListener('click', function () {
       state.filters.keyword = document.getElementById('keywordInput').value;
       state.filters.level = document.getElementById('levelFilter').value;
-      state.filters.status = document.getElementById('statusFilter').value;
+      state.filters.status = '';
       renderAll();
     });
 
@@ -769,7 +745,6 @@
     document.getElementById('resetButton').addEventListener('click', function () {
       document.getElementById('keywordInput').value = '';
       document.getElementById('levelFilter').value = '';
-      document.getElementById('statusFilter').value = '';
       ['colFilter1', 'colFilter2', 'colFilter3'].forEach(function (fid, idx) {
         var el = document.getElementById(fid);
         if (el) el.value = '';
@@ -868,6 +843,7 @@
       nameLabel: '品牌名称',
       codeLabel: '品牌编码',
       hasCode: true,
+      hasEn: true,
       searchPlaceholder: '品牌名称 / 英文名 / 品牌编码',
       addLabel: '+ 新增品牌',
       hint: '参与 SPU 与组合 SKU 编码生成（AR / JS / MR 等），全局唯一',
@@ -879,6 +855,7 @@
       nameLabel: '颜色名称',
       codeLabel: '颜色编码',
       hasCode: false,
+      hasEn: true,
       searchPlaceholder: '颜色名称 / 英文名',
       addLabel: '+ 新增颜色',
       hint: '仅作为系统独立属性用于建品选择与多标签筛选，不拼入 SKU 编码',
@@ -890,6 +867,7 @@
       nameLabel: '尺码名称',
       codeLabel: '尺码编码',
       hasCode: false,
+      hasEn: false,
       searchPlaceholder: '尺码名称 / 所属分组',
       addLabel: '+ 新增尺码',
       hint: '仅作为系统独立属性按分组维护（帽围码 / 成人服装码 / 童装码），不拼入 SKU 编码',
@@ -901,6 +879,7 @@
       nameLabel: '国家 / 区域名称',
       codeLabel: '国家编码',
       hasCode: true,
+      hasEn: true,
       searchPlaceholder: '国家名称 / 英文名 / 国家编码',
       addLabel: '+ 新增国家',
       hint: '直接参与单品与组合 SKU 国家位编码生成（如 US / EU / GL 全球通用）',
@@ -912,7 +891,8 @@
       nameLabel: '单位名称',
       codeLabel: '单位编码',
       hasCode: true,
-      searchPlaceholder: '单位名称 / 英文名 / 单位编码',
+      hasEn: false,
+      searchPlaceholder: '单位名称 / 单位编码',
       addLabel: '+ 新增单位',
       hint: '用于产品基础资料、采购与仓储单据的统一计量单位',
       templateName: '产品单位导入模板.xlsx',
@@ -1021,9 +1001,195 @@
         makeDictItem('un-6', '双', 'Pair', 'PAIR', 0, 60, { remark: '焊接手套、防护鞋等' }),
         makeDictItem('un-7', '米', 'Meter', 'M', 0, 70, { remark: '按长度计量的气管/线材' }),
         makeDictItem('un-8', '千克', 'Kilogram', 'KG', 0, 80, { remark: '按重量计量的焊条/焊丝' })
+      ],
+      'spec-style': [
+        makeDictItem('ss-1', '常规款', '', '', 0, 10),
+        makeDictItem('ss-2', '升级款', '', '', 0, 20),
+        makeDictItem('ss-3', '便携款', '', '', 0, 30),
+        makeDictItem('ss-4', '工业重载款', '', '', 0, 40)
+      ],
+      'spec-helmet-style': [
+        makeDictItem('shs-1', '大视野自动变光', '', '', 0, 10),
+        makeDictItem('shs-2', '翻盖式焊帽', '', '', 0, 20),
+        makeDictItem('shs-3', '头戴式轻量化', '', '', 0, 30),
+        makeDictItem('shs-4', '棉质阻燃焊帽', '', '', 0, 40)
+      ],
+      'spec-series': [
+        makeDictItem('ssr-1', 'AC 系列', '', '', 0, 10),
+        makeDictItem('ssr-2', 'PRO 系列', '', '', 0, 20),
+        makeDictItem('ssr-3', 'iControl 智能系列', '', '', 0, 30),
+        makeDictItem('ssr-4', '全渠道定制系列', '', '', 0, 40)
+      ],
+      'spec-cut': [
+        makeDictItem('sct-1', 'CUT-45', '', '', 0, 10),
+        makeDictItem('sct-2', 'CUT-50', '', '', 0, 20),
+        makeDictItem('sct-3', 'CUT-55 Pro', '', '', 0, 30),
+        makeDictItem('sct-4', '非高频引弧', '', '', 0, 40)
+      ],
+      'spec-arc': [
+        makeDictItem('sar-1', 'ARC-130', '', '', 0, 10),
+        makeDictItem('sar-2', 'ARC-160', '', '', 0, 20),
+        makeDictItem('sar-3', 'ARC-200', '', '', 0, 30),
+        makeDictItem('sar-4', 'ARC-205 Pro', '', '', 0, 40)
+      ],
+      'spec-tig': [
+        makeDictItem('stg-1', 'TIG-200P ACDC', '', '', 0, 10),
+        makeDictItem('stg-2', 'TIG-200 DC', '', '', 0, 20),
+        makeDictItem('stg-3', '脉冲氩弧焊', '', '', 0, 30),
+        makeDictItem('stg-4', '高频起弧', '', '', 0, 40)
+      ],
+      'spec-thickness': [
+        makeDictItem('sth-1', '0.8mm', '', '', 0, 10),
+        makeDictItem('sth-2', '1.0mm', '', '', 0, 20),
+        makeDictItem('sth-3', '1.2mm', '', '', 0, 30),
+        makeDictItem('sth-4', '1.6mm', '', '', 0, 40),
+        makeDictItem('sth-5', '2.0mm', '', '', 0, 50)
+      ],
+      'spec-accessory': [
+        makeDictItem('sac-1', 'MIG 焊枪', '', '', 0, 10),
+        makeDictItem('sac-2', 'TIG 焊枪', '', '', 0, 20),
+        makeDictItem('sac-3', '导电嘴', '', '', 0, 30),
+        makeDictItem('sac-4', '地线夹', '', '', 0, 40),
+        makeDictItem('sac-5', '脚踏开关', '', '', 0, 50)
+      ],
+      'spec-shoe-size': [
+        makeDictItem('ssz-1', '38码', '', '', 0, 10),
+        makeDictItem('ssz-2', '40码', '', '', 0, 20),
+        makeDictItem('ssz-3', '42码', '', '', 0, 30),
+        makeDictItem('ssz-4', '44码', '', '', 0, 40)
+      ],
+      'spec-design': [
+        makeDictItem('sdg-1', '经典暗黑', '', '', 0, 10),
+        makeDictItem('sdg-2', '骷髅火焰', '', '', 0, 20),
+        makeDictItem('sdg-3', '美式星条', '', '', 0, 30),
+        makeDictItem('sdg-4', '碳纤维纹理', '', '', 0, 40)
+      ],
+      'spec-hat-size': [
+        makeDictItem('shz-1', '7', '', '', 0, 10),
+        makeDictItem('shz-2', '7 1/4', '', '', 0, 20),
+        makeDictItem('shz-3', '7 1/2', '', '', 0, 30),
+        makeDictItem('shz-4', '7 3/4', '', '', 0, 40),
+        makeDictItem('shz-5', '均码可调', '', '', 0, 50)
+      ],
+      'spec-mig': [
+        makeDictItem('smg-1', 'MIG-130', '', '', 0, 10),
+        makeDictItem('smg-2', 'MIG-200', '', '', 0, 20),
+        makeDictItem('smg-3', 'MIG-205 Pro', '', '', 0, 30),
+        makeDictItem('smg-4', '气保/无气两用', '', '', 0, 40)
+      ],
+      'spec-helmet-look': [
+        makeDictItem('shl-1', '磨砂哑光', '', '', 0, 10),
+        makeDictItem('shl-2', '亮面烤漆', '', '', 0, 20),
+        makeDictItem('shl-3', '水转印图案', '', '', 0, 30)
+      ],
+      'spec-region': [
+        makeDictItem('srg-1', '北美区', '', '', 0, 10),
+        makeDictItem('srg-2', '欧洲区', '', '', 0, 20),
+        makeDictItem('srg-3', '澳新地区', '', '', 0, 30),
+        makeDictItem('srg-4', '全球通用区', '', '', 0, 40)
+      ],
+      'spec-dimension': [
+        makeDictItem('sdm-1', '3m', '', '', 0, 10),
+        makeDictItem('sdm-2', '5m', '', '', 0, 20),
+        makeDictItem('sdm-3', '10m', '', '', 0, 30),
+        makeDictItem('sdm-4', '14寸', '', '', 0, 40),
+        makeDictItem('sdm-5', '16寸', '', '', 0, 50)
+      ],
+      'spec-plug-qty': [
+        makeDictItem('spq-1', '美规单插头 (1个)', '', '', 0, 10),
+        makeDictItem('spq-2', '欧规单插头 (1个)', '', '', 0, 20),
+        makeDictItem('spq-3', '双电压转接头 (2个)', '', '', 0, 30),
+        makeDictItem('spq-4', '英规三脚插头 (1个)', '', '', 0, 40)
+      ],
+      'spec-pattern': [
+        makeDictItem('spt-1', '直柄样式', '', '', 0, 10),
+        makeDictItem('spt-2', '弯柄样式', '', '', 0, 20),
+        makeDictItem('spt-3', '加长款样式', '', '', 0, 30)
       ]
-    }
+    },
+    specAttrs: [
+      { id: 'spec-style', name: '款式', categories: ['ALL'], sort: 10 },
+      { id: 'spec-helmet-style', name: '焊帽款式', categories: ['电弧焊'], sort: 20 },
+      { id: 'spec-series', name: '系列', categories: ['电弧焊', '激光焊'], sort: 30 },
+      { id: 'spec-cut', name: 'CUT', categories: ['电弧焊'], sort: 40 },
+      { id: 'spec-arc', name: 'ARC', categories: ['电弧焊'], sort: 50 },
+      { id: 'spec-tig', name: 'TIG', categories: ['电弧焊'], sort: 60 },
+      { id: 'spec-thickness', name: '厚度', categories: ['电弧焊', '通用物料'], sort: 70 },
+      { id: 'spec-accessory', name: '配件', categories: ['电弧焊', '激光焊'], sort: 80 },
+      { id: 'spec-shoe-size', name: '码数', categories: ['电弧焊', '通用工具'], sort: 90 },
+      { id: 'spec-design', name: '设计', categories: ['电弧焊'], sort: 100 },
+      { id: 'spec-hat-size', name: '帽子尺码', categories: ['电弧焊'], sort: 110 },
+      { id: 'spec-mig', name: 'MIG', categories: ['电弧焊'], sort: 120 },
+      { id: 'spec-helmet-look', name: '焊帽外观', categories: ['电弧焊'], sort: 130 },
+      { id: 'spec-region', name: '区域', categories: ['ALL'], sort: 140 },
+      { id: 'spec-dimension', name: '尺寸', categories: ['电弧焊', '通用工具', '通用物料'], sort: 150 },
+      { id: 'spec-plug-qty', name: '插头规（数量）', categories: ['电弧焊', '激光焊', '通用工具'], sort: 160 },
+      { id: 'spec-pattern', name: '样式', categories: ['电弧焊', '通用工具'], sort: 170 }
+    ],
+    specModalMode: 'create',
+    editingSpecId: null,
+    navKeyword: ''
   };
+
+  function findSpecAttr(id) {
+    return (dictState.specAttrs || []).find(function (s) { return s.id === id; }) || null;
+  }
+
+  function getTabMeta(tabKey) {
+    if (DICT_META[tabKey]) return DICT_META[tabKey];
+    var spec = findSpecAttr(tabKey);
+    if (!spec) return null;
+    return {
+      isSpec: true,
+      spec: spec,
+      label: spec.name,
+      nameLabel: spec.name + '值',
+      codeLabel: '编码',
+      hasCode: false,
+      hasEn: false,
+      searchPlaceholder: '搜索' + spec.name + '值',
+      addLabel: '+ 新增' + spec.name + '值',
+      hint: '扩展规格属性（不参与 SKU 编码）· 仅在绑定的适用类目建品时动态展示',
+      templateName: '产品' + spec.name + '导入模板.xlsx',
+      exportPrefix: '产品' + spec.name + '清单_'
+    };
+  }
+
+  function renderSpecNavList() {
+    var container = document.getElementById('specAttrNavList');
+    if (!container) return;
+    var sorted = dictState.specAttrs.slice().sort(function (a, b) { return a.sort - b.sort; });
+    container.innerHTML = sorted.map(function (spec) {
+      var isAct = dictState.activeTab === spec.id;
+      var cnt = (dictState.data[spec.id] || []).length;
+      var disCls = spec.status === 'disabled' ? ' is-disabled-attr' : '';
+      return '<button class="attr-tab' + (isAct ? ' is-active' : '') + disCls + '" type="button" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-attr-tab="' + escapeHtml(spec.id) + '" data-attr-name="' + escapeHtml(spec.name) + '" title="' + escapeHtml(spec.name) + (spec.status === 'disabled' ? '（已停用）' : '') + '">' +
+        '<span class="attr-tab-icon" aria-hidden="true">' +
+          '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>' +
+        '</span>' +
+        '<span class="attr-tab-label">' + escapeHtml(spec.name) + '</span>' +
+        '<span class="attr-tab-count">' + cnt + '</span>' +
+      '</button>';
+    }).join('');
+    applyNavSearchFilter();
+  }
+
+  function applyNavSearchFilter() {
+    var kw = (dictState.navKeyword || '').trim().toLowerCase();
+    var anyVisible = false;
+    document.querySelectorAll('.attr-nav-group').forEach(function (groupEl) {
+      var groupVisible = false;
+      groupEl.querySelectorAll('[data-attr-tab]').forEach(function (btn) {
+        var name = (btn.getAttribute('data-attr-name') || btn.textContent || '').toLowerCase();
+        var match = !kw || name.indexOf(kw) !== -1;
+        btn.hidden = !match;
+        if (match) { groupVisible = true; anyVisible = true; }
+      });
+      groupEl.hidden = !groupVisible;
+    });
+    var emptyEl = document.getElementById('attrNavEmpty');
+    if (emptyEl) emptyEl.hidden = anyVisible;
+  }
 
   function updateSubnavCounts() {
     var map = {
@@ -1038,6 +1204,7 @@
       var el = document.getElementById(id);
       if (el) el.textContent = String(map[id]);
     });
+    renderSpecNavList();
   }
 
   function renderSwatch(item) {
@@ -1095,8 +1262,27 @@
 
   function renderDictPanel() {
     var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
+    var meta = getTabMeta(tabKey);
     if (!meta) return;
+
+    var specBar = document.getElementById('specMetaBar');
+    if (specBar) {
+      if (meta.isSpec && meta.spec) {
+        var sp = meta.spec;
+        specBar.hidden = false;
+        document.getElementById('specMetaName').textContent = sp.name;
+        var catsEl = document.getElementById('specMetaCategories');
+        if (sp.categories && sp.categories.indexOf('ALL') !== -1) {
+          catsEl.innerHTML = '<span class="spec-cat-pill spec-cat-pill--all">全部类目（全局通用）</span>';
+        } else {
+          catsEl.innerHTML = (sp.categories || []).map(function (c) {
+            return '<span class="spec-cat-pill">' + escapeHtml(c) + '</span>';
+          }).join('');
+        }
+      } else {
+        specBar.hidden = true;
+      }
+    }
 
     document.getElementById('dictKeywordInput').placeholder = meta.searchPlaceholder;
     document.getElementById('dictAddButton').textContent = meta.addLabel;
@@ -1105,38 +1291,14 @@
     if (groupWrap) groupWrap.hidden = tabKey !== 'size';
 
     var thead = document.getElementById('dictTableHead');
-    if (tabKey === 'size') {
-      thead.innerHTML = '<tr>' +
-        '<th style="width:60px">序号</th>' +
-        '<th>尺码名称</th>' +
-        '<th style="width:150px">所属分组</th>' +
-        '<th style="width:84px">排序</th>' +
-        '<th style="width:96px">状态</th>' +
-        '<th style="width:184px">更新人 / 更新时间</th>' +
-        '<th style="width:196px">操作</th>' +
-      '</tr>';
-    } else if (!meta.hasCode) {
-      thead.innerHTML = '<tr>' +
-        '<th style="width:60px">序号</th>' +
-        '<th>' + meta.nameLabel + '</th>' +
-        '<th style="width:180px">英文名</th>' +
-        '<th style="width:84px">排序</th>' +
-        '<th style="width:96px">状态</th>' +
-        '<th style="width:184px">更新人 / 更新时间</th>' +
-        '<th style="width:196px">操作</th>' +
-      '</tr>';
-    } else {
-      thead.innerHTML = '<tr>' +
-        '<th style="width:60px">序号</th>' +
-        '<th>' + meta.nameLabel + '</th>' +
-        '<th style="width:160px">英文名</th>' +
-        '<th style="width:104px">' + meta.codeLabel + '</th>' +
-        '<th style="width:76px">排序</th>' +
-        '<th style="width:90px">状态</th>' +
-        '<th style="width:176px">更新人 / 更新时间</th>' +
-        '<th style="width:190px">操作</th>' +
-      '</tr>';
-    }
+    var headCols = ['<th style="width:64px">序号</th>', '<th>' + meta.nameLabel + '</th>'];
+    if (tabKey === 'size') headCols.push('<th style="width:160px">所属分组</th>');
+    else if (meta.hasEn) headCols.push('<th style="width:180px">英文名</th>');
+    if (meta.hasCode) headCols.push('<th style="width:120px">' + meta.codeLabel + '</th>');
+    headCols.push('<th style="width:110px">状态</th>');
+    headCols.push('<th style="width:190px">更新人 / 更新时间</th>');
+    headCols.push('<th style="width:120px">操作</th>');
+    thead.innerHTML = '<tr>' + headCols.join('') + '</tr>';
 
     var list = getFilteredDictItems(tabKey);
     var tbody = document.getElementById('dictTableBody');
@@ -1148,32 +1310,27 @@
     } else {
       emptyEl.hidden = true;
       tbody.innerHTML = list.map(function (item, index) {
-        var rowCls = item.status === 'disabled' ? ' class="is-disabled"' : '';
+        var isOn = item.status === 'enabled';
+        var rowCls = isOn ? '' : ' class="is-disabled"';
         var nameCell = tabKey === 'color'
           ? '<span class="dict-name-cell">' + renderSwatch(item) + '<span>' + escapeHtml(item.name) + '</span></span>'
           : '<span class="dict-name-cell"><span>' + escapeHtml(item.name) + '</span></span>';
-        var col3 = tabKey === 'size'
-          ? renderSizeGroupTag(item.group)
-          : (item.enName ? escapeHtml(item.enName) : '<span class="sku-zero">-</span>');
-        var statusHtml = item.status === 'enabled'
-          ? '<span class="status-pill status-pill--enabled">启用</span>'
-          : '<span class="status-pill status-pill--disabled">停用</span>';
-        var toggleLabel = item.status === 'enabled' ? '停用' : '启用';
-        return '<tr' + rowCls + '>' +
-          '<td>' + (index + 1) + '</td>' +
-          '<td>' + nameCell + '</td>' +
-          '<td>' + col3 + '</td>' +
-          (meta.hasCode ? '<td><span class="code-badge">' + escapeHtml(item.code) + '</span></td>' : '') +
-          '<td>' + item.sort + '</td>' +
-          '<td>' + statusHtml + '</td>' +
-          '<td><div class="updated-cell"><b>' + escapeHtml(item.updatedBy) + '</b><small>' + escapeHtml(item.updatedAt) + '</small></div></td>' +
-          '<td class="op-cell">' +
-            '<button type="button" class="ui-text-action" data-dict-edit="' + item.id + '">编辑</button>' +
-            '<button type="button" class="ui-text-action" data-dict-toggle="' + item.id + '">' + toggleLabel + '</button>' +
-            '<button type="button" class="ui-text-action ui-text-action--danger" data-dict-delete="' + item.id + '">删除</button>' +
-            '<button type="button" class="ui-text-action" data-dict-log="' + item.id + '">日志</button>' +
-          '</td>' +
-        '</tr>';
+        var switchHtml =
+          '<button type="button" class="ui-switch-wrap" role="switch" aria-checked="' + isOn + '" data-dict-toggle="' + item.id + '" aria-label="切换' + escapeHtml(item.name) + '状态">' +
+            '<span class="ui-switch' + (isOn ? ' is-checked' : '') + '"><span class="ui-switch-thumb"></span></span>' +
+            '<span class="ui-switch-text">' + (isOn ? '启用' : '停用') + '</span>' +
+          '</button>';
+        var cells = ['<td>' + (index + 1) + '</td>', '<td>' + nameCell + '</td>'];
+        if (tabKey === 'size') cells.push('<td>' + renderSizeGroupTag(item.group) + '</td>');
+        else if (meta.hasEn) cells.push('<td>' + (item.enName ? escapeHtml(item.enName) : '<span class="sku-zero">-</span>') + '</td>');
+        if (meta.hasCode) cells.push('<td><span class="code-badge">' + escapeHtml(item.code) + '</span></td>');
+        cells.push('<td>' + switchHtml + '</td>');
+        cells.push('<td><div class="updated-cell"><b>' + escapeHtml(item.updatedBy) + '</b><small>' + escapeHtml(item.updatedAt) + '</small></div></td>');
+        cells.push('<td class="op-cell">' +
+          '<button type="button" class="ui-text-action" data-dict-edit="' + item.id + '">编辑</button>' +
+          '<button type="button" class="ui-text-action ui-text-action--muted-danger" data-dict-delete="' + item.id + '">删除</button>' +
+        '</td>');
+        return '<tr' + rowCls + '>' + cells.join('') + '</tr>';
       }).join('');
     }
 
@@ -1192,16 +1349,22 @@
 
   function openDictModal(mode, id) {
     var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
+    var meta = getTabMeta(tabKey);
     if (!meta) return;
 
     dictState.modalMode = mode;
     dictState.editingId = id || null;
 
     document.getElementById('dictModalTitle').textContent = mode === 'create' ? '新增' + meta.label : '编辑' + meta.label;
+    var subEl = document.getElementById('dictModalSubtitle');
+    if (subEl) {
+      subEl.textContent = meta.hasCode && (tabKey === 'brand' || tabKey === 'country')
+        ? (meta.codeLabel + '参与 SPU / SKU 编码生成，全局唯一')
+        : '保存后实时生效并写入维度操作日志，不参与 SKU 编码';
+    }
     document.getElementById('dictNameLabel').textContent = meta.nameLabel;
     document.getElementById('dictCodeLabel').textContent = meta.codeLabel;
-    document.getElementById('dictEnRow').hidden = tabKey === 'size';
+    document.getElementById('dictEnRow').hidden = !meta.hasEn;
     document.getElementById('dictHexRow').hidden = tabKey !== 'color';
     document.getElementById('dictGroupRow').hidden = tabKey !== 'size';
     var codeRow = document.getElementById('dictCodeRow');
@@ -1214,20 +1377,16 @@
     var colorPicker = document.getElementById('dictColorPicker');
     var groupInput = document.getElementById('dictGroupInput');
     var codeInput = document.getElementById('dictCodeInput');
-    var sortInput = document.getElementById('dictSortInput');
     var statusInput = document.getElementById('dictStatusInput');
     var remarkInput = document.getElementById('dictRemarkInput');
 
     if (mode === 'create') {
-      var list = dictState.data[tabKey] || [];
-      var nextSort = list.length ? Math.max.apply(null, list.map(function (i) { return i.sort; })) + 10 : 10;
       nameInput.value = '';
       enInput.value = '';
       hexInput.value = '#1F2329';
       colorPicker.value = '#1f2329';
       groupInput.value = '成人服装码';
       codeInput.value = '';
-      sortInput.value = String(nextSort);
       statusInput.value = 'enabled';
       remarkInput.value = '';
     } else {
@@ -1239,7 +1398,6 @@
       colorPicker.value = item.hex || '#1f2329';
       groupInput.value = item.group || '成人服装码';
       codeInput.value = item.code;
-      sortInput.value = String(item.sort);
       statusInput.value = item.status;
       remarkInput.value = item.remark || '';
     }
@@ -1254,17 +1412,17 @@
 
   function saveDictForm() {
     var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
+    var meta = getTabMeta(tabKey);
     var list = dictState.data[tabKey] || [];
     var errEl = document.getElementById('dictFormError');
     errEl.textContent = '';
 
     var name = document.getElementById('dictNameInput').value.trim();
-    var enName = document.getElementById('dictEnInput').value.trim();
+    var enName = meta.hasEn ? document.getElementById('dictEnInput').value.trim() : '';
     var hex = document.getElementById('dictHexInput').value.trim() || '#1F2329';
     var group = document.getElementById('dictGroupInput').value;
     var code = document.getElementById('dictCodeInput').value.trim().toUpperCase();
-    var sort = parseInt(document.getElementById('dictSortInput').value, 10) || 10;
+    var sort = (list.length + 1) * 10;
     var status = document.getElementById('dictStatusInput').value;
     var remark = document.getElementById('dictRemarkInput').value.trim();
 
@@ -1299,6 +1457,7 @@
         logs: [{ type: '新建', content: '新增' + meta.label + logTitle, operator: CURRENT_USER, time: ts }]
       }));
       list.push(created);
+      pushDimensionLog(tabKey, '新建', '新增' + meta.label + logTitle, CURRENT_USER, ts);
       closeDictModal();
       renderDictPanel();
       showToast('已新增' + meta.label + '「' + name + '」');
@@ -1307,7 +1466,7 @@
       if (!item) return;
       var changes = [];
       if (item.name !== name) changes.push(meta.nameLabel + '：' + item.name + ' → ' + name);
-      if (item.code !== code) changes.push(meta.codeLabel + '：' + item.code + ' → ' + code);
+      if (meta.hasCode && item.code !== code) changes.push(meta.codeLabel + '：' + item.code + ' → ' + code);
       if (tabKey !== 'size' && (item.enName || '') !== enName) changes.push('英文名：' + (item.enName || '空') + ' → ' + (enName || '空'));
       if (tabKey === 'size' && item.group !== group) changes.push('分组：' + item.group + ' → ' + group);
       if (item.sort !== sort) changes.push('排序：' + item.sort + ' → ' + sort);
@@ -1317,18 +1476,13 @@
       item.enName = enName;
       if (tabKey === 'color') { item.hex = hex; delete item.hex2; }
       if (tabKey === 'size') item.group = group;
-      item.code = code;
+      if (meta.hasCode) item.code = code;
       item.sort = sort;
       item.status = status;
       item.remark = remark;
       item.updatedBy = CURRENT_USER;
       item.updatedAt = ts;
-      item.logs.unshift({
-        type: '编辑',
-        content: changes.length ? changes.join('；') : '更新基础信息',
-        operator: CURRENT_USER,
-        time: ts
-      });
+      pushDimensionLog(tabKey, '编辑', '编辑「' + name + '」：' + (changes.length ? changes.join('；') : '更新基础信息'), CURRENT_USER, ts);
       closeDictModal();
       renderDictPanel();
       showToast('已保存' + meta.label + '「' + name + '」');
@@ -1337,67 +1491,226 @@
 
   function handleDictToggle(id) {
     var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
+    var meta = getTabMeta(tabKey);
     var item = findDictItem(tabKey, id);
     if (!item) return;
 
     var toDisable = item.status === 'enabled';
-    openConfirm(
-      (toDisable ? '停用' : '启用') + meta.label,
-      toDisable
-        ? '确认停用' + meta.label + '「' + item.name + '（' + item.code + '）」吗？停用后新建产品时将不可再选择该项，存量 SKU 不受影响。'
-        : '确认重新启用' + meta.label + '「' + item.name + '（' + item.code + '）」吗？',
-      toDisable ? '确认停用' : '确认启用',
-      toDisable,
-      function () {
-        var ts = nowText();
-        item.status = toDisable ? 'disabled' : 'enabled';
-        item.updatedBy = CURRENT_USER;
-        item.updatedAt = ts;
-        item.logs.unshift({
-          type: '编辑',
-          content: '状态：' + (toDisable ? '启用 → 停用' : '停用 → 启用'),
-          operator: CURRENT_USER,
-          time: ts
-        });
-        renderDictPanel();
-        showToast('已' + (toDisable ? '停用' : '启用') + meta.label + '「' + item.name + '」');
-      }
-    );
+    var itemLabel = item.code ? (item.name + '（' + item.code + '）') : item.name;
+    if (toDisable) {
+      openConfirm(
+        '停用' + meta.label,
+        '确认停用' + meta.label + '「' + itemLabel + '」吗？停用后新建产品时将不可再选择该项，存量产品不受影响。',
+        '确认停用',
+        true,
+        function () {
+          var ts = nowText();
+          item.status = 'disabled';
+          item.updatedBy = CURRENT_USER;
+          item.updatedAt = ts;
+          pushDimensionLog(tabKey, '停启用', '停用' + meta.label + '「' + itemLabel + '」', CURRENT_USER, ts);
+          renderDictPanel();
+          showToast('已停用' + meta.label + '「' + item.name + '」');
+        }
+      );
+    } else {
+      var ts = nowText();
+      item.status = 'enabled';
+      item.updatedBy = CURRENT_USER;
+      item.updatedAt = ts;
+      pushDimensionLog(tabKey, '停启用', '启用' + meta.label + '「' + itemLabel + '」', CURRENT_USER, ts);
+      renderDictPanel();
+      showToast('已启用' + meta.label + '「' + item.name + '」');
+    }
   }
 
   function handleDictDelete(id) {
     var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
+    var meta = getTabMeta(tabKey);
     var item = findDictItem(tabKey, id);
     if (!item) return;
 
-    openConfirm('删除' + meta.label, '确认删除' + meta.label + '「' + item.name + '（' + item.code + '）」吗？删除后不可恢复。', '确认删除', true, function () {
+    var itemLabel = item.code ? (item.name + '（' + item.code + '）') : item.name;
+    openConfirm('删除' + meta.label, '确认删除' + meta.label + '「' + itemLabel + '」吗？删除后不可恢复。', '确认删除', true, function () {
       dictState.data[tabKey] = dictState.data[tabKey].filter(function (i) { return i.id !== id; });
+      pushDimensionLog(tabKey, '删除', '删除' + meta.label + '「' + itemLabel + '」', CURRENT_USER, nowText());
       renderDictPanel();
       showToast('已删除' + meta.label + '「' + item.name + '」');
     });
   }
 
-  function openDictLog(id) {
-    var tabKey = dictState.activeTab;
-    var meta = DICT_META[tabKey];
-    var item = findDictItem(tabKey, id);
-    if (!item) return;
+  /* ---------- 属性维度级操作日志（统一固定高度 + 分页，严格遵循 UI_SPEC 1.7） ---------- */
+  var dimensionLogs = {
+    category: [
+      { type: '编辑', content: '编辑类目「MIG」：类目码 MIG-01 → MIG（对齐 SPU 统一字母缩写）', operator: '林晓雯', time: '2026-12-11 16:40:00' },
+      { type: '新增', content: '新增三级类目「全渠道定制（MIG-OMNI）」至「电弧焊 / MIG」下', operator: '陈志远', time: '2026-12-10 15:20:00' },
+      { type: '新增', content: '新增三级类目「PRO系列（MIG-PRO）」至「电弧焊 / MIG」下', operator: '陈志远', time: '2026-12-10 15:18:00' },
+      { type: '新增', content: '新增三级类目「AC系列（MIG-AC）」至「电弧焊 / MIG」下', operator: '陈志远', time: '2026-12-10 15:12:00' },
+      { type: '编辑', content: '编辑类目「焊接防护」：类目名称 劳保防护 → 焊接防护', operator: '周明辉', time: '2026-12-09 14:05:00' },
+      { type: '新增', content: '新增二级类目「定制焊配（CWACC）」至「电弧焊」下', operator: '赵雪梅', time: '2026-12-08 11:30:00' },
+      { type: '新增', content: '新增一级类目「汽修汽配（AUTO）」', operator: '林晓雯', time: '2026-12-06 10:45:00' },
+      { type: '新增', content: '新增一级类目「通用物料（GMAT）」', operator: '林晓雯', time: '2026-12-06 10:42:00' },
+      { type: '新增', content: '新增一级类目「通用工具（GTOOL）」', operator: '林晓雯', time: '2026-12-06 10:40:00' },
+      { type: '新增', content: '初始化导入 72 条标准三级产品类目（一级 5 / 二级 22 / 三级 45）', operator: '系统初始化', time: '2026-12-02 09:00:00' }
+    ],
+    brand: [
+      { type: '编辑', content: '编辑「摩瑞斯 (MROACE)」：品牌编码 MA → MR（对齐中台统一编码口径）', operator: '林晓雯', time: '2026-12-09 09:15:00' },
+      { type: '新增', content: '初始化品牌字典：ARCCAPTAIN (AR)、JASIC (JS)、B端 (TB)、摩瑞斯 (MR)', operator: '系统初始化', time: '2026-12-02 09:00:00' }
+    ],
+    country: [
+      { type: '新增', content: '初始化 8 个国家/区域编码（GL / US / EU / UK / AU / CA / JP / CN）', operator: '陈志远', time: '2026-12-09 09:20:00' }
+    ],
+    unit: [
+      { type: '新增', content: '初始化 8 个标准计量单位（台/件/套/盒/卷/双/米/千克）', operator: '周明辉', time: '2026-12-09 09:22:00' }
+    ],
+    color: [
+      { type: '新增', content: '合并初始化 22 个产品颜色（含单色与双色预览，不参与 SKU 编码）', operator: '赵雪梅', time: '2026-12-06 10:30:00' }
+    ],
+    size: [
+      { type: '新增', content: '按帽围码 / 成人服装码 / 童装码分组初始化 22 个尺码（不参与 SKU 编码）', operator: '许嘉诚', time: '2026-12-06 10:30:00' }
+    ]
+  };
+  var activeLogState = { tabKey: 'category', page: 1, pageSize: 8 };
 
-    document.getElementById('logModalTitle').textContent = '操作日志｜' + item.name;
-    document.getElementById('logModalSub').textContent = meta.label + '编码：' + item.code + (item.group ? ' · 分组：' + item.group : '');
+  function normalizeLogType(type) {
+    if (type === '新增' || type === '新建' || type === '导入') return '新增';
+    if (type === '审核' || type === '同步') return type;
+    return '编辑';
+  }
+
+  function ensureDimensionLogs(tabKey) {
+    if (!dimensionLogs[tabKey]) {
+      var meta = tabKey === 'category' ? { label: '类目' } : getTabMeta(tabKey);
+      var lbl = meta ? meta.label : '规格属性';
+      var cnt = (dictState.data[tabKey] || []).length;
+      dimensionLogs[tabKey] = [
+        { type: '新增', content: '初始化「' + lbl + '」属性维度' + (cnt ? '及 ' + cnt + ' 个预设属性值' : ''), operator: '林晓雯', time: '2026-12-11 10:00:00' }
+      ];
+    }
+    return dimensionLogs[tabKey];
+  }
+
+  function pushDimensionLog(tabKey, type, content, operator, time) {
+    var list = ensureDimensionLogs(tabKey);
+    list.unshift({
+      type: normalizeLogType(type),
+      content: content,
+      operator: operator || CURRENT_USER,
+      time: time || nowText()
+    });
+  }
+
+  function renderDimensionLogRows() {
+    var list = ensureDimensionLogs(activeLogState.tabKey);
+    var total = list.length;
+    var pageSize = activeLogState.pageSize;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (activeLogState.page > totalPages) activeLogState.page = totalPages;
+    if (activeLogState.page < 1) activeLogState.page = 1;
+    var start = (activeLogState.page - 1) * pageSize;
+    var pageItems = list.slice(start, start + pageSize);
+
     var tbody = document.getElementById('logTableBody');
-    tbody.innerHTML = item.logs.map(function (log) {
-      var cls = log.type === '编辑' ? 'log-type-tag log-type-tag--edit' : 'log-type-tag';
-      return '<tr>' +
-        '<td><span class="' + cls + '">' + escapeHtml(log.type) + '</span></td>' +
-        '<td>' + escapeHtml(log.content) + '</td>' +
-        '<td>' + escapeHtml(log.operator) + '</td>' +
-        '<td>' + escapeHtml(log.time) + '</td>' +
-      '</tr>';
-    }).join('');
+    if (!pageItems.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#909399;padding:48px 0">暂无操作记录</td></tr>';
+    } else {
+      tbody.innerHTML = pageItems.map(function (log) {
+        var t = normalizeLogType(log.type);
+        var cls = t === '编辑' ? 'log-type-tag log-type-tag--edit' : 'log-type-tag';
+        return '<tr>' +
+          '<td><span class="' + cls + '">' + escapeHtml(t) + '</span></td>' +
+          '<td>' + escapeHtml(log.content) + '</td>' +
+          '<td>' + escapeHtml(log.operator) + '</td>' +
+          '<td>' + escapeHtml(log.time) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    var totalEl = document.getElementById('logTotalText');
+    if (totalEl) totalEl.textContent = '共 ' + total + ' 条';
+
+    var pagerEl = document.getElementById('logPager');
+    if (pagerEl) {
+      var btns = ['<button type="button" class="log-page-btn" data-log-page="' + (activeLogState.page - 1) + '"' + (activeLogState.page <= 1 ? ' disabled' : '') + '>上一页</button>'];
+      for (var p = 1; p <= totalPages; p++) {
+        btns.push('<button type="button" class="log-page-btn' + (p === activeLogState.page ? ' is-active' : '') + '" data-log-page="' + p + '">' + p + '</button>');
+      }
+      btns.push('<button type="button" class="log-page-btn" data-log-page="' + (activeLogState.page + 1) + '"' + (activeLogState.page >= totalPages ? ' disabled' : '') + '>下一页</button>');
+      pagerEl.innerHTML = btns.join('');
+    }
+  }
+
+  function openDimensionLog(tabKey) {
+    activeLogState.tabKey = tabKey;
+    activeLogState.page = 1;
+    var label = tabKey === 'category' ? '类目' : ((getTabMeta(tabKey) || {}).label || '属性');
+    document.getElementById('logModalTitle').textContent = '操作日志';
+    document.getElementById('logModalSub').textContent = '当前对象：属性管理 / ' + label;
+    renderDimensionLogRows();
     document.getElementById('logModalMask').hidden = false;
+  }
+
+  /* ---------- 扩展规格属性维度 CRUD ---------- */
+  function openSpecAttrModal(mode, specId) {
+    dictState.specModalMode = mode;
+    dictState.editingSpecId = specId || null;
+    document.getElementById('specAttrModalTitle').textContent = mode === 'create' ? '新增规格属性' : '编辑规格属性配置';
+    document.getElementById('specAttrFormError').textContent = '';
+
+    var nameInput = document.getElementById('specAttrNameInput');
+    var checks = document.querySelectorAll('[data-spec-cat]');
+
+    if (mode === 'create') {
+      nameInput.value = '';
+      checks.forEach(function (cb) { cb.checked = cb.value === '电弧焊'; });
+    } else {
+      var spec = findSpecAttr(specId);
+      if (!spec) return;
+      nameInput.value = spec.name;
+      var cats = spec.categories || [];
+      checks.forEach(function (cb) { cb.checked = cats.indexOf(cb.value) !== -1; });
+    }
+    document.getElementById('specAttrModalMask').hidden = false;
+    setTimeout(function () { nameInput.focus(); }, 20);
+  }
+
+  function closeSpecAttrModal() {
+    document.getElementById('specAttrModalMask').hidden = true;
+  }
+
+  function saveSpecAttrForm() {
+    var errEl = document.getElementById('specAttrFormError');
+    errEl.textContent = '';
+    var name = document.getElementById('specAttrNameInput').value.trim();
+    var sort = (dictState.specAttrs.length + 1) * 10;
+    var cats = [];
+    document.querySelectorAll('[data-spec-cat]:checked').forEach(function (cb) { cats.push(cb.value); });
+
+    if (!name) { errEl.textContent = '请输入属性名称'; return; }
+    if (!cats.length) { errEl.textContent = '请至少选择一个适用类目'; return; }
+    var dup = dictState.specAttrs.find(function (s) { return s.id !== dictState.editingSpecId && s.name === name; });
+    if (dup) { errEl.textContent = '规格属性「' + name + '」已存在'; return; }
+
+    if (dictState.specModalMode === 'create') {
+      var newId = 'spec-' + Date.now();
+      dictState.specAttrs.push({ id: newId, name: name, categories: cats, sort: sort, status: 'enabled' });
+      dictState.data[newId] = [];
+      dimensionLogs[newId] = [{ type: '新建', content: '创建规格属性「' + name + '」，适用类目：' + (cats.indexOf('ALL') !== -1 ? '全部类目' : cats.join('、')), operator: CURRENT_USER, time: nowText() }];
+      closeSpecAttrModal();
+      renderSpecNavList();
+      switchAttrTab(newId);
+      showToast('已新增规格属性「' + name + '」');
+    } else {
+      var spec = findSpecAttr(dictState.editingSpecId);
+      if (!spec) return;
+      spec.name = name;
+      spec.categories = cats;
+      pushDimensionLog(spec.id, '编辑', '更新属性配置：适用类目「' + (cats.indexOf('ALL') !== -1 ? '全部类目' : cats.join('、')) + '」', CURRENT_USER, nowText());
+      closeSpecAttrModal();
+      renderSpecNavList();
+      renderDictPanel();
+      showToast('已更新规格属性「' + name + '」配置');
+    }
   }
 
   function bindAttrModuleEvents() {
@@ -1406,6 +1719,64 @@
       var tabBtn = e.target.closest('[data-attr-tab]');
       if (tabBtn) {
         switchAttrTab(tabBtn.getAttribute('data-attr-tab'));
+      }
+    });
+
+    // 左侧搜索过滤属性维度
+    var navSearch = document.getElementById('attrNavSearch');
+    if (navSearch) {
+      navSearch.addEventListener('input', function () {
+        dictState.navKeyword = this.value;
+        applyNavSearchFilter();
+      });
+    }
+
+    // 规格属性维度 新增 / 编辑 / 删除（维度本身无停启用，属性值支持停启用）
+    document.getElementById('addSpecAttrBtn').addEventListener('click', function () {
+      openSpecAttrModal('create');
+    });
+    document.getElementById('editSpecAttrBtn').addEventListener('click', function () {
+      openSpecAttrModal('edit', dictState.activeTab);
+    });
+    document.getElementById('deleteSpecAttrBtn').addEventListener('click', function () {
+      var spec = findSpecAttr(dictState.activeTab);
+      if (!spec) return;
+      openConfirm(
+        '删除规格属性',
+        '确认删除规格属性「' + spec.name + '」及其下全部属性值吗？删除后不可恢复。',
+        '确认删除',
+        true,
+        function () {
+          dictState.specAttrs = dictState.specAttrs.filter(function (s) { return s.id !== spec.id; });
+          delete dictState.data[spec.id];
+          renderSpecNavList();
+          switchAttrTab('category');
+          showToast('已删除规格属性「' + spec.name + '」');
+        }
+      );
+    });
+
+    // 规格属性弹窗事件 & 适用类目「全部类目」互斥逻辑
+    document.getElementById('specAttrModalClose').addEventListener('click', closeSpecAttrModal);
+    document.getElementById('specAttrModalCancel').addEventListener('click', closeSpecAttrModal);
+    document.getElementById('specAttrModalSubmit').addEventListener('click', saveSpecAttrForm);
+    document.getElementById('specAttrModalMask').addEventListener('click', function (e) {
+      if (e.target === this) closeSpecAttrModal();
+    });
+    document.getElementById('specAttrCategoriesWrap').addEventListener('change', function (e) {
+      var target = e.target;
+      if (!target.matches('[data-spec-cat]')) return;
+      var checks = document.querySelectorAll('[data-spec-cat]');
+      if (target.value === 'ALL' && target.checked) {
+        checks.forEach(function (cb) { if (cb.value !== 'ALL') cb.checked = false; });
+      } else if (target.value !== 'ALL' && target.checked) {
+        checks.forEach(function (cb) { if (cb.value === 'ALL') cb.checked = false; });
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('specAttrModalMask').hidden) closeSpecAttrModal();
+        if (!document.getElementById('dictModalMask').hidden) closeDictModal();
       }
     });
 
@@ -1438,20 +1809,37 @@
       openDictModal('create');
     });
     document.getElementById('dictImportButton').addEventListener('click', function () {
-      var meta = DICT_META[dictState.activeTab];
+      var meta = getTabMeta(dictState.activeTab);
       if (!meta || !window.UIKit || typeof window.UIKit.openImportDialog !== 'function') return;
       window.UIKit.openImportDialog({
         title: '导入' + meta.label,
         templateName: meta.templateName,
         accepted: '.xlsx',
-        intro: '请按模板填写' + meta.nameLabel + '及' + meta.codeLabel + '（同属性下编码唯一）。支持 .xlsx 文件，单次仅导入一个文件。',
+        intro: meta.hasCode
+          ? ('请按模板填写' + meta.nameLabel + '及' + meta.codeLabel + '（同属性下编码唯一）。支持 .xlsx 文件，单次仅导入一个文件。')
+          : ('请按模板填写' + meta.nameLabel + '及英文名（不参与 SKU 编码）。支持 .xlsx 文件，单次仅导入一个文件。'),
         onDownloadTemplate: function () { showToast('已下载模板：' + meta.templateName); },
-        onConfirm: function () { showToast('导入成功，' + meta.label + '列表已同步更新'); }
+        onConfirm: function () {
+          pushDimensionLog(dictState.activeTab, '导入', '批量导入' + meta.label + '数据模板', CURRENT_USER, nowText());
+          showToast('导入成功，' + meta.label + '列表已同步更新');
+        }
       });
+    });
+    document.getElementById('categoryLogButton').addEventListener('click', function () {
+      openDimensionLog('category');
+    });
+    document.getElementById('dictLogButton').addEventListener('click', function () {
+      openDimensionLog(dictState.activeTab);
+    });
+    document.getElementById('logPager').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-log-page]');
+      if (!btn || btn.disabled) return;
+      activeLogState.page = parseInt(btn.getAttribute('data-log-page'), 10) || 1;
+      renderDimensionLogRows();
     });
     document.getElementById('dictExportButton').addEventListener('click', function () {
       var tabKey = dictState.activeTab;
-      var meta = DICT_META[tabKey];
+      var meta = getTabMeta(tabKey);
       var count = (dictState.data[tabKey] || []).length;
       if (window.GlobalExportCenter && typeof window.GlobalExportCenter.createTask === 'function') {
         window.GlobalExportCenter.createTask({
@@ -1472,8 +1860,6 @@
       if (toggleBtn) { handleDictToggle(toggleBtn.getAttribute('data-dict-toggle')); return; }
       var delBtn = e.target.closest('[data-dict-delete]');
       if (delBtn) { handleDictDelete(delBtn.getAttribute('data-dict-delete')); return; }
-      var logBtn = e.target.closest('[data-dict-log]');
-      if (logBtn) { openDictLog(logBtn.getAttribute('data-dict-log')); return; }
     });
 
     // 字典弹窗按钮与色值联动

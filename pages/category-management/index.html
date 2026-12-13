@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
   <link rel="stylesheet" href="../../custom-select.css?v=1.0.3">
   <link rel="stylesheet" href="../../ui-kit.css?v=1.0.5">
-  <link rel="stylesheet" href="./styles.css?v=1.2.0">
+  <link rel="stylesheet" href="./styles.css?v=1.8.0">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
 </head>
 
@@ -35,57 +35,81 @@
       </aside>
 
       <div class="attr-workspace" id="attrWorkspace">
-        <!-- 左侧竖向属性导航（参考图 2 排版，中台现代卡片风） -->
+        <!-- 左侧三层分组属性导航（编码核心 / 通用属性 / 可扩展规格属性） -->
         <aside class="attr-subnav" id="attrSubnav" aria-label="属性类型导航">
           <div class="attr-subnav-head">
-            <span class="attr-subnav-title">基础属性</span>
+            <span class="attr-subnav-title">属性管理</span>
             <button id="toggleSubnavBtn" class="attr-subnav-toggle" type="button" title="收起/展开属性导航" aria-label="收起或展开属性导航">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
             </button>
           </div>
-          <nav class="attr-subnav-list" role="tablist" aria-orientation="vertical">
-            <button class="attr-tab is-active" type="button" role="tab" aria-selected="true" data-attr-tab="category" title="类目">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
-              </span>
-              <span class="attr-tab-label">类目</span>
-              <span id="tabCountCategory" class="attr-tab-count">0</span>
-            </button>
-            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="brand" title="品牌">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.2 7.8 2.9a1.4 1.4 0 0 1 1-.4h3.7a1 1 0 0 1 1 1v3.7a1.4 1.4 0 0 1-.4 1l-5.3 5.3a1.4 1.4 0 0 1-2 0L2.5 10.2a1.4 1.4 0 0 1 0-2Z"/><circle cx="10.8" cy="5.2" r=".9" fill="currentColor" stroke="none"/></svg>
-              </span>
-              <span class="attr-tab-label">品牌</span>
-              <span id="tabCountBrand" class="attr-tab-count">0</span>
-            </button>
-            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="color" title="颜色">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2a5.8 5.8 0 1 0 0 11.6h.8a1.4 1.4 0 0 0 1-2.4 1.3 1.3 0 0 1 1-2.2h1.2A2 2 0 0 0 14 7.2 5.3 5.3 0 0 0 8 2.2Z"/><circle cx="5.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/></svg>
-              </span>
-              <span class="attr-tab-label">颜色</span>
-              <span id="tabCountColor" class="attr-tab-count">0</span>
-            </button>
-            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="size" title="尺码">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="12" height="7" rx="1.2"/><path d="M5 4.5v2.4M8 4.5v3.2M11 4.5v2.4"/></svg>
-              </span>
-              <span class="attr-tab-label">尺码</span>
-              <span id="tabCountSize" class="attr-tab-count">0</span>
-            </button>
-            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="country" title="国家">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M2.4 8h11.2M8 2.2c1.6 1.6 2.4 3.6 2.4 5.8S9.6 12.2 8 13.8C6.4 12.2 5.6 10.2 5.6 8S6.4 3.8 8 2.2Z"/></svg>
-              </span>
-              <span class="attr-tab-label">国家</span>
-              <span id="tabCountCountry" class="attr-tab-count">0</span>
-            </button>
-            <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="unit" title="单位">
-              <span class="attr-tab-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 13.2 5v6L8 13.8 2.8 11V5L8 2.2Z"/><path d="M2.8 5 8 7.8 13.2 5M8 7.8v6"/></svg>
-              </span>
-              <span class="attr-tab-label">单位</span>
-              <span id="tabCountUnit" class="attr-tab-count">0</span>
-            </button>
+          <div class="attr-subnav-search">
+            <input id="attrNavSearch" type="text" placeholder="搜索属性名称..." aria-label="搜索属性名称">
+          </div>
+          <nav class="attr-subnav-scroll" role="tablist" aria-orientation="vertical">
+            <!-- 分组 1：编码核心（参与 SPU / SKU 编码生成，置顶强管控） -->
+            <div class="attr-nav-group" data-nav-group="code">
+              <div class="attr-nav-group-head">
+                <span>编码核心</span>
+                <span class="attr-code-pill">参与编码</span>
+              </div>
+              <button class="attr-tab is-active" type="button" role="tab" aria-selected="true" data-attr-tab="category" data-attr-name="类目" title="类目（参与编码）">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+                </span>
+                <span class="attr-tab-label">类目</span>
+                <span class="attr-tab-code-dot" title="参与 SPU / 组合大类编码">码</span>
+                <span id="tabCountCategory" class="attr-tab-count">0</span>
+              </button>
+              <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="brand" data-attr-name="品牌" title="品牌（参与编码）">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.2 7.8 2.9a1.4 1.4 0 0 1 1-.4h3.7a1 1 0 0 1 1 1v3.7a1.4 1.4 0 0 1-.4 1l-5.3 5.3a1.4 1.4 0 0 1-2 0L2.5 10.2a1.4 1.4 0 0 1 0-2Z"/><circle cx="10.8" cy="5.2" r=".9" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="attr-tab-label">品牌</span>
+                <span class="attr-tab-code-dot" title="参与 SPU / 组合品牌编码">码</span>
+                <span id="tabCountBrand" class="attr-tab-count">0</span>
+              </button>
+              <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="country" data-attr-name="国家" title="国家（参与编码）">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M2.4 8h11.2M8 2.2c1.6 1.6 2.4 3.6 2.4 5.8S9.6 12.2 8 13.8C6.4 12.2 5.6 10.2 5.6 8S6.4 3.8 8 2.2Z"/></svg>
+                </span>
+                <span class="attr-tab-label">国家</span>
+                <span class="attr-tab-code-dot" title="参与 SKU / 组合国家位编码">码</span>
+                <span id="tabCountCountry" class="attr-tab-count">0</span>
+              </button>
+            </div>
+
+            <!-- 分组 2：规格属性（单位 / 颜色 / 尺码 + 业务可扩展规格属性，不参与编码） -->
+            <div class="attr-nav-group" data-nav-group="spec">
+              <div class="attr-nav-group-head">
+                <span>规格属性</span>
+                <button id="addSpecAttrBtn" class="attr-nav-add-btn" type="button" title="新增规格属性维度">+ 新增</button>
+              </div>
+              <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="unit" data-attr-name="单位" title="单位">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 13.2 5v6L8 13.8 2.8 11V5L8 2.2Z"/><path d="M2.8 5 8 7.8 13.2 5M8 7.8v6"/></svg>
+                </span>
+                <span class="attr-tab-label">单位</span>
+                <span id="tabCountUnit" class="attr-tab-count">0</span>
+              </button>
+              <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="color" data-attr-name="颜色" title="颜色">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2a5.8 5.8 0 1 0 0 11.6h.8a1.4 1.4 0 0 0 1-2.4 1.3 1.3 0 0 1 1-2.2h1.2A2 2 0 0 0 14 7.2 5.3 5.3 0 0 0 8 2.2Z"/><circle cx="5.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.6" r=".8" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="attr-tab-label">颜色</span>
+                <span id="tabCountColor" class="attr-tab-count">0</span>
+              </button>
+              <button class="attr-tab" type="button" role="tab" aria-selected="false" data-attr-tab="size" data-attr-name="尺码" title="尺码">
+                <span class="attr-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="12" height="7" rx="1.2"/><path d="M5 4.5v2.4M8 4.5v3.2M11 4.5v2.4"/></svg>
+                </span>
+                <span class="attr-tab-label">尺码</span>
+                <span id="tabCountSize" class="attr-tab-count">0</span>
+              </button>
+              <div id="specAttrNavList" class="attr-spec-nav-list"></div>
+            </div>
+
+            <div id="attrNavEmpty" class="attr-nav-empty" hidden>未找到匹配属性</div>
           </nav>
         </aside>
 
@@ -95,17 +119,12 @@
           <main id="categoryPanel" class="category-main" role="tabpanel" aria-label="类目管理">
             <section class="query-panel ui-query-card" aria-label="分类查询条件">
               <div class="query-row ui-query-flow">
-                <input id="keywordInput" class="category-search-input" type="text" placeholder="分类名称 / 分类编码（命中子级自动展开路径）" aria-label="分类名称或分类编码">
+                <input id="keywordInput" class="category-search-input" type="text" placeholder="类目名称 / 类目码（命中子级自动展开路径）" aria-label="类目名称或类目码">
                 <select id="levelFilter" class="category-select" aria-label="分类层级">
                   <option value="">分类层级（全部）</option>
-                  <option value="1">一级分类</option>
-                  <option value="2">二级分类</option>
-                  <option value="3">三级分类</option>
-                </select>
-                <select id="statusFilter" class="category-select" aria-label="启用状态">
-                  <option value="">状态（全部）</option>
-                  <option value="enabled">启用</option>
-                  <option value="disabled">停用</option>
+                  <option value="1">一级类目</option>
+                  <option value="2">二级类目</option>
+                  <option value="3">三级类目</option>
                 </select>
                 <div class="query-actions ui-query-actions">
                   <button id="searchButton" class="ui-query-button ui-query-button--primary" type="button">查询</button>
@@ -119,6 +138,12 @@
                 <button id="addRootButton" class="ui-list-action-button ui-list-action-button--primary" type="button">+ 新增一级分类</button>
                 <button id="importButton" class="ui-list-action-button" type="button">导入分类</button>
                 <button id="exportButton" class="ui-list-action-button" type="button">导出</button>
+              </div>
+              <div class="action-right">
+                <button id="categoryLogButton" class="ui-list-action-button attr-log-btn" type="button">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/></svg>
+                  <span>操作日志</span>
+                </button>
               </div>
             </section>
 
@@ -142,8 +167,9 @@
                       <button type="button" class="miller-head-add" data-miller-add="1">+ 新增</button>
                     </header>
                     <div class="miller-col-search">
-                      <input id="colFilter1" type="text" placeholder="筛选一级分类..." aria-label="筛选一级分类">
+                      <input id="colFilter1" type="text" placeholder="筛选一级类目 / 类目码..." aria-label="筛选一级类目">
                     </div>
+                    <div class="miller-col-subhead"><span>类目名称</span><span>类目码</span><span>下级</span></div>
                     <div id="millerList1" class="miller-col-body"></div>
                   </div>
 
@@ -151,14 +177,15 @@
                     <header class="miller-col-head">
                       <div class="miller-col-title">
                         <span class="level-dot level-dot--2"></span>
-                        <strong>二级分类</strong>
+                        <strong>二级类目</strong>
                         <span id="millerCount2" class="miller-count">0</span>
                       </div>
                       <button type="button" class="miller-head-add" id="millerAdd2" data-miller-add="2">+ 新增</button>
                     </header>
                     <div class="miller-col-search">
-                      <input id="colFilter2" type="text" placeholder="筛选二级分类..." aria-label="筛选二级分类">
+                      <input id="colFilter2" type="text" placeholder="筛选二级类目 / 类目码..." aria-label="筛选二级类目">
                     </div>
+                    <div class="miller-col-subhead"><span>类目名称</span><span>类目码</span><span>下级</span></div>
                     <div id="millerList2" class="miller-col-body"></div>
                   </div>
 
@@ -166,14 +193,15 @@
                     <header class="miller-col-head">
                       <div class="miller-col-title">
                         <span class="level-dot level-dot--3"></span>
-                        <strong>三级分类</strong>
+                        <strong>三级类目</strong>
                         <span id="millerCount3" class="miller-count">0</span>
                       </div>
                       <button type="button" class="miller-head-add" id="millerAdd3" data-miller-add="3">+ 新增</button>
                     </header>
                     <div class="miller-col-search">
-                      <input id="colFilter3" type="text" placeholder="筛选三级分类..." aria-label="筛选三级分类">
+                      <input id="colFilter3" type="text" placeholder="筛选三级类目 / 类目码..." aria-label="筛选三级类目">
                     </div>
+                    <div class="miller-col-subhead miller-col-subhead--l3"><span>类目名称</span><span>类目码</span></div>
                     <div id="millerList3" class="miller-col-body"></div>
                   </div>
                 </div>
@@ -186,8 +214,23 @@
             </section>
           </main>
 
-          <!-- Tab 2/3/4：品牌 / 颜色 / 尺码 共享标准列表面板 -->
+          <!-- 字典与扩展规格属性共享面板 -->
           <main id="dictPanel" class="category-main dict-main" role="tabpanel" aria-label="属性字典管理" hidden>
+            <!-- 扩展规格属性配置条（仅选中「规格属性」分组下的维度时显示） -->
+            <section id="specMetaBar" class="spec-meta-bar" aria-label="规格属性配置" hidden>
+              <div class="spec-meta-left">
+                <strong id="specMetaName" class="spec-meta-name">电压</strong>
+                <span class="spec-meta-badge">不参与编码</span>
+                <span class="spec-meta-divider"></span>
+                <span class="spec-meta-label">适用类目：</span>
+                <div id="specMetaCategories" class="spec-meta-cats"></div>
+              </div>
+              <div class="spec-meta-actions">
+                <button id="editSpecAttrBtn" type="button" class="ui-text-action">编辑配置</button>
+                <button id="deleteSpecAttrBtn" type="button" class="ui-text-action ui-text-action--muted-danger">删除属性</button>
+              </div>
+            </section>
+
             <section class="query-panel ui-query-card" aria-label="属性查询条件">
               <div class="query-row ui-query-flow">
                 <input id="dictKeywordInput" class="category-search-input dict-search-input" type="text" placeholder="名称 / 编码" aria-label="属性名称或编码">
@@ -217,7 +260,13 @@
                 <button id="dictImportButton" class="ui-list-action-button" type="button">导入</button>
                 <button id="dictExportButton" class="ui-list-action-button" type="button">导出</button>
               </div>
-              <span id="dictHeaderHint" class="dict-header-hint"></span>
+              <div class="action-right">
+                <span id="dictHeaderHint" class="dict-header-hint"></span>
+                <button id="dictLogButton" class="ui-list-action-button attr-log-btn" type="button">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/></svg>
+                  <span>操作日志</span>
+                </button>
+              </div>
             </section>
 
             <section class="list-card ui-list-card" aria-label="属性列表">
@@ -239,62 +288,50 @@
     </div>
   </div>
 
-  <!-- 新增 / 编辑分类弹窗 -->
+  <!-- 新增 / 编辑类目弹窗 -->
   <div id="categoryModalMask" class="ui-dialog-mask" hidden>
     <section class="ui-dialog category-form-dialog" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
-      <header class="ui-dialog__header">
-        <h2 id="categoryModalTitle">新增分类</h2>
+      <header class="ui-dialog__header modern-dialog-header">
+        <div>
+          <h2 id="categoryModalTitle">新增类目</h2>
+          <p class="dialog-subtitle">类目码参与 SPU 与组合大类编码生成，全局唯一</p>
+        </div>
         <button id="categoryModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
       </header>
-      <div class="ui-dialog__body">
+      <div class="ui-dialog__body modern-dialog-body">
         <form id="categoryForm" class="category-form" novalidate>
           <div class="category-field">
-            <label class="category-label" for="parentSelect">上级分类</label>
+            <label class="category-label" for="parentSelect">上级类目</label>
             <div class="category-control">
               <select id="parentSelect"></select>
-              <small id="parentHelpText" class="field-hint">不选则作为一级分类；仅允许选择一级或二级分类（最多 3 级）</small>
+              <small id="parentHelpText" class="field-hint">不选则作为一级类目；仅允许选择一级或二级类目（最多 3 级）</small>
             </div>
           </div>
           <div class="category-field">
-            <label class="category-label" for="nameInput"><i class="req">*</i>分类名称</label>
+            <label class="category-label" for="nameInput"><i class="req">*</i>类目名称</label>
             <div class="category-control">
-              <input id="nameInput" type="text" maxlength="40" placeholder="请输入分类名称（同父级下不可重复）">
+              <input id="nameInput" type="text" maxlength="40" placeholder="请输入类目名称（同父级下不可重复）">
             </div>
           </div>
           <div class="category-field">
-            <label class="category-label" for="codeInput"><i class="req">*</i>分类编码</label>
+            <label class="category-label" for="codeInput"><i class="req">*</i>类目码</label>
             <div class="category-control">
-              <input id="codeInput" type="text" maxlength="20" placeholder="如 MIG、WACC-TIG（大写字母/数字/短横线，全局唯一）">
-            </div>
-          </div>
-          <div class="category-field">
-            <label class="category-label" for="sortInput">排序号</label>
-            <div class="category-control">
-              <input id="sortInput" type="number" min="1" max="9999" placeholder="数字越小越靠前，默认 10">
-            </div>
-          </div>
-          <div class="category-field">
-            <label class="category-label" for="statusInput">状态</label>
-            <div class="category-control">
-              <select id="statusInput">
-                <option value="enabled">启用</option>
-                <option value="disabled">停用</option>
-              </select>
+              <input id="codeInput" class="code-input" type="text" maxlength="20" placeholder="如 MIG、ARCW（大写字母/数字/短横线，全局唯一）">
             </div>
           </div>
           <div class="category-field category-field--top">
             <label class="category-label" for="remarkInput">备注</label>
             <div class="category-control">
-              <textarea id="remarkInput" rows="3" maxlength="200" placeholder="选填，说明该分类适用产品范围或编码用途"></textarea>
+              <textarea id="remarkInput" rows="3" maxlength="200" placeholder="选填，说明该类目适用产品范围"></textarea>
             </div>
           </div>
           <p id="formError" class="category-form-error" role="alert"></p>
         </form>
       </div>
-      <footer class="ui-dialog__footer category-modal-footer">
+      <footer class="ui-dialog__footer modern-dialog-footer category-modal-footer">
         <label id="continueWrap" class="continue-checkbox">
           <input id="continueCheckbox" type="checkbox">
-          <span>保存并继续新增同级分类</span>
+          <span>保存并继续新增同级类目</span>
         </label>
         <div class="footer-btns">
           <button id="categoryModalCancel" class="ui-button" type="button">取消</button>
@@ -304,14 +341,17 @@
     </section>
   </div>
 
-  <!-- 新增 / 编辑 品牌/颜色/尺码 弹窗 -->
+  <!-- 新增 / 编辑 字典/规格属性值 弹窗 -->
   <div id="dictModalMask" class="ui-dialog-mask" hidden>
     <section class="ui-dialog category-form-dialog" role="dialog" aria-modal="true" aria-labelledby="dictModalTitle">
-      <header class="ui-dialog__header">
-        <h2 id="dictModalTitle">新增品牌</h2>
+      <header class="ui-dialog__header modern-dialog-header">
+        <div>
+          <h2 id="dictModalTitle">新增品牌</h2>
+          <p id="dictModalSubtitle" class="dialog-subtitle">保存后实时生效并写入维度操作日志</p>
+        </div>
         <button id="dictModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
       </header>
-      <div class="ui-dialog__body">
+      <div class="ui-dialog__body modern-dialog-body">
         <form id="dictForm" class="category-form" novalidate>
           <div class="category-field">
             <label class="category-label" for="dictNameInput"><i class="req">*</i><span id="dictNameLabel">品牌名称</span></label>
@@ -330,7 +370,7 @@
             <div class="category-control">
               <div class="color-picker-row">
                 <input id="dictColorPicker" type="color" value="#1f2329" aria-label="选择颜色">
-                <input id="dictHexInput" type="text" maxlength="16" placeholder="#1F2329">
+                <input id="dictHexInput" class="code-input" type="text" maxlength="16" placeholder="#1F2329">
               </div>
             </div>
           </div>
@@ -347,13 +387,7 @@
           <div class="category-field" id="dictCodeRow">
             <label class="category-label" for="dictCodeInput"><i class="req">*</i><span id="dictCodeLabel">品牌编码</span></label>
             <div class="category-control">
-              <input id="dictCodeInput" type="text" maxlength="16" placeholder="大写字母或数字，同属性下唯一">
-            </div>
-          </div>
-          <div class="category-field">
-            <label class="category-label" for="dictSortInput">排序号</label>
-            <div class="category-control">
-              <input id="dictSortInput" type="number" min="1" max="9999" placeholder="数字越小越靠前，默认 10">
+              <input id="dictCodeInput" class="code-input" type="text" maxlength="16" placeholder="大写字母或数字，同属性下唯一">
             </div>
           </div>
           <div class="category-field">
@@ -374,9 +408,51 @@
           <p id="dictFormError" class="category-form-error" role="alert"></p>
         </form>
       </div>
-      <footer class="ui-dialog__footer">
+      <footer class="ui-dialog__footer modern-dialog-footer">
         <button id="dictModalCancel" class="ui-button" type="button">取消</button>
         <button id="dictModalSubmit" class="ui-button ui-button--primary" type="button">保存</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 新增 / 编辑 扩展规格属性维度弹窗 -->
+  <div id="specAttrModalMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog category-form-dialog" role="dialog" aria-modal="true" aria-labelledby="specAttrModalTitle">
+      <header class="ui-dialog__header modern-dialog-header">
+        <div>
+          <h2 id="specAttrModalTitle">新增规格属性</h2>
+          <p class="dialog-subtitle">扩展规格属性不参与 SKU 编码，按适用类目在建品时动态展示</p>
+        </div>
+        <button id="specAttrModalClose" class="ui-dialog__close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body modern-dialog-body">
+        <form id="specAttrForm" class="category-form" novalidate>
+          <div class="category-field">
+            <label class="category-label" for="specAttrNameInput"><i class="req">*</i>属性名称</label>
+            <div class="category-control">
+              <input id="specAttrNameInput" type="text" maxlength="24" placeholder="如：电压、插头规格、材质、认证标准">
+            </div>
+          </div>
+          <div class="category-field category-field--top">
+            <label class="category-label"><i class="req">*</i>适用类目</label>
+            <div class="category-control">
+              <div id="specAttrCategoriesWrap" class="spec-cat-chips">
+                <label class="spec-cat-chip spec-cat-chip--all"><input type="checkbox" value="ALL" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>全部类目（全局通用）</span></label>
+                <label class="spec-cat-chip"><input type="checkbox" value="电弧焊" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>电弧焊</span></label>
+                <label class="spec-cat-chip"><input type="checkbox" value="激光焊" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>激光焊</span></label>
+                <label class="spec-cat-chip"><input type="checkbox" value="通用工具" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>通用工具</span></label>
+                <label class="spec-cat-chip"><input type="checkbox" value="通用物料" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>通用物料</span></label>
+                <label class="spec-cat-chip"><input type="checkbox" value="汽修汽配" data-spec-cat><span class="spec-cat-chip-check">✓</span><span>汽修汽配</span></label>
+              </div>
+              <small class="field-hint">建品时仅在选中的一级类目下展示该规格字段，支持多选</small>
+            </div>
+          </div>
+          <p id="specAttrFormError" class="category-form-error" role="alert"></p>
+        </form>
+      </div>
+      <footer class="ui-dialog__footer modern-dialog-footer">
+        <button id="specAttrModalCancel" class="ui-button" type="button">取消</button>
+        <button id="specAttrModalSubmit" class="ui-button ui-button--primary" type="button">保存</button>
       </footer>
     </section>
   </div>
@@ -423,6 +499,10 @@
           </table>
         </div>
       </div>
+      <footer class="log-modal-footer">
+        <span id="logTotalText" class="log-total-text">共 0 条</span>
+        <div id="logPager" class="log-pager"></div>
+      </footer>
     </section>
   </div>
 
@@ -431,7 +511,7 @@
   <script src="../../custom-select.js?v=1.0.3"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../global-export.js?v=1.7.37"></script>
-  <script src="./app.js?v=1.3.0"></script>
+  <script src="./app.js?v=1.8.0"></script>
   <script src="../../navigation.js?v=1.8.04"></script>
 </body>
 
