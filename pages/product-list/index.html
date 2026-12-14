@@ -98,11 +98,26 @@
               <option value="UK">英国 (UK)</option>
               <option value="AU">澳大利亚 (AU)</option>
               <option value="CA">加拿大 (CA)</option>
+              <option value="JP">日本 (JP)</option>
             </select>
-            <select id="productType">
-              <option value="">产品类型</option>
-              <option>单品</option>
-              <option>组合品</option>
+            <select id="salesPlatformFilter" aria-label="销售平台">
+              <option value="">销售平台</option>
+              <option value="Amazon US">Amazon US</option>
+              <option value="Amazon CA">Amazon CA</option>
+              <option value="Amazon EU">Amazon EU</option>
+              <option value="Amazon UK">Amazon UK</option>
+              <option value="独立站">独立站</option>
+              <option value="eBay">eBay</option>
+              <option value="Walmart">Walmart</option>
+              <option value="线下 B2B">线下 B2B</option>
+            </select>
+            <select id="supplierFilter" data-custom-select-searchable="true" aria-label="供应商">
+              <option value="">供应商</option>
+              <option value="深圳焊虎机电有限公司">深圳焊虎机电有限公司</option>
+              <option value="东莞市华诚五金有限公司">东莞市华诚五金有限公司</option>
+              <option value="宁波锐虎机械有限公司">宁波锐虎机械有限公司</option>
+              <option value="深圳市光为焊接技术有限公司">深圳市光为焊接技术有限公司</option>
+              <option value="深圳市摩仕达焊接设备有限公司">深圳市摩仕达焊接设备有限公司</option>
             </select>
             <div id="fitTypeMulti" class="multi ui-multi-select query-multi" aria-label="配货类型（可多选）"><button
                 type="button" class="multi-trigger" data-trigger aria-expanded="false">配货类型</button>
@@ -134,22 +149,42 @@
               <option>张三</option>
               <option>李四</option>
             </select>
+            <select id="certTypeFilter" aria-label="认证类型">
+              <option value="">认证类型</option>
+              <option value="UL">UL</option>
+              <option value="ETL">ETL</option>
+              <option value="FCC">FCC</option>
+              <option value="CE">CE</option>
+              <option value="UKCA">UKCA</option>
+              <option value="RoHS">RoHS</option>
+              <option value="CSA">CSA</option>
+              <option value="RCM">RCM</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="certStatusFilter" class="query-person-select" aria-label="认证状态">
+              <option value="">认证状态</option>
+              <option value="有效">有效</option>
+              <option value="待更新">待更新</option>
+              <option value="暂停">暂停</option>
+              <option value="失效">失效</option>
+            </select>
             <input id="remarkQuery" class="query-text-input" placeholder="备注">
             <select id="creator" class="query-person-select">
               <option value="">创建人</option>
               <option>Admin</option>
               <option>张三</option>
               <option>李四</option>
+              <option>陈思琪</option>
+              <option>王正</option>
+              <option>林晓明</option>
             </select>
             <select id="auditTimeType" class="audit-time-type" aria-label="时间查询类型">
               <option value="createdAt">创建时间</option>
               <option value="updatedAt">更新时间</option>
+              <option value="firstProjectDate">首次立项时间</option>
+              <option value="launchDate">上市时间</option>
             </select>
-            <div class="date-field" aria-label="时间范围"><input id="startDate" type="hidden"><button id="startDateTrigger"
-                class="date-trigger" type="button" data-date-target="startDate"><span>开始日期</span><i
-                  aria-hidden="true">▣</i></button><em>至</em><input id="endDate" type="hidden"><button
-                id="endDateTrigger" class="date-trigger" type="button" data-date-target="endDate"><span>结束日期</span><i
-                  aria-hidden="true">▣</i></button></div>
+            <div class="date-group" aria-label="时间范围"><input id="startDate" type="date" aria-label="开始日期"><span>至</span><input id="endDate" type="date" aria-label="结束日期"></div>
             <select id="pushedEchang" class="query-person-select">
               <option value="">推送易仓</option>
               <option value="yes">是</option>
@@ -166,7 +201,6 @@
                 class="ui-query-button ui-query-button--primary" type="button">查询</button><button id="resetButton"
                 class="ui-query-button" type="button">重置</button></div>
           </div>
-          <div id="productDatePicker" class="product-date-picker" hidden aria-label="选择创建时间"></div>
         </section>
 
         <section class="product-actions">
@@ -199,7 +233,7 @@
               <tbody id="productTableBody"></tbody>
             </table>
           </div>
-          <div id="emptyState" class="empty-state" hidden>暂无符合条件的产品</div>
+          <div id="emptyState" class="empty-state" hidden><div>暂无符合条件的产品</div><button type="button" id="emptyResetBtn" class="ui-button v2-empty-reset-btn">重置筛选条件</button></div>
           <footer class="table-footer">
             <div class="table-footer-left">
               <span id="selectedCount">已选 0 项</span>

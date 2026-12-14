@@ -1189,6 +1189,10 @@ body.v2-col-resizing * {
 }
 .spu-variant-count-btn:hover { background: #1677ff; border-color: #1677ff; color: #fff; }
 .spu-variants-panel {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 176px);
+  box-sizing: border-box;
   padding: 10px 16px 12px 46px;
   background: #fafbfd;
 }
@@ -1412,6 +1416,10 @@ body.v2-col-resizing * {
 .v2-create-dialog.is-readonly [data-pr-remove],
 .v2-create-dialog.is-readonly [data-cr-remove],
 .v2-create-dialog.is-readonly [data-mr-remove],
+.v2-create-dialog.is-readonly [data-tc-add],
+.v2-create-dialog.is-readonly [data-tc-remove],
+.v2-create-dialog.is-readonly [data-cert-add],
+.v2-create-dialog.is-readonly [data-cert-remove],
 .v2-create-dialog.is-readonly [data-spu-cover-clear] {
   display: none !important;
 }
@@ -1937,17 +1945,34 @@ body.v2-col-resizing * {
 .v2-var-opt {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 6px 10px;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 1.4;
   color: #303133;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  transition: background .12s ease, color .12s ease;
 }
 .v2-var-opt:hover { background: #f5f7fa; }
 .v2-var-opt.is-checked { background: #ecf5ff; color: #1677ff; font-weight: 500; }
-.v2-var-opt input { width: 14px; height: 14px; margin: 0; accent-color: #1677ff; flex: none; }
+.v2-var-opt input[type="checkbox"],
+.v2-create-field .v2-var-opt input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  accent-color: #1677ff;
+  flex: none !important;
+  cursor: pointer;
+}
 .v2-var-remove-btn {
   border: 0;
   background: transparent;
@@ -2323,7 +2348,6 @@ body.v2-col-resizing * {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  scroll-behavior: smooth;
 }
 .v2-sec-card {
   padding: 16px 20px 18px;
@@ -2358,8 +2382,8 @@ body.v2-col-resizing * {
   color: #86909c;
 }
 .v2-step2-anchor-rail {
-  width: 124px;
-  flex: 0 0 124px;
+  width: 136px;
+  flex: 0 0 136px;
   padding: 16px 10px;
   border-left: 1px solid #e7ecf3;
   background: #fff;
@@ -2431,3 +2455,579 @@ body.v2-col-resizing * {
 .v2-create-foot-summary b { color: #1f2a37; }
 .v2-create-foot-actions { display: flex; align-items: center; gap: 8px; }
 .v2-create-err { color: #f56c6c; font-size: 12px; margin-right: 6px; }
+/* 技术参数与文档、合规认证、销售平台多选 */
+.v2-sec-subhead {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4e5969;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e5e8ef;
+}
+.v2-sec-subhead--gap { margin-top: 16px; }
+.v2-plat-multi { flex: 1; min-width: 0; position: relative; }
+.v2-plat-multi .v2-var-trigger { min-height: 32px; padding: 3px 26px 3px 8px; }
+.v2-plat-multi .v2-var-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 100%;
+  max-height: 240px;
+  padding: 5px !important;
+  border: 1px solid #e4e7ed !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 16px rgba(15, 27, 45, .12) !important;
+}
+.v2-plat-multi .v2-var-panel[hidden] { display: none !important; }
+.v2-multi-search {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: -5px;
+  z-index: 2;
+  padding: 2px 2px 6px;
+  margin-bottom: 2px;
+  background: #fff;
+  border-bottom: 1px solid #ebeef5;
+}
+.v2-multi-search input,
+.v2-create-field .v2-multi-search input {
+  width: 100% !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  border: 1px solid #dcdfe6 !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  color: #303133 !important;
+  background: #fff !important;
+  box-sizing: border-box;
+}
+.v2-multi-search input:focus { border-color: #1677ff !important; outline: 0; box-shadow: 0 0 0 2px rgba(22, 119, 255, .12) !important; }
+.v2-multi-empty {
+  grid-column: 1 / -1;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #909399;
+}
+.v2-multi-empty[hidden],
+.v2-var-opt[hidden] { display: none !important; }
+/* 现代中台照片墙（Picture Card）图片信息区块 */
+.v2-media-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.v2-media-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.v2-media-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: #f2f4f8;
+  border: 1px solid #e6ebf2;
+}
+.v2-media-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #606266;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.v2-media-seg-btn:hover { color: #303133; }
+.v2-media-seg-btn.is-active {
+  background: #fff;
+  color: #1677ff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 27, 45, .08);
+}
+.v2-media-cnt {
+  font-size: 11px;
+  color: #909399;
+  font-weight: 400;
+}
+.v2-media-seg-btn.is-active .v2-media-cnt { color: #409eff; }
+.v2-media-hint {
+  font-size: 12px;
+  color: #909399;
+}
+.v2-photo-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+.v2-photo-tile {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  background: #fafbfc;
+  overflow: hidden;
+  flex: none;
+}
+.v2-photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v2-photo-cover-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(22, 119, 255, .92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.v2-photo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(15, 27, 45, .58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.v2-photo-tile:hover .v2-photo-overlay { opacity: 1; }
+.v2-photo-act {
+  min-width: 58px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, .32);
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .14s ease;
+}
+.v2-photo-act:hover { background: rgba(255, 255, 255, .3); }
+.v2-photo-act.is-danger:hover { background: rgba(245, 108, 108, .85); border-color: rgba(245, 108, 108, .9); }
+.v2-photo-upload-tile {
+  width: 108px;
+  height: 108px;
+  border-radius: 8px;
+  border: 1px dashed #cfd7e3;
+  background: #fafbfd;
+  color: #606266;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: none;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.v2-photo-upload-tile:hover,
+.v2-photo-upload-tile.is-dragover {
+  border-color: #1677ff;
+  background: #f0f7ff;
+  color: #1677ff;
+}
+.v2-photo-plus {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 300;
+  color: #86909c;
+}
+.v2-photo-upload-tile:hover .v2-photo-plus { color: #1677ff; }
+.v2-photo-upload-txt {
+  font-size: 12px;
+  font-weight: 500;
+}
+.v2-photo-upload-sub {
+  font-size: 11px;
+  color: #9aa5b5;
+}
+.v2-photo-empty {
+  width: 100%;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #9aa5b5;
+  background: #fafbfd;
+  border: 1px dashed #e5e9f0;
+  border-radius: 8px;
+}
+.v2-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(15, 27, 45, .72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.v2-img-lightbox-box {
+  position: relative;
+  max-width: 86vw;
+  max-height: 86vh;
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.v2-img-lightbox-box img {
+  max-width: 80vw;
+  max-height: 74vh;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.v2-img-lightbox-cap { font-size: 12.5px; color: #606266; }
+.v2-img-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #1f2937;
+  color: #fff;
+  font-size: 16px;
+  line-height: 28px;
+  cursor: pointer;
+}
+/* 弹窗内全部子表（关联辅料 / 采购信息 / 清关费用 / 技术变更 / 合规认证）控件高度与基线严格对齐 */
+.editor-material-table select,
+.editor-material-table .custom-select,
+.editor-purchase-table select,
+.editor-purchase-table .custom-select {
+  width: 100% !important;
+  height: 32px !important;
+  --ui-select-height: 32px !important;
+  display: block;
+}
+.editor-material-table .custom-select-trigger,
+.editor-purchase-table .custom-select-trigger {
+  height: 32px !important;
+  border-color: #dcdfe6 !important;
+  border-radius: 4px !important;
+  font-size: 12.5px !important;
+}
+.editor-material-table input,
+.editor-purchase-table input {
+  height: 32px !important;
+  border: 1px solid #dcdfe6 !important;
+  border-radius: 4px !important;
+  font-size: 12.5px !important;
+  box-sizing: border-box;
+}
+.editor-material-table input[readonly] {
+  background: #f5f7fa !important;
+  color: #606266 !important;
+}
+.editor-material-table td,
+.editor-purchase-table td,
+.clearance-table td {
+  vertical-align: middle !important;
+}
+.material-add-button {
+  margin: 0 auto !important;
+  font-size: 16px !important;
+}
+.material-add-row td {
+  background: #f5f9ff !important;
+}
+.clearance-table select,
+.clearance-table .custom-select,
+.v2-cert-table select,
+.v2-cert-table .custom-select {
+  width: 100% !important;
+  height: 30px !important;
+  --ui-select-height: 30px !important;
+  display: block;
+}
+.clearance-table .custom-select-trigger,
+.v2-cert-table .custom-select-trigger {
+  height: 30px !important;
+  border-color: #dcdfe6 !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+}
+.clearance-table input,
+.v2-cert-table input,
+.v2-tc-table input,
+.v2-tc-table .v2-date-input,
+.v2-cert-table .v2-date-input {
+  height: 30px !important;
+  border: 1px solid #dcdfe6 !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  box-sizing: border-box;
+}
+.clearance-price .custom-select {
+  width: 74px !important;
+  flex: none !important;
+}
+.v2-variant-attr-col .custom-select {
+  width: 100% !important;
+  height: 34px !important;
+  --ui-select-height: 34px !important;
+}
+.v2-variant-attr-col .custom-select-trigger {
+  height: 34px !important;
+  border-radius: 5px !important;
+}
+.link.danger-link {
+  color: #f56c6c !important;
+}
+.link.danger-link:hover:not(:disabled) {
+  color: #d9363e !important;
+}
+.link.danger-link:disabled {
+  color: #c0c4cc !important;
+  cursor: not-allowed;
+}
+/* 采购信息 8 列紧凑分布：1440 视口弹窗内一屏全显，无需横向滚动隐藏采购周期/MOQ/采购员 */
+.v2-sec-card .editor-purchase-table {
+  width: 100% !important;
+  min-width: 890px !important;
+}
+.v2-sec-card .editor-purchase-table th:nth-child(1) { width: 86px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(2) { width: 184px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(3) { width: 164px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(4) { width: 102px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(5) { width: 92px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(6) { width: 84px !important; }
+.v2-sec-card .editor-purchase-table th:nth-child(7) { width: 72px !important; }
+.v2-sec-card .editor-purchase-table th:last-child,
+.v2-sec-card .editor-purchase-table td:last-child {
+  width: 104px !important;
+  position: static !important;
+  box-shadow: none !important;
+}
+/* 组合 SKU 弹窗只读态样式 */
+.combo-create-dialog.is-readonly [data-cc-pr-add],
+.combo-create-dialog.is-readonly [data-cc-pr-default],
+.combo-create-dialog.is-readonly [data-cc-pr-remove],
+.combo-create-dialog.is-readonly [data-cc-cr-add],
+.combo-create-dialog.is-readonly [data-cc-cr-remove],
+.combo-create-dialog.is-readonly [data-cc-mr-add],
+.combo-create-dialog.is-readonly [data-cc-mr-remove],
+.combo-create-dialog.is-readonly .clearance-add-row,
+.combo-create-dialog.is-readonly .material-add-row,
+.combo-create-dialog.is-readonly [data-cc-remove],
+.combo-create-dialog.is-readonly .combo-step-btn {
+  display: none !important;
+}
+.combo-create-dialog.is-readonly .combo-split-inline {
+  grid-template-columns: 1fr !important;
+}
+.combo-create-dialog.is-readonly .combo-pane-box:first-child {
+  display: none !important;
+}
+.v2-empty-reset-btn {
+  margin-top: 10px;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+/* 查询区日期范围组件：严格对齐采购计划（purchase-plan-2）一体化单边框 .date-group */
+.product-query-card .date-group {
+  display: inline-flex;
+  align-items: center;
+  width: 266px;
+  height: 32px;
+  padding: 0 4px;
+  gap: 2px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color .15s, box-shadow .15s;
+}
+.product-query-card .date-group:hover { border-color: #c0c4cc; }
+.product-query-card .date-group:focus-within {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, .1);
+}
+.product-query-card .date-group input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  outline: 0;
+  padding: 0 20px 0 8px;
+  font-size: 12px;
+  color: #303133;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8abb2' stroke-width='1.3' stroke-linecap='round'%3E%3Crect x='2' y='3' width='12' height='11' rx='1.5'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3'/%3E%3C/svg%3E") no-repeat right 6px center / 12px 12px;
+}
+.product-query-card .date-group input::placeholder { color: #909399; font-size: 12px; }
+.product-query-card .date-group input::-webkit-calendar-picker-indicator { display: none; }
+.product-query-card .date-group span {
+  flex: none;
+  padding: 0 2px;
+  font-size: 12px;
+  color: #909399;
+}
+/* 统一自绘日期选择器（对齐 ui-kit.css 日历风格，替代原生丑陋 date 弹窗） */
+.v2-date-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.v2-date-field .v2-date-input {
+  width: 100%;
+  padding-right: 28px !important;
+  cursor: pointer !important;
+  background: #fff;
+}
+.v2-date-field .v2-date-input:disabled {
+  cursor: default !important;
+  background: #f5f7fa !important;
+}
+.v2-date-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: #909399;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v2-date-clear {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c0c4cc;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  display: none;
+  z-index: 2;
+}
+.v2-date-clear:hover { background: #909399; }
+.v2-date-field.has-value:not(.is-disabled):hover .v2-date-clear { display: inline-block; }
+.v2-date-field.has-value:not(.is-disabled):hover .v2-date-icon { opacity: 0; }
+.v2-datepicker-popover {
+  position: fixed;
+  z-index: 3500;
+  background: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 27, 45, .14);
+  color: #606266;
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  user-select: none;
+}
+.v2-datepicker-popover[hidden] { display: none !important; }
+.v2-datepicker-popover .ui-daterange-panel { width: 272px; padding: 12px 14px 10px; }
+.v2-datepicker-popover .ui-daterange-head { margin-bottom: 8px; }
+.v2-datepicker-popover .ui-daterange-title { font-size: 14px; font-weight: 600; color: #303133; }
+.v2-datepicker-popover .ui-daterange-cell { height: 28px; padding: 2px 0; }
+.v2-datepicker-popover .ui-daterange-cell.is-selected span { background: #1677ff; color: #fff !important; font-weight: 600; }
+.v2-datepicker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid #ebeef5;
+}
+.v2-datepicker-foot button {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.v2-datepicker-foot .v2-dp-clear { color: #909399; }
+.v2-datepicker-foot .v2-dp-clear:hover { color: #606266; background: #f5f7fa; }
+.v2-datepicker-foot .v2-dp-today { color: #1677ff; font-weight: 500; }
+.v2-datepicker-foot .v2-dp-today:hover { background: #ecf5ff; }
+.v2-tc-table .v2-date-input,
+.v2-cert-table .v2-date-input {
+  height: 28px !important;
+  font-size: 12px !important;
+  padding: 0 24px 0 8px !important;
+}
+.v2-url-input-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.v2-url-input-wrap input { flex: 1; min-width: 0; }
+.v2-url-open-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid #d4e4ff;
+  background: #f0f7ff;
+  color: #1677ff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.v2-url-open-btn:hover { background: #e0f0ff; }
+.v2-subtable-empty {
+  text-align: center !important;
+  color: #9aa5b5 !important;
+  font-size: 12px;
+  padding: 14px 10px !important;
+}
+.v2-cert-table-wrap { overflow-x: auto; }
+.v2-cert-table { min-width: 880px; }
+.v2-cert-table input[type="date"],
+.v2-tc-table input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #303133;
+  background: #fff;
+}
+.v2-cert-status-sel.is-valid { color: #2f9e44; font-weight: 600; }
+.v2-cert-status-sel.is-warn { color: #d97706; font-weight: 600; }
+.v2-cert-status-sel.is-danger { color: #e03131; font-weight: 600; }
+.v2-cert-status-sel.is-muted { color: #86909c; }

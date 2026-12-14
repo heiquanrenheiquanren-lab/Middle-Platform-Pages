@@ -4,6 +4,14 @@
 
   const getMenu=select=>select?._customSelectMenu||select?.closest('.custom-select')?.querySelector('.custom-select-menu');
 
+  const isSearchable=select=>{
+    if(!select)return false;
+    if(select.dataset.customSelectSearchable==='false')return false;
+    if(select.dataset.customSelectSearchable==='true')return true;
+    const nonEmpty=[...select.options].filter(o=>o.value!==''&&!o.disabled).length;
+    return nonEmpty>6;
+  };
+
   const positionPortal=select=>{
     const wrapper=select?.closest('.custom-select');
     const trigger=wrapper?.querySelector('.custom-select-trigger');
@@ -11,7 +19,7 @@
     if(!wrapper||!trigger||!menu||!menu.classList.contains('is-portal'))return;
     if(!wrapper.isConnected){close(select);return;}
     const rect=trigger.getBoundingClientRect();
-    const width=Math.max(Math.round(rect.width),select.dataset.customSelectSearchable==='true'?210:0);
+    const width=Math.max(Math.round(rect.width),isSearchable(select)?210:0);
     menu.style.width=`${width}px`;
     let left=rect.left;
     if(left+width>window.innerWidth-12)left=Math.max(12,window.innerWidth-width-12);
@@ -56,7 +64,7 @@
     const menu=getMenu(select);
     if(!menu)return;
     menu.innerHTML='';
-    const searchable=select.dataset.customSelectSearchable==='true';
+    const searchable=isSearchable(select);
     let searchInput=null;
     let emptyHint=null;
     if(searchable){
