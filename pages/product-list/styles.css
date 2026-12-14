@@ -615,9 +615,24 @@ html, body { height: 100%; overflow: hidden; }
   right: auto !important;
   box-shadow: none !important;
 }
+.product-table.v2-sku-table td {
+  height: 44px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.product-table.v2-sku-table .v2-img-cell {
+  width: 30px;
+  height: 30px;
+}
+.product-table.v2-sku-table .v2-img-cell svg {
+  width: 15px;
+  height: 15px;
+}
+.product-table.v2-spu-table td {
+  height: 50px !important;
+}
 .product-table.v2-sku-table td,
 .product-table.v2-spu-table td {
-  height: 54px !important;
   border-bottom: 1px solid #f0f2f6 !important;
   color: #4e5969 !important;
   font-size: 13px;
@@ -2854,6 +2869,494 @@ body.v2-col-resizing * {
   padding: 0 14px;
   font-size: 12.5px;
 }
+/* 只读详情态：纯文本展示（去边框/去灰底/去下拉箭头/去占位符/去必填星号），子表保留表头与清晰文本行 */
+.v2-create-dialog.is-readonly label .req,
+.combo-create-dialog.is-readonly label .req {
+  display: none !important;
+}
+.v2-create-dialog.is-readonly .v2-create-field > label,
+.combo-create-dialog.is-readonly .v2-create-field > label {
+  color: #86909c;
+}
+.v2-create-dialog.is-readonly .v2-var-trigger,
+.combo-create-dialog.is-readonly .v2-var-trigger {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 !important;
+  min-height: 26px !important;
+  cursor: default !important;
+}
+.v2-create-dialog.is-readonly .v2-var-arrow,
+.combo-create-dialog.is-readonly .v2-var-arrow,
+.v2-create-dialog.is-readonly .v2-var-chip-x,
+.combo-create-dialog.is-readonly .v2-var-chip-x,
+.v2-create-dialog.is-readonly .v2-mcas-arrow,
+.v2-create-dialog.is-readonly .v2-mcas-clear {
+  display: none !important;
+}
+.v2-ro-val {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1f2937;
+  word-break: break-word;
+}
+.v2-ro-multiline {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1f2937;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 4px 0;
+}
+.v2-ro-empty {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #b0b8c5;
+}
+.v2-ro-link {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1677ff;
+  text-decoration: none;
+  word-break: break-all;
+}
+.v2-ro-link:hover { text-decoration: underline; }
+.v2-ro-cert-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.v2-ro-cert-tag.is-valid { background: #edf9f0; color: #2f9e44; }
+.v2-ro-cert-tag.is-warn { background: #fff7e6; color: #d97706; }
+.v2-ro-cert-tag.is-danger { background: #fef0f0; color: #e03131; }
+.v2-ro-cert-tag.is-muted { background: #f2f4f7; color: #6b7280; }
+.v2-ro-var-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.v2-ro-var-label {
+  flex: 0 0 88px;
+  text-align: right;
+  color: #86909c;
+}
+.v2-ro-var-vals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v2-create-dialog.is-readonly .v2-tc-table th:last-child,
+.v2-create-dialog.is-readonly .v2-tc-table td:last-child:not([colspan]),
+.v2-create-dialog.is-readonly .v2-cert-table th:last-child,
+.v2-create-dialog.is-readonly .v2-cert-table td:last-child:not([colspan]),
+.v2-create-dialog.is-readonly .clearance-table th:last-child,
+.v2-create-dialog.is-readonly .clearance-table td:last-child:not([colspan]),
+.v2-create-dialog.is-readonly .editor-purchase-table th:last-child,
+.v2-create-dialog.is-readonly .editor-purchase-table td:last-child:not([colspan]),
+.v2-create-dialog.is-readonly .editor-material-table th:last-child,
+.v2-create-dialog.is-readonly .editor-material-table td:last-child:not([colspan]),
+.combo-create-dialog.is-readonly .clearance-table th:last-child,
+.combo-create-dialog.is-readonly .clearance-table td:last-child:not([colspan]),
+.combo-create-dialog.is-readonly .editor-purchase-table th:last-child,
+.combo-create-dialog.is-readonly .editor-purchase-table td:last-child:not([colspan]),
+.combo-create-dialog.is-readonly .editor-material-table th:last-child,
+.combo-create-dialog.is-readonly .editor-material-table td:last-child:not([colspan]),
+.combo-create-dialog.is-readonly .combo-selected-table th:last-child,
+.combo-create-dialog.is-readonly .combo-selected-table td:last-child:not([colspan]) {
+  display: none !important;
+}
+.v2-create-dialog.is-readonly .purchase-reference,
+.combo-create-dialog.is-readonly .purchase-reference {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  height: auto !important;
+  color: #1f2937;
+}
+.v2-create-dialog.is-readonly .purchase-supplier-cell,
+.combo-create-dialog.is-readonly .purchase-supplier-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v2-create-dialog.is-readonly .editor-purchase-table td,
+.v2-create-dialog.is-readonly .editor-material-table td,
+.v2-create-dialog.is-readonly .clearance-table td,
+.combo-create-dialog.is-readonly .editor-purchase-table td,
+.combo-create-dialog.is-readonly .editor-material-table td,
+.combo-create-dialog.is-readonly .clearance-table td {
+  height: 42px !important;
+}
+/* 弹窗内全部子表：表头与单元格水平对齐严格统一（序号/操作居中，所有数据列统一左对齐） */
+.v2-sec-card .clearance-table th,
+.v2-sec-card .clearance-table td,
+.v2-sec-card .editor-purchase-table th,
+.v2-sec-card .editor-purchase-table td,
+.v2-sec-card .editor-material-table th,
+.v2-sec-card .editor-material-table td,
+.v2-sec-card .combo-selected-table th,
+.v2-sec-card .combo-selected-table td {
+  text-align: left !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.v2-sec-card .clearance-table th:first-child,
+.v2-sec-card .clearance-table td:first-child:not([colspan]),
+.v2-sec-card .editor-material-table th:first-child,
+.v2-sec-card .editor-material-table td:first-child:not([colspan]),
+.v2-sec-card .combo-selected-table th:first-child,
+.v2-sec-card .combo-selected-table td:first-child:not([colspan]) {
+  text-align: center !important;
+}
+.v2-sec-card .clearance-table th:last-child,
+.v2-sec-card .clearance-table td:last-child:not([colspan]),
+.v2-sec-card .editor-purchase-table th:last-child,
+.v2-sec-card .editor-purchase-table td:last-child:not([colspan]),
+.v2-sec-card .editor-material-table th:last-child,
+.v2-sec-card .editor-material-table td:last-child:not([colspan]),
+.v2-sec-card .combo-selected-table th:last-child,
+.v2-sec-card .combo-selected-table td:last-child:not([colspan]) {
+  text-align: center !important;
+}
+.v2-sec-card .v2-subtable-empty {
+  text-align: center !important;
+}
+.v2-sec-card .editor-material-table tfoot td {
+  text-align: left !important;
+}
+/* 编码类字段表头常驻复制按钮 + 行内单元格悬浮复制按钮 */
+.v2-th-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.v2-th-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8c96a5;
+  cursor: pointer;
+  flex: none;
+  transition: color .14s ease, background .14s ease;
+}
+.v2-th-copy-btn:hover {
+  color: #1677ff;
+  background: #e8f3ff;
+}
+.v2-copy-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+.v2-copy-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.v2-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8c96a5;
+  cursor: pointer;
+  flex: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease, color .14s ease, background .14s ease;
+}
+.product-table td:hover .v2-copy-btn,
+.spu-variants-subtable td:hover .v2-copy-btn,
+.v2-copy-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.v2-copy-btn:hover {
+  color: #1677ff;
+  background: #e8f3ff;
+}
+/* 统一 Element Plus ElMessage 风格轻提示气泡（替代旧深色 toast） */
+.toast.v2-el-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 520px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  border: 1px solid #e1f3d8;
+  background: #f0f9eb;
+  color: #67c23a;
+  font-size: 13.5px;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(15, 27, 45, .08);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.toast.v2-el-toast.is-warning {
+  border-color: #faecd8;
+  background: #fdf6ec;
+  color: #e6a23c;
+}
+.toast.v2-el-toast.is-error {
+  border-color: #fde2e2;
+  background: #fef0f0;
+  color: #f56c6c;
+}
+.toast.v2-el-toast.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, -8px);
+}
+.v2-el-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.v2-el-toast-text {
+  line-height: 1.4;
+}
+/* 双列 PDF 文档卡片区（产品说明书 + 当前有效规格书） */
+.v2-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.v2-doc-box {
+  padding: 12px 14px;
+  border: 1px solid #e7ecf3;
+  border-radius: 8px;
+  background: #fafbfd;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v2-doc-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v2-doc-box-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #303133;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v2-doc-cnt {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  color: #606266;
+  background: #eef1f6;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.v2-doc-tag {
+  font-size: 11px;
+  color: #1677ff;
+  background: #ecf5ff;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.v2-doc-upload-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border: 1px solid #b3d8ff;
+  background: #fff;
+  color: #1677ff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.v2-doc-upload-btn:hover { background: #ecf5ff; }
+.v2-pdf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-pdf-list.is-dragover {
+  outline: 1.5px dashed #1677ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.v2-pdf-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.v2-pdf-card:hover {
+  border-color: #c6e2ff;
+  box-shadow: 0 2px 8px rgba(22, 119, 255, .06);
+}
+.v2-pdf-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  color: #e03131;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+.v2-pdf-meta {
+  flex: 1;
+  min-width: 0;
+}
+.v2-pdf-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-pdf-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #909399;
+}
+.v2-pdf-acts {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v2-pdf-act {
+  border: 0;
+  background: transparent;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #1677ff;
+  cursor: pointer;
+}
+.v2-pdf-act:hover { background: #ecf5ff; }
+.v2-pdf-act.is-danger { color: #86909c; }
+.v2-pdf-act.is-danger:hover { color: #f56c6c; background: #fef0f0; }
+.v2-pdf-dropzone {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 12px;
+  border: 1px dashed #cfd7e3;
+  border-radius: 6px;
+  background: #fff;
+  color: #606266;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.v2-pdf-dropzone:hover,
+.v2-pdf-dropzone.is-dragover {
+  border-color: #1677ff;
+  background: #f0f7ff;
+  color: #1677ff;
+}
+.v2-pdf-drop-plus { font-size: 16px; line-height: 1; }
+.v2-pdf-empty {
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #9aa5b5;
+  background: #fff;
+  border: 1px dashed #e5e9f0;
+  border-radius: 6px;
+}
+.v2-pdf-preview-box {
+  width: min(620px, 90vw);
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+}
+.v2-pdf-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+.v2-pdf-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.v2-pdf-preview-title strong { font-size: 14px; color: #1f2937; }
+.v2-pdf-preview-title > span:last-child { font-size: 12px; color: #909399; }
+.v2-pdf-preview-body {
+  padding: 28px 24px;
+  background: #f5f7fb;
+}
+.v2-pdf-mock-sheet {
+  padding: 28px 24px;
+  background: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  text-align: center;
+}
+.v2-pdf-mock-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff1f0;
+  color: #e03131;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.v2-pdf-mock-sheet h4 { margin: 0 0 8px; font-size: 15px; color: #1f2937; }
+.v2-pdf-mock-sheet p { margin: 4px 0; font-size: 12.5px; color: #606266; }
+.v2-pdf-mock-tip { color: #909399 !important; margin-top: 12px !important; }
 /* 查询区日期范围组件：严格对齐采购计划（purchase-plan-2）一体化单边框 .date-group */
 .product-query-card .date-group {
   display: inline-flex;

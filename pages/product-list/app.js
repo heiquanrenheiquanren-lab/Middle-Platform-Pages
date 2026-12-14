@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   var products = [
-    { id: 101, sku: 'ARDH001-US001', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-US1', barcode: '6975421301019', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（美规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,560.00', createdAt: '2026-12-10 09:35', updatedAt: '2026-12-11 10:12', icon: '⚡', salesPlatforms: ['Amazon US', 'Amazon CA', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2025-11-20', ratedPower: '5.5 kW', voltage: '110V / 220V', current: '20-250A', frequency: '50/60Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，暂载率 60% @ 250A，适配 0.8/1.0mm 药芯及实心焊丝', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、无气自保护、防粘条、热引弧', specDocUrl: 'https://docs.example.com/spec/MIG-250P-US-V2.3', activeSpecDoc: 'MIG-250P_US_SPEC_V2.3.pdf', techChanges: [{ date: '2026-08-10', version: 'V2.3', content: '升级 IGBT 驱动板散热片，优化 110V 低压起弧稳定性' }, { date: '2025-11-05', version: 'V2.0', content: '量产定型规格书发布' }], certifications: [{ type: 'UL', certNo: 'UL-E528901', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-07-10', validUntil: '2028-07-09', renewDate: '2028-04-01', status: '有效' }, { type: 'FCC', certNo: 'FCC-2A9K8-MIG250', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-08-01', validUntil: '2027-08-01', renewDate: '2027-05-01', status: '有效' }] },
-    { id: 102, sku: 'ARDH001-EU002', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-EU2', barcode: '6975421301026', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（欧规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '新品', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '林晓明', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: false, price: '¥ 1,590.00', createdAt: '2026-12-10 09:42', updatedAt: '2026-12-11 11:20', icon: '⚡', salesPlatforms: ['Amazon EU', 'Amazon UK', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2026-01-12', ratedPower: '5.5 kW', voltage: '230V', current: '20-250A', frequency: '50Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，欧标 230V 单相输入，暂载率 60% @ 250A', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、VRD 防触电保护', specDocUrl: 'https://docs.example.com/spec/MIG-250P-EU-V2.1', activeSpecDoc: 'MIG-250P_EU_SPEC_V2.1.pdf', techChanges: [{ date: '2026-01-05', version: 'V2.1', content: '适配欧盟 VRD 安全标准并更新多语说明书' }], certifications: [{ type: 'CE', certNo: 'CE-2025-88412', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-01', validUntil: '2027-08-31', renewDate: '2027-06-01', status: '有效' }, { type: 'RoHS', certNo: 'ROHS-SZ-250911', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-05', validUntil: '2026-12-31', renewDate: '2026-11-15', status: '待更新' }] },
+    { id: 101, sku: 'ARDH001-US001', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-US1', barcode: '6975421301019', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（美规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,560.00', createdAt: '2026-12-10 09:35', updatedAt: '2026-12-11 10:12', icon: '⚡', salesPlatforms: ['Amazon US', 'Amazon CA', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2025-11-20', ratedPower: '5.5 kW', voltage: '110V / 220V', current: '20-250A', frequency: '50/60Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，暂载率 60% @ 250A，适配 0.8/1.0mm 药芯及实心焊丝', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、无气自保护、防粘条、热引弧', manualFiles: [{ name: 'MIG-250P_US_Manual_EN.pdf', sizeText: '2.4 MB', uploadedAt: '2026-08-10', url: '' }, { name: 'MIG-250P_US_QuickStart_ES.pdf', sizeText: '1.1 MB', uploadedAt: '2026-08-10', url: '' }], activeSpecFile: { name: 'MIG-250P_US_SPEC_V2.3.pdf', sizeText: '1.8 MB', uploadedAt: '2026-08-10', url: '' }, techChanges: [{ date: '2026-08-10', version: 'V2.3', content: '升级 IGBT 驱动板散热片，优化 110V 低压起弧稳定性' }, { date: '2025-11-05', version: 'V2.0', content: '量产定型规格书发布' }], certifications: [{ type: 'UL', certNo: 'UL-E528901', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-07-10', validUntil: '2028-07-09', renewDate: '2028-04-01', status: '有效' }, { type: 'FCC', certNo: 'FCC-2A9K8-MIG250', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-08-01', validUntil: '2027-08-01', renewDate: '2027-05-01', status: '有效' }] },
+    { id: 102, sku: 'ARDH001-EU002', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-EU2', barcode: '6975421301026', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（欧规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '新品', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '林晓明', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: false, price: '¥ 1,590.00', createdAt: '2026-12-10 09:42', updatedAt: '2026-12-11 11:20', icon: '⚡', salesPlatforms: ['Amazon EU', 'Amazon UK', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2026-01-12', ratedPower: '5.5 kW', voltage: '230V', current: '20-250A', frequency: '50Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，欧标 230V 单相输入，暂载率 60% @ 250A', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、VRD 防触电保护', manualFiles: [{ name: 'MIG-250P_EU_Manual_MultiLang.pdf', sizeText: '3.6 MB', uploadedAt: '2026-01-12', url: '' }], activeSpecFile: { name: 'MIG-250P_EU_SPEC_V2.1.pdf', sizeText: '1.6 MB', uploadedAt: '2026-01-12', url: '' }, techChanges: [{ date: '2026-01-05', version: 'V2.1', content: '适配欧盟 VRD 安全标准并更新多语说明书' }], certifications: [{ type: 'CE', certNo: 'CE-2025-88412', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-01', validUntil: '2027-08-31', renewDate: '2027-06-01', status: '有效' }, { type: 'RoHS', certNo: 'ROHS-SZ-250911', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-05', validUntil: '2026-12-31', renewDate: '2026-11-15', status: '待更新' }] },
     { id: 103, sku: 'ARDH001-GL003', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-GL3', barcode: '6975421301033', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（B端定制）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '', specialTag: 'B端产品', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: '张三', creator: '陈思琪', updater: '张三', logistics: '带磁', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '¥ 1,480.00', createdAt: '2026-12-10 10:15', updatedAt: '2026-12-10 16:40', icon: '⚡' },
     { id: 104, sku: 'MRDH001-US001', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-US1', barcode: '6975421301040', name: '摩瑞斯 Maros MIG-200S 工业焊机（美规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'US', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: true, price: '¥ 1,320.00', createdAt: '2026-12-10 14:20', updatedAt: '2026-12-11 09:05', icon: '⚡' },
     { id: 105, sku: 'MRDH001-EU002', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-EU2', barcode: '6975421301057', name: '摩瑞斯 Maros MIG-200S 工业焊机（欧规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'EU', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '¥ 1,350.00', createdAt: '2026-12-10 14:28', updatedAt: '2026-12-10 14:28', icon: '⚡' },
@@ -59,6 +59,159 @@
   var SALES_PLATFORMS = ['Amazon US', 'Amazon CA', 'Amazon EU', 'Amazon UK', '独立站', 'eBay', 'Walmart', '线下 B2B'];
   var CERT_TYPES = ['UL', 'ETL', 'FCC', 'CE', 'UKCA', 'RoHS', 'CSA', 'RCM', '其他'];
   var CERT_STATUSES = ['有效', '待更新', '暂停', '失效'];
+  function applyReadOnlyTextView(root) {
+    if (!root) return;
+    function makeSpan(text, isEmpty) {
+      var s = document.createElement('span');
+      s.className = isEmpty ? 'v2-ro-empty' : 'v2-ro-val';
+      s.textContent = isEmpty ? '—' : text;
+      return s;
+    }
+    root.querySelectorAll('.v2-url-input-wrap').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      if (val) {
+        var a = document.createElement('a');
+        a.className = 'v2-ro-link';
+        a.href = val;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = val;
+        wrap.replaceWith(a);
+      } else {
+        wrap.replaceWith(makeSpan('', true));
+      }
+    });
+    root.querySelectorAll('.size-triple').forEach(function (wrap) {
+      var vals = Array.prototype.map.call(wrap.querySelectorAll('input'), function (i) { return String(i.value || '').trim(); });
+      var unit = wrap.querySelector('.size-unit') ? wrap.querySelector('.size-unit').textContent.trim() : '';
+      var hasAny = vals.some(Boolean);
+      wrap.replaceWith(makeSpan(hasAny ? (vals.map(function (v) { return v || '—'; }).join(' × ') + (unit ? (' ' + unit) : '')) : '', !hasAny));
+    });
+    root.querySelectorAll('.size-unit-input').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      var unit = wrap.querySelector('.size-unit') ? wrap.querySelector('.size-unit').textContent.trim() : '';
+      wrap.replaceWith(makeSpan(val ? (val + (unit ? (' ' + unit) : '')) : '', !val));
+    });
+    root.querySelectorAll('.clearance-price').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var sel = wrap.querySelector('select');
+      var val = inp ? String(inp.value || '').trim() : '';
+      var cur = sel ? sel.value : '';
+      wrap.replaceWith(makeSpan(val ? (val + (cur ? (' ' + cur) : '')) : '', !val));
+    });
+    root.querySelectorAll('.clearance-rate').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      wrap.replaceWith(makeSpan(val ? (val + '%') : '', !val));
+    });
+    root.querySelectorAll('.v2-modal-cascader').forEach(function (wrap) {
+      var txtEl = wrap.querySelector('.v2-mcas-text');
+      var isPh = !txtEl || txtEl.classList.contains('is-placeholder');
+      var val = txtEl ? txtEl.textContent.trim() : '';
+      wrap.replaceWith(makeSpan(val, isPh || !val));
+    });
+    root.querySelectorAll('.v2-variant-list').forEach(function (list) {
+      var rows = Array.prototype.slice.call(list.querySelectorAll('.v2-variant-row'));
+      var items = [];
+      rows.forEach(function (r) {
+        var sel = r.querySelector('select');
+        var attrText = (sel && sel.value && sel.selectedOptions && sel.selectedOptions[0]) ? sel.selectedOptions[0].textContent.trim() : '';
+        var chips = Array.prototype.map.call(r.querySelectorAll('.v2-var-chip'), function (c) { return c.textContent.replace(/×$/, '').trim(); }).filter(Boolean);
+        if (attrText) items.push({ label: attrText, chips: chips });
+      });
+      list.innerHTML = '';
+      if (!items.length) {
+        list.appendChild(makeSpan('暂无变体信息', true));
+      } else {
+        items.forEach(function (it) {
+          var rowDiv = document.createElement('div');
+          rowDiv.className = 'v2-ro-var-row';
+          var lbl = document.createElement('span');
+          lbl.className = 'v2-ro-var-label';
+          lbl.textContent = it.label;
+          var valsDiv = document.createElement('div');
+          valsDiv.className = 'v2-ro-var-vals';
+          if (it.chips.length) {
+            it.chips.forEach(function (ch) {
+              var chip = document.createElement('span');
+              chip.className = 'v2-var-chip';
+              chip.textContent = ch;
+              valsDiv.appendChild(chip);
+            });
+          } else {
+            valsDiv.appendChild(makeSpan('', true));
+          }
+          rowDiv.appendChild(lbl);
+          rowDiv.appendChild(valsDiv);
+          list.appendChild(rowDiv);
+        });
+      }
+    });
+    root.querySelectorAll('.v2-date-field').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      wrap.replaceWith(makeSpan(val, !val));
+    });
+    root.querySelectorAll('.combo-stepper').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      wrap.replaceWith(makeSpan(val, !val));
+    });
+    root.querySelectorAll('select').forEach(function (sel) {
+      var target = sel.closest('.custom-select') || sel;
+      var val = String(sel.value || '').trim();
+      var optText = (sel.selectedOptions && sel.selectedOptions[0]) ? sel.selectedOptions[0].textContent.trim() : val;
+      if (sel.matches('[data-cert-f="status"]') && val) {
+        var tag = document.createElement('span');
+        var cls = val === '有效' ? 'is-valid' : (val === '待更新' ? 'is-warn' : (val === '失效' ? 'is-danger' : 'is-muted'));
+        tag.className = 'v2-ro-cert-tag ' + cls;
+        tag.textContent = optText;
+        target.replaceWith(tag);
+      } else {
+        target.replaceWith(makeSpan(optText, !val));
+      }
+    });
+    root.querySelectorAll('textarea').forEach(function (ta) {
+      var val = String(ta.value || '').trim();
+      if (val) {
+        var div = document.createElement('div');
+        div.className = 'v2-ro-multiline';
+        div.textContent = val;
+        ta.replaceWith(div);
+      } else {
+        ta.replaceWith(makeSpan('', true));
+      }
+    });
+    root.querySelectorAll('input').forEach(function (inp) {
+      if (inp.type === 'file' || inp.type === 'hidden' || inp.type === 'checkbox') return;
+      var val = String(inp.value || '').trim();
+      inp.replaceWith(makeSpan(val, !val));
+    });
+  }
+  function formatFileSize(bytes) {
+    if (!bytes || isNaN(bytes)) return '0 KB';
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+  function openPdfPreviewModal(file) {
+    if (!file) return;
+    if (file.url) {
+      window.open(file.url, '_blank', 'noopener');
+      return;
+    }
+    var lb = document.createElement('div');
+    lb.className = 'v2-img-lightbox';
+    lb.innerHTML = '<div class="v2-pdf-preview-box">'
+      + '<div class="v2-pdf-preview-head"><div class="v2-pdf-preview-title"><span class="v2-pdf-badge">PDF</span><strong>' + escapeHtml(file.name) + '</strong><span>' + escapeHtml((file.sizeText || '—') + ' · ' + (file.uploadedAt || '—')) + '</span></div><button type="button" class="v2-create-close" data-pdf-lb-close aria-label="关闭">×</button></div>'
+      + '<div class="v2-pdf-preview-body"><div class="v2-pdf-mock-sheet"><div class="v2-pdf-mock-badge">PDF 文档预览</div><h4>' + escapeHtml(file.name) + '</h4><p>文件大小：' + escapeHtml(file.sizeText || '—') + '　|　上传日期：' + escapeHtml(file.uploadedAt || '—') + '</p><p class="v2-pdf-mock-tip">真实上传本地 PDF 后可直接在浏览器新标签页打开原文件阅读；当前为原型示例文档预览。</p></div></div>'
+      + '</div>';
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.closest('[data-pdf-lb-close]')) lb.remove();
+    });
+    document.body.appendChild(lb);
+  }
   function openImageLightbox(src, name) {
     var lb = document.createElement('div');
     lb.className = 'v2-img-lightbox';
@@ -499,21 +652,46 @@
       .filter(function (item) { return item.visible && map[item.key]; })
       .map(function (item) { return map[item.key]; });
   }
+  var V2_COPY_SVG = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>';
+  var COPYABLE_CODE_COLS = { sku: true, relatedSpu: true, model: true, lingxingSku: true, barcode: true, code: true };
+  function copyTextToClipboard(text, msg) {
+    var str = String(text || '');
+    if (!str) { toast('无可复制的编码'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).then(function () { toast(msg); }).catch(function () { fallbackCopy(str, msg); });
+    } else {
+      fallbackCopy(str, msg);
+    }
+  }
+  function fallbackCopy(str, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('复制失败，请手动复制'); }
+    ta.remove();
+  }
+  function renderCopyBtn(val) {
+    var v = String(val || '').trim();
+    if (!v || v === '—') return '';
+    return '<button type="button" class="v2-copy-btn" data-copy-val="' + escapeHtml(v) + '" title="复制 ' + escapeHtml(v) + '" aria-label="复制 ' + escapeHtml(v) + '">' + V2_COPY_SVG + '</button>';
+  }
   function renderSkuCell(key, row) {
     var combo = isComboProduct(row);
     var catPath = formatCategoryPath(row);
     switch (key) {
       case 'image': return '<td style="text-align:center"><span class="v2-img-cell">' + THUMB_SVG + '</span></td>';
       case 'name': return '<td><span class="v2-name-text" title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</span></td>';
-      case 'sku': return '<td><div class="sku-cell"><button type="button" class="link sku-code v2-mono-code" data-action="view" data-id="' + row.id + '">' + escapeHtml(row.sku) + '</button>' + (combo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + row.id + '">组合</button>' : '') + renderAuditBadge(getRowAuditStatus(row), row.auditRejectReason) + '</div></td>';
-      case 'relatedSpu': return '<td>' + (row.relatedSpu && row.relatedSpu !== '—' ? '<button type="button" class="link v2-mono-code v2-spu-link" data-action="spu" data-id="' + row.id + '" data-spu="' + escapeHtml(row.relatedSpu) + '">' + escapeHtml(row.relatedSpu) + '</button>' : '<span class="v2-muted">—</span>') + '</td>';
-      case 'model': return '<td>' + escapeHtml(row.model || '—') + '</td>';
+      case 'sku': return '<td><div class="sku-cell v2-copy-cell"><button type="button" class="link sku-code v2-mono-code" data-action="view" data-id="' + row.id + '">' + escapeHtml(row.sku) + '</button>' + renderCopyBtn(row.sku) + (combo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + row.id + '">组合</button>' : '') + renderAuditBadge(getRowAuditStatus(row), row.auditRejectReason) + '</div></td>';
+      case 'relatedSpu': return '<td>' + (row.relatedSpu && row.relatedSpu !== '—' ? '<div class="v2-copy-cell"><button type="button" class="link v2-mono-code v2-spu-link" data-action="spu" data-id="' + row.id + '" data-spu="' + escapeHtml(row.relatedSpu) + '">' + escapeHtml(row.relatedSpu) + '</button>' + renderCopyBtn(row.relatedSpu) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
+      case 'model': return '<td>' + (row.model && row.model !== '—' ? '<div class="v2-copy-cell"><span class="v2-copy-text">' + escapeHtml(row.model) + '</span>' + renderCopyBtn(row.model) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
       case 'brand': return '<td>' + escapeHtml(row.brand || '—') + '</td>';
       case 'country': return '<td>' + (row.country ? '<span class="v2-country-tag">' + escapeHtml(row.country) + '</span>' : '<span class="v2-muted">—</span>') + '</td>';
       case 'category': return '<td><span class="category-text" title="' + escapeHtml(catPath) + '">' + escapeHtml(catPath) + '</span></td>';
       case 'productType': return '<td>' + escapeHtml(row.productType || '单品') + '</td>';
-      case 'lingxingSku': return '<td><span class="lingxing-sku v2-mono-code">' + escapeHtml(row.lingxingSku || '—') + '</span></td>';
-      case 'barcode': return '<td><span class="v2-mono-code">' + escapeHtml(row.identificationCode || row.barcode || '—') + '</span></td>';
+      case 'lingxingSku': return '<td>' + (row.lingxingSku && row.lingxingSku !== '—' ? '<div class="v2-copy-cell"><span class="lingxing-sku v2-mono-code v2-copy-text">' + escapeHtml(row.lingxingSku) + '</span>' + renderCopyBtn(row.lingxingSku) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
+      case 'barcode': var bcVal = row.identificationCode || row.barcode || ''; return '<td>' + (bcVal && bcVal !== '—' ? '<div class="v2-copy-cell"><span class="v2-mono-code v2-copy-text">' + escapeHtml(bcVal) + '</span>' + renderCopyBtn(bcVal) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
       case 'fitType': return '<td>' + escapeHtml(row.fitType || '—') + '</td>';
       case 'logistics': return '<td>' + escapeHtml(row.logistics || '—') + '</td>';
       case 'salesStatus': return '<td><span class="status ' + salesStatusClass(row.salesStatus || '常规') + '">' + escapeHtml(row.salesStatus || '常规') + '</span></td>';
@@ -546,9 +724,9 @@
         } else if (aiCode.counts.draft > 0) {
           spuTagHtml = '<span class="v2-audit-sub-badge v2-audit-sub-badge--draft">草稿 ' + aiCode.counts.draft + '</span>';
         }
-        return '<td><div class="sku-cell"><button type="button" class="link v2-mono-code v2-spu-code-bold" data-spu-detail="' + escapeHtml(spu.code) + '">' + escapeHtml(spu.code) + '</button>' + spuTagHtml + '</div></td>';
+        return '<td><div class="sku-cell v2-copy-cell"><button type="button" class="link v2-mono-code v2-spu-code-bold" data-spu-detail="' + escapeHtml(spu.code) + '">' + escapeHtml(spu.code) + '</button>' + renderCopyBtn(spu.code) + spuTagHtml + '</div></td>';
       case 'name': return '<td><span class="v2-name-text" title="' + escapeHtml(spu.name || spu.code) + '">' + escapeHtml(spu.name || spu.code) + '</span></td>';
-      case 'model': return '<td>' + escapeHtml(spu.model || '—') + '</td>';
+      case 'model': return '<td>' + (spu.model && spu.model !== '—' ? '<div class="v2-copy-cell"><span class="v2-copy-text">' + escapeHtml(spu.model) + '</span>' + renderCopyBtn(spu.model) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
       case 'brand': return '<td>' + escapeHtml(spu.brand || '—') + '</td>';
       case 'category': return '<td><span class="category-text" title="' + escapeHtml(catPath) + '">' + escapeHtml(catPath) + '</span></td>';
       case 'variantCount': return '<td><button type="button" class="spu-variant-count-btn" data-spu-expand="' + escapeHtml(spu.code) + '" title="点击展开/收起下属 SKU">' + variants.length + ' 个</button></td>';
@@ -678,12 +856,7 @@
   }
   function renderSkuActionPills(row, options) {
     var disableCopy = Boolean(options && options.disableCopy);
-    var st = getRowAuditStatus(row);
-    var submitPill = (st === '草稿' || st === '已驳回')
-      ? '<button type="button" class="v2-action-pill v2-action-pill--submit" data-action="submit-audit" data-id="' + row.id + '">提审</button>'
-      : '';
     return '<div class="v2-pill-actions">'
-      + submitPill
       + '<button type="button" class="v2-action-pill v2-action-pill--primary" data-action="edit" data-id="' + row.id + '">编辑</button>'
       + '<button type="button" class="v2-action-pill v2-action-pill--success" data-action="copy" data-id="' + row.id + '"' + (disableCopy ? ' disabled title="存量编码已冻结，不支持复制"' : '') + '>复制</button>'
       + '<button type="button" class="v2-action-pill v2-action-pill--danger" data-action="delete" data-id="' + row.id + '">删除</button>'
@@ -735,7 +908,7 @@
     tableEl.style.minWidth = totalWidth + 'px';
     theadEl.innerHTML = '<tr>'
       + '<th style="width:48px;min-width:48px"><input id="selectAll" type="checkbox" aria-label="全选"></th>'
-      + visibleCols.map(function (c) { var w = getColWidth('sku', c); return '<th class="v2-resizable-th" data-col-key="' + c.key + '" style="width:' + w + 'px;min-width:' + w + 'px' + (c.key === 'image' ? ';text-align:center' : '') + '"><span>' + escapeHtml(c.label) + '</span><span class="v2-col-resizer" data-col-resize="' + c.key + '" title="拖动调整列宽（双击恢复默认）"></span></th>'; }).join('')
+      + visibleCols.map(function (c) { var w = getColWidth('sku', c); var thCopy = COPYABLE_CODE_COLS[c.key] ? '<button type="button" class="v2-th-copy-btn" data-copy-col="' + c.key + '" data-copy-label="' + escapeHtml(c.label) + '" title="复制当前列表全部' + escapeHtml(c.label) + '" aria-label="复制' + escapeHtml(c.label) + '">' + V2_COPY_SVG + '</button>' : ''; return '<th class="v2-resizable-th" data-col-key="' + c.key + '" style="width:' + w + 'px;min-width:' + w + 'px' + (c.key === 'image' ? ';text-align:center' : '') + '"><span class="v2-th-inner"><span>' + escapeHtml(c.label) + '</span>' + thCopy + '</span><span class="v2-col-resizer" data-col-resize="' + c.key + '" title="拖动调整列宽（双击恢复默认）"></span></th>'; }).join('')
       + '<th style="width:256px;min-width:256px">操作</th>'
       + '</tr>';
     body.innerHTML = filtered.map(function (row) {
@@ -758,7 +931,7 @@
     tableEl.style.minWidth = totalWidth + 'px';
     theadEl.innerHTML = '<tr>'
       + '<th style="width:46px;min-width:46px"><button type="button" class="document-expand expand-all' + (allExpanded ? ' is-expanded' : '') + '" id="expandAllSpuBtn" aria-expanded="' + allExpanded + '" aria-label="' + (allExpanded ? '收起全部 SPU' : '展开全部 SPU') + '" title="' + (allExpanded ? '收起全部 SPU' : '展开全部 SPU') + '"></button></th>'
-      + visibleCols.map(function (c) { var w = getColWidth('spu', c); return '<th class="v2-resizable-th" data-col-key="' + c.key + '" style="width:' + w + 'px;min-width:' + w + 'px' + (c.key === 'image' ? ';text-align:center' : '') + '"><span>' + escapeHtml(c.label) + '</span><span class="v2-col-resizer" data-col-resize="' + c.key + '" title="拖动调整列宽（双击恢复默认）"></span></th>'; }).join('')
+      + visibleCols.map(function (c) { var w = getColWidth('spu', c); var thCopy = COPYABLE_CODE_COLS[c.key] ? '<button type="button" class="v2-th-copy-btn" data-copy-col="' + c.key + '" data-copy-label="' + escapeHtml(c.label) + '" title="复制当前列表全部' + escapeHtml(c.label) + '" aria-label="复制' + escapeHtml(c.label) + '">' + V2_COPY_SVG + '</button>' : ''; return '<th class="v2-resizable-th" data-col-key="' + c.key + '" style="width:' + w + 'px;min-width:' + w + 'px' + (c.key === 'image' ? ';text-align:center' : '') + '"><span class="v2-th-inner"><span>' + escapeHtml(c.label) + '</span>' + thCopy + '</span><span class="v2-col-resizer" data-col-resize="' + c.key + '" title="拖动调整列宽（双击恢复默认）"></span></th>'; }).join('')
       + '<th style="width:176px;min-width:176px">操作</th>'
       + '</tr>';
     body.innerHTML = spuEntries.map(function (entry) {
@@ -766,15 +939,10 @@
       var countries = [];
       variants.forEach(function (v) { if (v.country && countries.indexOf(v.country) === -1) countries.push(v.country); });
       var catPath = formatCategoryPath(spu);
-      var ai = getSpuAuditInfo(spu, variants);
-      var spuSubmitBtn = (ai.counts.draft > 0 || ai.counts.rejected > 0)
-        ? '<button type="button" class="ui-text-action v2-text-btn--primary" data-spu-submit-audit="' + escapeHtml(spu.code) + '">提审</button>'
-        : '';
       var mainRow = '<tr>'
         + '<td><button type="button" class="document-expand' + (isOpen ? ' is-expanded' : '') + '" data-spu-expand="' + escapeHtml(spu.code) + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? '收起 SKU' : '展开 SKU') + '" title="' + (isOpen ? '收起 SKU' : '展开 SKU') + '"></button></td>'
         + visibleCols.map(function (c) { return renderSpuCell(c.key, spu, variants, countries, catPath); }).join('')
         + '<td><div class="v2-text-actions">'
-        + spuSubmitBtn
         + '<button type="button" class="ui-text-action v2-text-btn--primary" data-spu-add-variant="' + escapeHtml(spu.code) + '">新增 SKU</button>'
         + '<button type="button" class="ui-text-action v2-text-btn--muted" data-spu-log="' + escapeHtml(spu.code) + '">日志</button>'
         + '</div></td>'
@@ -784,7 +952,7 @@
         var vCombo = isComboProduct(v);
         return '<tr>'
           + '<td><span class="v2-img-cell v2-img-cell--sm">' + THUMB_SVG + '</span></td>'
-          + '<td><div class="sku-cell"><button type="button" class="link v2-mono-code" data-action="view" data-id="' + v.id + '">' + escapeHtml(v.sku) + '</button>' + (vCombo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + v.id + '">组合</button>' : '') + renderAuditBadge(getRowAuditStatus(v), v.auditRejectReason) + '</div></td>'
+          + '<td><div class="sku-cell v2-copy-cell"><button type="button" class="link v2-mono-code" data-action="view" data-id="' + v.id + '">' + escapeHtml(v.sku) + '</button>' + renderCopyBtn(v.sku) + (vCombo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + v.id + '">组合</button>' : '') + renderAuditBadge(getRowAuditStatus(v), v.auditRejectReason) + '</div></td>'
           + '<td><span class="v2-name-text" title="' + escapeHtml(v.name) + '">' + escapeHtml(v.name) + '</span></td>'
           + '<td>' + (v.country ? '<span class="v2-country-tag">' + escapeHtml(v.country) + '</span>' : '<span class="v2-muted">—</span>') + '</td>'
           + '<td>' + escapeHtml(v.unit || '—') + '</td>'
@@ -792,7 +960,7 @@
           + '<td>' + renderSkuActionPills(v) + '</td>'
           + '</tr>';
       }).join('');
-      return mainRow + '<tr class="spu-variants-row"><td colspan="' + totalCols + '"><div class="spu-variants-panel"><div class="spu-variants-card"><table class="spu-variants-subtable"><thead><tr><th style="width:58px">图片</th><th style="width:206px">SKU</th><th>品名</th><th style="width:76px">国家</th><th style="width:64px">单位</th><th style="width:88px">销售状态</th><th style="width:256px">操作</th></tr></thead><tbody>' + subRows + '</tbody></table></div></div></td></tr>';
+      return mainRow + '<tr class="spu-variants-row"><td colspan="' + totalCols + '"><div class="spu-variants-panel"><div class="spu-variants-card"><table class="spu-variants-subtable"><thead><tr><th style="width:58px">图片</th><th style="width:206px"><span class="v2-th-inner"><span>SKU</span><button type="button" class="v2-th-copy-btn" data-copy-spu-variants="' + escapeHtml(spu.code) + '" title="复制该 SPU 下全部 SKU" aria-label="复制 SKU">' + V2_COPY_SVG + '</button></span></th><th>品名</th><th style="width:76px">国家</th><th style="width:64px">单位</th><th style="width:88px">销售状态</th><th style="width:256px">操作</th></tr></thead><tbody>' + subRows + '</tbody></table></div></div></td></tr>';
     }).join('');
     syncStickyOffsets();
   }
@@ -1502,7 +1670,22 @@
     selected.clear();
     render();
   });
-  function toast(text) { var node = document.createElement('div'); node.className = 'toast'; node.textContent = text; document.body.appendChild(node); window.setTimeout(function () { node.remove(); }, 2200); }
+  function toast(text, type) {
+    var msg = String(text || '');
+    var kind = type || (/请先|请至少|不可|不能|失败|无匹配|暂无|已存在|须为|必填/.test(msg) ? 'warning' : 'success');
+    var iconSvg = kind === 'warning'
+      ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.2a.75.75 0 0 1 .75.75v3.3a.75.75 0 0 1-1.5 0v-3.3A.75.75 0 0 1 8 4.7Zm0 6.6a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z"/></svg>'
+      : (kind === 'error'
+        ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm2.6 8.04-1.06 1.06L8 9.06 6.46 10.6 5.4 9.54 6.94 8 5.4 6.46 6.46 5.4 8 6.94 9.54 5.4l1.06 1.06L9.06 8l1.54 1.54Z"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3.03 5.28-3.6 3.6a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 1 1 1.06-1.06l.97.97 3.07-3.07a.75.75 0 1 1 1.06 1.06Z"/></svg>');
+    document.querySelectorAll('.toast.v2-el-toast').forEach(function (old) { old.remove(); });
+    var node = document.createElement('div');
+    node.className = 'toast v2-el-toast is-' + kind;
+    node.setAttribute('role', 'status');
+    node.innerHTML = '<span class="v2-el-toast-icon">' + iconSvg + '</span><span class="v2-el-toast-text">' + escapeHtml(msg) + '</span>';
+    document.body.appendChild(node);
+    window.setTimeout(function () { node.classList.add('is-leaving'); window.setTimeout(function () { node.remove(); }, 180); }, 2400);
+  }
   var activeComboPopover = null;
   function closeComboPopover() {
     if (activeComboPopover) {
@@ -1827,6 +2010,30 @@
     }
   });
   theadEl.addEventListener('click', function (e) {
+    var thCopyBtn = e.target.closest('[data-copy-col]');
+    if (thCopyBtn) {
+      e.stopPropagation();
+      var colKey = thCopyBtn.getAttribute('data-copy-col');
+      var colLabel = thCopyBtn.getAttribute('data-copy-label') || colKey;
+      var vals = [];
+      if (currentListView === 'spu') {
+        getFilteredSpus().forEach(function (entry) {
+          var v = colKey === 'code' ? entry.spu.code : entry.spu[colKey];
+          if (v && v !== '—') vals.push(String(v).trim());
+        });
+      } else {
+        var sourceRows = selected.size ? filtered.filter(function (r) { return selected.has(r.id); }) : filtered;
+        sourceRows.forEach(function (r) {
+          var v = colKey === 'barcode' ? (r.identificationCode || r.barcode) : r[colKey];
+          if (v && v !== '—') vals.push(String(v).trim());
+        });
+        if (colKey === 'relatedSpu') {
+          vals = vals.filter(function (v, idx, arr) { return arr.indexOf(v) === idx; });
+        }
+      }
+      copyTextToClipboard(vals.join('\n'), '已复制 ' + vals.length + ' 条' + colLabel);
+      return;
+    }
     if (!e.target.closest('#expandAllSpuBtn')) return;
     var entries = getFilteredSpus();
     var allOpen = entries.length > 0 && entries.every(function (item) { return expandedSpus.has(item.spu.code); });
@@ -1876,6 +2083,21 @@
   }
   body.addEventListener('change', function (e) { if (!e.target.matches('.row-check')) return; var id = Number(e.target.dataset.id); if (e.target.checked) selected.add(id); else selected.delete(id); render(); });
   body.addEventListener('click', function (e) {
+    var cellCopyBtn = e.target.closest('[data-copy-val]');
+    if (cellCopyBtn) {
+      e.stopPropagation();
+      var cv = cellCopyBtn.getAttribute('data-copy-val');
+      copyTextToClipboard(cv, '已复制：' + cv);
+      return;
+    }
+    var subCopyBtn = e.target.closest('[data-copy-spu-variants]');
+    if (subCopyBtn) {
+      e.stopPropagation();
+      var sc = subCopyBtn.getAttribute('data-copy-spu-variants');
+      var skus = spuVariants(sc).map(function (v) { return v.sku; }).filter(Boolean);
+      copyTextToClipboard(skus.join('\n'), '已复制 ' + sc + ' 下 ' + skus.length + ' 条 SKU');
+      return;
+    }
     var expandBtn = e.target.closest('[data-spu-expand]');
     if (expandBtn) {
       var expandCode = expandBtn.getAttribute('data-spu-expand');
@@ -2295,7 +2517,7 @@
         '</section>';
 
       if (isReadOnly) {
-        mask.querySelectorAll('.combo-create-body input, .combo-create-body select, .combo-create-body textarea').forEach(function (el) { el.disabled = true; });
+        applyReadOnlyTextView(mask.querySelector('.combo-create-body'));
       } else if (isDetail) {
         ['brandCode', 'countryCode', 'catCode'].forEach(function (k) {
           var el = mask.querySelector('[data-cc-f="' + k + '"]');
@@ -2953,7 +3175,7 @@
         ratedPower: '', voltage: '', current: '', frequency: '',
         usageEnv: '', tempRange: '', ipRating: '', firmwareVersion: '',
         corePerfParams: '', featureConfig: '',
-        specDocUrl: '', activeSpecDoc: '',
+        manualFiles: [], activeSpecFile: null,
         techChangeRows: [],
         certRows: [],
         singleL: '', singleW: '', singleH: '', singleWeight: '',
@@ -3002,7 +3224,8 @@
         ratedPower: p.ratedPower || '', voltage: p.voltage || '', current: p.current || '', frequency: p.frequency || '',
         usageEnv: p.usageEnv || '', tempRange: p.tempRange || '', ipRating: p.ipRating || '', firmwareVersion: p.firmwareVersion || '',
         corePerfParams: p.corePerfParams || '', featureConfig: p.featureConfig || '',
-        specDocUrl: p.specDocUrl || '', activeSpecDoc: p.activeSpecDoc || '',
+        manualFiles: Array.isArray(p.manualFiles) ? p.manualFiles.map(function (f) { return Object.assign({}, f); }) : [],
+        activeSpecFile: p.activeSpecFile ? Object.assign({}, p.activeSpecFile) : null,
         techChangeRows: Array.isArray(p.techChanges) ? p.techChanges.map(function (r) { return Object.assign({}, r); }) : [],
         certRows: Array.isArray(p.certifications) ? p.certifications.map(function (r) { return Object.assign({}, r); }) : [],
         singleL: p.singleLength || '', singleW: p.singleWidth || '', singleH: p.singleHeight || '', singleWeight: p.singleWeight || '',
@@ -3025,6 +3248,8 @@
           salesPlatforms: (d.salesPlatforms || []).slice(),
           attrs: Object.assign({}, d.attrs),
           variantRows: (d.variantRows || []).map(function (vr) { return { attrKey: vr.attrKey || '', values: (vr.values || []).slice() }; }),
+          manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
+          activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
           techChangeRows: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
           certRows: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
           clearanceRows: d.clearanceRows.map(function (r) { return Object.assign({}, r); }),
@@ -3408,6 +3633,34 @@
             }).join('')
           : '<tr><td colspan="5" class="v2-subtable-empty">暂无技术变更记录</td></tr>';
 
+        var manualsList = Array.isArray(draft.manualFiles) ? draft.manualFiles : [];
+        var manualsHtml = manualsList.length
+          ? manualsList.map(function (mf, idx) {
+              return '<div class="v2-pdf-card">'
+                + '<span class="v2-pdf-badge">PDF</span>'
+                + '<div class="v2-pdf-meta"><div class="v2-pdf-name" title="' + escapeHtml(mf.name) + '">' + escapeHtml(mf.name) + '</div><div class="v2-pdf-sub">' + escapeHtml((mf.sizeText || '—') + ' · ' + (mf.uploadedAt || '—')) + '</div></div>'
+                + '<div class="v2-pdf-acts">'
+                + '<button type="button" class="v2-pdf-act" data-manual-preview="' + idx + '">预览</button>'
+                + (isReadOnly ? '<button type="button" class="v2-pdf-act" data-manual-download="' + idx + '">下载 PDF</button>' : '<button type="button" class="v2-pdf-act is-danger" data-manual-del="' + idx + '">删除</button>')
+                + '</div></div>';
+            }).join('')
+          : (isReadOnly
+              ? '<div class="v2-pdf-empty">暂未上传产品说明书</div>'
+              : '<button type="button" class="v2-pdf-dropzone" data-manual-pick data-manual-drop><span class="v2-pdf-drop-plus">＋</span><span>点击或拖拽上传 PDF 说明书（支持多份，单文件 ≤ 20MB）</span></button>');
+
+        var specFile = draft.activeSpecFile || null;
+        var specHtml = specFile
+          ? ('<div class="v2-pdf-card">'
+              + '<span class="v2-pdf-badge">PDF</span>'
+              + '<div class="v2-pdf-meta"><div class="v2-pdf-name" title="' + escapeHtml(specFile.name) + '">' + escapeHtml(specFile.name) + '</div><div class="v2-pdf-sub">' + escapeHtml((specFile.sizeText || '—') + ' · ' + (specFile.uploadedAt || '—')) + '</div></div>'
+              + '<div class="v2-pdf-acts">'
+              + '<button type="button" class="v2-pdf-act" data-spec-preview>预览</button>'
+              + (isReadOnly ? '<button type="button" class="v2-pdf-act" data-spec-download>下载 PDF</button>' : '<button type="button" class="v2-pdf-act" data-spec-pick>替换</button><button type="button" class="v2-pdf-act is-danger" data-spec-del>删除</button>')
+              + '</div></div>')
+          : (isReadOnly
+              ? '<div class="v2-pdf-empty">暂未上传当前有效规格书</div>'
+              : '<button type="button" class="v2-pdf-dropzone" data-spec-pick data-spec-drop><span class="v2-pdf-drop-plus">＋</span><span>点击或拖拽上传当前有效规格书 PDF（≤ 20MB）</span></button>');
+
         var techCard = '<section class="v2-sec-card" data-anchor-sec="tech">'
           + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">技术参数与文档</span></div>'
           + '<div class="v2-sec-subhead">技术参数</div>'
@@ -3424,9 +3677,9 @@
           + '<div class="v2-create-field v2-create-field--full"><label>功能配置</label><textarea data-sku-f="featureConfig" placeholder="请输入主要功能配置（如脉冲、Synergic、防粘条、热引弧等）">' + escapeHtml(draft.featureConfig || '') + '</textarea></div>'
           + '</div>'
           + '<div class="v2-sec-subhead v2-sec-subhead--gap">规格文档与技术变更</div>'
-          + '<div class="v2-create-grid">'
-          + '<div class="v2-create-field"><label>说明书/规格书链接</label><div class="v2-url-input-wrap"><input data-sku-f="specDocUrl" placeholder="请输入飞书/云盘文件链接" value="' + escapeHtml(draft.specDocUrl || '') + '">' + (draft.specDocUrl ? '<a class="v2-url-open-btn" href="' + escapeHtml(draft.specDocUrl) + '" target="_blank" rel="noopener">打开</a>' : '') + '</div></div>'
-          + '<div class="v2-create-field"><label>当前有效规格书</label><input data-sku-f="activeSpecDoc" placeholder="如：MIG-250P_SPEC_V2.3.pdf" value="' + escapeHtml(draft.activeSpecDoc || '') + '"></div>'
+          + '<div class="v2-doc-grid">'
+          + '<div class="v2-doc-box"><div class="v2-doc-box-head"><span class="v2-doc-box-title">产品说明书（PDF）<em class="v2-doc-cnt">' + manualsList.length + ' 份</em></span>' + (!isReadOnly && manualsList.length ? '<button type="button" class="v2-doc-upload-btn" data-manual-pick>+ 上传 PDF</button>' : '') + '</div><div class="v2-pdf-list" data-manual-drop>' + manualsHtml + '</div><input type="file" data-manual-file accept=".pdf,application/pdf" multiple hidden></div>'
+          + '<div class="v2-doc-box"><div class="v2-doc-box-head"><span class="v2-doc-box-title">当前有效规格书（PDF）</span><span class="v2-doc-tag">唯一有效版</span></div><div class="v2-pdf-list" data-spec-drop>' + specHtml + '</div><input type="file" data-spec-file accept=".pdf,application/pdf" hidden></div>'
           + '</div>'
           + '<div class="clearance-fee-block"><div class="clearance-fee-head"><h3>技术变更记录</h3></div><div class="clearance-table-wrap"><table class="clearance-table v2-tc-table"><thead><tr><th style="width:52px">序号</th><th style="width:146px">变更日期</th><th style="width:116px">版本号</th><th>变更内容说明</th><th style="width:68px">操作</th></tr></thead><tbody>' + tcRowsHtml + '</tbody></table>' + (isReadOnly ? '' : '<div class="clearance-add-row"><button type="button" class="clearance-add-button" data-tc-add aria-label="添加变更记录">＋</button><span class="clearance-add-text">添加变更记录</span></div>') + '</div></div>'
           + '</section>';
@@ -3639,9 +3892,7 @@
         + '</footer></section>';
 
       if (isReadOnly) {
-        mask.querySelectorAll('.v2-create-body input, .v2-create-body select, .v2-create-body textarea, [data-mcas-trigger]').forEach(function (el) {
-          el.disabled = true;
-        });
+        applyReadOnlyTextView(mask.querySelector('.v2-create-body'));
       } else if (isDetail) {
         var lockBrand = mask.querySelector('[data-spu-f="brand"]');
         if (lockBrand) lockBrand.disabled = true;
@@ -3759,8 +4010,8 @@
                 firmwareVersion: String(d.firmwareVersion || '').trim(),
                 corePerfParams: String(d.corePerfParams || '').trim(),
                 featureConfig: String(d.featureConfig || '').trim(),
-                specDocUrl: String(d.specDocUrl || '').trim(),
-                activeSpecDoc: String(d.activeSpecDoc || '').trim(),
+                manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
+                activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
                 techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
                 certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
                 remark: d.remark.trim(),
@@ -3825,8 +4076,8 @@
               firmwareVersion: String(d.firmwareVersion || '').trim(),
               corePerfParams: String(d.corePerfParams || '').trim(),
               featureConfig: String(d.featureConfig || '').trim(),
-              specDocUrl: String(d.specDocUrl || '').trim(),
-              activeSpecDoc: String(d.activeSpecDoc || '').trim(),
+              manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
+              activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
               techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
               certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
               unit: d.unit || '台',
@@ -3928,8 +4179,8 @@
           firmwareVersion: String(d.firmwareVersion || '').trim(),
           corePerfParams: String(d.corePerfParams || '').trim(),
           featureConfig: String(d.featureConfig || '').trim(),
-          specDocUrl: String(d.specDocUrl || '').trim(),
-          activeSpecDoc: String(d.activeSpecDoc || '').trim(),
+          manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
+          activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
           techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
           certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
           unit: d.unit || '台',
@@ -4056,6 +4307,30 @@
         }
         return;
       }
+      if (e.target.matches('[data-manual-file]')) {
+        var dM = activeDraft();
+        if (!Array.isArray(dM.manualFiles)) dM.manualFiles = [];
+        var todayM = new Date().toISOString().slice(0, 10);
+        var addedM = 0;
+        Array.prototype.forEach.call(e.target.files || [], function (file) {
+          if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('仅支持上传 PDF 格式文件', 'warning'); return; }
+          if (file.size > 20 * 1024 * 1024) { toast(file.name + ' 超过 20MB 限制', 'warning'); return; }
+          dM.manualFiles.push({ name: file.name, sizeText: formatFileSize(file.size), uploadedAt: todayM, url: URL.createObjectURL(file) });
+          addedM += 1;
+        });
+        if (addedM) { renderCreateModal(); toast('已上传 ' + addedM + ' 份产品说明书 PDF'); }
+        return;
+      }
+      if (e.target.matches('[data-spec-file]')) {
+        var sf = e.target.files && e.target.files[0];
+        if (!sf) return;
+        if (!/\.pdf$/i.test(sf.name) && sf.type !== 'application/pdf') { toast('仅支持上传 PDF 格式文件', 'warning'); return; }
+        if (sf.size > 20 * 1024 * 1024) { toast(sf.name + ' 超过 20MB 限制', 'warning'); return; }
+        activeDraft().activeSpecFile = { name: sf.name, sizeText: formatFileSize(sf.size), uploadedAt: new Date().toISOString().slice(0, 10), url: URL.createObjectURL(sf) };
+        renderCreateModal();
+        toast('已上传当前有效规格书：' + sf.name);
+        return;
+      }
       if (e.target.matches('[data-create-img-file]')) {
         var dImg = activeDraft();
         var bucket = dImg.mediaTab === 'physical' ? dImg.realImages : dImg.mainImages;
@@ -4179,16 +4454,44 @@
       }
     });
     mask.addEventListener('dragover', function (e) {
-      var dz = e.target.closest('[data-create-img-drop]');
+      var dz = e.target.closest('[data-create-img-drop], [data-manual-drop], [data-spec-drop]');
       if (!dz || isReadOnly) return;
       e.preventDefault();
       dz.classList.add('is-dragover');
     });
     mask.addEventListener('dragleave', function (e) {
-      var dz = e.target.closest('[data-create-img-drop]');
+      var dz = e.target.closest('[data-create-img-drop], [data-manual-drop], [data-spec-drop]');
       if (dz) dz.classList.remove('is-dragover');
     });
     mask.addEventListener('drop', function (e) {
+      var mDz = e.target.closest('[data-manual-drop]');
+      if (mDz && !isReadOnly) {
+        e.preventDefault();
+        mDz.classList.remove('is-dragover');
+        var dMd = activeDraft();
+        if (!Array.isArray(dMd.manualFiles)) dMd.manualFiles = [];
+        var todayMd = new Date().toISOString().slice(0, 10);
+        var addedMd = 0;
+        Array.prototype.forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (file) {
+          if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return;
+          dMd.manualFiles.push({ name: file.name, sizeText: formatFileSize(file.size), uploadedAt: todayMd, url: URL.createObjectURL(file) });
+          addedMd += 1;
+        });
+        if (addedMd) { renderCreateModal(); toast('已上传 ' + addedMd + ' 份产品说明书 PDF'); }
+        else toast('请拖入 PDF 格式文件', 'warning');
+        return;
+      }
+      var sDz = e.target.closest('[data-spec-drop]');
+      if (sDz && !isReadOnly) {
+        e.preventDefault();
+        sDz.classList.remove('is-dragover');
+        var sfDrop = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!sfDrop || (!/\.pdf$/i.test(sfDrop.name) && sfDrop.type !== 'application/pdf')) { toast('请拖入 PDF 格式文件', 'warning'); return; }
+        activeDraft().activeSpecFile = { name: sfDrop.name, sizeText: formatFileSize(sfDrop.size), uploadedAt: new Date().toISOString().slice(0, 10), url: URL.createObjectURL(sfDrop) };
+        renderCreateModal();
+        toast('已上传当前有效规格书：' + sfDrop.name);
+        return;
+      }
       var dz = e.target.closest('[data-create-img-drop]');
       if (!dz || isReadOnly) return;
       e.preventDefault();
@@ -4391,6 +4694,56 @@
         skuPlatformOpen = false;
         renderCreateModal();
       }
+      if (e.target.closest('[data-manual-pick]')) {
+        if (isReadOnly) return;
+        var mfInp = mask.querySelector('[data-manual-file]');
+        if (mfInp) mfInp.click();
+        return;
+      }
+      var mPrev = e.target.closest('[data-manual-preview]');
+      if (mPrev) {
+        var fP = (activeDraft().manualFiles || [])[Number(mPrev.getAttribute('data-manual-preview'))];
+        if (fP) openPdfPreviewModal(fP);
+        return;
+      }
+      var mDl = e.target.closest('[data-manual-download]');
+      if (mDl) {
+        var fD = (activeDraft().manualFiles || [])[Number(mDl.getAttribute('data-manual-download'))];
+        if (fD) {
+          if (fD.url) { var a1 = document.createElement('a'); a1.href = fD.url; a1.download = fD.name; a1.click(); }
+          toast('已开始下载：' + fD.name);
+        }
+        return;
+      }
+      var mDel = e.target.closest('[data-manual-del]');
+      if (mDel && !isReadOnly) {
+        activeDraft().manualFiles.splice(Number(mDel.getAttribute('data-manual-del')), 1);
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-spec-pick]')) {
+        if (isReadOnly) return;
+        var sfInp = mask.querySelector('[data-spec-file]');
+        if (sfInp) sfInp.click();
+        return;
+      }
+      if (e.target.closest('[data-spec-preview]')) {
+        if (activeDraft().activeSpecFile) openPdfPreviewModal(activeDraft().activeSpecFile);
+        return;
+      }
+      if (e.target.closest('[data-spec-download]')) {
+        var spD = activeDraft().activeSpecFile;
+        if (spD) {
+          if (spD.url) { var a2 = document.createElement('a'); a2.href = spD.url; a2.download = spD.name; a2.click(); }
+          toast('已开始下载：' + spD.name);
+        }
+        return;
+      }
+      if (e.target.closest('[data-spec-del]') && !isReadOnly) {
+        activeDraft().activeSpecFile = null;
+        renderCreateModal();
+        return;
+      }
       if (e.target.closest('[data-tc-add]')) {
         if (isReadOnly) return;
         var dTc = activeDraft();
@@ -4479,6 +4832,8 @@
           salesPlatforms: (srcD.salesPlatforms || []).slice(),
           attrs: Object.assign({}, srcD.attrs),
           variantRows: (srcD.variantRows || []).map(function (vr) { return { attrKey: vr.attrKey || '', values: (vr.values || []).slice() }; }),
+          manualFiles: (srcD.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
+          activeSpecFile: srcD.activeSpecFile ? Object.assign({}, srcD.activeSpecFile) : null,
           techChangeRows: (srcD.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
           certRows: (srcD.certRows || []).map(function (r) { return Object.assign({}, r); }),
           clearanceRows: srcD.clearanceRows.map(function (r) { return Object.assign({}, r); }),
