@@ -2907,10 +2907,10 @@
       unit: detailProduct.unit || '套',
       fitType: detailProduct.fitType || '普货',
       owner: detailProduct.owner || 'Admin',
-      newness: detailProduct.newness || '新品',
-      salesStatus: detailProduct.salesStatus || '新品',
+      newness: detailProduct.newness || '',
+      salesStatus: detailProduct.salesStatus || '',
+      specialTag: detailProduct.specialTag || '',
       identificationCode: detailProduct.identificationCode || (detailProduct.barcode && detailProduct.barcode !== '—' ? detailProduct.barcode : ''),
-      lingxingSku: detailProduct.lingxingSku && detailProduct.lingxingSku !== '—' ? detailProduct.lingxingSku : '',
       remark: detailProduct.remark || '',
       salesPlatforms: Array.isArray(detailProduct.salesPlatforms) ? detailProduct.salesPlatforms.slice() : [],
       firstProjectDate: detailProduct.firstProjectDate || '',
@@ -2930,8 +2930,8 @@
       searchKw: ''
     } : {
       brandCode: '', countryCode: '', catCode: '',
-      name: '', englishName: '', unit: '套', fitType: '普货', owner: 'Admin',
-      newness: '新品', salesStatus: '新品', identificationCode: '', lingxingSku: '', remark: '',
+      name: '', englishName: '', unit: '', fitType: '普货', owner: 'Admin',
+      newness: '', salesStatus: '', specialTag: '', identificationCode: '', remark: '',
       salesPlatforms: [], firstProjectDate: '', launchDate: '',
       singleL: '', singleW: '', singleH: '', singleWeight: '',
       pkgL: '', pkgW: '', pkgH: '', pkgWeight: '',
@@ -2964,10 +2964,10 @@
       { key: 'basic', label: '基本信息' },
       { key: 'combo', label: '组合明细' },
       { key: 'size', label: '尺寸重量' },
-      { key: 'logistics', label: '物流报关清关' },
       { key: 'purchase', label: '采购信息' },
-      { key: 'materials', label: '关联辅料' },
-      { key: 'media', label: '图片信息' }
+      { key: 'media', label: '图片信息' },
+      { key: 'logistics', label: '物流报关清关' },
+      { key: 'materials', label: '关联辅料' }
     ];
 
     function renderSourceRowsHtml() {
@@ -3131,39 +3131,43 @@
       skus.forEach(function (s) { totalQty += selectedMap[s]; });
 
       var basicCard = '<section class="v2-sec-card" data-combo-sec="basic">'
-        + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">基本信息</span><span class="v2-sec-card-sub">' + (comboCode ? ('SKU 编码：<strong>' + escapeHtml(comboCode) + '</strong>' + (isDetail ? '' : '<span class="v2-side-new-tag">新增</span>')) : '选齐品牌、国家、一级类目后自动生成 SKU 编码') + '</span></div>'
+        + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">基本信息</span><span class="v2-sec-card-sub">' + (comboCode ? ('SKU 编码：<span class="v2-step2-spu-badge">' + escapeHtml(comboCode) + '</span>' + (isDetail ? '' : '<span class="v2-side-new-tag">新增</span>')) : '选齐品牌、国家、一级类目后自动生成 SKU 编码') + '</span></div>'
         + '<div class="v2-create-grid v2-create-grid--3">'
-        + '<div class="v2-create-field"><label><i class="req">*</i>品牌</label><select data-cc-f="brandCode" class="' + (fieldErrors.brandCode ? 'is-error' : '') + '"><option value="">请选择品牌</option>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>品牌</label><select data-cc-f="brandCode" class="' + (fieldErrors.brandCode ? 'is-error' : '') + '"><option value="">请选择</option>'
         + COMBO_BRAND_CODES.map(function (b) { return '<option value="' + b.code + '"' + (b.code === form.brandCode ? ' selected' : '') + '>' + b.name + ' (' + b.code + ')</option>'; }).join('')
         + '</select></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>适用国家</label><select data-cc-f="countryCode" class="' + (fieldErrors.countryCode ? 'is-error' : '') + '"><option value="">请选择国家</option>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>适用国家</label><select data-cc-f="countryCode" class="' + (fieldErrors.countryCode ? 'is-error' : '') + '"><option value="">请选择</option>'
         + COMBO_COUNTRY_CODES.map(function (c) { return '<option value="' + c.code + '"' + (c.code === form.countryCode ? ' selected' : '') + '>' + c.name + ' (' + c.code + ')</option>'; }).join('')
         + '</select></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>一级类目</label><select data-cc-f="catCode" class="' + (fieldErrors.catCode ? 'is-error' : '') + '"><option value="">请选择一级类目</option>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>一级类目</label><select data-cc-f="catCode" class="' + (fieldErrors.catCode ? 'is-error' : '') + '"><option value="">请选择</option>'
         + CATEGORY_TREE.map(function (c) { return '<option value="' + c.code + '"' + (c.code === form.catCode ? ' selected' : '') + '>' + c.name + ' (' + c.code + ')</option>'; }).join('')
         + '</select></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>品名（中文）</label><input data-cc-f="name" class="' + (fieldErrors.name ? 'is-error' : '') + '" maxlength="80" placeholder="请输入中文品名" value="' + escapeHtml(form.name) + '"></div>'
-        + '<div class="v2-create-field"><label>品名（英文）</label><input data-cc-f="englishName" placeholder="请输入英文品名" inputmode="latin" value="' + escapeHtml(form.englishName) + '"></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>产品负责人</label><select data-cc-f="owner" class="' + (fieldErrors.owner ? 'is-error' : '') + '">'
-        + ['Admin', '张三', '李四'].map(function (o) { return '<option value="' + o + '"' + (o === form.owner ? ' selected' : '') + '>' + o + '</option>'; }).join('')
-        + '</select></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>单位</label><select data-cc-f="unit">'
-        + ['套', '箱', '件', '盒'].map(function (u) { return '<option value="' + u + '"' + (u === form.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('')
-        + '</select></div>'
-        + '<div class="v2-create-field"><label><i class="req">*</i>配货类型</label><select data-cc-f="fitType">'
-        + ['普货', '配件', '耗材&辅料'].map(function (f) { return '<option value="' + f + '"' + (f === form.fitType ? ' selected' : '') + '>' + f + '</option>'; }).join('')
-        + '</select></div>'
-        + '<div class="v2-create-field"><label>新品/老品</label><select data-cc-f="newness">'
-        + ['', '新品', '老品', '待识别'].map(function (n) { return '<option value="' + n + '"' + (n === form.newness ? ' selected' : '') + '>' + (n || '请选择') + '</option>'; }).join('')
-        + '</select></div>'
-        + '<div class="v2-create-field"><label>销售状态</label><select data-cc-f="salesStatus">'
+        + '<div class="v2-create-field v2-create-field--span2"><label><i class="req">*</i>品名（中文）</label><input data-cc-f="name" class="' + (fieldErrors.name ? 'is-error' : '') + '" maxlength="80" placeholder="请输入中文品名" value="' + escapeHtml(form.name) + '"></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>销售状态</label><select data-cc-f="salesStatus" class="' + (fieldErrors.salesStatus ? 'is-error' : '') + '"><option value="">请选择</option>'
         + ['新品', '常规', '在售', '清仓', '停售', '未上市'].map(function (s) { return '<option value="' + s + '"' + (s === form.salesStatus ? ' selected' : '') + '>' + s + '</option>'; }).join('')
         + '</select></div>'
+        + '<div class="v2-create-field v2-create-field--span2"><label>品名（英文）</label><input data-cc-f="englishName" placeholder="请输入英文品名" inputmode="latin" value="' + escapeHtml(form.englishName) + '"></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>单位</label><select data-cc-f="unit" data-custom-select-addable="true" data-custom-select-add-label="＋ 新增单位" data-custom-select-add-placeholder="请输入单位（如：套、箱）" class="' + (fieldErrors.unit ? 'is-error' : '') + '"><option value="">请选择</option>'
+        + (function () { var list = unitOptions.slice(); if (form.unit && list.indexOf(form.unit) === -1) list.push(form.unit); return list; }()).map(function (u) { return '<option value="' + escapeHtml(u) + '"' + (u === form.unit ? ' selected' : '') + '>' + escapeHtml(u) + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>产品负责人</label><select data-cc-f="owner" class="' + (fieldErrors.owner ? 'is-error' : '') + '"><option value="">请选择</option>'
+        + ['Admin', '张三', '李四'].map(function (o) { return '<option value="' + o + '"' + (o === form.owner ? ' selected' : '') + '>' + o + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>配货类型</label><select data-cc-f="fitType" class="' + (fieldErrors.fitType ? 'is-error' : '') + '"><option value="">请选择</option>'
+        + ['普货', '配件', '耗材&辅料'].map(function (f) { return '<option value="' + f + '"' + (f === form.fitType ? ' selected' : '') + '>' + f + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="v2-create-field"><label>特殊标识</label><select data-cc-f="specialTag" data-custom-select-addable="true" data-custom-select-add-label="＋ 新增特殊标识" data-custom-select-add-placeholder="请输入特殊标识"><option value="">请选择</option>'
+        + (function () { var list = specialTagOptions.slice(); if (form.specialTag && list.indexOf(form.specialTag) === -1) list.push(form.specialTag); return list; }()).map(function (t) { return '<option value="' + escapeHtml(t) + '"' + (t === form.specialTag ? ' selected' : '') + '>' + escapeHtml(t) + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="v2-create-field"><label>新品/老品</label><select data-cc-f="newness"><option value="">请选择</option>'
+        + ['新品', '老品', '待识别'].map(function (n) { return '<option value="' + n + '"' + (n === form.newness ? ' selected' : '') + '>' + n + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="v2-create-field"><label>首次立项时间</label>' + renderDateInputHtml('data-cc-f="firstProjectDate"', form.firstProjectDate, '请选择立项时间', isReadOnly) + '</div>'
+        + '<div class="v2-create-field"><label>上市时间</label>' + renderDateInputHtml('data-cc-f="launchDate"', form.launchDate, '请选择上市时间', isReadOnly) + '</div>'
         + '<div class="v2-create-field"><label>识别码 <span class="ui-help-icon" data-tooltip="UPC/EAN/ISBN/GTIN/IMEI/SN等" tabindex="0">?</span></label><input data-cc-f="identificationCode" placeholder="请输入识别码" value="' + escapeHtml(form.identificationCode) + '"></div>'
-        + '<div class="v2-create-field"><label>领星 SKU</label><input data-cc-f="lingxingSku" placeholder="选填，同步后可映射" value="' + escapeHtml(form.lingxingSku) + '"></div>'
         + '<div class="v2-create-field v2-create-field--span2"><label>销售平台</label><div class="v2-var-multi v2-plat-multi' + (comboPlatformOpen && !isReadOnly ? ' is-open' : '') + '">'
         + '<div class="v2-var-trigger" data-cc-plat-trigger tabindex="0">'
-        + (form.salesPlatforms.length ? form.salesPlatforms.map(function (pl) { return '<span class="v2-var-chip">' + escapeHtml(pl) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-cc-plat-rm="' + escapeHtml(pl) + '" aria-label="移除 ' + escapeHtml(pl) + '">×</button>') + '</span>'; }).join('') : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择销售平台') + '</span>')
+        + (form.salesPlatforms.length ? form.salesPlatforms.map(function (pl) { return '<span class="v2-var-chip">' + escapeHtml(pl) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-cc-plat-rm="' + escapeHtml(pl) + '" aria-label="移除 ' + escapeHtml(pl) + '">×</button>') + '</span>'; }).join('') : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择') + '</span>')
         + (!isReadOnly && form.salesPlatforms.length ? '<button type="button" class="v2-var-clear" data-cc-plat-clear title="清空" aria-label="清空销售平台">×</button>' : '')
         + '<span class="v2-var-arrow">⌄</span></div>'
         + '<div class="v2-var-panel"' + (comboPlatformOpen && !isReadOnly ? '' : ' hidden') + '>'
@@ -3171,8 +3175,6 @@
         + SALES_PLATFORMS.map(function (pl) { var chk = form.salesPlatforms.indexOf(pl) > -1; return '<label class="v2-var-opt' + (chk ? ' is-checked' : '') + '" data-v2-multi-opt="' + escapeHtml(pl.toLowerCase()) + '"><input type="checkbox" data-cc-plat-check value="' + escapeHtml(pl) + '"' + (chk ? ' checked' : '') + '><span>' + escapeHtml(pl) + '</span></label>'; }).join('')
         + '<div class="v2-multi-empty" data-v2-multi-empty hidden>无匹配结果</div>'
         + '</div></div></div>'
-        + '<div class="v2-create-field"><label>首次立项时间</label>' + renderDateInputHtml('data-cc-f="firstProjectDate"', form.firstProjectDate, '请选择立项时间', isReadOnly) + '</div>'
-        + '<div class="v2-create-field"><label>上市时间</label>' + renderDateInputHtml('data-cc-f="launchDate"', form.launchDate, '请选择上市时间', isReadOnly) + '</div>'
         + '<div class="v2-create-field v2-create-field--full"><label>备注</label><textarea data-cc-f="remark" placeholder="请输入备注">' + escapeHtml(form.remark) + '</textarea></div>'
         + '</div></section>';
 
@@ -3285,7 +3287,7 @@
           '</header>' +
           '<div class="combo-create-body combo-create-body--split">' +
             '<div class="v2-step2-scroll-pane" data-combo-scroll>' +
-              basicCard + comboCard + sizeCard + logisticsCard + purchaseCard + materialsCard + mediaCard +
+              basicCard + comboCard + sizeCard + purchaseCard + mediaCard + logisticsCard + materialsCard +
             '</div>' +
             '<nav class="v2-step2-anchor-rail" aria-label="模块锚点导航">' +
               navTabs.map(function (t) { return '<button type="button" class="v2-anchor-btn' + (t.key === activeAnchor ? ' is-active' : '') + '" data-combo-jump="' + t.key + '">' + t.label + '</button>'; }).join('') +
@@ -3336,7 +3338,7 @@
     function close() { mask.remove(); }
 
     mask.addEventListener('ui-select-option-added', function (e) {
-      var fld = e.target && e.target.getAttribute('data-sku-f');
+      var fld = e.target && e.target.getAttribute('data-cc-f');
       var newVal = e.detail && String(e.detail.value || '').trim();
       if (!newVal) return;
       if (fld === 'specialTag') {
@@ -3345,16 +3347,17 @@
           try { localStorage.setItem('mp-shared-special-tags-v1', JSON.stringify(specialTagOptions)); } catch (err) { }
           toast('已新增特殊标识「' + newVal + '」');
         }
-        activeDraft().specialTag = newVal;
-        renderCreateModal();
+        form.specialTag = newVal;
+        renderComboModal(true);
       } else if (fld === 'unit') {
         if (unitOptions.indexOf(newVal) === -1) {
           unitOptions.push(newVal);
           try { localStorage.setItem('mp-shared-quick-units-v1', JSON.stringify(unitOptions)); } catch (err) { }
           toast('已新增单位「' + newVal + '」并同步至属性管理');
         }
-        activeDraft().unit = newVal;
-        renderCreateModal();
+        form.unit = newVal;
+        delete fieldErrors.unit;
+        renderComboModal(true);
       }
     });
     mask.addEventListener('change', function (e) {
@@ -3726,7 +3729,10 @@
         if (!form.countryCode) fieldErrors.countryCode = true;
         if (!form.catCode) fieldErrors.catCode = true;
         if (!String(form.name || '').trim()) fieldErrors.name = true;
+        if (!form.salesStatus) fieldErrors.salesStatus = true;
+        if (!form.unit) fieldErrors.unit = true;
         if (!form.owner) fieldErrors.owner = true;
+        if (!form.fitType) fieldErrors.fitType = true;
         var hasBasicErr = Object.keys(fieldErrors).length > 0;
         if (!String(form.pkgL || '').trim() || !String(form.pkgW || '').trim() || !String(form.pkgH || '').trim()) fieldErrors.pkgSize = true;
         if (!String(form.pkgWeight || '').trim()) fieldErrors.pkgWeight = true;
@@ -3767,9 +3773,9 @@
         var nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
         if (isDetail && detailProduct) {
           Object.assign(detailProduct, {
-            lingxingSku: form.lingxingSku.trim() || '—',
             barcode: form.identificationCode.trim() || '—',
             identificationCode: form.identificationCode.trim(),
+            specialTag: form.specialTag || '',
             name: form.name.trim(),
             englishName: form.englishName.trim(),
             newness: form.newness,
@@ -3822,7 +3828,7 @@
         var newRow = {
           id: Date.now(),
           sku: newSku,
-          lingxingSku: form.lingxingSku.trim() || '—',
+          lingxingSku: '—',
           relatedSpu: '—',
           barcode: form.identificationCode.trim() || '—',
           identificationCode: form.identificationCode.trim(),
@@ -3834,7 +3840,7 @@
           country: form.countryCode,
           color: '',
           size: '',
-          specialTag: '',
+          specialTag: form.specialTag || '',
           fitType: form.fitType || '普货',
           category1: catObj.name,
           category2: '组合套装',
