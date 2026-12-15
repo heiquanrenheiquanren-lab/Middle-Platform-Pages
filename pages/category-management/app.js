@@ -128,6 +128,46 @@
     pendingConfirm: null,
     nextSeq: 100
   };
+  (function hydrateQuickCategoriesFromProductList() {
+    try {
+      var saved = JSON.parse(localStorage.getItem('mp-shared-quick-categories-v1') || '[]');
+      if (!Array.isArray(saved)) return;
+      saved.forEach(function (c) {
+        if (!c || !c.name) return;
+        var parentId = null;
+        if (c.level === 2) {
+          var p1 = state.categories.find(function (n) { return !n.parentId && n.name === c.parentL1; });
+          if (!p1) return;
+          parentId = p1.id;
+        } else if (c.level === 3) {
+          var p1b = state.categories.find(function (n) { return !n.parentId && n.name === c.parentL1; });
+          var p2b = p1b && state.categories.find(function (n) { return n.parentId === p1b.id && n.name === c.parentL2; });
+          if (!p2b) return;
+          parentId = p2b.id;
+        }
+        if (state.categories.some(function (n) { return n.parentId === parentId && n.name === c.name; })) return;
+        var newId = 'c-qa-' + (++state.nextSeq);
+        state.categories.push({
+          id: newId,
+          parentId: parentId,
+          name: c.name,
+          code: c.code || 'CAT',
+          sort: 90,
+          status: 'enabled',
+          directSkuCount: 0,
+          remark: '从「产品列表」建品快捷新增',
+          updatedBy: c.operator || 'Admin',
+          updatedAt: c.createdAt || nowText(),
+          logs: [{
+            type: '新增',
+            content: '从「产品列表」快捷新增类目（分类名称：' + c.name + '；分类编码：' + (c.code || 'CAT') + '）',
+            operator: c.operator || 'Admin',
+            time: c.createdAt || nowText()
+          }]
+        });
+      });
+    } catch (e) { }
+  }());
 
   /* ---------- 数据辅助 ---------- */
   function byId(id) {
@@ -933,7 +973,15 @@
         makeDictItem('br-2', 'JASIC', 'JASIC', 'JS', 132, 20, { remark: '佳士自有品牌线' }),
         makeDictItem('br-3', 'B端', 'ToB', 'TB', 78, 30, { remark: '品名带 B 端的工程/大客户专属线' }),
         makeDictItem('br-4', '摩瑞斯 (MROACE)', 'MROACE', 'MR', 20, 40, { remark: '摩瑞斯工具与工业品品牌，编码统一为 MR' })
-      ],
+      ].concat((function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('mp-shared-quick-brands-v1') || '[]');
+          if (!Array.isArray(saved)) return [];
+          return saved.filter(function (b) { return b && b.name && b.code; }).map(function (b, idx) {
+            return makeDictItem('br-qa-' + (idx + 1), b.name, b.name, String(b.code).toUpperCase(), 0, 50 + idx * 10, { remark: '从「产品列表」建品快捷新增' });
+          });
+        } catch (e) { return []; }
+      }())),
       color: [
         makeDictItem('co-1', '黑色', 'Black', '1', 318, 10, { hex: '#1f2329' }),
         makeDictItem('co-2', '白色', 'White', '2', 24, 20, { hex: '#ffffff' }),
@@ -1001,7 +1049,15 @@
         makeDictItem('un-6', '双', 'Pair', 'PAIR', 0, 60, { remark: '焊接手套、防护鞋等' }),
         makeDictItem('un-7', '米', 'Meter', 'M', 0, 70, { remark: '按长度计量的气管/线材' }),
         makeDictItem('un-8', '千克', 'Kilogram', 'KG', 0, 80, { remark: '按重量计量的焊条/焊丝' })
-      ],
+      ].concat((function () {
+        try {
+          var savedU = JSON.parse(localStorage.getItem('mp-shared-quick-units-v1') || '[]');
+          if (!Array.isArray(savedU)) return [];
+          return savedU.filter(Boolean).map(function (u, idx) {
+            return makeDictItem('un-qa-' + (idx + 1), u, u, 'U' + (idx + 1), 0, 90 + idx * 10, { remark: '从「产品列表」建品快捷新增' });
+          });
+        } catch (e) { return []; }
+      }())),
       'spec-style': [
         makeDictItem('ss-1', '常规款', '', '', 0, 10),
         makeDictItem('ss-2', '升级款', '', '', 0, 20),

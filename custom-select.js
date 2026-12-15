@@ -19,7 +19,7 @@
     if(!wrapper||!trigger||!menu||!menu.classList.contains('is-portal'))return;
     if(!wrapper.isConnected){close(select);return;}
     const rect=trigger.getBoundingClientRect();
-    const width=Math.max(Math.round(rect.width),isSearchable(select)?210:0);
+    const width=Math.max(Math.round(rect.width),(isSearchable(select)||select.dataset.customSelectAddable==='true')?216:0);
     menu.style.width=`${width}px`;
     let left=rect.left;
     if(left+width>window.innerWidth-12)left=Math.max(12,window.innerWidth-width-12);
@@ -47,16 +47,26 @@
     if(openSelect===select)openSelect=null;
   };
 
+  const isClearable=select=>{
+    if(!select||select.dataset.customSelectClearable==='false')return false;
+    if(select.id==='skuSearchType'||select.id==='timeType'||select.id==='pageSize')return false;
+    if(select.closest('.pager,.code-search,.clearance-price,.v2-pdoc-drop-right'))return false;
+    return true;
+  };
+
   const sync=select=>{
     const wrapper=select.closest('.custom-select');
     if(!wrapper)return;
     const selected=select.options[select.selectedIndex];
+    const emptyOpt=[...select.options].find(o=>o.value==='');
+    const placeholderText=select.dataset.placeholder||emptyOpt?.textContent?.trim()||'请选择';
     const label=wrapper.querySelector('.custom-select-label');
-    if(label)label.textContent=selected?.textContent?.trim()||'';
+    if(label)label.textContent=(selected&&select.value!=='')?selected.textContent.trim():placeholderText;
     wrapper.classList.toggle('is-placeholder',!select.value);
+    wrapper.classList.toggle('has-value',Boolean(select.value)&&isClearable(select));
     wrapper.classList.toggle('is-disabled',select.disabled);
     const menu=getMenu(select);
-    menu?.querySelectorAll('.custom-select-option').forEach(option=>option.classList.toggle('is-selected',Number(option.dataset.index)===select.selectedIndex));
+    menu?.querySelectorAll('.custom-select-option').forEach(option=>option.classList.toggle('is-selected',Number(option.dataset.index)===select.selectedIndex&&select.selectedIndex>=0));
   };
 
   const buildOptions=select=>{
@@ -132,7 +142,7 @@
           const name=addLabel.replace(/^新增/,'')||'选项';
           editor=document.createElement('div');
           editor.className='custom-select-add-editor';
-          editor.innerHTML=`<input type="text" maxlength="30" placeholder="${select.dataset.customSelectAddPlaceholder||`请输入${name}名称`}"><button type="button" class="custom-select-add-confirm" aria-label="确认新增${name}">✓</button><button type="button" class="custom-select-add-cancel" aria-label="取消新增${name}">×</button><p class="custom-select-add-error" aria-live="polite"></p>`;
+          editor.innerHTML=`<input type="text" maxlength="30" placeholder="${select.dataset.customSelectAddPlaceholder||`请输入${name}`}"><div class="custom-select-add-foot"><p class="custom-select-add-error" aria-live="polite"></p><div class="custom-select-add-btns"><button type="button" class="custom-select-add-cancel">取消</button><button type="button" class="custom-select-add-confirm">确定</button></div></div>`;
           menu.append(editor);
           const input=editor.querySelector('input');
           const error=editor.querySelector('.custom-select-add-error');
@@ -144,9 +154,9 @@
             const isNew=!existing;
             if(existing)select.value=existing.value;
             else{const next=document.createElement('option');next.value=value;next.textContent=value;select.append(next);select.value=value;}
+            select.dispatchEvent(new CustomEvent('ui-select-option-added',{bubbles:true,detail:{value:value,isNew:isNew}}));
             select.dispatchEvent(new Event('input',{bubbles:true}));
             select.dispatchEvent(new Event('change',{bubbles:true}));
-            select.dispatchEvent(new CustomEvent('ui-select-option-added',{bubbles:true,detail:{value:value,isNew:isNew}}));
             buildOptions(select);
             close(select);
           };
@@ -201,12 +211,28 @@
     trigger.className='custom-select-trigger';
     trigger.setAttribute('aria-haspopup','listbox');
     trigger.setAttribute('aria-expanded','false');
-    trigger.innerHTML='<span class="custom-select-label"></span><span class="custom-select-arrow">⌄</span>';
+    trigger.innerHTML='<span class="custom-select-label"></span><span class="custom-select-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>';
+    const clearBtn=document.createElement('button');
+    clearBtn.type='button';
+    clearBtn.className='custom-select-clear';
+    clearBtn.setAttribute('aria-label','清除已选');
+    clearBtn.title='清除';
+    clearBtn.innerHTML='<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
+    clearBtn.addEventListener('click',event=>{
+      event.stopPropagation();
+      if(select.disabled)return;
+      const emptyOpt=[...select.options].find(o=>o.value==='');
+      if(emptyOpt){select.value='';}else{select.selectedIndex=-1;}
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      sync(select);
+      close(select);
+    });
     const menu=document.createElement('div');
     menu.className='custom-select-menu';
     menu.setAttribute('role','listbox');
     select._customSelectMenu=menu;
-    wrapper.append(trigger,menu);
+    wrapper.append(trigger,clearBtn,menu);
 
     trigger.onclick=event=>{
       event.stopPropagation();

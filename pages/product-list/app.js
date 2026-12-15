@@ -1,20 +1,34 @@
 (function () {
   'use strict';
   var products = [
-    { id: 101, sku: 'ARDH001-US001', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-US1', barcode: '6975421301019', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（美规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,560.00', createdAt: '2026-12-10 09:35', updatedAt: '2026-12-11 10:12', icon: '⚡', salesPlatforms: ['Amazon US', 'Amazon CA', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2025-11-20', ratedPower: '5.5 kW', voltage: '110V / 220V', current: '20-250A', frequency: '50/60Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，暂载率 60% @ 250A，适配 0.8/1.0mm 药芯及实心焊丝', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、无气自保护、防粘条、热引弧', manualFiles: [{ name: 'MIG-250P_US_Manual_EN.pdf', sizeText: '2.4 MB', uploadedAt: '2026-08-10', url: '' }, { name: 'MIG-250P_US_QuickStart_ES.pdf', sizeText: '1.1 MB', uploadedAt: '2026-08-10', url: '' }], activeSpecFile: { name: 'MIG-250P_US_SPEC_V2.3.pdf', sizeText: '1.8 MB', uploadedAt: '2026-08-10', url: '' }, techChanges: [{ date: '2026-08-10', version: 'V2.3', content: '升级 IGBT 驱动板散热片，优化 110V 低压起弧稳定性' }, { date: '2025-11-05', version: 'V2.0', content: '量产定型规格书发布' }], certifications: [{ type: 'UL', certNo: 'UL-E528901', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-07-10', validUntil: '2028-07-09', renewDate: '2028-04-01', status: '有效' }, { type: 'FCC', certNo: 'FCC-2A9K8-MIG250', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-08-01', validUntil: '2027-08-01', renewDate: '2027-05-01', status: '有效' }] },
-    { id: 102, sku: 'ARDH001-EU002', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-EU2', barcode: '6975421301026', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（欧规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '新品', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '林晓明', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: false, price: '¥ 1,590.00', createdAt: '2026-12-10 09:42', updatedAt: '2026-12-11 11:20', icon: '⚡', salesPlatforms: ['Amazon EU', 'Amazon UK', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2026-01-12', ratedPower: '5.5 kW', voltage: '230V', current: '20-250A', frequency: '50Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，欧标 230V 单相输入，暂载率 60% @ 250A', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、VRD 防触电保护', manualFiles: [{ name: 'MIG-250P_EU_Manual_MultiLang.pdf', sizeText: '3.6 MB', uploadedAt: '2026-01-12', url: '' }], activeSpecFile: { name: 'MIG-250P_EU_SPEC_V2.1.pdf', sizeText: '1.6 MB', uploadedAt: '2026-01-12', url: '' }, techChanges: [{ date: '2026-01-05', version: 'V2.1', content: '适配欧盟 VRD 安全标准并更新多语说明书' }], certifications: [{ type: 'CE', certNo: 'CE-2025-88412', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-01', validUntil: '2027-08-31', renewDate: '2027-06-01', status: '有效' }, { type: 'RoHS', certNo: 'ROHS-SZ-250911', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-05', validUntil: '2026-12-31', renewDate: '2026-11-15', status: '待更新' }] },
-    { id: 103, sku: 'ARDH001-GL003', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-GL3', barcode: '6975421301033', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（B端定制）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '', specialTag: 'B端产品', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: '张三', creator: '陈思琪', updater: '张三', logistics: '带磁', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '¥ 1,480.00', createdAt: '2026-12-10 10:15', updatedAt: '2026-12-10 16:40', icon: '⚡' },
-    { id: 104, sku: 'MRDH001-US001', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-US1', barcode: '6975421301040', name: '摩瑞斯 Maros MIG-200S 工业焊机（美规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'US', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: true, price: '¥ 1,320.00', createdAt: '2026-12-10 14:20', updatedAt: '2026-12-11 09:05', icon: '⚡' },
-    { id: 105, sku: 'MRDH001-EU002', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-EU2', barcode: '6975421301057', name: '摩瑞斯 Maros MIG-200S 工业焊机（欧规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'EU', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '¥ 1,350.00', createdAt: '2026-12-10 14:28', updatedAt: '2026-12-10 14:28', icon: '⚡' },
-    { id: 106, sku: 'BARUSDH001', relatedSpu: '—', codeSource: '新规则', lingxingSku: 'LX-BARUSDH001', barcode: '6975421301064', name: 'ARCCAPTAIN MIG-250P 焊机 + 自动变光面罩美规套装', model: 'MIG-250P-KIT', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '组合品', comboItems: [{ sku: 'ARDH001-US001', quantity: 1 }, { sku: 'WELD-HELMET-01', quantity: 1 }], salesStatus: '新品', unit: '套', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: true, price: '¥ 1,720.00', createdAt: '2026-12-11 08:50', updatedAt: '2026-12-11 08:50', icon: '⌇' },
-    { id: 1, sku: 'MIG-200A', lingxingSku: 'LX-MIG-200A-001', barcode: '6975421300012', name: 'MIG-200A 逆变式气体保护焊机', model: 'MIG-200A', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '¥ 1,280.00', createdAt: '2026-09-18 10:32', updatedAt: '2026-09-20 10:30', icon: '⚡' },
-    { id: 2, sku: 'TIG-ROD-316L', lingxingSku: 'LX-TIG-316L-002', barcode: '6975421300067', name: 'TIG 316L 不锈钢氩弧焊丝 1.6mm', model: 'TIG 316L', brand: 'JASIC', country: 'GL', color: '银色', size: '', specialTag: 'B端产品', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊材', category3: 'TIG焊丝', productType: '单品', salesStatus: '常规', unit: '卷', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 86.50', createdAt: '2026-09-17 14:20', updatedAt: '2026-09-19 15:08', icon: '〰' },
-    { id: 3, sku: 'PLASMA-45', lingxingSku: 'LX-CUT-45-003', barcode: '6975421300135', name: 'CUT-45 等离子切割机 45A', model: 'CUT-45', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '配件', category1: '电弧焊', category2: 'CUT', category3: '常规系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: 'Admin', updater: '李四', logistics: '含电', supplier: '宁波锐虎机械有限公司', supplierCount: 3, pushedEchang: false, pushedLingxing: false, price: '¥ 938.00', createdAt: '2026-09-16 09:15', updatedAt: '2026-09-18 09:42', icon: '✦' },
-    { id: 4, sku: 'WELD-HELMET-01', lingxingSku: 'LX-HELMET-004', barcode: '6975421300227', name: '自动变光焊接面罩 Pro', model: 'WELD-HELMET-01', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '7 1/2', specialTag: '', fitType: '配件', category1: '电弧焊', category2: '焊帽', category3: '自动变光', productType: '单品', salesStatus: '常规', unit: '件', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '普货', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: false, price: '¥ 198.00', createdAt: '2026-09-12 16:40', updatedAt: '2026-09-15 16:40', icon: '◒' },
-    { id: 5, sku: 'CABLE-35MM', lingxingSku: 'LX-CABLE-005', barcode: '6975421300289', name: '35mm² 铜芯焊把线 + 氩气减压器套装', model: 'CABLE-35MM', brand: '摩瑞斯', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊配', category3: '焊把线', productType: '组合品', comboItems: [{ sku: 'TIG-ROD-316L', quantity: 1 }, { sku: 'GAS-REGULATOR', quantity: 2 }], salesStatus: '清仓', unit: '套', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 2, pushedEchang: false, pushedLingxing: false, price: '¥ 152.00', createdAt: '2026-09-10 11:08', updatedAt: '2026-09-13 11:08', icon: '⌇' },
-    { id: 6, sku: 'GAS-REGULATOR', lingxingSku: 'LX-AR-25-006', barcode: '6975421300357', name: '氩气减压器带流量计', model: 'AR-25', brand: '摩瑞斯', country: 'GL', color: '铜色', size: '', specialTag: '返修件', fitType: '配件', category1: '电弧焊', category2: '焊配', category3: '气体配件', productType: '单品', salesStatus: '常规', unit: '件', owner: '李四', creator: 'Admin', logistics: '带磁', supplier: '宁波锐虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '¥ 68.00', createdAt: '2026-09-08 15:25', icon: '◉' }
+    { id: 101, sku: 'ARDH001US001', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-US1', barcode: '6975421301019', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（美规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '1560.00', createdAt: '2026-12-10 09:35', updatedAt: '2026-12-11 10:12', icon: '⚡', salesPlatforms: ['Amazon US', 'Amazon CA', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2025-11-20', ratedPower: '5.5 kW', voltage: '110V / 220V', current: '20-250A', frequency: '50/60Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，暂载率 60% @ 250A，适配 0.8/1.0mm 药芯及实心焊丝', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、无气自保护、防粘条、热引弧', productDocs: [{ id: 'pd-101-1', category: '说明书', name: 'MIG-250P_US_Manual_EN.pdf', sizeText: '2.4 MB', uploader: '陈思琪', uploadedAt: '2026-08-10', isActiveSpec: false, url: '' }, { id: 'pd-101-2', category: '说明书', name: 'MIG-250P_US_QuickStart_ES.pdf', sizeText: '1.1 MB', uploader: '陈思琪', uploadedAt: '2026-08-10', isActiveSpec: false, url: '' }, { id: 'pd-101-3', category: '规格书', name: 'MIG-250P_US_SPEC_V2.3.pdf', sizeText: '1.8 MB', uploader: '林晓明', uploadedAt: '2026-08-10', isActiveSpec: true, url: '' }, { id: 'pd-101-4', category: '规格书', name: 'MIG-250P_US_SPEC_V2.0.pdf', sizeText: '1.5 MB', uploader: '陈思琪', uploadedAt: '2025-11-05', isActiveSpec: false, url: '' }, { id: 'pd-101-5', category: '产品标签', name: 'MIG-250P_US_UL_RatingLabel_V2.pdf', sizeText: '4.2 MB', uploader: '陈思琪', uploadedAt: '2026-07-22', isActiveSpec: false, url: '' }, { id: 'pd-101-7', category: '合规认证', name: 'MIG-250P_US_UL_E528901.pdf', sizeText: '1.9 MB', uploader: '陈思琪', uploadedAt: '2025-07-10', isActiveSpec: false, url: '' }, { id: 'pd-101-8', category: '合规认证', name: 'MIG-250P_US_FCC_2A9K8.pdf', sizeText: '1.2 MB', uploader: '陈思琪', uploadedAt: '2025-08-01', isActiveSpec: false, url: '' }, { id: 'pd-101-6', category: '其他资料', name: 'MIG-250P_US_彩盒刀模与泡棉说明.pdf', sizeText: '6.8 MB', uploader: '林晓明', uploadedAt: '2026-07-25', isActiveSpec: false, url: '' }], techChanges: [{ id: 'ecn-101-1', date: '2026-08-10', changeType: '自然变更', dept: '产品部', beforeContent: '旧款铝制散热片，110V 低压起弧存在偶发断弧', afterContent: '升级 IGBT 驱动板加厚散热片，优化 110V 低压起弧稳定性', planConfirm: '更换加厚阳极氧化散热片并更新驱动固件至 v2.1.4', inventoryHandling: '现有库存正常售完，下批次生产自然切换', costEval: '单台 BOM 成本增加 3.2 元，无额外呆滞处理费', skus: ['ARDH001US001'], changer: '陈思琪', fileName: 'MIG-250P_IGBT散热片技改ECN_20260810.docx', sizeText: '148 KB', url: '', parsed: true }], certifications: [{ type: 'UL', certNo: 'UL-E528901', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-07-10', validUntil: '2028-07-09', renewDate: '2028-04-01', status: '有效' }, { type: 'FCC', certNo: 'FCC-2A9K8-MIG250', holder: 'ARCCAPTAIN Inc.', applyDate: '2025-08-01', validUntil: '2027-08-01', renewDate: '2027-05-01', status: '有效' }] },
+    { id: 102, sku: 'ARDH001EU002', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-EU2', barcode: '6975421301026', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（欧规）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '新品', unit: '台', owner: 'Admin', creator: '陈思琪', updater: '林晓明', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: false, price: '1590.00', createdAt: '2026-12-10 09:42', updatedAt: '2026-12-11 11:20', icon: '⚡', salesPlatforms: ['Amazon EU', 'Amazon UK', '独立站'], firstProjectDate: '2025-06-15', launchDate: '2026-01-12', ratedPower: '5.5 kW', voltage: '230V', current: '20-250A', frequency: '50Hz', usageEnv: '室内 / 户外工业', tempRange: '-10℃ ~ 40℃', ipRating: 'IP21S', firmwareVersion: 'MCU v2.1.4 / APP v1.3', corePerfParams: 'IGBT 逆变技术，欧标 230V 单相输入，暂载率 60% @ 250A', featureConfig: '支持 Synergic 一元化调节、双脉冲 MIG、VRD 防触电保护', productDocs: [{ id: 'pd-102-1', category: '说明书', name: 'MIG-250P_EU_Manual_MultiLang.pdf', sizeText: '3.6 MB', uploader: '林晓明', uploadedAt: '2026-01-12', isActiveSpec: false, url: '' }, { id: 'pd-102-2', category: '规格书', name: 'MIG-250P_EU_SPEC_V2.1.pdf', sizeText: '1.6 MB', uploader: '林晓明', uploadedAt: '2026-01-12', isActiveSpec: true, url: '' }, { id: 'pd-102-3', category: '产品标签', name: 'MIG-250P_EU_CE_WEEE_Label.pdf', sizeText: '980 KB', uploader: '陈思琪', uploadedAt: '2026-01-10', isActiveSpec: false, url: '' }, { id: 'pd-102-4', category: '合规认证', name: 'MIG-250P_EU_CE_2025_88412.pdf', sizeText: '1.7 MB', uploader: '林晓明', uploadedAt: '2025-09-01', isActiveSpec: false, url: '' }, { id: 'pd-102-5', category: '合规认证', name: 'MIG-250P_EU_RoHS_SZ250911.pdf', sizeText: '1.1 MB', uploader: '林晓明', uploadedAt: '2025-09-05', isActiveSpec: false, url: '' }], techChanges: [{ id: 'ecn-102-1', date: '2026-01-05', changeType: '立即变更', dept: '产品部', beforeContent: '欧规机型未标配 VRD 防触电指示灯，说明书仅含英德双语', afterContent: '适配欧盟 VRD 安全标准，新增指示灯并更新英德法意西五语说明书', planConfirm: '面板丝印增加 VRD 标识，随箱切换五语说明书', inventoryHandling: '在库 32 台返工补换五语说明书后出货', costEval: '返工人工及印刷费合计 640 元', skus: ['ARDH001EU002'], changer: '林晓明', fileName: 'MIG-250P_EU_VRD安全标准ECN_20260105.docx', sizeText: '216 KB', url: '', parsed: true }], certifications: [{ type: 'CE', certNo: 'CE-2025-88412', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-01', validUntil: '2027-08-31', renewDate: '2027-06-01', status: '有效' }, { type: 'RoHS', certNo: 'ROHS-SZ-250911', holder: 'ARCCAPTAIN EU GmbH', applyDate: '2025-09-05', validUntil: '2026-12-31', renewDate: '2026-11-15', status: '待更新' }] },
+    { id: 103, sku: 'ARDH001GL003', relatedSpu: 'ARDH001', codeSource: '新规则', lingxingSku: 'LX-ARDH001-GL3', barcode: '6975421301033', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机（B端定制）', model: 'MIG-250P', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '', specialTag: 'B端产品', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '单品', salesStatus: '常规', unit: '台', owner: '张三', creator: '陈思琪', updater: '张三', logistics: '带磁', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '1480.00', createdAt: '2026-12-10 10:15', updatedAt: '2026-12-10 16:40', icon: '⚡' },
+    { id: 104, sku: 'MRDH001US001', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-US1', barcode: '6975421301040', name: '摩瑞斯 Maros MIG-200S 工业焊机（美规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'US', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: true, price: '1320.00', createdAt: '2026-12-10 14:20', updatedAt: '2026-12-11 09:05', icon: '⚡' },
+    { id: 105, sku: 'MRDH001EU002', relatedSpu: 'MRDH001', codeSource: '新规则', lingxingSku: 'LX-MRDH001-EU2', barcode: '6975421301057', name: '摩瑞斯 Maros MIG-200S 工业焊机（欧规）', model: 'MIG-200S', brand: '摩瑞斯', country: 'EU', color: '灰黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: '王正', updater: '王正', logistics: '带磁', supplier: '深圳市摩仕达焊接设备有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: false, price: '1350.00', createdAt: '2026-12-10 14:28', updatedAt: '2026-12-10 14:28', icon: '⚡' },
+    { id: 106, sku: 'BARUSDH001', relatedSpu: '—', codeSource: '新规则', lingxingSku: 'LX-BARUSDH001', barcode: '6975421301064', name: 'ARCCAPTAIN MIG-250P 焊机 + 自动变光面罩美规套装', model: 'MIG-250P-KIT', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', productType: '组合品', comboItems: [{ sku: 'ARDH001US001', quantity: 1 }, { sku: 'WELD-HELMET-01', quantity: 1 }], salesStatus: '新品', unit: '套', owner: 'Admin', creator: '陈思琪', updater: '陈思琪', logistics: '带磁', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: true, price: '1720.00', createdAt: '2026-12-11 08:50', updatedAt: '2026-12-11 08:50', icon: '⌇' },
+    { id: 1, sku: 'MIG-200A', lingxingSku: 'LX-MIG-200A-001', barcode: '6975421300012', name: 'MIG-200A 逆变式气体保护焊机', model: 'MIG-200A', brand: 'ARCCAPTAIN', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '普货', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', productType: '单品', salesStatus: '常规', unit: '台', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '带磁', supplier: '深圳焊虎机电有限公司', proxySupplier: '深圳市华焊制造有限公司', supplierCount: 2, pushedEchang: true, pushedLingxing: true, price: '1280.00', createdAt: '2026-09-18 10:32', updatedAt: '2026-09-20 10:30', icon: '⚡' },
+    { id: 2, sku: 'TIG-ROD-316L', lingxingSku: 'LX-TIG-316L-002', barcode: '6975421300067', name: 'TIG 316L 不锈钢氩弧焊丝 1.6mm', model: 'TIG 316L', brand: 'JASIC', country: 'GL', color: '银色', size: '', specialTag: 'B端产品', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊材', category3: 'TIG焊丝', productType: '单品', salesStatus: '常规', unit: '卷', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '86.50', createdAt: '2026-09-17 14:20', updatedAt: '2026-09-19 15:08', icon: '〰' },
+    { id: 3, sku: 'PLASMA-45', lingxingSku: 'LX-CUT-45-003', barcode: '6975421300135', name: 'CUT-45 等离子切割机 45A', model: 'CUT-45', brand: 'ARCCAPTAIN', country: 'EU', color: '黑红色', size: '', specialTag: '', fitType: '配件', category1: '电弧焊', category2: 'CUT', category3: '常规系列', productType: '单品', salesStatus: '新品', unit: '台', owner: '李四', creator: 'Admin', updater: '李四', logistics: '含电', supplier: '宁波锐虎机械有限公司', supplierCount: 3, pushedEchang: false, pushedLingxing: false, price: '938.00', createdAt: '2026-09-16 09:15', updatedAt: '2026-09-18 09:42', icon: '✦' },
+    { id: 4, sku: 'WELD-HELMET-01', lingxingSku: 'LX-HELMET-004', barcode: '6975421300227', name: '自动变光焊接面罩 Pro', model: 'WELD-HELMET-01', brand: 'ARCCAPTAIN', country: 'GL', color: '黑色', size: '7 1/2', specialTag: '', fitType: '配件', category1: '电弧焊', category2: '焊帽', category3: '自动变光', productType: '单品', salesStatus: '常规', unit: '件', owner: 'Admin', creator: 'Admin', updater: 'Admin', logistics: '普货', supplier: '深圳焊虎机电有限公司', supplierCount: 1, pushedEchang: true, pushedLingxing: false, price: '198.00', createdAt: '2026-09-12 16:40', updatedAt: '2026-09-15 16:40', icon: '◒' },
+    { id: 5, sku: 'CABLE-35MM', lingxingSku: 'LX-CABLE-005', barcode: '6975421300289', name: '35mm² 铜芯焊把线 + 氩气减压器套装', model: 'CABLE-35MM', brand: '摩瑞斯', country: 'US', color: '黑色', size: '', specialTag: '', fitType: '耗材&辅料', category1: '电弧焊', category2: '焊配', category3: '焊把线', productType: '组合品', comboItems: [{ sku: 'TIG-ROD-316L', quantity: 1 }, { sku: 'GAS-REGULATOR', quantity: 2 }], salesStatus: '清仓', unit: '套', owner: '张三', creator: 'Admin', updater: '张三', logistics: '普货', supplier: '东莞市华诚五金有限公司', supplierCount: 2, pushedEchang: false, pushedLingxing: false, price: '152.00', createdAt: '2026-09-10 11:08', updatedAt: '2026-09-13 11:08', icon: '⌇' },
+    { id: 6, sku: 'GAS-REGULATOR', lingxingSku: 'LX-AR-25-006', barcode: '6975421300357', name: '氩气减压器带流量计', model: 'AR-25', brand: '摩瑞斯', country: 'GL', color: '铜色', size: '', specialTag: '返修件', fitType: '配件', category1: '电弧焊', category2: '焊配', category3: '气体配件', productType: '单品', salesStatus: '常规', unit: '件', owner: '李四', creator: 'Admin', logistics: '带磁', supplier: '宁波锐虎机电有限公司', supplierCount: 1, pushedEchang: false, pushedLingxing: true, price: '68.00', createdAt: '2026-09-08 15:25', icon: '◉' }
   ];
   products.forEach(function (product, index) {
+    if (!product.leadTime) product.leadTime = ['15 天', '15 天', '18 天', '20 天', '20 天', '15 天', '14 天', '7 天', '16 天', '10 天', '12 天', '7 天'][index % 12] || '15 天';
+    if (!Array.isArray(product.certFiles) && Array.isArray(product.certifications) && product.certifications.length) {
+      product.certFiles = product.certifications.map(function (c, ci) {
+        return {
+          id: 'cf-' + product.id + '-' + ci,
+          certType: c.type || 'UL',
+          name: (product.model || product.sku) + '_' + (c.type || 'Cert') + '_' + (c.certNo || ('00' + (ci + 1))) + '.pdf',
+          sizeText: (1.1 + ci * 0.6).toFixed(1) + ' MB',
+          uploader: product.creator || 'Admin',
+          uploadedAt: c.applyDate || '2026-08-01',
+          url: ''
+        };
+      });
+    }
     if (product.productType === '组合') product.productType = '组合品';
     if (product.salesStatus === '常规销售') product.salesStatus = '常规';
     if (product.salesStatus === '海外仓新品') product.salesStatus = '新品';
@@ -26,7 +40,34 @@
     if (!product.updater) product.updater = product.creator || 'Admin';
     if (!product.updatedAt) product.updatedAt = product.createdAt;
   });
+  var VARIANT_COLOR_SWATCHES = {
+    '黑色': '#1f2329',
+    '白色': '#ffffff',
+    '黑红色': 'linear-gradient(135deg, #1f2329 50%, #e53935 50%)',
+    '灰黑色': 'linear-gradient(135deg, #7b828c 50%, #1f2329 50%)',
+    '红黑涂鸦': 'linear-gradient(135deg, #e53935 35%, #1f2329 35%, #1f2329 68%, #f59e0b 68%)',
+    '铜色': '#b87333',
+    '银色': 'linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%)',
+    '灰色': '#8c939d',
+    '红色': '#e53935',
+    '蓝色': '#1e88e5',
+    '碳纤黑': 'repeating-linear-gradient(45deg, #181a1f 0 2px, #374151 2px 4px)',
+    '迷彩': 'linear-gradient(135deg, #4b5d3b 35%, #8d7b56 35%, #8d7b56 68%, #2e3824 68%)'
+  };
+  function renderColorSwatchHtml(colorName, isMini) {
+    var bg = VARIANT_COLOR_SWATCHES[colorName];
+    if (!bg) return '';
+    return '<span class="v2-color-swatch' + (isMini ? ' is-mini' : '') + '" style="background:' + bg + '" aria-hidden="true"></span>';
+  }
   var defaultBrands = ['ARCCAPTAIN', 'JASIC', '摩瑞斯', 'B端'];
+  var specialTagOptions = ['B端产品', '返修件'];
+  var unitOptions = ['台', '件', '套', '盒', '卷', '双', '米', '千克'];
+  try {
+    var savedST = JSON.parse(localStorage.getItem('mp-shared-special-tags-v1') || '[]');
+    if (Array.isArray(savedST)) savedST.forEach(function (t) { if (t && specialTagOptions.indexOf(t) === -1) specialTagOptions.push(t); });
+    var savedUnits = JSON.parse(localStorage.getItem('mp-shared-quick-units-v1') || '[]');
+    if (Array.isArray(savedUnits)) savedUnits.forEach(function (u) { if (u && unitOptions.indexOf(u) === -1) unitOptions.push(u); });
+  } catch (e) { }
   var supplierCatalog = [
     { code: 'SUP-001', name: '深圳焊虎机电有限公司', buyer: 'Admin' },
     { code: 'SUP-002', name: '东莞市华诚五金有限公司', buyer: '张三' },
@@ -43,7 +84,21 @@
   var clearanceCountries = ['美国', '英国', '澳洲', '泰国', '印度', '波兰', '阿联酋', '黎巴嫩', '丹麦', '葡萄牙', '白俄罗斯', '加拿大', '德国', '新加坡', '越南', '荷兰', '瑞典', '乌克兰', '奥地利', '爱尔兰', '斯洛伐克', '智利', '墨西哥', '法国', '马来西亚', '菲律宾', '土耳其', '巴西', '匈牙利', '瑞士', '卢森堡', '俄罗斯', '韩国', '日本', '意大利', '印度尼西亚', '西班牙', '比利时', '沙特阿拉伯', '巴基斯坦', '捷克', '挪威', '哈萨克斯坦'];
   var clearanceCurrencies = ['CNY', 'USD', 'EUR', 'JPY', 'AUD', 'CAD', 'MXN', 'GBP', 'INR', 'AED', 'SGD', 'PHP', 'IDR', 'MYR', 'THB', 'VND', 'SAR', 'BRL', 'SEK', 'PLN', 'TRY', 'HKD'];
   var queryMultiState = { fitTypes: [], logistics: [] }, queryMultiControls = {};
-  products.forEach(function (product, index) { if (product.brand === '焊虎机') product.brand = defaultBrands[index] || defaultBrands[0]; });
+  products.forEach(function (product, index) {
+    if (!product.leadTime) product.leadTime = ['15 天', '15 天', '18 天', '20 天', '20 天', '15 天', '14 天', '7 天', '16 天', '10 天', '12 天', '7 天'][index % 12] || '15 天';
+    if (!Array.isArray(product.certFiles) && Array.isArray(product.certifications) && product.certifications.length) {
+      product.certFiles = product.certifications.map(function (c, ci) {
+        return {
+          id: 'cf-' + product.id + '-' + ci,
+          certType: c.type || 'UL',
+          name: (product.model || product.sku) + '_' + (c.type || 'Cert') + '_' + (c.certNo || ('00' + (ci + 1))) + '.pdf',
+          sizeText: (1.1 + ci * 0.6).toFixed(1) + ' MB',
+          uploader: product.creator || 'Admin',
+          uploadedAt: c.applyDate || '2026-08-01',
+          url: ''
+        };
+      });
+    } if (product.brand === '焊虎机') product.brand = defaultBrands[index] || defaultBrands[0]; });
   var brandStorageKey = 'product-brand-options-v1';
   function customBrands() { try { var saved = JSON.parse(localStorage.getItem(brandStorageKey) || '[]'); return Array.isArray(saved) ? saved.filter(function (item) { return typeof item === 'string' && item.trim(); }) : []; } catch (error) { return []; } }
   function brandOptions(current) { var options = defaultBrands.concat(customBrands()); if (current && options.indexOf(current) === -1) options.push(current); return options.filter(function (item, index, list) { return list.indexOf(item) === index; }); }
@@ -82,6 +137,11 @@
         wrap.replaceWith(makeSpan('', true));
       }
     });
+    root.querySelectorAll('.v2-model-input-wrap').forEach(function (wrap) {
+      var inp = wrap.querySelector('input');
+      var val = inp ? String(inp.value || '').trim() : '';
+      wrap.replaceWith(makeSpan(val, !val));
+    });
     root.querySelectorAll('.size-triple').forEach(function (wrap) {
       var vals = Array.prototype.map.call(wrap.querySelectorAll('input'), function (i) { return String(i.value || '').trim(); });
       var unit = wrap.querySelector('.size-unit') ? wrap.querySelector('.size-unit').textContent.trim() : '';
@@ -107,7 +167,13 @@
       wrap.replaceWith(makeSpan(val ? (val + '%') : '', !val));
     });
     root.querySelectorAll('.v2-modal-cascader').forEach(function (wrap) {
-      var txtEl = wrap.querySelector('.v2-mcas-text');
+      var txtEl = wrap.querySelector('.cat-cascader-text');
+      var isPh = !txtEl || txtEl.classList.contains('is-placeholder');
+      var val = txtEl ? txtEl.textContent.trim() : '';
+      wrap.replaceWith(makeSpan(val, isPh || !val));
+    });
+    root.querySelectorAll('.v2-brand-dropdown').forEach(function (wrap) {
+      var txtEl = wrap.querySelector('.v2-brand-trigger-text');
       var isPh = !txtEl || txtEl.classList.contains('is-placeholder');
       var val = txtEl ? txtEl.textContent.trim() : '';
       wrap.replaceWith(makeSpan(val, isPh || !val));
@@ -195,17 +261,189 @@
     if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
     return Math.max(1, Math.round(bytes / 1024)) + ' KB';
   }
-  function openPdfPreviewModal(file) {
+  var PRODUCT_DOC_CATEGORIES = ['说明书', '规格书', '产品标签', '合规认证', '其他资料'];
+  function extractDocxXmlFromZip(buffer) {
+    var view = new DataView(buffer);
+    var bytes = new Uint8Array(buffer);
+    var eocdOffset = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+    }
+    if (eocdOffset < 0) return Promise.reject(new Error('Invalid DOCX zip'));
+    var cdOffset = view.getUint32(eocdOffset + 16, true);
+    var cdCount = view.getUint16(eocdOffset + 10, true);
+    var ptr = cdOffset;
+    var decoder = new TextDecoder('utf-8');
+    for (var c = 0; c < cdCount; c++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      var compMethod = view.getUint16(ptr + 10, true);
+      var compSize = view.getUint32(ptr + 20, true);
+      var nameLen = view.getUint16(ptr + 28, true);
+      var extraLen = view.getUint16(ptr + 30, true);
+      var commentLen = view.getUint16(ptr + 32, true);
+      var localHeaderOffset = view.getUint32(ptr + 42, true);
+      var entryName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      if (entryName === 'word/document.xml') {
+        var lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+        var lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        var dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+        var compBytes = bytes.subarray(dataStart, dataStart + compSize);
+        if (compMethod === 0) return Promise.resolve(decoder.decode(compBytes));
+        if (compMethod === 8 && typeof DecompressionStream === 'function') {
+          var ds = new DecompressionStream('deflate-raw');
+          var stream = new Blob([compBytes]).stream().pipeThrough(ds);
+          return new Response(stream).text();
+        }
+        return Promise.reject(new Error('Unsupported compression'));
+      }
+      ptr += 46 + nameLen + extraLen + commentLen;
+    }
+    return Promise.reject(new Error('word/document.xml not found'));
+  }
+  function parseEcnTextFields(lines, file) {
+    var today = new Date().toISOString().slice(0, 10);
+    var fullText = lines.join('\n');
+    var dateMatch = fullText.match(/日期[：:]\s*(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    var dateStr = dateMatch ? (dateMatch[1] + '-' + String(dateMatch[2]).padStart(2, '0') + '-' + String(dateMatch[3]).padStart(2, '0')) : today;
+    var deptMatch = fullText.match(/申请部门[：:]\s*([^\s/\n]+)/);
+    var deptStr = deptMatch ? deptMatch[1].trim() : '产品部';
+    var skusMatch = fullText.match(/产品[：:]\s*([^\n]+)/);
+    var parsedSkus = skusMatch
+      ? skusMatch[1].split(/[、,，\s;；/]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^现状|变更/.test(s); })
+      : [];
+    var beforeMatch = fullText.match(/现状[：:]\s*([^\n]+)/);
+    var afterMatch = fullText.match(/变更内容[：:]\s*([^\n]+)/);
+    var planIdx = lines.findIndex(function (l) { return /技改方案确认/.test(l); });
+    var planConfirm = '';
+    if (planIdx > -1) {
+      var pRest = lines[planIdx].replace(/.*技改方案确认[：:]?\s*/, '').trim();
+      planConfirm = pRest || (lines[planIdx + 1] && !/库存处理|费用核算/.test(lines[planIdx + 1]) ? lines[planIdx + 1].trim() : '');
+    }
+    var invIdx = lines.findIndex(function (l) { return /库存处理/.test(l); });
+    var inventoryHandling = '';
+    if (invIdx > -1) {
+      var iRest = lines[invIdx].replace(/^.*?库存处理(?:【[^】]*】)?[：:]?\s*/, '').trim();
+      inventoryHandling = iRest || (lines[invIdx + 1] && !/费用核算|编制/.test(lines[invIdx + 1]) ? lines[invIdx + 1].trim() : '');
+    }
+    var costIdx = lines.findIndex(function (l) { return /费用核算/.test(l); });
+    var costEval = '';
+    if (costIdx > -1) {
+      var cRest = lines[costIdx].replace(/^.*?费用核算(?:【[^】]*】)?[：:]?\s*/, '').trim();
+      costEval = cRest || (lines[costIdx + 1] && !/编制|审核/.test(lines[costIdx + 1]) ? lines[costIdx + 1].trim() : '');
+    }
+    var changeType = '待确认';
+    if (/[✓✔☑■●]\s*立即变更|立即变更\s*[✓✔☑]/.test(fullText)) changeType = '立即变更';
+    else if (/[✓✔☑■●]\s*自然变更|自然变更\s*[✓✔☑]/.test(fullText)) changeType = '自然变更';
+    else if (/自然变更/.test(inventoryHandling)) changeType = '自然变更';
+    else if (/立即变更|返工|报废|召回/.test(inventoryHandling)) changeType = '立即变更';
+    var changerMatch = fullText.match(/编制[：:]\s*([^\s审核：:\n]+)/);
+    var changer = (changerMatch && changerMatch[1]) ? changerMatch[1].trim() : 'Admin';
+    return {
+      id: 'ecn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      date: dateStr,
+      changeType: changeType,
+      dept: deptStr,
+      beforeContent: beforeMatch ? beforeMatch[1].trim() : '',
+      afterContent: (afterMatch ? afterMatch[1].trim() : '') || planConfirm || file.name.replace(/\.[^.]+$/, ''),
+      planConfirm: planConfirm,
+      inventoryHandling: inventoryHandling,
+      costEval: costEval,
+      skus: parsedSkus,
+      changer: changer,
+      fileName: file.name,
+      sizeText: formatFileSize(file.size),
+      url: URL.createObjectURL(file),
+      parsed: true
+    };
+  }
+  function parseEcnFile(file) {
+    var today = new Date().toISOString().slice(0, 10);
+    if (/\.docx$/i.test(file.name || '')) {
+      return file.arrayBuffer().then(extractDocxXmlFromZip).then(function (xmlStr) {
+        var doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+        var ps = doc.getElementsByTagNameNS('*', 'p');
+        var lines = [];
+        for (var i = 0; i < ps.length; i++) {
+          var ts = ps[i].getElementsByTagNameNS('*', 't');
+          var line = '';
+          for (var j = 0; j < ts.length; j++) line += (ts[j].textContent || '');
+          line = line.trim();
+          if (line) lines.push(line);
+        }
+        return parseEcnTextFields(lines, file);
+      }).catch(function () {
+        return {
+          id: 'ecn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          date: today,
+          changeType: '待确认',
+          dept: '产品部',
+          beforeContent: '（未能自动提取现状，可点击编辑补充）',
+          afterContent: file.name.replace(/\.docx$/i, ''),
+          planConfirm: '',
+          inventoryHandling: '',
+          costEval: '',
+          skus: [],
+          changer: 'Admin',
+          fileName: file.name,
+          sizeText: formatFileSize(file.size),
+          url: URL.createObjectURL(file),
+          parsed: false
+        };
+      });
+    }
+    return Promise.resolve({
+      id: 'ecn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      date: today,
+      changeType: '待确认',
+      dept: '产品部',
+      beforeContent: '（PDF 技改单已归档，可点击编辑补充摘要）',
+      afterContent: file.name.replace(/\.pdf$/i, ''),
+      planConfirm: '',
+      inventoryHandling: '',
+      costEval: '',
+      skus: [],
+      changer: 'Admin',
+      fileName: file.name,
+      sizeText: formatFileSize(file.size),
+      url: URL.createObjectURL(file),
+      parsed: true
+    });
+  }
+  function docFileBadgeInfo(name) {
+    var m = String(name || '').match(/\.([a-z0-9]+)$/i);
+    var ext = m ? m[1].toUpperCase() : 'FILE';
+    if (ext === 'PDF') return { ext: 'PDF', cls: 'is-pdf' };
+    if (ext === 'DOC' || ext === 'DOCX') return { ext: 'DOC', cls: 'is-doc' };
+    if (ext === 'XLS' || ext === 'XLSX' || ext === 'CSV') return { ext: 'XLS', cls: 'is-xls' };
+    if (ext === 'JPG' || ext === 'JPEG' || ext === 'PNG' || ext === 'GIF' || ext === 'WEBP') return { ext: 'IMG', cls: 'is-img' };
+    if (ext === 'AI' || ext === 'CDR' || ext === 'PSD' || ext === 'SVG') return { ext: ext, cls: 'is-design' };
+    if (ext === 'ZIP' || ext === 'RAR' || ext === '7Z') return { ext: 'ZIP', cls: 'is-zip' };
+    return { ext: ext.slice(0, 4), cls: 'is-other' };
+  }
+  function docCategoryCls(cat) {
+    if (cat === '说明书') return 'is-manual';
+    if (cat === '规格书') return 'is-spec';
+    if (cat === '产品标签') return 'is-label';
+    if (cat === '合规认证') return 'is-cert';
+    if (cat === '包材资料') return 'is-pack';
+    return 'is-other';
+  }
+  function openDocPreviewModal(file) {
     if (!file) return;
-    if (file.url) {
+    var badge = docFileBadgeInfo(file.name);
+    if (file.url && badge.cls === 'is-img') {
+      openImageLightbox(file.url, file.name);
+      return;
+    }
+    if (file.url && badge.cls === 'is-pdf') {
       window.open(file.url, '_blank', 'noopener');
       return;
     }
     var lb = document.createElement('div');
     lb.className = 'v2-img-lightbox';
     lb.innerHTML = '<div class="v2-pdf-preview-box">'
-      + '<div class="v2-pdf-preview-head"><div class="v2-pdf-preview-title"><span class="v2-pdf-badge">PDF</span><strong>' + escapeHtml(file.name) + '</strong><span>' + escapeHtml((file.sizeText || '—') + ' · ' + (file.uploadedAt || '—')) + '</span></div><button type="button" class="v2-create-close" data-pdf-lb-close aria-label="关闭">×</button></div>'
-      + '<div class="v2-pdf-preview-body"><div class="v2-pdf-mock-sheet"><div class="v2-pdf-mock-badge">PDF 文档预览</div><h4>' + escapeHtml(file.name) + '</h4><p>文件大小：' + escapeHtml(file.sizeText || '—') + '　|　上传日期：' + escapeHtml(file.uploadedAt || '—') + '</p><p class="v2-pdf-mock-tip">真实上传本地 PDF 后可直接在浏览器新标签页打开原文件阅读；当前为原型示例文档预览。</p></div></div>'
+      + '<div class="v2-pdf-preview-head"><div class="v2-pdf-preview-title"><span class="v2-pdoc-ext ' + badge.cls + '">' + escapeHtml(badge.ext) + '</span><strong>' + escapeHtml(file.name) + '</strong><span>' + escapeHtml((file.category || '其他资料') + ' · ' + (file.sizeText || '—') + ' · ' + (file.uploadedAt || '—')) + '</span></div><button type="button" class="v2-create-close" data-pdf-lb-close aria-label="关闭">×</button></div>'
+      + '<div class="v2-pdf-preview-body"><div class="v2-pdf-mock-sheet"><div class="v2-pdf-mock-badge">' + escapeHtml(badge.ext + ' 附件预览 · ' + (file.category || '其他资料')) + '</div><h4>' + escapeHtml(file.name) + '</h4><p>文件大小：' + escapeHtml(file.sizeText || '—') + '　|　上传人：' + escapeHtml(file.uploader || 'Admin') + '　|　上传日期：' + escapeHtml(file.uploadedAt || '—') + '</p><p class="v2-pdf-mock-tip">真实接入服务器后，PDF / 图片支持在线带水印预览，工程源文件（AI / CDR / ZIP 等）按角色权限走鉴权链接下载。</p></div></div>'
       + '</div>';
     lb.addEventListener('click', function (e) {
       if (e.target === lb || e.target.closest('[data-pdf-lb-close]')) lb.remove();
@@ -229,13 +467,15 @@
     var realImgs = opts.realImages || [];
     var curImgs = isMainImg ? mainImgs : realImgs;
     var readOnly = Boolean(opts.readOnly);
+    var urlOpen = Boolean(opts.urlOpen);
+    var urlDraft = String(opts.urlDraft || '');
     var tilesHtml = curImgs.map(function (img, idx) {
       var coverTag = (isMainImg && idx === 0) ? '<span class="v2-photo-cover-tag">封面</span>' : '';
       var actions = '<button type="button" class="v2-photo-act" data-' + prefix + '-img-preview="' + idx + '">预览</button>';
       if (!readOnly && isMainImg && idx > 0) actions += '<button type="button" class="v2-photo-act" data-' + prefix + '-img-cover="' + idx + '">设封面</button>';
       if (!readOnly) actions += '<button type="button" class="v2-photo-act is-danger" data-' + prefix + '-img-del="' + idx + '">删除</button>';
       return '<div class="v2-photo-tile">'
-        + '<img src="' + escapeHtml(img.src) + '" alt="' + escapeHtml(img.name || '') + '">'
+        + '<img src="' + escapeHtml(img.src) + '" alt="' + escapeHtml(img.name || '') + '" onerror="this.onerror=null;this.style.opacity=\'0.35\'">'
         + coverTag
         + '<div class="v2-photo-overlay">' + actions + '</div>'
         + '</div>';
@@ -243,9 +483,25 @@
     var uploadTileHtml = (!readOnly && curImgs.length < 30)
       ? '<button type="button" class="v2-photo-upload-tile" data-' + prefix + '-img-local data-' + prefix + '-img-drop>'
         + '<span class="v2-photo-plus">＋</span>'
-        + '<span class="v2-photo-upload-txt">上传图片</span>'
+        + '<span class="v2-photo-upload-txt">本地上传</span>'
         + '<span class="v2-photo-upload-sub">点击或拖拽</span>'
         + '</button><input type="file" data-' + prefix + '-img-file accept="image/jpeg,image/png,image/gif" multiple hidden>'
+        + '<button type="button" class="v2-photo-upload-tile v2-photo-url-tile' + (urlOpen ? ' is-active' : '') + '" data-' + prefix + '-img-url-toggle>'
+        + '<span class="v2-photo-plus">＋</span>'
+        + '<span class="v2-photo-upload-txt">URL 添加</span>'
+        + '<span class="v2-photo-upload-sub">粘贴链接</span>'
+        + '</button>'
+      : '';
+    var urlBarHtml = (!readOnly && urlOpen)
+      ? '<div class="v2-photo-url-bar">'
+        + '<textarea class="v2-photo-url-textarea" rows="3" data-' + prefix + '-img-url-input placeholder="粘贴图片 URL（支持 https://...，一行一个，或用逗号/空格分隔）">' + escapeHtml(urlDraft) + '</textarea>'
+        + '<div class="v2-photo-url-foot">'
+        + '<span class="v2-photo-url-tip">每行一个链接，支持批量粘贴，最多 30 张</span>'
+        + '<div class="v2-photo-url-acts">'
+        + '<button type="button" class="ui-query-button" data-' + prefix + '-img-url-cancel>取消</button>'
+        + '<button type="button" class="ui-query-button ui-query-button--primary" data-' + prefix + '-img-url-submit>添加图片</button>'
+        + '</div></div>'
+        + '</div>'
       : '';
     var emptyHtml = (readOnly && !curImgs.length) ? '<div class="v2-photo-empty">暂无图片</div>' : '';
     return '<section class="v2-sec-card" ' + secAttr + '>'
@@ -256,8 +512,10 @@
       + '<button type="button" class="v2-media-seg-btn' + (isMainImg ? ' is-active' : '') + '" data-' + prefix + '-media-tab="main">产品主图 <span class="v2-media-cnt">' + mainImgs.length + '/30</span></button>'
       + '<button type="button" class="v2-media-seg-btn' + (!isMainImg ? ' is-active' : '') + '" data-' + prefix + '-media-tab="physical">实物图 <span class="v2-media-cnt">' + realImgs.length + '/30</span></button>'
       + '</div></div>'
-      + '<span class="v2-media-hint">支持 JPG/PNG/GIF，单张 ≤ 5M，默认首张为列表封面</span>'
-      + '</div>'
+      + '<div class="v2-media-head-right">'
+      + '<span class="v2-media-hint">支持 JPG/PNG/GIF，单张 ≤ 5M，首张为封面</span>'
+      + '</div></div>'
+      + urlBarHtml
       + '<div class="v2-photo-wall">' + tilesHtml + uploadTileHtml + emptyHtml + '</div>'
       + '</section>';
   }
@@ -421,8 +679,14 @@
   function spuBrandCode(brand) { return SPU_BRAND_CODES[brand] || String(brand || '').slice(0, 2).toUpperCase() || 'XX'; }
   function spuCategoryCode(category1, category2) { return SKU_CATEGORY_CODES[category2] || SKU_CATEGORY_CODES[category1] || 'OT'; }
   var spuRegistry = [
-    { code: 'ARDH001', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', model: 'MIG-250P', source: '新规则', owner: 'Admin', creator: '陈思琪', createdAt: '2026-12-10 09:30', updater: '林晓明', updatedAt: '2026-12-11 11:20' },
-    { code: 'MRDH001', name: '摩瑞斯 Maros MIG-200S 工业焊机', brand: '摩瑞斯', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', model: 'MIG-200S', source: '新规则', owner: '李四', creator: '王正', createdAt: '2026-12-10 14:15', updater: '王正', updatedAt: '2026-12-11 09:05' }
+    { code: 'ARDH001', name: 'ARCCAPTAIN MIG-250P 多功能逆变焊机', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', source: '新规则', creator: '陈思琪', createdAt: '2026-12-10 09:30', updater: '林晓明', updatedAt: '2026-12-11 11:20' },
+    { code: 'ARDH002', name: 'ARCCAPTAIN MIG-200 多功能逆变焊机', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', source: '新规则', creator: '陈思琪', createdAt: '2026-12-08 11:20', updater: '陈思琪', updatedAt: '2026-12-09 15:10' },
+    { code: 'ARDH003', name: 'ARCCAPTAIN TIG-200P 脉冲氩弧焊机', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: 'TIG', category3: 'PRO系列', source: '新规则', creator: '林晓明', createdAt: '2026-12-06 16:05', updater: '林晓明', updatedAt: '2026-12-07 09:40' },
+    { code: 'ARDH004', name: 'ARCCAPTAIN CUT-55P 等离子切割机', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: 'CUT', category3: 'PRO系列', source: '新规则', creator: '张三', createdAt: '2026-12-05 14:12', updater: '张三', updatedAt: '2026-12-05 14:12' },
+    { code: 'ARHM001', name: 'ARCCAPTAIN 自动变光焊接面罩 大屏 Pro', brand: 'ARCCAPTAIN', category1: '电弧焊', category2: '焊帽', category3: '大屏', source: '新规则', creator: '冯小莹', createdAt: '2026-12-04 10:30', updater: '冯小莹', updatedAt: '2026-12-04 10:30' },
+    { code: 'MRDH001', name: '摩瑞斯 Maros MIG-200S 工业焊机', brand: '摩瑞斯', category1: '电弧焊', category2: 'MIG', category3: 'AC系列', source: '新规则', creator: '王正', createdAt: '2026-12-10 14:15', updater: '王正', updatedAt: '2026-12-11 09:05' },
+    { code: 'MRDH002', name: '摩瑞斯 Maros MIG-250D 工业逆变焊机', brand: '摩瑞斯', category1: '电弧焊', category2: 'MIG', category3: 'PRO系列', source: '新规则', creator: '王正', createdAt: '2026-12-03 09:50', updater: '王正', updatedAt: '2026-12-03 09:50' },
+    { code: 'JSDH001', name: 'JASIC MIG-250 气体保护焊机', brand: 'JASIC', category1: '电弧焊', category2: 'MIG', category3: '常规系列', source: '新规则', creator: '李四', createdAt: '2026-12-01 13:45', updater: '李四', updatedAt: '2026-12-02 10:15' }
   ];
   products.forEach(function (product) {
     var code = product.relatedSpu;
@@ -435,9 +699,7 @@
       category1: product.category1 || '',
       category2: product.category2 || '',
       category3: product.category3 || '',
-      model: product.model || '',
       source: product.codeSource || '存量',
-      owner: product.owner || 'Admin',
       creator: product.creator || 'Admin',
       createdAt: product.createdAt || '',
       updater: product.updater || product.creator || 'Admin',
@@ -460,7 +722,7 @@
     return prefix + String(nextSpuSeq(prefix)).padStart(3, '0');
   }
   function nextSkuSeq(spuCode, countryCode) {
-    var prefix = spuCode + '-' + (countryCode || 'GL'), seq = 0;
+    var prefix = spuCode + (countryCode || 'GL'), seq = 0;
     products.forEach(function (item) {
       var sku = String(item.sku || '');
       if (sku.indexOf(prefix) !== 0) return;
@@ -470,7 +732,7 @@
     return seq + 1;
   }
   function buildSkuCode(spuCode, countryCode) {
-    return spuCode + '-' + (countryCode || 'GL') + String(nextSkuSeq(spuCode, countryCode)).padStart(3, '0');
+    return spuCode + (countryCode || 'GL') + String(nextSkuSeq(spuCode, countryCode)).padStart(3, '0');
   }
 
   var filtered = products.slice(), selected = new Set(), editing = null;
@@ -479,7 +741,7 @@
   var tableEl = document.querySelector('#productTable'), theadEl = document.querySelector('#productTableHead');
   var body = document.querySelector('#productTableBody'), count = document.querySelector('#resultCount'), empty = document.querySelector('#emptyState');
   function escapeHtml(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var logFieldLabels = { relatedSpu: '关联 SPU', model: '型号', identificationCode: '识别码', productSeries: '产品系列', brand: '品牌', newness: '新品/老品', fitType: '配货类型', category1: '一级类别', category2: '二级类别', name: '品名（中文）', englishName: '品名（英文）', productType: '产品类型', salesStatus: '销售状态', unit: '单位', owner: '产品负责人', hsCode: 'HS code', declarationValue: '申报价值', declareNameCn: '申报中文名', declareNameEn: '申报英文名', logistics: '物流属性', supplier: '默认供应商', proxySupplier: '代采供应商', supplierCount: '供应商数量', remark: '备注' };
+  var logFieldLabels = { relatedSpu: '关联 SPU', model: '型号', identificationCode: '识别码', productSeries: '产品系列', brand: '品牌', newness: '新品/老品', fitType: '配货类型', category1: '一级类别', category2: '二级类别', name: '品名（中文）', englishName: '品名（英文）', productType: '产品类型', salesStatus: '销售状态', unit: '单位', owner: '产品负责人', hsCode: 'HS code', declarationValue: '申报价值（USD）', declareNameCn: '申报中文名', declareNameEn: '申报英文名', logistics: '物流属性', supplier: '默认供应商', proxySupplier: '代采供应商', supplierCount: '供应商数量', remark: '备注' };
   function detailValue(value) { return String(value === undefined || value === null || value === '' ? '未填写' : value); }
   function changeDetails(previous, current, fields) { return fields.filter(function (field) { return String(previous[field] === undefined || previous[field] === null ? '' : previous[field]) !== String(current[field] === undefined || current[field] === null ? '' : current[field]); }).map(function (field) { return logFieldLabels[field] + '：' + detailValue(previous[field]) + ' → ' + detailValue(current[field]); }).join('；'); }
   function addOperationLog(row, type, content, operator, time) { if (!content) return; row.operationLogs = Array.isArray(row.operationLogs) ? row.operationLogs : []; row.operationLogs.unshift({ type: type, content: content, operator: operator || 'Admin', time: time || new Date().toISOString().slice(0, 16).replace('T', ' ') }); }
@@ -517,8 +779,8 @@
   }
   products.forEach(function (p) {
     if (!p.auditStatus) {
-      if (p.sku === 'MRDH001-EU002') p.auditStatus = '待审核';
-      else if (p.sku === 'ARDH001-GL003') {
+      if (p.sku === 'MRDH001EU002') p.auditStatus = '待审核';
+      else if (p.sku === 'ARDH001GL003') {
         p.auditStatus = '已驳回';
         p.auditRejectReason = 'B端定制款需补充产品说明书链接及 UL 认证编号后再提交审核';
       } else if (p.sku === 'PLASMA-45') p.auditStatus = '草稿';
@@ -556,7 +818,7 @@
     }
     return '<span class="v2-audit-tag v2-audit-tag--inline ' + cls + '">' + escapeHtml(st) + '</span>';
   }
-  var COL_CONFIG_KEY = 'product-list-v2-col-config-v6';
+  var COL_CONFIG_KEY = 'product-list-v2-col-config-v9';
   var COL_WIDTHS_KEY = 'product-list-v2-col-widths-v1';
   function loadColWidths() {
     try {
@@ -585,6 +847,8 @@
     { key: 'salesStatus', label: '销售状态', width: 88 },
     { key: 'unit', label: '单位', width: 66 },
     { key: 'owner', label: '产品负责人', width: 96 },
+    { key: 'purchaseCost', label: '采购成本', width: 102 },
+    { key: 'leadTime', label: '交期', width: 78 },
     { key: 'lingxingSku', label: '领星 SKU', width: 146, defaultVisible: false },
     { key: 'barcode', label: '识别码', width: 142, defaultVisible: false },
     { key: 'fitType', label: '配货类型', width: 96, defaultVisible: false },
@@ -600,15 +864,12 @@
     { key: 'updatedAt', label: '更新时间', width: 142, defaultVisible: false }
   ];
   var SPU_COLUMNS = [
-    { key: 'image', label: '图片', width: 58, locked: true },
     { key: 'code', label: 'SPU', width: 176, locked: true },
     { key: 'name', label: 'SPU 名称', width: 224, locked: true },
-    { key: 'model', label: '型号', width: 118 },
     { key: 'brand', label: '品牌', width: 108 },
     { key: 'category', label: '产品类目', width: 176 },
     { key: 'variantCount', label: 'SKU 数', width: 82 },
-    { key: 'owner', label: '产品负责人', width: 94 },
-    { key: 'creator', label: '创建人', width: 84, defaultVisible: false },
+    { key: 'creator', label: '创建人', width: 88 },
     { key: 'createdAt', label: '创建时间', width: 142, defaultVisible: false },
     { key: 'updater', label: '更新人', width: 84, defaultVisible: false },
     { key: 'updatedAt', label: '更新时间', width: 142, defaultVisible: false }
@@ -698,6 +959,10 @@
       case 'auditStatus': return '<td>' + renderAuditBadge(getRowAuditStatus(row), row.auditRejectReason) + '</td>';
       case 'unit': return '<td>' + escapeHtml(row.unit || '—') + '</td>';
       case 'owner': return '<td>' + escapeHtml(row.owner || '—') + '</td>';
+      case 'purchaseCost': return '<td>' + (row.price && row.price !== '—'
+        ? '<button type="button" class="v2-cost-history-link" data-open-po-history="' + row.id + '" title="点击查看该 SKU 历史采购记录">' + escapeHtml(row.price) + '</button>'
+        : '<span class="v2-muted">—</span>') + '</td>';
+      case 'leadTime': return '<td>' + escapeHtml(row.leadTime || '—') + '</td>';
       case 'supplier': return '<td><span class="supplier-text" title="' + escapeHtml(row.supplier || '') + '">' + escapeHtml(row.supplier || '—') + '</span></td>';
       case 'proxySupplier': return '<td><span class="supplier-text" title="' + escapeHtml(row.proxySupplier || '') + '">' + escapeHtml(row.proxySupplier || '—') + '</span></td>';
       case 'remark': return '<td><span class="remark-text" title="' + escapeHtml(row.remark || '') + '">' + escapeHtml(row.remark || '—') + '</span></td>';
@@ -712,7 +977,6 @@
   }
   function renderSpuCell(key, spu, variants, countries, catPath) {
     switch (key) {
-      case 'image': return '<td style="text-align:center"><span class="v2-img-cell">' + (spu.coverImage ? '<img class="product-thumb" style="width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid #ebeef5" src="' + escapeHtml(spu.coverImage) + '" alt="">' : THUMB_SVG) + '</span></td>';
       case 'code':
         var aiCode = getSpuAuditInfo(spu, variants);
         var spuTagHtml = '';
@@ -726,7 +990,6 @@
         }
         return '<td><div class="sku-cell v2-copy-cell"><button type="button" class="link v2-mono-code v2-spu-code-bold" data-spu-detail="' + escapeHtml(spu.code) + '">' + escapeHtml(spu.code) + '</button>' + renderCopyBtn(spu.code) + spuTagHtml + '</div></td>';
       case 'name': return '<td><span class="v2-name-text" title="' + escapeHtml(spu.name || spu.code) + '">' + escapeHtml(spu.name || spu.code) + '</span></td>';
-      case 'model': return '<td>' + (spu.model && spu.model !== '—' ? '<div class="v2-copy-cell"><span class="v2-copy-text">' + escapeHtml(spu.model) + '</span>' + renderCopyBtn(spu.model) + '</div>' : '<span class="v2-muted">—</span>') + '</td>';
       case 'brand': return '<td>' + escapeHtml(spu.brand || '—') + '</td>';
       case 'category': return '<td><span class="category-text" title="' + escapeHtml(catPath) + '">' + escapeHtml(catPath) + '</span></td>';
       case 'variantCount': return '<td><button type="button" class="spu-variant-count-btn" data-spu-expand="' + escapeHtml(spu.code) + '" title="点击展开/收起下属 SKU">' + variants.length + ' 个</button></td>';
@@ -737,7 +1000,6 @@
         else if (ai.main === '已通过' && ai.counts.draft > 0) subBadge = '<span class="v2-audit-sub-badge v2-audit-sub-badge--draft">草稿 ' + ai.counts.draft + '</span>';
         var rejReason = (variants.find(function (v) { return v.auditRejectReason; }) || {}).auditRejectReason || '';
         return '<td><div class="v2-audit-cell">' + renderAuditBadge(ai.main, rejReason) + subBadge + '</div></td>';
-      case 'owner': return '<td>' + escapeHtml(spu.owner || (variants[0] && variants[0].owner) || '—') + '</td>';
       case 'creator': return '<td>' + escapeHtml(spu.creator || 'Admin') + '</td>';
       case 'createdAt': return '<td>' + escapeHtml(spu.createdAt || '—') + '</td>';
       case 'updater': return '<td>' + escapeHtml(spu.updater || spu.creator || 'Admin') + '</td>';
@@ -792,6 +1054,28 @@
     mask.addEventListener('input', function (e) {
       if (e.target.matches('[data-col-search]')) { searchKw = e.target.value; renderDrawer(); }
     });
+    mask.addEventListener('ui-select-option-added', function (e) {
+      var fld = e.target && e.target.getAttribute('data-sku-f');
+      var newVal = e.detail && String(e.detail.value || '').trim();
+      if (!newVal) return;
+      if (fld === 'specialTag') {
+        if (specialTagOptions.indexOf(newVal) === -1) {
+          specialTagOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-special-tags-v1', JSON.stringify(specialTagOptions)); } catch (err) { }
+          toast('已新增特殊标识「' + newVal + '」');
+        }
+        activeDraft().specialTag = newVal;
+        renderCreateModal();
+      } else if (fld === 'unit') {
+        if (unitOptions.indexOf(newVal) === -1) {
+          unitOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-quick-units-v1', JSON.stringify(unitOptions)); } catch (err) { }
+          toast('已新增单位「' + newVal + '」并同步至属性管理');
+        }
+        activeDraft().unit = newVal;
+        renderCreateModal();
+      }
+    });
     mask.addEventListener('change', function (e) {
       if (!e.target.matches('[data-col-check]')) return;
       var key = e.target.getAttribute('data-col-check');
@@ -833,7 +1117,38 @@
       dragKey = null;
       mask.querySelectorAll('.v2-col-selected-item.is-dragover').forEach(function (el) { el.classList.remove('is-dragover'); });
     });
+    mask.addEventListener('keydown', function (e) {
+      if (e.target.matches('[data-ib-name], [data-ib-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var bSub = mask.querySelector('[data-ib-submit]'); if (bSub) bSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var bCan = mask.querySelector('[data-ib-cancel]'); if (bCan) bCan.click(); }
+        return;
+      }
+      if (e.target.matches('[data-ic-name], [data-ic-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var cSub = mask.querySelector('[data-ic-submit]'); if (cSub) cSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var cCan = mask.querySelector('[data-ic-cancel]'); if (cCan) cCan.click(); }
+      }
+    });
+    mask.addEventListener('focusin', function (e) {
+      if (e.target.matches('[data-spu-f="name"]') && !isDetail) {
+        if (String(spuForm.name || '').trim()) {
+          spuNameSuggestOpen = true;
+          var sSlot = mask.querySelector('[data-spu-suggest]');
+          if (sSlot) sSlot.innerHTML = renderNameSuggestHtml();
+        }
+      }
+    });
     mask.addEventListener('click', function (e) {
+      if (e.target.closest('[data-spu-suggest-close]')) {
+        spuNameSuggestOpen = false;
+        var sSlotClose = mask.querySelector('[data-spu-suggest]');
+        if (sSlotClose) sSlotClose.innerHTML = '';
+        return;
+      }
+      if (spuNameSuggestOpen && !e.target.closest('.v2-spu-name-wrap')) {
+        spuNameSuggestOpen = false;
+        var sSlotOut = mask.querySelector('[data-spu-suggest]');
+        if (sSlotOut) sSlotOut.innerHTML = '';
+      }
       if (e.target === mask || e.target.closest('[data-col-action="cancel"]')) { mask.remove(); return; }
       var tabBtn = e.target.closest('[data-col-tab]');
       if (tabBtn) { activeTab = tabBtn.getAttribute('data-col-tab'); searchKw = ''; mask.querySelector('[data-col-search]').value = ''; renderDrawer(); return; }
@@ -871,7 +1186,8 @@
     var ths = Array.prototype.slice.call(headerRow.children);
     var colCount = ths.length;
     if (colCount < 2) return;
-    var stickyLeftCount = Math.min(1 + FIXED_LEFT_DATA_COUNT, Math.max(0, colCount - 1));
+    var fixedDataCount = currentListView === 'spu' ? 2 : FIXED_LEFT_DATA_COUNT;
+    var stickyLeftCount = Math.min(1 + fixedDataCount, Math.max(0, colCount - 1));
     var leftOffsets = [];
     var acc = 0;
     for (var i = 0; i < stickyLeftCount; i++) {
@@ -954,13 +1270,14 @@
           + '<td><span class="v2-img-cell v2-img-cell--sm">' + THUMB_SVG + '</span></td>'
           + '<td><div class="sku-cell v2-copy-cell"><button type="button" class="link v2-mono-code" data-action="view" data-id="' + v.id + '">' + escapeHtml(v.sku) + '</button>' + renderCopyBtn(v.sku) + (vCombo ? '<button type="button" class="sku-type-tag combo" data-action="combo" data-id="' + v.id + '">组合</button>' : '') + renderAuditBadge(getRowAuditStatus(v), v.auditRejectReason) + '</div></td>'
           + '<td><span class="v2-name-text" title="' + escapeHtml(v.name) + '">' + escapeHtml(v.name) + '</span></td>'
+          + '<td>' + (v.model && v.model !== '—' ? '<div class="v2-copy-cell"><span class="v2-copy-text">' + escapeHtml(v.model) + '</span>' + renderCopyBtn(v.model) + '</div>' : '<span class="v2-muted">—</span>') + '</td>'
           + '<td>' + (v.country ? '<span class="v2-country-tag">' + escapeHtml(v.country) + '</span>' : '<span class="v2-muted">—</span>') + '</td>'
           + '<td>' + escapeHtml(v.unit || '—') + '</td>'
           + '<td><span class="status ' + salesStatusClass(v.salesStatus || '常规') + '">' + escapeHtml(v.salesStatus || '常规') + '</span></td>'
           + '<td>' + renderSkuActionPills(v) + '</td>'
           + '</tr>';
       }).join('');
-      return mainRow + '<tr class="spu-variants-row"><td colspan="' + totalCols + '"><div class="spu-variants-panel"><div class="spu-variants-card"><table class="spu-variants-subtable"><thead><tr><th style="width:58px">图片</th><th style="width:206px"><span class="v2-th-inner"><span>SKU</span><button type="button" class="v2-th-copy-btn" data-copy-spu-variants="' + escapeHtml(spu.code) + '" title="复制该 SPU 下全部 SKU" aria-label="复制 SKU">' + V2_COPY_SVG + '</button></span></th><th>品名</th><th style="width:76px">国家</th><th style="width:64px">单位</th><th style="width:88px">销售状态</th><th style="width:256px">操作</th></tr></thead><tbody>' + subRows + '</tbody></table></div></div></td></tr>';
+      return mainRow + '<tr class="spu-variants-row"><td colspan="' + totalCols + '"><div class="spu-variants-panel"><div class="spu-variants-card"><table class="spu-variants-subtable"><thead><tr><th style="width:58px">图片</th><th style="width:206px"><span class="v2-th-inner"><span>SKU</span><button type="button" class="v2-th-copy-btn" data-copy-spu-variants="' + escapeHtml(spu.code) + '" title="复制该 SPU 下全部 SKU" aria-label="复制 SKU">' + V2_COPY_SVG + '</button></span></th><th>品名</th><th style="width:124px">型号</th><th style="width:76px">国家</th><th style="width:64px">单位</th><th style="width:88px">销售状态</th><th style="width:256px">操作</th></tr></thead><tbody>' + subRows + '</tbody></table></div></div></td></tr>';
     }).join('');
     syncStickyOffsets();
   }
@@ -1070,6 +1387,206 @@
       { name: '车身修复', children: ['介子机', '整形拉锤'] }
     ] }
   ];
+  var MP_QUICK_BRANDS_KEY = 'mp-shared-quick-brands-v1';
+  var MP_QUICK_CATS_KEY = 'mp-shared-quick-categories-v1';
+  function hydrateQuickMasterData() {
+    try {
+      var savedBrands = JSON.parse(localStorage.getItem(MP_QUICK_BRANDS_KEY) || '[]');
+      if (Array.isArray(savedBrands)) {
+        savedBrands.forEach(function (b) {
+          if (!b || !b.name || !b.code) return;
+          if (defaultBrands.indexOf(b.name) === -1) defaultBrands.push(b.name);
+          SPU_BRAND_CODES[b.name] = String(b.code).toUpperCase();
+        });
+      }
+      var savedCats = JSON.parse(localStorage.getItem(MP_QUICK_CATS_KEY) || '[]');
+      if (Array.isArray(savedCats)) {
+        savedCats.forEach(function (c) {
+          if (!c || !c.name) return;
+          if (c.level === 1) {
+            if (!CATEGORY_TREE.some(function (n) { return n.name === c.name; })) {
+              CATEGORY_TREE.push({ name: c.name, code: c.code || 'OT', children: [] });
+            }
+            if (c.code) SKU_CATEGORY_CODES[c.name] = String(c.code).toUpperCase();
+          } else if (c.level === 2 && c.parentL1) {
+            var p1 = CATEGORY_TREE.find(function (n) { return n.name === c.parentL1; });
+            if (p1 && !p1.children.some(function (n) { return n.name === c.name; })) {
+              p1.children.push({ name: c.name, children: [] });
+            }
+            if (c.code) SKU_CATEGORY_CODES[c.name] = String(c.code).toUpperCase();
+          } else if (c.level === 3 && c.parentL1 && c.parentL2) {
+            var p1b = CATEGORY_TREE.find(function (n) { return n.name === c.parentL1; });
+            var p2b = p1b && p1b.children.find(function (n) { return n.name === c.parentL2; });
+            if (p2b && p2b.children.indexOf(c.name) === -1) {
+              p2b.children.push(c.name);
+            }
+          }
+        });
+      }
+    } catch (e) { }
+  }
+  hydrateQuickMasterData();
+  function persistQuickBrand(name, code) {
+    var cleanName = String(name || '').trim();
+    var cleanCode = String(code || '').trim().toUpperCase();
+    if (defaultBrands.indexOf(cleanName) === -1) defaultBrands.push(cleanName);
+    SPU_BRAND_CODES[cleanName] = cleanCode;
+    try {
+      var arr = JSON.parse(localStorage.getItem(MP_QUICK_BRANDS_KEY) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      if (!arr.some(function (x) { return x.name === cleanName; })) {
+        arr.push({ name: cleanName, code: cleanCode, operator: 'Admin', createdAt: new Date().toISOString().slice(0, 19).replace('T', ' ') });
+        localStorage.setItem(MP_QUICK_BRANDS_KEY, JSON.stringify(arr));
+      }
+    } catch (e) { }
+    var bf = document.querySelector('#brandFilter');
+    if (bf && !Array.prototype.some.call(bf.options, function (o) { return o.value === cleanName; })) {
+      var opt = document.createElement('option');
+      opt.value = cleanName;
+      opt.textContent = cleanName;
+      bf.appendChild(opt);
+    }
+  }
+  function persistQuickCategory(opts) {
+    var lv = Number(opts.level);
+    var cleanName = String(opts.name || '').trim();
+    var cleanCode = String(opts.code || '').trim().toUpperCase();
+    if (lv === 1) {
+      CATEGORY_TREE.push({ name: cleanName, code: cleanCode, children: [] });
+      SKU_CATEGORY_CODES[cleanName] = cleanCode;
+    } else if (lv === 2) {
+      var p1 = CATEGORY_TREE.find(function (n) { return n.name === opts.parentL1; });
+      if (p1) p1.children.push({ name: cleanName, children: [] });
+      SKU_CATEGORY_CODES[cleanName] = cleanCode;
+    } else if (lv === 3) {
+      var p1c = CATEGORY_TREE.find(function (n) { return n.name === opts.parentL1; });
+      var p2c = p1c && p1c.children.find(function (n) { return n.name === opts.parentL2; });
+      if (p2c) p2c.children.push(cleanName);
+    }
+    try {
+      var arr = JSON.parse(localStorage.getItem(MP_QUICK_CATS_KEY) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      arr.push({
+        level: lv,
+        parentL1: opts.parentL1 || '',
+        parentL2: opts.parentL2 || '',
+        name: cleanName,
+        code: cleanCode,
+        operator: 'Admin',
+        createdAt: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      });
+      localStorage.setItem(MP_QUICK_CATS_KEY, JSON.stringify(arr));
+    } catch (e) { }
+  }
+  function openQuickAddBrandModal(onCreated) {
+    var sub = document.createElement('div');
+    sub.className = 'v2-quick-add-mask';
+    sub.innerHTML = '<section class="v2-quick-add-dialog" role="dialog" aria-modal="true" aria-label="新增品牌">'
+      + '<header class="v2-quick-add-head"><h3>新增品牌</h3><button type="button" class="v2-create-close" data-qa-close aria-label="关闭">×</button></header>'
+      + '<div class="v2-quick-add-body">'
+      + '<div class="v2-qa-field"><label><i class="req">*</i>品牌名称</label><input data-qa-name placeholder="如：WELDCRAFT" maxlength="32"></div>'
+      + '<div class="v2-qa-field"><label><i class="req">*</i>品牌编码</label><input data-qa-code placeholder="2 位大写字母，如：WC" maxlength="4"></div>'
+      + '<p class="v2-qa-tip">保存后将自动同步至「属性管理 → 品牌」，参与 SPU 与组合 SKU 编码，创建后不可修改。</p>'
+      + '<div class="v2-qa-err" data-qa-err hidden></div>'
+      + '</div>'
+      + '<footer class="v2-quick-add-foot"><button type="button" class="ui-button" data-qa-close>取消</button><button type="button" class="ui-button ui-button--primary" data-qa-submit>保存并选中</button></footer>'
+      + '</section>';
+    document.body.appendChild(sub);
+    var nameEl = sub.querySelector('[data-qa-name]');
+    var codeEl = sub.querySelector('[data-qa-code]');
+    var errEl = sub.querySelector('[data-qa-err]');
+    nameEl.focus();
+    codeEl.addEventListener('input', function () {
+      codeEl.value = codeEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+    });
+    function closeSub() { sub.remove(); }
+    sub.addEventListener('click', function (e) {
+      if (e.target === sub || e.target.closest('[data-qa-close]')) { closeSub(); return; }
+      if (e.target.closest('[data-qa-submit]')) {
+        var bName = String(nameEl.value || '').trim();
+        var bCode = String(codeEl.value || '').trim().toUpperCase();
+        errEl.hidden = true;
+        if (!bName) { errEl.textContent = '请输入品牌名称'; errEl.hidden = false; nameEl.focus(); return; }
+        if (!/^[A-Z]{2,4}$/.test(bCode)) { errEl.textContent = '品牌编码需为 2~4 位大写字母'; errEl.hidden = false; codeEl.focus(); return; }
+        if (defaultBrands.some(function (x) { return x.toLowerCase() === bName.toLowerCase(); })) {
+          errEl.textContent = '品牌「' + bName + '」已存在，请直接选择'; errEl.hidden = false; return;
+        }
+        var dupCodeBrand = Object.keys(SPU_BRAND_CODES).find(function (k) { return SPU_BRAND_CODES[k] === bCode; });
+        if (dupCodeBrand) {
+          errEl.textContent = '品牌编码「' + bCode + '」已被「' + dupCodeBrand + '」占用'; errEl.hidden = false; return;
+        }
+        persistQuickBrand(bName, bCode);
+        closeSub();
+        if (typeof onCreated === 'function') onCreated(bName, bCode);
+      }
+    });
+  }
+  function openQuickAddCategoryModal(level, parentL1, parentL2, onCreated) {
+    var lv = Number(level);
+    var lvLabel = lv === 1 ? '一级类目' : (lv === 2 ? '二级类目' : '三级类目');
+    var parentPath = lv === 2 ? parentL1 : (lv === 3 ? (parentL1 + ' / ' + parentL2) : '');
+    var needCode = lv === 1 || lv === 2;
+    var sub = document.createElement('div');
+    sub.className = 'v2-quick-add-mask';
+    sub.innerHTML = '<section class="v2-quick-add-dialog" role="dialog" aria-modal="true" aria-label="新增' + lvLabel + '">'
+      + '<header class="v2-quick-add-head"><h3>新增' + lvLabel + '</h3><button type="button" class="v2-create-close" data-qa-close aria-label="关闭">×</button></header>'
+      + '<div class="v2-quick-add-body">'
+      + (parentPath ? ('<div class="v2-qa-field"><label>所属上级</label><div class="v2-qa-ro">' + escapeHtml(parentPath) + '</div></div>') : '')
+      + '<div class="v2-qa-field"><label><i class="req">*</i>' + lvLabel + '名称</label><input data-qa-name placeholder="请输入' + lvLabel + '名称" maxlength="32"></div>'
+      + (needCode ? ('<div class="v2-qa-field"><label><i class="req">*</i>类目编码</label><input data-qa-code placeholder="2~4 位大写字母，如：' + (lv === 1 ? 'JX' : 'PLM') + '" maxlength="4"></div>') : '')
+      + '<p class="v2-qa-tip">保存后将自动反写至「属性管理 → 类目」对应节点' + (needCode ? '；类目编码参与 SPU / 组合编码，创建后不可修改。' : '，系统自动生成三级编码。') + '</p>'
+      + '<div class="v2-qa-err" data-qa-err hidden></div>'
+      + '</div>'
+      + '<footer class="v2-quick-add-foot"><button type="button" class="ui-button" data-qa-close>取消</button><button type="button" class="ui-button ui-button--primary" data-qa-submit>保存并选中</button></footer>'
+      + '</section>';
+    document.body.appendChild(sub);
+    var nameEl = sub.querySelector('[data-qa-name]');
+    var codeEl = sub.querySelector('[data-qa-code]');
+    var errEl = sub.querySelector('[data-qa-err]');
+    nameEl.focus();
+    if (codeEl) {
+      codeEl.addEventListener('input', function () {
+        codeEl.value = codeEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+      });
+    }
+    function closeSub() { sub.remove(); }
+    sub.addEventListener('click', function (e) {
+      if (e.target === sub || e.target.closest('[data-qa-close]')) { closeSub(); return; }
+      if (e.target.closest('[data-qa-submit]')) {
+        var cName = String(nameEl.value || '').trim();
+        var cCode = codeEl ? String(codeEl.value || '').trim().toUpperCase() : '';
+        errEl.hidden = true;
+        if (!cName) { errEl.textContent = '请输入' + lvLabel + '名称'; errEl.hidden = false; nameEl.focus(); return; }
+        if (needCode && !/^[A-Z]{2,4}$/.test(cCode)) { errEl.textContent = '类目编码需为 2~4 位大写字母'; errEl.hidden = false; codeEl.focus(); return; }
+        if (lv === 1 && CATEGORY_TREE.some(function (n) { return n.name === cName; })) {
+          errEl.textContent = '一级类目「' + cName + '」已存在'; errEl.hidden = false; return;
+        }
+        if (lv === 2) {
+          var p1n = CATEGORY_TREE.find(function (n) { return n.name === parentL1; });
+          if (p1n && p1n.children.some(function (n) { return n.name === cName; })) {
+            errEl.textContent = '该一级类目下已存在「' + cName + '」'; errEl.hidden = false; return;
+          }
+        }
+        if (lv === 3) {
+          var p1n3 = CATEGORY_TREE.find(function (n) { return n.name === parentL1; });
+          var p2n3 = p1n3 && p1n3.children.find(function (n) { return n.name === parentL2; });
+          if (p2n3 && p2n3.children.indexOf(cName) > -1) {
+            errEl.textContent = '该二级类目下已存在「' + cName + '」'; errEl.hidden = false; return;
+          }
+        }
+        if (needCode) {
+          var dupCatKey = Object.keys(SKU_CATEGORY_CODES).find(function (k) { return SKU_CATEGORY_CODES[k] === cCode; });
+          if (dupCatKey) {
+            errEl.textContent = '类目编码「' + cCode + '」已被「' + dupCatKey + '」占用'; errEl.hidden = false; return;
+          }
+        }
+        if (!cCode) cCode = (SKU_CATEGORY_CODES[parentL2] || 'CAT') + '-' + String(Date.now()).slice(-3);
+        persistQuickCategory({ level: lv, parentL1: parentL1, parentL2: parentL2, name: cName, code: cCode });
+        closeSub();
+        if (typeof onCreated === 'function') onCreated(cName, cCode);
+      }
+    });
+  }
   var cascaderState = { l1: '', l2: '', l3: '', draftL1: '', draftL2: '', draftL3: '' };
   function updateCascaderTrigger() {
     var textEl = document.querySelector('#categoryCascaderText');
@@ -1332,7 +1849,7 @@
       +'</div></section>'
       +'<section id="logistics" class="editor-section"><h2>物流报关清关</h2><div class="editor-grid"><label>HS code<input data-field="hsCode" value="'+escapeHtml(String(product.hsCode||'85153900').replace(/\\D/g,''))+'" inputmode="numeric" pattern="[0-9]*" maxlength="10"></label><label class="required"><i class="required-mark">*</i>申报价值<input data-field="declarationValue" type="number" min="0" step="0.01" inputmode="decimal" value="'+escapeHtml(product.declarationValue||'')+'" placeholder="请输入申报价值"></label><label>申报中文名<input data-field="declareNameCn" value="'+escapeHtml(product.declareNameCn||product.name||'')+'"></label><label>申报英文名<input data-field="declareNameEn" value="'+escapeHtml(product.declareNameEn||'MIG welding machine')+'"></label><label>物流属性<select data-field="logistics"><option '+(product.logistics==='普货'?'selected':'')+'>普货</option><option '+(product.logistics==='含电'?'selected':'')+'>含电</option><option '+(product.logistics==='纯电'?'selected':'')+'>纯电</option><option '+(product.logistics==='液体'?'selected':'')+'>液体</option><option '+(product.logistics==='粉末'?'selected':'')+'>粉末</option><option '+(product.logistics==='膏体'?'selected':'')+'>膏体</option><option '+(product.logistics==='带磁'?'selected':'')+'>带磁</option><option '+(product.logistics==='纺织品'?'selected':'')+'>纺织品</option><option '+(product.logistics==='木质'?'selected':'')+'>木质</option></select></label></div>'+clearanceFeeBlock+'</section>'
       +'<section id="purchase" class="editor-section"><div class="purchase-info-title"><h2><i class="required-mark">*</i>采购信息</h2><button type="button" class="button primary purchase-add-button" data-purchase-add>＋ 新增采购</button></div><div class="purchase-info-table-wrap"><table class="editor-purchase-table"><thead><tr><th>供应商编码</th><th><i class="required-mark">*</i>供应商名称</th><th>代采供应商<span class="ui-help-icon" tabindex="0" role="img" aria-label="通过代采方（如精密）采购时，实际供货的源头供应商，用于核对与更新产品资料。" data-tooltip="通过代采方（如精密）采购时，实际供货的源头供应商，用于核对与更新产品资料。">?</span></th><th>供应商料号</th><th>采购周期（天数）</th><th>最小起订量</th><th>采购员</th><th>操作</th></tr></thead><tbody data-purchase-rows></tbody></table></div></section>'
-      +'<section id="materials" class="editor-section"><h2>关联辅料</h2><div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本（¥）</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody data-material-rows></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本（¥）：<b data-material-total>0.0000</b></span></td></tr></tfoot></table></div></section>'
+      +'<section id="materials" class="editor-section"><h2>关联辅料</h2><div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody data-material-rows></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本：<b data-material-total>0.0000</b></span></td></tr></tfoot></table></div></section>'
       +'<section id="media" class="editor-section"><h2>图片信息</h2><div data-media-content></div></section>'
       +'</main><aside class="editor-nav" aria-label="信息导航"><button class="active" data-editor-section="basic">基本信息</button><button data-editor-section="size">尺寸重量</button><button data-editor-section="logistics">物流报关清关</button><button data-editor-section="purchase">采购信息</button><button data-editor-section="materials">关联辅料</button><button data-editor-section="media">图片信息</button></aside></div>'
       +'<footer class="sku-editor-foot"><div><button class="button" type="button" data-editor-close>关闭</button><button class="button primary" type="button" data-editor-edit '+(readOnly?'':'hidden')+'>编辑</button><button class="button primary" type="button" data-editor-save '+(readOnly?'hidden':'')+'>保存</button></div></footer></section>';
@@ -1779,7 +2296,7 @@
   function openSpuLog(spu) {
     var logs = Array.isArray(spu.operationLogs) && spu.operationLogs.length ? spu.operationLogs : [
       { type: '新增', content: '创建 SPU：' + spu.code + '（' + (spu.name || spu.code) + '）', operator: spu.creator || 'Admin', time: spu.createdAt || '—' },
-      { type: '编辑', content: '最近更新 SPU 资料（负责人：' + (spu.owner || 'Admin') + '）', operator: spu.updater || spu.creator || 'Admin', time: spu.updatedAt || spu.createdAt || '—' }
+      { type: '编辑', content: '最近更新 SPU 资料', operator: spu.updater || spu.creator || 'Admin', time: spu.updatedAt || spu.createdAt || '—' }
     ];
     var mask = document.createElement('div');
     mask.className = 'purchase-log-modal';
@@ -1875,7 +2392,38 @@
       search();
       toast((approved ? '审核通过 ' : '已驳回 ') + pendingRows.length + ' 个 SKU');
     }
+    mask.addEventListener('keydown', function (e) {
+      if (e.target.matches('[data-ib-name], [data-ib-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var bSub = mask.querySelector('[data-ib-submit]'); if (bSub) bSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var bCan = mask.querySelector('[data-ib-cancel]'); if (bCan) bCan.click(); }
+        return;
+      }
+      if (e.target.matches('[data-ic-name], [data-ic-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var cSub = mask.querySelector('[data-ic-submit]'); if (cSub) cSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var cCan = mask.querySelector('[data-ic-cancel]'); if (cCan) cCan.click(); }
+      }
+    });
+    mask.addEventListener('focusin', function (e) {
+      if (e.target.matches('[data-spu-f="name"]') && !isDetail) {
+        if (String(spuForm.name || '').trim()) {
+          spuNameSuggestOpen = true;
+          var sSlot = mask.querySelector('[data-spu-suggest]');
+          if (sSlot) sSlot.innerHTML = renderNameSuggestHtml();
+        }
+      }
+    });
     mask.addEventListener('click', function (e) {
+      if (e.target.closest('[data-spu-suggest-close]')) {
+        spuNameSuggestOpen = false;
+        var sSlotClose = mask.querySelector('[data-spu-suggest]');
+        if (sSlotClose) sSlotClose.innerHTML = '';
+        return;
+      }
+      if (spuNameSuggestOpen && !e.target.closest('.v2-spu-name-wrap')) {
+        spuNameSuggestOpen = false;
+        var sSlotOut = mask.querySelector('[data-spu-suggest]');
+        if (sSlotOut) sSlotOut.innerHTML = '';
+      }
       if (e.target === mask || e.target.closest('[data-audit-close]')) { mask.remove(); return; }
       if (e.target.closest('[data-audit-approve]')) { finishAudit(true); return; }
       if (e.target.closest('[data-audit-reject]')) { finishAudit(false); return; }
@@ -2082,7 +2630,152 @@
     });
   }
   body.addEventListener('change', function (e) { if (!e.target.matches('.row-check')) return; var id = Number(e.target.dataset.id); if (e.target.checked) selected.add(id); else selected.delete(id); render(); });
+  function getSkuPurchaseHistory(product) {
+    if (!product) return [];
+    if (Array.isArray(product.purchaseHistory) && product.purchaseHistory.length) {
+      return product.purchaseHistory.slice().sort(function (a, b) { return String(b.orderDate).localeCompare(String(a.orderDate)); });
+    }
+    var basePrice = parseFloat(String(product.price || '').replace(/[^\d.]/g, '')) || 0;
+    if (!basePrice) return [];
+    var unit = product.unit || '台';
+    var mainSup = (product.supplier && product.supplier !== '—') ? product.supplier : '深圳焊虎机电有限公司';
+    var altSup = (product.proxySupplier && product.proxySupplier !== '—' && product.proxySupplier !== mainSup) ? product.proxySupplier : '深圳市华焊制造有限公司';
+    var buyer = product.owner || 'Admin';
+    var seed = Number(product.id) || 101;
+    function mkRow(poNo, status, orderDate, supplier, qty, unitPrice, taxRate, warehouse, buyerName) {
+      var isTaxed = Number(taxRate) > 0;
+      var untaxed = isTaxed ? (unitPrice / (1 + taxRate / 100)) : unitPrice;
+      var taxed = isTaxed ? unitPrice : null;
+      return {
+        poNo: poNo,
+        status: status,
+        orderDate: orderDate,
+        supplier: supplier,
+        qty: qty,
+        unit: unit,
+        isTaxed: isTaxed,
+        untaxedPrice: untaxed,
+        taxedPrice: taxed,
+        taxRate: isTaxed ? (taxRate + '%') : '',
+        warehouse: warehouse,
+        buyer: buyerName
+      };
+    }
+    if (product.sku === 'ARDH001US001') {
+      return [
+        mkRow('PO20261205018', '采购中', '2026-12-05', mainSup, 400, basePrice, 13, '深圳坂田总仓', '陈思琪'),
+        mkRow('PO20261112009', '部分入库', '2026-11-12', mainSup, 350, basePrice, 13, '深圳坂田总仓', '陈思琪'),
+        mkRow('PO20260928014', '已入库', '2026-09-28', altSup, 300, Number((basePrice + 25).toFixed(2)), 13, '东莞虎门中转仓', '林晓明'),
+        mkRow('PO20260806003', '已入库', '2026-08-06', mainSup, 500, Number((basePrice - 180).toFixed(2)), 0, '深圳坂田总仓', '陈思琪'),
+        mkRow('PO20260619022', '已取消', '2026-06-19', altSup, 200, Number((basePrice + 40).toFixed(2)), 13, '宁波出口集货仓', '林晓明')
+      ];
+    }
+    var seqSuffix = String(100 + (seed % 89)).slice(-2);
+    return [
+      mkRow('PO202612010' + seqSuffix, '采购中', '2026-12-01', mainSup, 200 + (seed % 3) * 50, basePrice, 13, '深圳坂田总仓', buyer),
+      mkRow('PO202610180' + seqSuffix, '已入库', '2026-10-18', mainSup, 300, Number((basePrice * 0.99).toFixed(2)), 13, '深圳坂田总仓', buyer),
+      mkRow('PO202608220' + seqSuffix, '已入库', '2026-08-22', altSup, 180, Number((basePrice * 0.88).toFixed(2)), 0, '东莞虎门中转仓', '林晓明')
+    ];
+  }
+
+  function openSkuPurchaseHistoryModal(product) {
+    if (!product) return;
+    var allRows = getSkuPurchaseHistory(product);
+
+    var mask = document.createElement('div');
+    mask.className = 'v2-po-hist-mask';
+    document.body.appendChild(mask);
+
+    function fmtMoney(n) {
+      return Number(n || 0).toFixed(2);
+    }
+    function statusCls(st) {
+      if (st === '已入库') return 'is-done';
+      if (st === '部分入库') return 'is-partial';
+      if (st === '采购中') return 'is-doing';
+      return 'is-cancel';
+    }
+    function renderPoModal() {
+      var validRows = allRows.filter(function (r) { return r.status !== '已取消'; });
+      var totalOrders = validRows.length;
+      var totalQty = validRows.reduce(function (s, r) { return s + (Number(r.qty) || 0); }, 0);
+      var latestRow = validRows.length ? validRows[0] : null;
+      var latestPriceHtml = latestRow
+        ? (escapeHtml(fmtMoney(latestRow.isTaxed ? latestRow.taxedPrice : latestRow.untaxedPrice))
+          + '<span class="v2-po-tax-tag ' + (latestRow.isTaxed ? 'is-taxed' : 'is-untaxed') + '">' + (latestRow.isTaxed ? '含税' : '未税') + '</span>')
+        : '—';
+      var prices = validRows.map(function (r) { return Number(r.isTaxed ? r.taxedPrice : r.untaxedPrice) || 0; }).filter(function (v) { return v > 0; });
+      var rangeTxt = prices.length
+        ? (Math.min.apply(null, prices) === Math.max.apply(null, prices)
+            ? fmtMoney(prices[0])
+            : (fmtMoney(Math.min.apply(null, prices)) + ' ~ ' + fmtMoney(Math.max.apply(null, prices))))
+        : '—';
+      var rowsHtml = allRows.length
+        ? allRows.map(function (r) {
+            return '<tr>'
+              + '<td class="v2-po-no-td"><span class="v2-code-cell"><span class="v2-mono-code">' + escapeHtml(r.poNo) + '</span><button type="button" class="v2-copy-btn" data-po-copy="' + escapeHtml(r.poNo) + '" title="复制采购单号" aria-label="复制 ' + escapeHtml(r.poNo) + '">' + V2_COPY_SVG + '</button></span></td>'
+              + '<td class="v2-po-date-td">' + escapeHtml(r.orderDate) + '</td>'
+              + '<td class="v2-po-sup-td" title="' + escapeHtml(r.supplier) + '">' + escapeHtml(r.supplier) + '</td>'
+              + '<td class="v2-po-num-td">' + escapeHtml(String(r.qty) + ' ' + (r.unit || '台')) + '</td>'
+              + '<td class="v2-po-num-td">' + escapeHtml(fmtMoney(r.untaxedPrice)) + '</td>'
+              + '<td class="v2-po-num-td' + (r.isTaxed ? ' is-strong' : ' v2-muted') + '">' + (r.isTaxed ? escapeHtml(fmtMoney(r.taxedPrice)) : '—') + '</td>'
+              + '<td class="v2-po-center-td">' + (r.isTaxed ? escapeHtml(r.taxRate) : '<span class="v2-po-tax-tag is-untaxed">未税</span>') + '</td>'
+              + '<td>' + escapeHtml(r.warehouse) + '</td>'
+              + '<td>' + escapeHtml(r.buyer) + '</td>'
+              + '</tr>';
+          }).join('')
+        : '<tr><td colspan="9" class="v2-subtable-empty">暂无采购记录</td></tr>';
+
+      mask.innerHTML = '<div class="v2-po-hist-dialog" role="dialog" aria-modal="true">'
+        + '<div class="v2-po-hist-head">'
+        + '<div class="v2-po-hist-title-wrap"><h3>历史采购记录<span class="v2-po-sku-badge">' + escapeHtml(product.sku) + '</span></h3><p title="' + escapeHtml(product.name || '') + '">' + escapeHtml(product.name || '—') + '</p></div>'
+        + '<button type="button" class="v2-create-close" data-po-close aria-label="关闭">×</button>'
+        + '</div>'
+        + '<div class="v2-po-hist-body">'
+        + '<div class="v2-po-kpi-row">'
+        + '<div class="v2-po-kpi-card"><span>累计采购单数（有效）</span><strong>' + totalOrders + '</strong></div>'
+        + '<div class="v2-po-kpi-card"><span>累计采购数量</span><strong>' + totalQty + '</strong></div>'
+        + '<div class="v2-po-kpi-card"><span>最新采购价</span><strong class="is-primary v2-po-latest-val">' + latestPriceHtml + '</strong></div>'
+        + '<div class="v2-po-kpi-card"><span>历史单价区间</span><strong>' + escapeHtml(rangeTxt) + '</strong></div>'
+        + '</div>'
+        + '<div class="v2-po-table-wrap"><table class="v2-po-table"><thead><tr>'
+        + '<th style="width:158px">采购单号</th>'
+        + '<th style="width:106px">下单日期</th>'
+        + '<th style="width:204px">供应商</th>'
+        + '<th style="width:94px;text-align:right">采购数量</th>'
+        + '<th style="width:108px;text-align:right">未税单价</th>'
+        + '<th style="width:108px;text-align:right">含税单价</th>'
+        + '<th style="width:72px;text-align:center">税率</th>'
+        + '<th style="width:132px">采购仓库</th>'
+        + '<th style="width:78px">采购员</th>'
+        + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+        + '</div>'
+        + '<div class="v2-po-hist-foot">'
+        + '<span class="v2-po-iso-tip">仅展示当前 SKU 自身的历史采购明细，已自动隔离同采购单下的其他无关商品。</span>'
+        + '<button type="button" class="ui-button" data-po-close>关闭</button>'
+        + '</div></div>';
+    }
+
+    mask.addEventListener('click', function (ev) {
+      if (ev.target === mask || ev.target.closest('[data-po-close]')) { mask.remove(); return; }
+      var cpBtn = ev.target.closest('[data-po-copy]');
+      if (cpBtn) {
+        var val = cpBtn.getAttribute('data-po-copy');
+        copyTextToClipboard(val, '已复制采购单号：' + val);
+      }
+    });
+    renderPoModal();
+  }
+
   body.addEventListener('click', function (e) {
+    var poHistBtn = e.target.closest('[data-open-po-history]');
+    if (poHistBtn) {
+      e.stopPropagation();
+      var pId = Number(poHistBtn.getAttribute('data-open-po-history'));
+      var foundP = products.find(function (item) { return item.id === pId; });
+      if (foundP) openSkuPurchaseHistoryModal(foundP);
+      return;
+    }
     var cellCopyBtn = e.target.closest('[data-copy-val]');
     if (cellCopyBtn) {
       e.stopPropagation();
@@ -2222,14 +2915,14 @@
       salesPlatforms: Array.isArray(detailProduct.salesPlatforms) ? detailProduct.salesPlatforms.slice() : [],
       firstProjectDate: detailProduct.firstProjectDate || '',
       launchDate: detailProduct.launchDate || '',
-      singleL: detailProduct.singleLength || '', singleW: detailProduct.singleWidth || '', singleH: detailProduct.singleHeight || '', singleWeight: detailProduct.singleWeight || '',
-      pkgL: detailProduct.packageLength || '', pkgW: detailProduct.packageWidth || '', pkgH: detailProduct.packageHeight || '', pkgWeight: detailProduct.packageWeight || '',
-      cartonL: detailProduct.cartonLength || '', cartonW: detailProduct.cartonWidth || '', cartonH: detailProduct.cartonHeight || '', cartonQty: detailProduct.cartonQuantity || '',
-      hsCode: detailProduct.hsCode || '', declarationValue: detailProduct.declarationValue || '', logistics: detailProduct.logistics || '普货', declareCn: detailProduct.declareNameCn || '', declareEn: detailProduct.declareNameEn || '',
+      singleL: detailProduct.singleLength !== undefined ? detailProduct.singleLength : '32', singleW: detailProduct.singleWidth !== undefined ? detailProduct.singleWidth : '18', singleH: detailProduct.singleHeight !== undefined ? detailProduct.singleHeight : '26', singleWeight: detailProduct.singleWeight !== undefined ? detailProduct.singleWeight : '0.85',
+      pkgL: detailProduct.packageLength !== undefined ? detailProduct.packageLength : '35', pkgW: detailProduct.packageWidth !== undefined ? detailProduct.packageWidth : '21', pkgH: detailProduct.packageHeight !== undefined ? detailProduct.packageHeight : '29', pkgWeight: detailProduct.packageWeight !== undefined ? detailProduct.packageWeight : '0.98',
+      cartonL: detailProduct.cartonLength !== undefined ? detailProduct.cartonLength : '38', cartonW: detailProduct.cartonWidth !== undefined ? detailProduct.cartonWidth : '24', cartonH: detailProduct.cartonHeight !== undefined ? detailProduct.cartonHeight : '32', cartonWeight: detailProduct.cartonWeight !== undefined ? detailProduct.cartonWeight : '1.25', cartonQty: detailProduct.cartonQuantity !== undefined ? detailProduct.cartonQuantity : '1',
+      hsCode: detailProduct.hsCode || '', declarationValue: (detailProduct.declarationValue !== undefined && detailProduct.declarationValue !== '') ? detailProduct.declarationValue : '120.00', logistics: detailProduct.logistics || '普货', declareCn: (detailProduct.declareNameCn !== undefined && detailProduct.declareNameCn !== '') ? detailProduct.declareNameCn : (detailProduct.name || ''), declareEn: (detailProduct.declareNameEn !== undefined && detailProduct.declareNameEn !== '') ? detailProduct.declareNameEn : (detailProduct.englishName || 'Welding Kit'),
       clearanceRows: Array.isArray(detailProduct.clearanceFees) ? detailProduct.clearanceFees.map(function (r) { return Object.assign({}, r); }) : [],
       purchaseRows: Array.isArray(detailProduct.purchaseSuppliers) && detailProduct.purchaseSuppliers.length
-        ? detailProduct.purchaseSuppliers.map(function (r) { return Object.assign({}, r); })
-        : [{ code: (findSupplierMeta(detailProduct.supplier) && findSupplierMeta(detailProduct.supplier).code) || 'SUP-001', name: detailProduct.supplier && detailProduct.supplier !== '—' ? detailProduct.supplier : '深圳焊虎机电有限公司', proxySupplier: detailProduct.proxySupplier || '', partNo: '', cycle: '', moq: '', buyer: 'Admin' }],
+        ? detailProduct.purchaseSuppliers.map(function (r) { return Object.assign({ cost: '' }, r); })
+        : [{ code: (findSupplierMeta(detailProduct.supplier) && findSupplierMeta(detailProduct.supplier).code) || 'SUP-001', name: detailProduct.supplier && detailProduct.supplier !== '—' ? detailProduct.supplier : '深圳焊虎机电有限公司', proxySupplier: detailProduct.proxySupplier || '', partNo: '', cost: detailProduct.price ? String(detailProduct.price).replace(/[^\d.]/g, '') : '', cycle: detailProduct.leadTime ? String(detailProduct.leadTime).replace(/[^\d]/g, '') : '', moq: '', buyer: 'Admin' }],
       materialRows: Array.isArray(detailProduct.materials) ? detailProduct.materials.map(function (r) { return Object.assign({}, r); }) : [],
       mediaTab: 'main',
       mainImages: Array.isArray(detailProduct.mainImages) ? detailProduct.mainImages.slice() : [],
@@ -2242,10 +2935,10 @@
       salesPlatforms: [], firstProjectDate: '', launchDate: '',
       singleL: '', singleW: '', singleH: '', singleWeight: '',
       pkgL: '', pkgW: '', pkgH: '', pkgWeight: '',
-      cartonL: '', cartonW: '', cartonH: '', cartonQty: '',
+      cartonL: '', cartonW: '', cartonH: '', cartonWeight: '', cartonQty: '',
       hsCode: '', declarationValue: '', logistics: '普货', declareCn: '', declareEn: '',
       clearanceRows: [],
-      purchaseRows: [{ code: 'SUP-001', name: '深圳焊虎机电有限公司', proxySupplier: '', partNo: '', cycle: '', moq: '', buyer: 'Admin' }],
+      purchaseRows: [{ code: '', name: '', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: 'Admin', isPlaceholder: true }],
       materialRows: [],
       mediaTab: 'main',
       mainImages: [],
@@ -2319,6 +3012,105 @@
       }).join('');
     }
 
+    function buildComboPurchaseRowsHtml() {
+      return form.purchaseRows.map(function (pr, idx) {
+        var isDef = idx === 0, onlyOne = form.purchaseRows.length <= 1;
+        return '<tr>'
+          + '<td><span class="purchase-reference' + (pr.code ? '' : ' empty') + '">' + escapeHtml(pr.code || '—') + '</span></td>'
+          + '<td><div class="purchase-supplier-cell"><select data-cc-pr-idx="' + idx + '" data-cc-pr-f="name"><option value="">请选择供应商</option>' + supplierCatalog.map(function (s) { return '<option value="' + escapeHtml(s.name) + '"' + (s.name === pr.name ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'; }).join('') + '</select>' + (isDef ? '<span class="purchase-default-tag">默认</span>' : '') + '</div></td>'
+          + '<td><select data-cc-pr-idx="' + idx + '" data-cc-pr-f="proxySupplier"><option value="">请选择代采供应商</option>' + defaultProxySuppliers.map(function (s) { return '<option value="' + escapeHtml(s) + '"' + (s === pr.proxySupplier ? ' selected' : '') + '>' + escapeHtml(s) + '</option>'; }).join('') + '</select></td>'
+          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="partNo" value="' + escapeHtml(pr.partNo || '') + '" placeholder="请输入"></td>'
+          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="cost" type="number" min="0" step="0.01" value="' + escapeHtml(pr.cost || '') + '" placeholder="0.00"></td>'
+          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="cycle" value="' + escapeHtml(pr.cycle || '') + '" inputmode="numeric" placeholder="请输入"></td>'
+          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="moq" value="' + escapeHtml(pr.moq || '') + '" inputmode="numeric" placeholder="请输入"></td>'
+          + '<td><span class="purchase-reference' + (pr.buyer ? '' : ' empty') + '">' + escapeHtml(pr.buyer || '—') + '</span></td>'
+          + '<td><div class="purchase-row-actions"><button type="button" class="link purchase-action-button" data-cc-pr-default="' + idx + '"' + (isDef ? ' disabled' : '') + '>设为默认</button><button type="button" class="link purchase-action-button danger-link" data-cc-pr-remove="' + idx + '"' + (onlyOne ? ' disabled' : '') + '>删除</button></div></td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    function syncComboPurchaseFromChildren() {
+      var skus = Object.keys(selectedMap);
+      var manualRows = form.purchaseRows.filter(function (r) { return !r.autoFromCombo && !r.isPlaceholder; });
+      if (!skus.length) {
+        form.purchaseRows = manualRows.length ? manualRows : [{ code: '', name: '', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: 'Admin', isPlaceholder: true }];
+      } else {
+        var supMap = {};
+        var supOrder = [];
+        skus.forEach(function (sku) {
+          var p = products.find(function (item) { return item.sku === sku; });
+          if (!p) return;
+          var qty = Math.max(1, Number(selectedMap[sku]) || 1);
+          var srcRows = (Array.isArray(p.purchaseSuppliers) && p.purchaseSuppliers.length)
+            ? p.purchaseSuppliers
+            : [{
+                code: (findSupplierMeta(p.supplier) && findSupplierMeta(p.supplier).code) || '',
+                name: p.supplier && p.supplier !== '—' ? p.supplier : '',
+                proxySupplier: p.proxySupplier && p.proxySupplier !== '—' ? p.proxySupplier : '',
+                partNo: '',
+                cost: p.price ? String(p.price).replace(/[^\d.]/g, '') : '',
+                cycle: p.leadTime ? String(p.leadTime).replace(/[^\d]/g, '') : '15',
+                moq: '50',
+                buyer: p.owner || 'Admin'
+              }];
+          srcRows.forEach(function (sr) {
+            var sName = String(sr.name || '').trim();
+            if (!sName || sName === '—') return;
+            var meta = findSupplierMeta(sName);
+            var unitCost = parseFloat(String(sr.cost || '').replace(/[^\d.]/g, '')) || 0;
+            var cyc = parseInt(String(sr.cycle || '').replace(/[^\d]/g, ''), 10) || 0;
+            if (!supMap[sName]) {
+              supMap[sName] = {
+                code: sr.code || (meta && meta.code) || '',
+                name: sName,
+                proxySupplier: sr.proxySupplier || '',
+                partNo: sr.partNo || '',
+                _costSum: unitCost * qty,
+                _cycleMax: cyc,
+                moq: sr.moq || '50',
+                buyer: sr.buyer || (meta && meta.buyer) || 'Admin',
+                autoFromCombo: true
+              };
+              supOrder.push(sName);
+            } else {
+              supMap[sName]._costSum += unitCost * qty;
+              if (cyc > supMap[sName]._cycleMax) supMap[sName]._cycleMax = cyc;
+              if (!supMap[sName].proxySupplier && sr.proxySupplier) supMap[sName].proxySupplier = sr.proxySupplier;
+            }
+          });
+        });
+        var autoRows = supOrder.map(function (name) {
+          var item = supMap[name];
+          return {
+            code: item.code,
+            name: item.name,
+            proxySupplier: item.proxySupplier,
+            partNo: item.partNo,
+            cost: item._costSum > 0 ? item._costSum.toFixed(2) : '',
+            cycle: item._cycleMax > 0 ? String(item._cycleMax) : '',
+            moq: item.moq,
+            buyer: item.buyer,
+            autoFromCombo: true
+          };
+        });
+        form.purchaseRows = autoRows.concat(manualRows);
+        if (!form.purchaseRows.length) {
+          form.purchaseRows = [{ code: '', name: '', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: 'Admin', isPlaceholder: true }];
+        }
+      }
+      var prSec = mask.querySelector('[data-combo-sec="purchase"]');
+      if (prSec) {
+        var tbody = prSec.querySelector('tbody');
+        if (tbody) tbody.innerHTML = buildComboPurchaseRowsHtml();
+        var hintEl = prSec.querySelector('[data-cc-pr-hint]');
+        if (hintEl) {
+          var autoCnt = form.purchaseRows.filter(function (r) { return r.autoFromCombo; }).length;
+          hintEl.textContent = autoCnt ? ('已根据所选 ' + skus.length + ' 种单品自动带出 ' + autoCnt + ' 条供应商信息，支持手动调整') : '勾选组合子件后将自动带出对应单品的供应商与采购成本';
+        }
+        if (window.CustomSelect && typeof window.CustomSelect.enhance === 'function') window.CustomSelect.enhance(prSec);
+      }
+    }
+
     function updateComboListsDom() {
       var srcBody = mask.querySelector('[data-cc-source-body]');
       if (srcBody) srcBody.innerHTML = renderSourceRowsHtml();
@@ -2367,11 +3159,12 @@
         + '<div class="v2-create-field"><label>销售状态</label><select data-cc-f="salesStatus">'
         + ['新品', '常规', '在售', '清仓', '停售', '未上市'].map(function (s) { return '<option value="' + s + '"' + (s === form.salesStatus ? ' selected' : '') + '>' + s + '</option>'; }).join('')
         + '</select></div>'
-        + '<div class="v2-create-field"><label>识别码 <span class="ui-help-icon" title="UPC/EAN/ISBN/GTIN/IMEI/SN等">?</span></label><input data-cc-f="identificationCode" placeholder="请输入识别码" value="' + escapeHtml(form.identificationCode) + '"></div>'
+        + '<div class="v2-create-field"><label>识别码 <span class="ui-help-icon" data-tooltip="UPC/EAN/ISBN/GTIN/IMEI/SN等" tabindex="0">?</span></label><input data-cc-f="identificationCode" placeholder="请输入识别码" value="' + escapeHtml(form.identificationCode) + '"></div>'
         + '<div class="v2-create-field"><label>领星 SKU</label><input data-cc-f="lingxingSku" placeholder="选填，同步后可映射" value="' + escapeHtml(form.lingxingSku) + '"></div>'
         + '<div class="v2-create-field v2-create-field--span2"><label>销售平台</label><div class="v2-var-multi v2-plat-multi' + (comboPlatformOpen && !isReadOnly ? ' is-open' : '') + '">'
         + '<div class="v2-var-trigger" data-cc-plat-trigger tabindex="0">'
-        + (form.salesPlatforms.length ? form.salesPlatforms.map(function (pl) { return '<span class="v2-var-chip">' + escapeHtml(pl) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-cc-plat-rm="' + escapeHtml(pl) + '" aria-label="移除 ' + escapeHtml(pl) + '">×</button>') + '</span>'; }).join('') : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择销售平台（可多选）') + '</span>')
+        + (form.salesPlatforms.length ? form.salesPlatforms.map(function (pl) { return '<span class="v2-var-chip">' + escapeHtml(pl) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-cc-plat-rm="' + escapeHtml(pl) + '" aria-label="移除 ' + escapeHtml(pl) + '">×</button>') + '</span>'; }).join('') : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择销售平台') + '</span>')
+        + (!isReadOnly && form.salesPlatforms.length ? '<button type="button" class="v2-var-clear" data-cc-plat-clear title="清空" aria-label="清空销售平台">×</button>' : '')
         + '<span class="v2-var-arrow">⌄</span></div>'
         + '<div class="v2-var-panel"' + (comboPlatformOpen && !isReadOnly ? '' : ' hidden') + '>'
         + (SALES_PLATFORMS.length > 6 ? '<div class="v2-multi-search"><input type="text" data-v2-multi-filter placeholder="搜索销售平台..."></div>' : '')
@@ -2400,12 +3193,11 @@
       var sizeCard = '<section class="v2-sec-card" data-combo-sec="size" data-anchor-sec="size">'
         + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">尺寸重量</span></div>'
         + '<div class="v2-create-grid">'
-        + '<div class="v2-create-field"><label>单品尺寸（长*宽*高）</label><div class="size-triple"><input data-cc-f="singleL" value="' + escapeHtml(form.singleL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="singleW" value="' + escapeHtml(form.singleW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="singleH" value="' + escapeHtml(form.singleH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-        + '<div class="v2-create-field"><label>单品净重</label><div class="size-unit-input"><input data-cc-f="singleWeight" value="' + escapeHtml(form.singleWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
-        + '<div class="v2-create-field"><label>包装尺寸（长*宽*高）</label><div class="size-triple"><input data-cc-f="pkgL" value="' + escapeHtml(form.pkgL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="pkgW" value="' + escapeHtml(form.pkgW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="pkgH" value="' + escapeHtml(form.pkgH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-        + '<div class="v2-create-field"><label>包装毛重</label><div class="size-unit-input"><input data-cc-f="pkgWeight" value="' + escapeHtml(form.pkgWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
-        + '<div class="v2-create-field"><label>箱规尺寸（长*宽*高）</label><div class="size-triple"><input data-cc-f="cartonL" value="' + escapeHtml(form.cartonL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="cartonW" value="' + escapeHtml(form.cartonW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="cartonH" value="' + escapeHtml(form.cartonH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-        + '<div class="v2-create-field"><label>箱规数量</label><div class="size-unit-input"><input data-cc-f="cartonQty" value="' + escapeHtml(form.cartonQty) + '" placeholder="请输入" inputmode="numeric"><span class="size-unit">pcs</span></div></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>包装尺寸（长*宽*高）</label><div class="size-triple' + (fieldErrors.pkgSize ? ' is-error' : '') + '"><input data-cc-f="pkgL" value="' + escapeHtml(form.pkgL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="pkgW" value="' + escapeHtml(form.pkgW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="pkgH" value="' + escapeHtml(form.pkgH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>包装毛重</label><div class="size-unit-input' + (fieldErrors.pkgWeight ? ' is-error' : '') + '"><input data-cc-f="pkgWeight" value="' + escapeHtml(form.pkgWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>箱规尺寸（长*宽*高）</label><div class="size-triple' + (fieldErrors.cartonSize ? ' is-error' : '') + '"><input data-cc-f="cartonL" value="' + escapeHtml(form.cartonL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="cartonW" value="' + escapeHtml(form.cartonW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-cc-f="cartonH" value="' + escapeHtml(form.cartonH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>箱规重量</label><div class="size-unit-input' + (fieldErrors.cartonWeight ? ' is-error' : '') + '"><input data-cc-f="cartonWeight" value="' + escapeHtml(form.cartonWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>箱规数量</label><div class="size-unit-input' + (fieldErrors.cartonQty ? ' is-error' : '') + '"><input data-cc-f="cartonQty" value="' + escapeHtml(form.cartonQty) + '" placeholder="请输入" inputmode="numeric"><span class="size-unit">pcs</span></div></div>'
         + '</div></section>';
 
       var clearanceRowsHtml = form.clearanceRows.length
@@ -2424,33 +3216,26 @@
         + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">物流报关清关</span></div>'
         + '<div class="v2-create-grid v2-create-grid--3">'
         + '<div class="v2-create-field"><label>HS code</label><input data-cc-f="hsCode" inputmode="numeric" maxlength="10" placeholder="请输入" value="' + escapeHtml(form.hsCode) + '"></div>'
-        + '<div class="v2-create-field"><label>申报价值</label><input data-cc-f="declarationValue" type="number" min="0" step="0.01" placeholder="请输入申报价值" value="' + escapeHtml(form.declarationValue) + '"></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>申报价值（USD）</label><input data-cc-f="declarationValue" class="' + (fieldErrors.declarationValue ? 'is-error' : '') + '" type="number" min="0" step="0.01" placeholder="请输入申报价值" value="' + escapeHtml(form.declarationValue) + '"></div>'
         + '<div class="v2-create-field"><label>物流属性</label><select data-cc-f="logistics">'
         + ['普货', '含电', '纯电', '液体', '粉末', '膏体', '带磁', '纺织品', '木质'].map(function (l) { return '<option value="' + l + '"' + (l === form.logistics ? ' selected' : '') + '>' + l + '</option>'; }).join('')
         + '</select></div>'
-        + '<div class="v2-create-field"><label>申报中文名</label><input data-cc-f="declareCn" placeholder="请输入申报中文名" value="' + escapeHtml(form.declareCn) + '"></div>'
-        + '<div class="v2-create-field v2-create-field--span2"><label>申报英文名</label><input data-cc-f="declareEn" placeholder="请输入申报英文名" value="' + escapeHtml(form.declareEn) + '"></div>'
+        + '<div class="v2-create-field"><label><i class="req">*</i>申报中文名</label><input data-cc-f="declareCn" class="' + (fieldErrors.declareCn ? 'is-error' : '') + '" placeholder="请输入申报中文名" value="' + escapeHtml(form.declareCn) + '"></div>'
+        + '<div class="v2-create-field v2-create-field--span2"><label><i class="req">*</i>申报英文名</label><input data-cc-f="declareEn" class="' + (fieldErrors.declareEn ? 'is-error' : '') + '" placeholder="请输入申报英文名" value="' + escapeHtml(form.declareEn) + '"></div>'
         + '</div>'
         + '<div class="clearance-fee-block"><div class="clearance-fee-head"><h3>清关费用</h3></div><div class="clearance-table-wrap"><table class="clearance-table"><thead><tr><th>序号</th><th>国家</th><th>清关 HS CODE</th><th>清关单价</th><th>清关税率</th><th>备注</th><th>操作</th></tr></thead><tbody>' + clearanceRowsHtml + '</tbody></table><div class="clearance-add-row"><button type="button" class="clearance-add-button" data-cc-cr-add aria-label="添加国家">＋</button><span class="clearance-add-text">添加国家</span></div></div></div>'
         + '</section>';
 
-      var purchaseRowsHtml = form.purchaseRows.map(function (pr, idx) {
-        var isDef = idx === 0, onlyOne = form.purchaseRows.length <= 1;
-        return '<tr>'
-          + '<td><span class="purchase-reference' + (pr.code ? '' : ' empty') + '">' + escapeHtml(pr.code || '—') + '</span></td>'
-          + '<td><div class="purchase-supplier-cell"><select data-cc-pr-idx="' + idx + '" data-cc-pr-f="name"><option value="">请选择供应商</option>' + supplierCatalog.map(function (s) { return '<option value="' + escapeHtml(s.name) + '"' + (s.name === pr.name ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'; }).join('') + '</select>' + (isDef ? '<span class="purchase-default-tag">默认</span>' : '') + '</div></td>'
-          + '<td><select data-cc-pr-idx="' + idx + '" data-cc-pr-f="proxySupplier"><option value="">请选择代采供应商</option>' + defaultProxySuppliers.map(function (s) { return '<option value="' + escapeHtml(s) + '"' + (s === pr.proxySupplier ? ' selected' : '') + '>' + escapeHtml(s) + '</option>'; }).join('') + '</select></td>'
-          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="partNo" value="' + escapeHtml(pr.partNo) + '" placeholder="请输入"></td>'
-          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="cycle" value="' + escapeHtml(pr.cycle) + '" inputmode="numeric" placeholder="请输入"></td>'
-          + '<td><input data-cc-pr-idx="' + idx + '" data-cc-pr-f="moq" value="' + escapeHtml(pr.moq) + '" inputmode="numeric" placeholder="请输入"></td>'
-          + '<td><span class="purchase-reference' + (pr.buyer ? '' : ' empty') + '">' + escapeHtml(pr.buyer || '—') + '</span></td>'
-          + '<td><div class="purchase-row-actions"><button type="button" class="link purchase-action-button" data-cc-pr-default="' + idx + '"' + (isDef ? ' disabled' : '') + '>设为默认</button><button type="button" class="link purchase-action-button danger-link" data-cc-pr-remove="' + idx + '"' + (onlyOne ? ' disabled' : '') + '>删除</button></div></td>'
-          + '</tr>';
-      }).join('');
+      var purchaseRowsHtml = buildComboPurchaseRowsHtml();
+      var autoPrCnt = form.purchaseRows.filter(function (r) { return r.autoFromCombo; }).length;
+      var purchaseHintText = autoPrCnt
+        ? ('已根据所选 ' + skus.length + ' 种单品自动带出 ' + autoPrCnt + ' 条供应商信息，支持手动调整')
+        : '勾选组合子件后将自动带出对应单品的供应商与采购成本';
 
+      var comboPoCnt = (isDetail && detailProduct) ? getSkuPurchaseHistory(detailProduct).length : 0;
       var purchaseCard = '<section class="v2-sec-card" data-combo-sec="purchase">'
-        + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">采购信息</span><button type="button" class="button primary purchase-add-button" data-cc-pr-add>＋ 新增采购</button></div>'
-        + '<div class="purchase-info-table-wrap"><table class="editor-purchase-table"><thead><tr><th>供应商编码</th><th>供应商名称</th><th>代采供应商</th><th>供应商料号</th><th>采购周期（天数）</th><th>最小起订量</th><th>采购员</th><th>操作</th></tr></thead><tbody>' + purchaseRowsHtml + '</tbody></table></div>'
+        + '<div class="v2-sec-card-head"><div class="v2-media-head-left"><span class="v2-sec-card-title">采购信息</span><span class="v2-sec-card-sub" data-cc-pr-hint>' + escapeHtml(purchaseHintText) + '</span></div><div class="v2-pdoc-head-right">' + (isDetail && detailProduct ? '<button type="button" class="v2-doc-upload-btn" data-open-cc-po-history>历史采购记录 (' + comboPoCnt + ')</button>' : '') + '<button type="button" class="button primary purchase-add-button" data-cc-pr-add>＋ 新增采购</button></div></div>'
+        + '<div class="purchase-info-table-wrap"><table class="editor-purchase-table"><thead><tr><th>供应商编码</th><th>供应商名称</th><th>代采供应商</th><th>供应商料号</th><th>采购成本</th><th>采购周期（天数）</th><th>最小起订量</th><th>采购员</th><th>操作</th></tr></thead><tbody>' + purchaseRowsHtml + '</tbody></table></div>'
         + '</section>';
 
       var matTotal = form.materialRows.reduce(function (s, m) { return s + ((Number(m.cost) || 0) * (Number(m.ratio) || 0) / 100); }, 0).toFixed(4);
@@ -2465,7 +3250,7 @@
 
       var materialsCard = '<section class="v2-sec-card" data-combo-sec="materials">'
         + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">关联辅料</span></div>'
-        + '<div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本（¥）</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody>' + materialRowsHtml + '<tr class="material-add-row"><td><button type="button" class="material-add-button" data-cc-mr-add aria-label="新增关联辅料">＋</button></td><td colspan="5"><span>新增关联辅料</span></td></tr></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本（¥）：<b>' + matTotal + '</b></span></td></tr></tfoot></table></div>'
+        + '<div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody>' + materialRowsHtml + '<tr class="material-add-row"><td><button type="button" class="material-add-button" data-cc-mr-add aria-label="新增关联辅料">＋</button></td><td colspan="5"><span>新增关联辅料</span></td></tr></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本：<b>' + matTotal + '</b></span></td></tr></tfoot></table></div>'
         + '</section>';
 
       var mediaCard = renderPictureWallCard({
@@ -2474,7 +3259,9 @@
         mediaTab: form.mediaTab,
         mainImages: form.mainImages,
         realImages: form.realImages,
-        readOnly: isReadOnly
+        readOnly: isReadOnly,
+        urlOpen: form.imgUrlOpen,
+        urlDraft: form.imgUrlDraft
       });
 
       var comboTitleHtml = isDetail
@@ -2548,6 +3335,28 @@
 
     function close() { mask.remove(); }
 
+    mask.addEventListener('ui-select-option-added', function (e) {
+      var fld = e.target && e.target.getAttribute('data-sku-f');
+      var newVal = e.detail && String(e.detail.value || '').trim();
+      if (!newVal) return;
+      if (fld === 'specialTag') {
+        if (specialTagOptions.indexOf(newVal) === -1) {
+          specialTagOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-special-tags-v1', JSON.stringify(specialTagOptions)); } catch (err) { }
+          toast('已新增特殊标识「' + newVal + '」');
+        }
+        activeDraft().specialTag = newVal;
+        renderCreateModal();
+      } else if (fld === 'unit') {
+        if (unitOptions.indexOf(newVal) === -1) {
+          unitOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-quick-units-v1', JSON.stringify(unitOptions)); } catch (err) { }
+          toast('已新增单位「' + newVal + '」并同步至属性管理');
+        }
+        activeDraft().unit = newVal;
+        renderCreateModal();
+      }
+    });
     mask.addEventListener('change', function (e) {
       var crIdx = e.target.getAttribute('data-cc-cr-idx');
       if (crIdx !== null) { form.clearanceRows[Number(crIdx)][e.target.getAttribute('data-cc-cr-f')] = e.target.value; return; }
@@ -2556,6 +3365,8 @@
         var prRow = form.purchaseRows[Number(prIdx)];
         var pf = e.target.getAttribute('data-cc-pr-f');
         prRow[pf] = e.target.value;
+        prRow.isPlaceholder = false;
+        prRow.autoFromCombo = false;
         if (pf === 'name') {
           var sm = findSupplierMeta(e.target.value);
           prRow.code = sm ? sm.code : '';
@@ -2589,6 +3400,7 @@
       if (qtySku) {
         selectedMap[qtySku] = Math.max(1, parseInt(e.target.value, 10) || 1);
         updateComboListsDom();
+        syncComboPurchaseFromChildren();
         return;
       }
       if (e.target.matches('[data-cc-plat-check]')) {
@@ -2613,6 +3425,21 @@
     });
 
     mask.addEventListener('input', function (e) {
+      if (e.target.matches('[data-create-img-url-input]')) { activeDraft().imgUrlDraft = e.target.value; return; }
+      if (e.target.matches('[data-ib-name]')) { inlineBrandAdd.name = e.target.value; inlineBrandAdd.err = ''; return; }
+      if (e.target.matches('[data-ib-code]')) {
+        e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+        inlineBrandAdd.code = e.target.value;
+        inlineBrandAdd.err = '';
+        return;
+      }
+      if (e.target.matches('[data-ic-name]')) { inlineCatAdd.name = e.target.value; inlineCatAdd.err = ''; return; }
+      if (e.target.matches('[data-ic-code]')) {
+        e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+        inlineCatAdd.code = e.target.value;
+        inlineCatAdd.err = '';
+        return;
+      }
       if (e.target.matches('[data-v2-multi-filter]')) {
         var panel = e.target.closest('.v2-var-panel');
         if (!panel) return;
@@ -2627,6 +3454,7 @@
         if (emp) emp.hidden = shown > 0;
         return;
       }
+      if (e.target.matches('[data-cc-img-url-input]')) { form.imgUrlDraft = e.target.value; return; }
       if (e.target.matches('[data-cc-search]')) {
         form.searchKw = e.target.value;
         updateComboListsDom();
@@ -2635,7 +3463,14 @@
       var crIdx = e.target.getAttribute('data-cc-cr-idx');
       if (crIdx !== null) { form.clearanceRows[Number(crIdx)][e.target.getAttribute('data-cc-cr-f')] = e.target.value; return; }
       var prIdx = e.target.getAttribute('data-cc-pr-idx');
-      if (prIdx !== null) { form.purchaseRows[Number(prIdx)][e.target.getAttribute('data-cc-pr-f')] = e.target.value; return; }
+      if (prIdx !== null) {
+        var prRowIn = form.purchaseRows[Number(prIdx)];
+        if (prRowIn) {
+          prRowIn[e.target.getAttribute('data-cc-pr-f')] = e.target.value;
+          prRowIn.isPlaceholder = false;
+        }
+        return;
+      }
       var mrIdx = e.target.getAttribute('data-cc-mr-idx');
       if (mrIdx !== null) {
         var mf = e.target.getAttribute('data-cc-mr-f');
@@ -2660,11 +3495,25 @@
         if (String(e.target.value || '').trim() && fieldErrors[fKey]) {
           delete fieldErrors[fKey];
           e.target.classList.remove('is-error');
-          if (!Object.keys(fieldErrors).length) {
-            errorMsg = '';
-            var errEl = mask.querySelector('[data-cc-error]');
-            if (errEl) errEl.textContent = '';
-          }
+          var errWrapCc = e.target.closest('.size-unit-input');
+          if (errWrapCc) errWrapCc.classList.remove('is-error');
+        }
+        if ((fKey === 'singleL' || fKey === 'singleW' || fKey === 'singleH') && fieldErrors.singleSize && String(form.singleL || '').trim() && String(form.singleW || '').trim() && String(form.singleH || '').trim()) {
+          delete fieldErrors.singleSize;
+          var wS = e.target.closest('.size-triple'); if (wS) wS.classList.remove('is-error');
+        }
+        if ((fKey === 'pkgL' || fKey === 'pkgW' || fKey === 'pkgH') && fieldErrors.pkgSize && String(form.pkgL || '').trim() && String(form.pkgW || '').trim() && String(form.pkgH || '').trim()) {
+          delete fieldErrors.pkgSize;
+          var wP = e.target.closest('.size-triple'); if (wP) wP.classList.remove('is-error');
+        }
+        if ((fKey === 'cartonL' || fKey === 'cartonW' || fKey === 'cartonH') && fieldErrors.cartonSize && String(form.cartonL || '').trim() && String(form.cartonW || '').trim() && String(form.cartonH || '').trim()) {
+          delete fieldErrors.cartonSize;
+          var wC = e.target.closest('.size-triple'); if (wC) wC.classList.remove('is-error');
+        }
+        if (!Object.keys(fieldErrors).length) {
+          errorMsg = '';
+          var errEl = mask.querySelector('[data-cc-error]');
+          if (errEl) errEl.textContent = '';
         }
       }
     });
@@ -2690,6 +3539,17 @@
         bucket.push({ name: file.name, src: URL.createObjectURL(file) });
       });
       renderComboModal(true);
+    });
+    mask.addEventListener('keydown', function (e) {
+      if (e.target.matches('[data-ib-name], [data-ib-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var bSub = mask.querySelector('[data-ib-submit]'); if (bSub) bSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var bCan = mask.querySelector('[data-ib-cancel]'); if (bCan) bCan.click(); }
+        return;
+      }
+      if (e.target.matches('[data-ic-name], [data-ic-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var cSub = mask.querySelector('[data-ic-submit]'); if (cSub) cSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var cCan = mask.querySelector('[data-ic-cancel]'); if (cCan) cCan.click(); }
+      }
     });
     mask.addEventListener('click', function (e) {
       if (e.target === mask) { if (isReadOnly) close(); return; }
@@ -2720,6 +3580,13 @@
         renderComboModal(true);
         return;
       }
+      if (e.target.closest('[data-cc-plat-clear]')) {
+        e.stopPropagation();
+        if (isReadOnly) return;
+        form.salesPlatforms = [];
+        renderComboModal(true);
+        return;
+      }
       if (e.target.closest('[data-cc-plat-trigger]')) {
         e.stopPropagation();
         if (isReadOnly) return;
@@ -2746,7 +3613,11 @@
       if (e.target.closest('[data-cc-cr-add]')) { form.clearanceRows.push({ country: '', hsCode: '', unitPrice: '', currency: 'CNY', taxRate: '', remark: '' }); renderComboModal(true); return; }
       var crRem = e.target.closest('[data-cc-cr-remove]');
       if (crRem) { form.clearanceRows.splice(Number(crRem.getAttribute('data-cc-cr-remove')), 1); renderComboModal(true); return; }
-      if (e.target.closest('[data-cc-pr-add]')) { form.purchaseRows.push({ code: '', name: '', proxySupplier: '', partNo: '', cycle: '', moq: '', buyer: '' }); renderComboModal(true); return; }
+      if (e.target.closest('[data-open-cc-po-history]')) {
+        if (detailProduct) openSkuPurchaseHistoryModal(detailProduct);
+        return;
+      }
+      if (e.target.closest('[data-cc-pr-add]')) { form.purchaseRows.push({ code: '', name: '', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: '' }); renderComboModal(true); return; }
       var prDef = e.target.closest('[data-cc-pr-default]');
       if (prDef) { var idxP = Number(prDef.getAttribute('data-cc-pr-default')); if (idxP > 0) { var mv = form.purchaseRows.splice(idxP, 1)[0]; form.purchaseRows.unshift(mv); renderComboModal(true); } return; }
       var prRem = e.target.closest('[data-cc-pr-remove]');
@@ -2781,6 +3652,44 @@
         return;
       }
       if (e.target.closest('[data-cc-img-local]')) { var fi = mask.querySelector('[data-cc-img-file]'); if (fi) fi.click(); return; }
+      if (e.target.closest('[data-cc-img-url-toggle]') && !isReadOnly) {
+        form.imgUrlOpen = !form.imgUrlOpen;
+        form.imgUrlDraft = '';
+        renderComboModal(true);
+        if (form.imgUrlOpen) { var cUrlInp = mask.querySelector('[data-cc-img-url-input]'); if (cUrlInp) cUrlInp.focus(); }
+        return;
+      }
+      if (e.target.closest('[data-cc-img-url-cancel]')) {
+        form.imgUrlOpen = false;
+        form.imgUrlDraft = '';
+        renderComboModal(true);
+        return;
+      }
+      if (e.target.closest('[data-cc-img-url-submit]') && !isReadOnly) {
+        var cRawStr = String(form.imgUrlDraft || '').trim();
+        var cRawUrls = [];
+        cRawStr.split(/\r?\n/).forEach(function (line) {
+          var l = line.trim();
+          if (!l) return;
+          if (/^data:image\//i.test(l)) cRawUrls.push(l);
+          else l.split(/[\s,，]+/).forEach(function (part) { if (part.trim()) cRawUrls.push(part.trim()); });
+        });
+        var cValidUrls = cRawUrls.filter(function (u) { return /^https?:\/\/.+/i.test(u) || /^data:image\//i.test(u); });
+        if (!cValidUrls.length) { toast('请输入有效的图片 URL（以 http:// 或 https:// 开头）', 'warning'); return; }
+        var cBucket = form.mediaTab === 'physical' ? form.realImages : form.mainImages;
+        var cAdded = 0;
+        cValidUrls.forEach(function (u) {
+          if (cBucket.length >= 30) return;
+          var shortName = u.split('/').pop().split('?')[0] || 'URL 图片';
+          cBucket.push({ name: shortName, src: u });
+          cAdded += 1;
+        });
+        form.imgUrlOpen = false;
+        form.imgUrlDraft = '';
+        renderComboModal(true);
+        toast('已通过 URL 添加 ' + cAdded + ' 张图片');
+        return;
+      }
       var stepBtn = e.target.closest('[data-cc-step]');
       if (stepBtn) {
         var sSku = stepBtn.getAttribute('data-cc-step-sku');
@@ -2788,6 +3697,7 @@
         if (selectedMap[sSku]) {
           selectedMap[sSku] = Math.max(1, selectedMap[sSku] + delta);
           updateComboListsDom();
+          syncComboPurchaseFromChildren();
         }
         return;
       }
@@ -2795,6 +3705,7 @@
       if (rm) {
         delete selectedMap[rm.getAttribute('data-cc-remove')];
         updateComboListsDom();
+        syncComboPurchaseFromChildren();
         return;
       }
       var rowTr = e.target.closest('[data-cc-toggle-sku]');
@@ -2803,6 +3714,7 @@
         if (selectedMap[sku]) delete selectedMap[sku];
         else selectedMap[sku] = 1;
         updateComboListsDom();
+        syncComboPurchaseFromChildren();
         return;
       }
       var comboSubmitBtn = e.target.closest('[data-cc-submit]');
@@ -2815,10 +3727,24 @@
         if (!form.catCode) fieldErrors.catCode = true;
         if (!String(form.name || '').trim()) fieldErrors.name = true;
         if (!form.owner) fieldErrors.owner = true;
+        var hasBasicErr = Object.keys(fieldErrors).length > 0;
+        if (!String(form.pkgL || '').trim() || !String(form.pkgW || '').trim() || !String(form.pkgH || '').trim()) fieldErrors.pkgSize = true;
+        if (!String(form.pkgWeight || '').trim()) fieldErrors.pkgWeight = true;
+        if (!String(form.cartonL || '').trim() || !String(form.cartonW || '').trim() || !String(form.cartonH || '').trim()) fieldErrors.cartonSize = true;
+        if (!String(form.cartonWeight || '').trim()) fieldErrors.cartonWeight = true;
+        if (!String(form.cartonQty || '').trim()) fieldErrors.cartonQty = true;
+        var hasSizeErr = Boolean(fieldErrors.pkgSize || fieldErrors.pkgWeight || fieldErrors.cartonSize || fieldErrors.cartonWeight || fieldErrors.cartonQty);
+        if (!String(form.declarationValue === undefined || form.declarationValue === null ? '' : form.declarationValue).trim()) fieldErrors.declarationValue = true;
+        if (!String(form.declareCn || '').trim()) fieldErrors.declareCn = true;
+        if (!String(form.declareEn || '').trim()) fieldErrors.declareEn = true;
         if (Object.keys(fieldErrors).length) {
           errorMsg = '请先完善标红的必填项';
-          activeAnchor = 'basic';
-          renderComboModal(false);
+          activeAnchor = hasBasicErr ? 'basic' : (hasSizeErr ? 'size' : 'logistics');
+          renderComboModal(!hasBasicErr);
+          if (!hasBasicErr) {
+            var targetSec = mask.querySelector('[data-combo-sec="' + activeAnchor + '"]');
+            if (targetSec) targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
           return;
         }
         var skus = Object.keys(selectedMap);
@@ -2862,7 +3788,7 @@
             declareNameEn: form.declareEn.trim(),
             singleLength: form.singleL, singleWidth: form.singleW, singleHeight: form.singleH, singleWeight: form.singleWeight,
             packageLength: form.pkgL, packageWidth: form.pkgW, packageHeight: form.pkgH, packageWeight: form.pkgWeight,
-            cartonLength: form.cartonL, cartonWidth: form.cartonW, cartonHeight: form.cartonH, cartonQuantity: form.cartonQty,
+            cartonLength: form.cartonL, cartonWidth: form.cartonW, cartonHeight: form.cartonH, cartonWeight: form.cartonWeight, cartonQuantity: form.cartonQty,
             clearanceFees: form.clearanceRows.slice(),
             purchaseSuppliers: form.purchaseRows.slice(),
             materials: form.materialRows.slice(),
@@ -2870,6 +3796,8 @@
             realImages: form.realImages.slice(),
             supplier: (form.purchaseRows[0] && form.purchaseRows[0].name) || '—',
             proxySupplier: (form.purchaseRows[0] && form.purchaseRows[0].proxySupplier) || '',
+            price: (form.purchaseRows[0] && String(form.purchaseRows[0].cost || '').trim()) ? Number(form.purchaseRows[0].cost).toFixed(2) : (detailProduct.price || '—'),
+            leadTime: (form.purchaseRows[0] && String(form.purchaseRows[0].cycle || '').trim()) ? (String(form.purchaseRows[0].cycle).trim() + ' 天') : (detailProduct.leadTime || '—'),
             remark: form.remark.trim(),
             updater: 'Admin',
             updatedAt: nowStr
@@ -2928,7 +3856,7 @@
           declareNameEn: form.declareEn.trim(),
           singleLength: form.singleL, singleWidth: form.singleW, singleHeight: form.singleH, singleWeight: form.singleWeight,
           packageLength: form.pkgL, packageWidth: form.pkgW, packageHeight: form.pkgH, packageWeight: form.pkgWeight,
-          cartonLength: form.cartonL, cartonWidth: form.cartonW, cartonHeight: form.cartonH, cartonQuantity: form.cartonQty,
+          cartonLength: form.cartonL, cartonWidth: form.cartonW, cartonHeight: form.cartonH, cartonWeight: form.cartonWeight, cartonQuantity: form.cartonQty,
           clearanceFees: form.clearanceRows.slice(),
           purchaseSuppliers: form.purchaseRows.slice(),
           materials: form.materialRows.slice(),
@@ -2936,6 +3864,8 @@
           realImages: form.realImages.slice(),
           supplier: (form.purchaseRows[0] && form.purchaseRows[0].name) || '—',
           proxySupplier: (form.purchaseRows[0] && form.purchaseRows[0].proxySupplier) || '',
+          price: (form.purchaseRows[0] && String(form.purchaseRows[0].cost || '').trim()) ? Number(form.purchaseRows[0].cost).toFixed(2) : '—',
+          leadTime: (form.purchaseRows[0] && String(form.purchaseRows[0].cycle || '').trim()) ? (String(form.purchaseRows[0].cycle).trim() + ' 天') : '—',
           remark: form.remark.trim(),
           pushedEchang: false,
           pushedLingxing: false,
@@ -3155,12 +4085,13 @@
         existingId: null,
         existingSku: '',
         country: '',
+        model: '',
         name: '',
         englishName: '',
-        unit: '台',
+        unit: '',
         owner: owner || 'Admin',
-        newness: '新品',
-        salesStatus: '新品',
+        newness: '',
+        salesStatus: '',
         fitType: '普货',
         specialTag: '',
         identificationCode: '',
@@ -3175,17 +4106,18 @@
         ratedPower: '', voltage: '', current: '', frequency: '',
         usageEnv: '', tempRange: '', ipRating: '', firmwareVersion: '',
         corePerfParams: '', featureConfig: '',
-        manualFiles: [], activeSpecFile: null,
+        docTab: '说明书', docUploadCat: '说明书',
+        productDocs: [],
         techChangeRows: [],
-        certRows: [],
+        certFiles: [], certUploadType: 'UL',
         singleL: '', singleW: '', singleH: '', singleWeight: '',
         pkgL: '', pkgW: '', pkgH: '', pkgWeight: '',
-        cartonL: '', cartonW: '', cartonH: '', cartonQty: '',
+        cartonL: '', cartonW: '', cartonH: '', cartonWeight: '', cartonQty: '',
         hsCode: '', declarationValue: '', declareCn: '', declareEn: '', logistics: '普货',
         clearanceRows: [],
-        purchaseRows: [{ code: 'SUP-001', name: '深圳焊虎机电有限公司', proxySupplier: '', partNo: '', cycle: '', moq: '', buyer: 'Admin' }],
+        purchaseRows: [{ code: 'SUP-001', name: '深圳焊虎机电有限公司', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: 'Admin' }],
         materialRows: [],
-        mediaTab: 'main',
+        mediaTab: 'main', imgUrlOpen: false, imgUrlDraft: '',
         mainImages: [],
         realImages: []
       };
@@ -3197,6 +4129,7 @@
         existingId: p.id,
         existingSku: p.sku,
         country: p.country || '',
+        model: p.model || '',
         name: p.name || '',
         englishName: p.englishName || '',
         unit: p.unit || '台',
@@ -3224,20 +4157,28 @@
         ratedPower: p.ratedPower || '', voltage: p.voltage || '', current: p.current || '', frequency: p.frequency || '',
         usageEnv: p.usageEnv || '', tempRange: p.tempRange || '', ipRating: p.ipRating || '', firmwareVersion: p.firmwareVersion || '',
         corePerfParams: p.corePerfParams || '', featureConfig: p.featureConfig || '',
-        manualFiles: Array.isArray(p.manualFiles) ? p.manualFiles.map(function (f) { return Object.assign({}, f); }) : [],
-        activeSpecFile: p.activeSpecFile ? Object.assign({}, p.activeSpecFile) : null,
+        docTab: '说明书', docUploadCat: '说明书',
+        productDocs: Array.isArray(p.productDocs)
+          ? p.productDocs.map(function (f) { return Object.assign({}, f); })
+          : [].concat(
+              (Array.isArray(p.manualFiles) ? p.manualFiles : []).map(function (f, i) {
+                return Object.assign({ id: 'pd-m-' + i + '-' + Date.now(), category: '说明书', uploader: p.creator || 'Admin', isActiveSpec: false }, f);
+              }),
+              p.activeSpecFile ? [Object.assign({ id: 'pd-s-' + Date.now(), category: '规格书', uploader: p.creator || 'Admin', isActiveSpec: true }, p.activeSpecFile)] : []
+            ),
         techChangeRows: Array.isArray(p.techChanges) ? p.techChanges.map(function (r) { return Object.assign({}, r); }) : [],
-        certRows: Array.isArray(p.certifications) ? p.certifications.map(function (r) { return Object.assign({}, r); }) : [],
-        singleL: p.singleLength || '', singleW: p.singleWidth || '', singleH: p.singleHeight || '', singleWeight: p.singleWeight || '',
-        pkgL: p.packageLength || '', pkgW: p.packageWidth || '', pkgH: p.packageHeight || '', pkgWeight: p.packageWeight || '',
-        cartonL: p.cartonLength || '', cartonW: p.cartonWidth || '', cartonH: p.cartonHeight || '', cartonQty: p.cartonQuantity || '',
-        hsCode: p.hsCode || '', declarationValue: p.declarationValue || '', declareCn: p.declareNameCn || '', declareEn: p.declareNameEn || '', logistics: p.logistics || '普货',
+        certFiles: Array.isArray(p.certFiles) ? p.certFiles.map(function (r) { return Object.assign({}, r); }) : [],
+        certUploadType: 'UL',
+        singleL: p.singleLength !== undefined ? p.singleLength : '32', singleW: p.singleWidth !== undefined ? p.singleWidth : '18', singleH: p.singleHeight !== undefined ? p.singleHeight : '26', singleWeight: p.singleWeight !== undefined ? p.singleWeight : '0.85',
+        pkgL: p.packageLength !== undefined ? p.packageLength : '35', pkgW: p.packageWidth !== undefined ? p.packageWidth : '21', pkgH: p.packageHeight !== undefined ? p.packageHeight : '29', pkgWeight: p.packageWeight !== undefined ? p.packageWeight : '0.98',
+        cartonL: p.cartonLength !== undefined ? p.cartonLength : '38', cartonW: p.cartonWidth !== undefined ? p.cartonWidth : '24', cartonH: p.cartonHeight !== undefined ? p.cartonHeight : '32', cartonWeight: p.cartonWeight !== undefined ? p.cartonWeight : '1.25', cartonQty: p.cartonQuantity !== undefined ? p.cartonQuantity : '1',
+        hsCode: p.hsCode || '', declarationValue: (p.declarationValue !== undefined && p.declarationValue !== '') ? p.declarationValue : '120.00', declareCn: (p.declareNameCn !== undefined && p.declareNameCn !== '') ? p.declareNameCn : (p.name || ''), declareEn: (p.declareNameEn !== undefined && p.declareNameEn !== '') ? p.declareNameEn : (p.englishName || 'Welding Machine'), logistics: p.logistics || '普货',
         clearanceRows: Array.isArray(p.clearanceFees) ? p.clearanceFees.map(function (r) { return Object.assign({}, r); }) : [],
         purchaseRows: Array.isArray(p.purchaseSuppliers) && p.purchaseSuppliers.length
-          ? p.purchaseSuppliers.map(function (r) { return Object.assign({}, r); })
-          : [{ code: (findSupplierMeta(p.supplier) && findSupplierMeta(p.supplier).code) || 'SUP-001', name: p.supplier && p.supplier !== '—' ? p.supplier : '深圳焊虎机电有限公司', proxySupplier: p.proxySupplier && p.proxySupplier !== '—' ? p.proxySupplier : '', partNo: '', cycle: '', moq: '', buyer: 'Admin' }],
+          ? p.purchaseSuppliers.map(function (r) { return Object.assign({ cost: '' }, r); })
+          : [{ code: (findSupplierMeta(p.supplier) && findSupplierMeta(p.supplier).code) || 'SUP-001', name: p.supplier && p.supplier !== '—' ? p.supplier : '深圳焊虎机电有限公司', proxySupplier: p.proxySupplier && p.proxySupplier !== '—' ? p.proxySupplier : '', partNo: '', cost: p.price ? String(p.price).replace(/[^\d.]/g, '') : '', cycle: p.leadTime ? String(p.leadTime).replace(/[^\d]/g, '') : '', moq: '', buyer: 'Admin' }],
         materialRows: Array.isArray(p.materials) ? p.materials.map(function (r) { return Object.assign({}, r); }) : [],
-        mediaTab: 'main',
+        mediaTab: 'main', imgUrlOpen: false, imgUrlDraft: '',
         mainImages: Array.isArray(p.mainImages) ? p.mainImages.slice() : [],
         realImages: Array.isArray(p.realImages) ? p.realImages.slice() : []
       };
@@ -3248,10 +4189,9 @@
           salesPlatforms: (d.salesPlatforms || []).slice(),
           attrs: Object.assign({}, d.attrs),
           variantRows: (d.variantRows || []).map(function (vr) { return { attrKey: vr.attrKey || '', values: (vr.values || []).slice() }; }),
-          manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
-          activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
+          productDocs: (d.productDocs || []).map(function (f) { return Object.assign({}, f); }),
           techChangeRows: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
-          certRows: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
+          certFiles: (d.certFiles || []).map(function (r) { return Object.assign({}, r); }),
           clearanceRows: d.clearanceRows.map(function (r) { return Object.assign({}, r); }),
           purchaseRows: d.purchaseRows.map(function (r) { return Object.assign({}, r); }),
           materialRows: d.materialRows.map(function (r) { return Object.assign({}, r); }),
@@ -3266,25 +4206,19 @@
       category1: detailSpuObj.category1 || '',
       category2: detailSpuObj.category2 || '',
       category3: detailSpuObj.category3 || '',
-      model: detailSpuObj.model || '',
       name: detailSpuObj.name || '',
-      owner: detailSpuObj.owner || 'Admin',
-      coverImage: detailSpuObj.coverImage || '',
       remark: detailSpuObj.remark || ''
     } : {
       brand: '',
       category1: '',
       category2: '',
       category3: '',
-      model: '',
       name: '',
-      owner: 'Admin',
-      coverImage: '',
       remark: ''
     };
     var drafts = isDetail && detailSpuObj
-      ? (spuVariants(detailSpuObj.code).length ? spuVariants(detailSpuObj.code).map(draftFromProduct) : [createEmptyDraft(detailSpuObj.owner || 'Admin')])
-      : [createEmptyDraft(detailSpuObj ? detailSpuObj.owner : 'Admin')];
+      ? (spuVariants(detailSpuObj.code).length ? spuVariants(detailSpuObj.code).map(draftFromProduct) : [createEmptyDraft('Admin')])
+      : [createEmptyDraft('Admin')];
     var snapshotSpu = Object.assign({}, spuForm);
     var snapshotDrafts = cloneDraftList(drafts);
     var focusedDraft = options.focusSkuId ? drafts.find(function (d) { return d.existingId === options.focusSkuId; }) : null;
@@ -3295,6 +4229,9 @@
     var step1Errors = {};
     var step2Errors = {};
     var modalCasOpen = false;
+    var brandDropOpen = false;
+    var inlineBrandAdd = { open: false, name: '', code: '', err: '' };
+    var inlineCatAdd = { level: 0, name: '', code: '', err: '' };
     var modalCasDraft = { l1: '', l2: '', l3: '' };
     var openVariantIdx = -1;
     var skuPlatformOpen = false;
@@ -3311,9 +4248,7 @@
           category1: spuForm.category1,
           category2: spuForm.category2,
           category3: spuForm.category3,
-          model: spuForm.model,
           name: spuForm.name,
-          owner: spuForm.owner,
           source: detailSpuObj.source,
           creator: detailSpuObj.creator,
           createdAt: detailSpuObj.createdAt,
@@ -3323,7 +4258,7 @@
       }
       if (mode === 'existing') {
         var found = spuRegistry.find(function (s) { return s.code === selectedSpuCode; });
-        return found || { code: '', brand: '', category1: '', category2: '', category3: '', model: '', name: '', owner: 'Admin' };
+        return found || { code: '', brand: '', category1: '', category2: '', category3: '', name: '', creator: 'Admin' };
       }
       var previewCode = (spuForm.brand && spuForm.category1 && spuForm.category2)
         ? buildSpuCode(spuForm.brand, spuForm.category1, spuForm.category2)
@@ -3334,9 +4269,8 @@
         category1: spuForm.category1,
         category2: spuForm.category2,
         category3: spuForm.category3,
-        model: spuForm.model,
         name: spuForm.name,
-        owner: spuForm.owner
+        creator: 'Admin'
       };
     }
     function computeDraftSkuCode(draftIndex, fixedSpuCode) {
@@ -3351,7 +4285,7 @@
       for (var i = 0; i < draftIndex; i++) {
         if (!drafts[i].isExisting && drafts[i].country === country) offset++;
       }
-      return spuCode + '-' + country + String(baseSeq + offset).padStart(3, '0');
+      return spuCode + country + String(baseSeq + offset).padStart(3, '0');
     }
     function activeDraft() {
       return drafts.find(function (d) { return d.uid === activeDraftUid; }) || drafts[0];
@@ -3364,45 +4298,133 @@
         spuForm.category3 = '';
       }
     }
-    function findSimilarSpus() {
-      var kwModel = String(spuForm.model || '').trim().toLowerCase();
-      var kwName = String(spuForm.name || '').trim().toLowerCase();
-      var hasFilter = Boolean(spuForm.brand || spuForm.category1 || kwModel || kwName);
-      if (!hasFilter) return spuRegistry.slice(0, 4);
+    var spuNameSuggestOpen = false;
+    function parseSpuNameTokens(raw) {
+      return String(raw || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    }
+    function highlightSpuText(text, tokens) {
+      var str = String(text || '—');
+      if (!tokens || !tokens.length) return escapeHtml(str);
+      var escapedParts = tokens.slice().sort(function (a, b) { return b.length - a.length; }).map(function (t) {
+        return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      });
+      if (!escapedParts.length) return escapeHtml(str);
+      var re = new RegExp('(' + escapedParts.join('|') + ')', 'gi');
+      var out = '', last = 0, m;
+      while ((m = re.exec(str)) !== null) {
+        if (m.index > last) out += escapeHtml(str.slice(last, m.index));
+        out += '<mark class="v2-spu-hl">' + escapeHtml(m[0]) + '</mark>';
+        last = m.index + m[0].length;
+        if (m[0].length === 0) break;
+      }
+      if (last < str.length) out += escapeHtml(str.slice(last));
+      return out;
+    }
+    function isSameBrandAndCategory(s) {
+      if (spuForm.brand && s.brand !== spuForm.brand) return false;
+      if (spuForm.category1 && s.category1 !== spuForm.category1) return false;
+      if (spuForm.category2 && s.category2 !== spuForm.category2) return false;
+      if (spuForm.category3 && s.category3 && s.category3 !== spuForm.category3) return false;
+      return true;
+    }
+    function findNameMatchedSpus(rawName) {
+      if (!spuForm.brand || !spuForm.category1 || !spuForm.category2) return [];
+      var tokens = parseSpuNameTokens(rawName);
+      if (!tokens.length) return [];
       return spuRegistry.filter(function (s) {
-        var matchBrand = !spuForm.brand || s.brand === spuForm.brand;
-        var matchCat1 = !spuForm.category1 || s.category1 === spuForm.category1;
-        var matchCat2 = !spuForm.category2 || s.category2 === spuForm.category2;
-        var matchModel = !kwModel || String(s.model || '').toLowerCase().indexOf(kwModel) > -1 || String(s.code || '').toLowerCase().indexOf(kwModel) > -1;
-        var matchName = !kwName || String(s.name || '').toLowerCase().indexOf(kwName) > -1;
-        return matchBrand && matchCat1 && matchCat2 && matchModel && matchName;
+        if (!isSameBrandAndCategory(s)) return false;
+        var hay = (String(s.name || '') + ' ' + String(s.code || '')).toLowerCase();
+        return tokens.every(function (tk) { return hay.indexOf(tk) > -1; });
       }).slice(0, 6);
     }
+    function findExactDuplicateSpu(rawName) {
+      var norm = String(rawName || '').replace(/\s+/g, '').toLowerCase();
+      if (!norm) return null;
+      return spuRegistry.find(function (s) {
+        if (isDetail && detailSpuObj && s.code === detailSpuObj.code) return false;
+        if (!isSameBrandAndCategory(s)) return false;
+        return String(s.name || '').replace(/\s+/g, '').toLowerCase() === norm;
+      }) || null;
+    }
+    function findSimilarSpus() {
+      if (!spuForm.brand || !spuForm.category1 || !spuForm.category2) return [];
+      var kwRaw = String(spuForm.name || '').trim();
+      if (kwRaw) return findNameMatchedSpus(kwRaw);
+      return spuRegistry.filter(isSameBrandAndCategory).slice(0, 6);
+    }
+    function renderNameSuggestHtml() {
+      if (isDetail || !spuNameSuggestOpen) return '';
+      if (!spuForm.brand || !spuForm.category1 || !spuForm.category2) return '';
+      var kwRaw = String(spuForm.name || '').trim();
+      if (!kwRaw) return '';
+      var list = findNameMatchedSpus(kwRaw);
+      if (!list.length) return '';
+      var tokens = parseSpuNameTokens(kwRaw);
+      return '<div class="v2-spu-suggest-pop" role="listbox">'
+        + '<div class="v2-spu-suggest-head"><span>同品牌同类目下找到 <b>' + list.length + '</b> 个已有 SPU</span><button type="button" class="v2-spu-suggest-close" data-spu-suggest-close aria-label="关闭联想">×</button></div>'
+        + '<div class="v2-spu-suggest-list">'
+        + list.map(function (s) {
+            var isLegacy = s.source === '存量';
+            var vCnt = spuVariants(s.code).length;
+            return '<div class="v2-spu-suggest-item">'
+              + '<div class="v2-spu-suggest-info">'
+              + '<div class="v2-spu-suggest-top"><span class="v2-spu-dedup-code">' + highlightSpuText(s.code, tokens) + '</span><span class="v2-spu-suggest-name" title="' + escapeHtml(s.name || '') + '">' + highlightSpuText(s.name || '—', tokens) + '</span></div>'
+              + '<div class="v2-spu-suggest-meta">' + escapeHtml([s.brand, formatCategoryPath(s), '创建人 ' + (s.creator || 'Admin'), '已有 ' + vCnt + ' 个 SKU'].join(' · ')) + '</div>'
+              + '</div>'
+              + (isLegacy ? '<span class="v2-spu-dedup-legacy">存量·冻结</span>' : '<button type="button" class="v2-spu-suggest-go" data-switch-existing-spu="' + escapeHtml(s.code) + '">直接加 SKU</button>')
+              + '</div>';
+          }).join('')
+        + '</div></div>';
+    }
     function renderDedupListHtml() {
+      var readyScope = Boolean(spuForm.brand && spuForm.category1 && spuForm.category2);
+      if (!readyScope) {
+        return '<div class="v2-spu-dedup-head"><span class="v2-spu-dedup-title">相似 SPU 查重参考</span><span class="v2-spu-dedup-badge is-idle">待选品牌与类目</span></div>'
+          + '<div class="v2-spu-dedup-list"><div class="v2-spu-dedup-empty">选择品牌与产品类目后，自动展示同品牌同类目下的已有 SPU 供查重</div></div>';
+      }
       var list = findSimilarSpus();
-      var hasFilter = Boolean(spuForm.brand || spuForm.category1 || String(spuForm.model || '').trim() || String(spuForm.name || '').trim());
-      var badgeHtml = hasFilter
-        ? (list.length ? '<span class="v2-spu-dedup-badge">匹配到 ' + list.length + ' 个相似 SPU</span>' : '<span class="v2-spu-dedup-badge is-clean">未发现重复款</span>')
-        : '<span class="v2-spu-dedup-badge is-clean">近期已有 SPU</span>';
+      var kwRaw = String(spuForm.name || '').trim();
+      var tokens = parseSpuNameTokens(kwRaw);
+      var badgeHtml = kwRaw
+        ? (list.length ? '<span class="v2-spu-dedup-badge">名称命中 ' + list.length + ' 个已有 SPU</span>' : '<span class="v2-spu-dedup-badge is-clean">名称未命中重复款</span>')
+        : (list.length ? '<span class="v2-spu-dedup-badge">同品牌/类目 ' + list.length + ' 个</span>' : '<span class="v2-spu-dedup-badge is-clean">未发现重复款</span>');
       var itemsHtml = list.length
         ? list.map(function (s) {
             var isLegacy = s.source === '存量';
             var vCnt = spuVariants(s.code).length;
             return '<div class="v2-spu-dedup-item">'
-              + '<div class="v2-spu-dedup-top"><span class="v2-spu-dedup-code">' + escapeHtml(s.code) + '</span>'
+              + '<div class="v2-spu-dedup-top"><span class="v2-spu-dedup-code">' + highlightSpuText(s.code, tokens) + '</span>'
               + (isLegacy ? '<span class="v2-spu-dedup-legacy">存量·冻结</span>' : '<button type="button" class="v2-spu-dedup-go" data-switch-existing-spu="' + escapeHtml(s.code) + '">直接在此加 SKU →</button>')
               + '</div>'
-              + '<div class="v2-spu-dedup-name" title="' + escapeHtml(s.name || '') + '">' + escapeHtml(s.name || '—') + '</div>'
-              + '<div class="v2-spu-dedup-meta">' + escapeHtml([s.brand, formatCategoryPath(s), '型号 ' + (s.model || '—'), '已有 ' + vCnt + ' 个 SKU'].join(' · ')) + '</div>'
+              + '<div class="v2-spu-dedup-name" title="' + escapeHtml(s.name || '') + '">' + highlightSpuText(s.name || '—', tokens) + '</div>'
+              + '<div class="v2-spu-dedup-meta">' + escapeHtml([s.brand, formatCategoryPath(s), '创建人 ' + (s.creator || 'Admin'), '已有 ' + vCnt + ' 个 SKU'].join(' · ')) + '</div>'
               + '</div>';
           }).join('')
-        : '<div class="v2-spu-dedup-empty">当前品牌、类目与型号下暂无已有 SPU，可放心新建全新款式</div>';
+        : '<div class="v2-spu-dedup-empty">' + (kwRaw ? '同品牌同类目下未找到包含该关键词的已有 SPU，可放心新建全新款式' : '当前品牌与类目下暂无已有 SPU，可放心新建全新款式') + '</div>';
       return '<div class="v2-spu-dedup-head"><span class="v2-spu-dedup-title">相似 SPU 查重参考</span>' + badgeHtml + '</div><div class="v2-spu-dedup-list">' + itemsHtml + '</div>';
     }
     function draftStatusInfo(d) {
       if (!d || !d.country) return { ready: false, text: '待选国家' };
+      if (!String(d.model || '').trim()) return { ready: false, text: '待填型号' };
       if (!String(d.name || '').trim()) return { ready: false, text: '待填品名' };
+      if (!d.salesStatus) return { ready: false, text: '待选销售状态' };
       if (!d.unit) return { ready: false, text: '待选单位' };
+      if (!d.owner) return { ready: false, text: '待选负责人' };
+      if (!d.fitType) return { ready: false, text: '待选配货类型' };
+      if (!String(d.singleL || '').trim() || !String(d.singleW || '').trim() || !String(d.singleH || '').trim()
+        || !String(d.singleWeight || '').trim()
+        || !String(d.pkgL || '').trim() || !String(d.pkgW || '').trim() || !String(d.pkgH || '').trim()
+        || !String(d.pkgWeight || '').trim()
+        || !String(d.cartonL || '').trim() || !String(d.cartonW || '').trim() || !String(d.cartonH || '').trim()
+        || !String(d.cartonWeight || '').trim()
+        || !String(d.cartonQty || '').trim()) {
+        return { ready: false, text: '待填尺寸重量' };
+      }
+      if (!String(d.declarationValue === undefined || d.declarationValue === null ? '' : d.declarationValue).trim()
+        || !String(d.declareCn || '').trim()
+        || !String(d.declareEn || '').trim()) {
+        return { ready: false, text: '待填报关信息' };
+      }
       return { ready: true, text: '必填已完' };
     }
     function isDraftReady(d) { return draftStatusInfo(d).ready; }
@@ -3411,11 +4433,15 @@
       step1Errors = {};
       if (!spuForm.brand) step1Errors.brand = true;
       if (!spuForm.category1 || !spuForm.category2) step1Errors.category = true;
-      if (!String(spuForm.model || '').trim()) step1Errors.model = true;
       if (!String(spuForm.name || '').trim()) step1Errors.name = true;
-      if (!spuForm.owner) step1Errors.owner = true;
       if (Object.keys(step1Errors).length) {
         errorMsg = '请先完善标红的必填项';
+        return false;
+      }
+      var exactDup = findExactDuplicateSpu(spuForm.name);
+      if (exactDup) {
+        step1Errors.name = true;
+        errorMsg = '已存在同名 SPU（' + exactDup.code + '），请直接在该 SPU 下新增 SKU 或修改名称';
         return false;
       }
       return true;
@@ -3446,6 +4472,29 @@
         var casNode2 = casL2.find(function (c) { return c.name === modalCasDraft.l2; });
         var casL3 = casNode2 ? casNode2.children : [];
         var casDraftPath = [modalCasDraft.l1, modalCasDraft.l2, modalCasDraft.l3].filter(Boolean).join(' / ');
+        var casFootHtml = '';
+        if (inlineCatAdd.level) {
+          var icLv = inlineCatAdd.level;
+          var icLabel = icLv === 1 ? '一级类目' : (icLv === 2 ? '二级类目' : '三级类目');
+          var icParent = icLv === 2 ? modalCasDraft.l1 : (icLv === 3 ? (modalCasDraft.l1 + ' / ' + modalCasDraft.l2) : '');
+          var icNeedCode = icLv === 1 || icLv === 2;
+          casFootHtml = '<div class="v2-inline-cat-bar" data-inline-cat-box>'
+            + '<div class="v2-inline-cat-head">'
+            + '<span class="v2-inline-cat-title">新增' + icLabel + (icParent ? ('<em> · 归属：' + escapeHtml(icParent) + '</em>') : '') + '</span>'
+            + '<span class="v2-inline-cat-hint">' + (icNeedCode ? '同步至属性管理，编码创建后不可改' : '同步至属性管理，系统自动生成三级编码') + '</span>'
+            + '</div>'
+            + '<div class="v2-inline-cat-row">'
+            + '<input class="v2-inline-add-inp" data-ic-name placeholder="请输入' + icLabel + '名称" maxlength="32" value="' + escapeHtml(inlineCatAdd.name) + '">'
+            + (icNeedCode ? '<input class="v2-inline-add-code" data-ic-code placeholder="编码(2~4位)" maxlength="4" value="' + escapeHtml(inlineCatAdd.code) + '">' : '')
+            + '<button type="button" class="ui-query-button" data-ic-cancel>取消</button>'
+            + '<button type="button" class="ui-query-button ui-query-button--primary" data-ic-submit>保存并选中</button>'
+            + '</div>'
+            + (inlineCatAdd.err ? '<div class="v2-inline-cat-err">' + escapeHtml(inlineCatAdd.err) + '</div>' : '')
+            + '</div>';
+        } else {
+          casFootHtml = '<div class="cat-cascader-foot"><span class="cat-cascader-preview">' + (casDraftPath ? ('已选：<b>' + escapeHtml(casDraftPath) + '</b>') : '至少选择至二级类目') + '</span><div class="cat-cascader-foot-btns"><button type="button" class="ui-query-button" data-mcas-reset>清空</button><button type="button" class="ui-query-button ui-query-button--primary" data-mcas-confirm>确定</button></div></div>';
+        }
+
         var modalCascaderHtml = '<div class="cat-cascader v2-modal-cascader' + (modalCasOpen ? ' is-open' : '') + '">'
           + '<button type="button" class="cat-cascader-trigger' + (step1Errors.category ? ' is-error' : '') + '" data-mcas-trigger aria-expanded="' + modalCasOpen + '">'
           + '<span class="cat-cascader-text' + (spuCatPath ? '' : ' is-placeholder') + '">' + escapeHtml(spuCatPath || '请选择产品类目') + '</span>'
@@ -3456,38 +4505,53 @@
           + '<div class="cat-cascader-cols">'
           + '<div class="cat-cascader-col"><div class="cat-cascader-col-head">一级类目</div><div class="cat-cascader-col-body">'
           + CATEGORY_TREE.map(function (c) { return '<button type="button" class="cat-cascader-opt' + (c.name === modalCasDraft.l1 ? ' is-active' : '') + '" data-mcas-l1="' + escapeHtml(c.name) + '"><span>' + escapeHtml(c.name) + '</span><em>›</em></button>'; }).join('')
-          + '</div></div>'
+          + '</div>' + (!isDetail ? '<div class="v2-cas-col-foot"><button type="button" class="v2-cas-add-btn' + (inlineCatAdd.level === 1 ? ' is-active' : '') + '" data-quick-add-cat="1">＋ 新增一级</button></div>' : '') + '</div>'
           + '<div class="cat-cascader-col"><div class="cat-cascader-col-head">二级类目</div><div class="cat-cascader-col-body">'
           + (casL2.length ? casL2.map(function (c) { return '<button type="button" class="cat-cascader-opt' + (c.name === modalCasDraft.l2 ? ' is-active' : '') + '" data-mcas-l2="' + escapeHtml(c.name) + '"><span>' + escapeHtml(c.name) + '</span><em>›</em></button>'; }).join('') : '<div class="cat-cascader-empty">请先选择一级类目</div>')
-          + '</div></div>'
+          + '</div>' + (!isDetail ? '<div class="v2-cas-col-foot"><button type="button" class="v2-cas-add-btn' + (inlineCatAdd.level === 2 ? ' is-active' : '') + '" data-quick-add-cat="2"' + (modalCasDraft.l1 ? '' : ' disabled title="请先选择一级类目"') + '>＋ 新增二级</button></div>' : '') + '</div>'
           + '<div class="cat-cascader-col"><div class="cat-cascader-col-head">三级类目（选填）</div><div class="cat-cascader-col-body">'
           + (casL3.length ? casL3.map(function (c) { return '<button type="button" class="cat-cascader-opt' + (c === modalCasDraft.l3 ? ' is-active' : '') + '" data-mcas-l3="' + escapeHtml(c) + '"><span>' + escapeHtml(c) + '</span></button>'; }).join('') : '<div class="cat-cascader-empty">' + (casNode1 ? '请选择二级类目' : '—') + '</div>')
-          + '</div></div>'
+          + '</div>' + (!isDetail ? '<div class="v2-cas-col-foot"><button type="button" class="v2-cas-add-btn' + (inlineCatAdd.level === 3 ? ' is-active' : '') + '" data-quick-add-cat="3"' + (modalCasDraft.l2 ? '' : ' disabled title="请先选择二级类目"') + '>＋ 新增三级</button></div>' : '') + '</div>'
           + '</div>'
-          + '<div class="cat-cascader-foot"><span class="cat-cascader-preview">' + (casDraftPath ? ('已选：<b>' + escapeHtml(casDraftPath) + '</b>') : '至少选择至二级类目') + '</span><div class="cat-cascader-foot-btns"><button type="button" class="ui-query-button" data-mcas-reset>清空</button><button type="button" class="ui-query-button ui-query-button--primary" data-mcas-confirm>确定</button></div></div>'
+          + casFootHtml
+          + '</div></div>';
+
+        var brandDropText = spuForm.brand ? (spuForm.brand + ' (' + spuBrandCode(spuForm.brand) + ')') : '';
+        var brandFootHtml = inlineBrandAdd.open
+          ? ('<div class="v2-inline-add-box" data-inline-brand-box>'
+              + '<div class="v2-inline-add-row">'
+              + '<input class="v2-inline-add-inp" data-ib-name placeholder="品牌名称，如 WELDCRAFT" maxlength="32" value="' + escapeHtml(inlineBrandAdd.name) + '">'
+              + '<input class="v2-inline-add-code" data-ib-code placeholder="编码(如 WC)" maxlength="4" value="' + escapeHtml(inlineBrandAdd.code) + '">'
+              + '</div>'
+              + '<div class="v2-inline-add-meta">'
+              + '<span class="v2-inline-add-tip' + (inlineBrandAdd.err ? ' is-err' : '') + '">' + escapeHtml(inlineBrandAdd.err || '同步至属性管理，编码创建后不可改') + '</span>'
+              + '<div class="v2-inline-add-btns"><button type="button" class="ui-query-button" data-ib-cancel>取消</button><button type="button" class="ui-query-button ui-query-button--primary" data-ib-submit>确定</button></div>'
+              + '</div></div>')
+          : '<div class="v2-drop-quick-foot"><button type="button" class="v2-drop-quick-btn" data-quick-add-brand>＋ 新增品牌</button></div>';
+        var brandDropdownHtml = '<div class="v2-brand-dropdown' + (brandDropOpen ? ' is-open' : '') + '">'
+          + '<button type="button" class="v2-brand-trigger' + (step1Errors.brand ? ' is-error' : '') + '" data-brand-trigger' + (isDetail ? ' disabled' : '') + ' aria-expanded="' + brandDropOpen + '">'
+          + '<span class="v2-brand-trigger-text' + (brandDropText ? '' : ' is-placeholder') + '">' + escapeHtml(brandDropText || '请选择品牌') + '</span>'
+          + (brandDropText && !isDetail ? '<span class="cat-cascader-clear" data-brand-clear title="清空品牌">×</span>' : '')
+          + '<span class="cat-cascader-arrow" aria-hidden="true">⌄</span>'
+          + '</button>'
+          + '<div class="v2-brand-panel"' + (brandDropOpen && !isDetail ? '' : ' hidden') + '>'
+          + '<div class="v2-brand-list">'
+          + defaultBrands.map(function (b) {
+              var activeB = b === spuForm.brand;
+              return '<button type="button" class="v2-brand-opt' + (activeB ? ' is-active' : '') + '" data-brand-pick="' + escapeHtml(b) + '"><span>' + escapeHtml(b + ' (' + spuBrandCode(b) + ')') + '</span>' + (activeB ? '<em>✓</em>' : '') + '</button>';
+            }).join('')
+          + '</div>'
+          + brandFootHtml
           + '</div></div>';
 
         bodyHtml = '<div class="v2-step1-wrap">'
           + '<div class="v2-step1-main">'
           + '<div class="v2-step1-left">'
           + '<div class="v2-step1-form-card"><div class="v2-sec-card-head"><span class="v2-sec-card-title">' + (isDetail ? 'SPU 基本信息' : '新建 SPU（全新款式）') + '</span></div><div class="v2-create-grid">'
-          + '<div class="v2-create-field"><label><i class="req">*</i>品牌</label><select data-spu-f="brand" class="' + (step1Errors.brand ? 'is-error' : '') + '">'
-          + '<option value="">请选择品牌</option>'
-          + defaultBrands.map(function (b) { return '<option value="' + escapeHtml(b) + '"' + (b === spuForm.brand ? ' selected' : '') + '>' + escapeHtml(b) + ' (' + spuBrandCode(b) + ')</option>'; }).join('')
-          + '</select></div>'
-          + '<div class="v2-create-field"><label><i class="req">*</i>型号</label><input data-spu-f="model" class="' + (step1Errors.model ? 'is-error' : '') + '" placeholder="如：MIG-260P" value="' + escapeHtml(spuForm.model) + '"></div>'
-          + '<div class="v2-create-field v2-create-field--full"><label><i class="req">*</i>产品类目</label>' + modalCascaderHtml + '</div>'
-          + '<div class="v2-create-field v2-create-field--full"><label><i class="req">*</i>SPU 名称</label><input data-spu-f="name" class="' + (step1Errors.name ? 'is-error' : '') + '" placeholder="如：ARCCAPTAIN MIG-260P 工业逆变焊机" value="' + escapeHtml(spuForm.name) + '"></div>'
-          + '<div class="v2-create-field"><label><i class="req">*</i>产品负责人</label><select data-spu-f="owner" class="' + (step1Errors.owner ? 'is-error' : '') + '">'
-          + ['Admin', '张三', '李四'].map(function (o) { return '<option value="' + o + '"' + (o === spuForm.owner ? ' selected' : '') + '>' + o + '</option>'; }).join('')
-          + '</select></div>'
-          + '</div></div>'
-          + '<div class="v2-step1-form-card"><div class="v2-sec-card-head"><span class="v2-sec-card-title">款级封面与说明</span></div>'
-          + '<div class="v2-spu-extra-grid">'
-          + '<div class="v2-create-field"><label>SPU 封面图</label><div class="v2-spu-cover-box" data-spu-cover-pick>'
-          + (spuForm.coverImage ? ('<img src="' + escapeHtml(spuForm.coverImage) + '" alt="SPU 封面图"><button type="button" class="v2-spu-cover-clear" data-spu-cover-clear title="移除封面图">×</button>') : (isReadOnly ? '<span>暂无封面图</span>' : '<span class="v2-spu-cover-plus">＋</span><span>上传封面图</span>'))
-          + '</div><input type="file" data-spu-cover-file accept="image/jpeg,image/png,image/gif" hidden></div>'
-          + '<div class="v2-create-field"><label>产品描述</label><textarea data-spu-f="remark" style="height:108px" placeholder="' + (isReadOnly ? '—' : '请输入产品描述') + '">' + escapeHtml(spuForm.remark) + '</textarea></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>品牌</label>' + brandDropdownHtml + '</div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>产品类目</label>' + modalCascaderHtml + '</div>'
+          + '<div class="v2-create-field v2-create-field--full"><label><i class="req">*</i>SPU 名称</label><div class="v2-spu-name-wrap"><input data-spu-f="name" autocomplete="off" class="' + (step1Errors.name ? 'is-error' : '') + '"' + (!isDetail && !hasCode ? ' disabled' : '') + ' placeholder="' + (!isDetail && !hasCode ? '请先选择品牌和产品类目后输入 SPU 名称' : '如：ARCCAPTAIN MIG-260P 工业逆变焊机（支持空格输多个词查同款）') + '" value="' + escapeHtml(spuForm.name) + '"><div class="v2-spu-suggest-slot" data-spu-suggest>' + renderNameSuggestHtml() + '</div></div></div>'
+          + '<div class="v2-create-field v2-create-field--full v2-step1-desc-field"><label>SPU 描述</label><div class="v2-spu-desc-wrap"><textarea data-spu-f="remark" maxlength="500" placeholder="' + (isReadOnly ? '—' : '选填，可补充款级共性说明') + '">' + escapeHtml(spuForm.remark) + '</textarea>' + (isReadOnly ? '' : '<span class="v2-spu-desc-cnt" data-spu-desc-cnt>' + String(spuForm.remark || '').length + ' / 500</span>') + '</div></div>'
           + '</div></div>'
           + '</div>'
           + '<div class="v2-step1-right">'
@@ -3541,42 +4605,58 @@
         var basicCard = '<section class="v2-sec-card" data-anchor-sec="basic">'
           + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">基本信息</span><span class="v2-sec-card-sub">' + (activeSkuCode ? ('SKU 编码：<strong>' + escapeHtml(activeSkuCode) + '</strong>' + (draft.isExisting ? '' : '<span class="v2-side-new-tag">新增</span>')) : '选择国家后自动生成 SKU 编码') + '</span></div>'
           + '<div class="v2-create-grid v2-create-grid--3">'
-          + '<div class="v2-create-field"><label><i class="req">*</i>国家</label><select data-sku-f="country" class="' + (draftErr.country ? 'is-error' : '') + '">'
-          + '<option value="">请选择国家</option>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>国家</label><select data-sku-f="country" data-placeholder="请选择" class="' + (draftErr.country ? 'is-error' : '') + '">'
+          + '<option value="">请选择</option>'
           + SKU_COUNTRY_CODES.map(function (c) { return '<option value="' + c.code + '"' + (c.code === draft.country ? ' selected' : '') + '>' + escapeHtml(c.name + ' (' + c.code + ')') + '</option>'; }).join('')
           + '</select></div>'
-          + '<div class="v2-create-field"><label><i class="req">*</i>品名（中文）</label><input data-sku-f="name" class="' + (draftErr.name ? 'is-error' : '') + '" placeholder="请输入中文品名" value="' + escapeHtml(draft.name) + '"></div>'
-          + '<div class="v2-create-field"><label>品名（英文）</label><input data-sku-f="englishName" placeholder="请输入英文品名" inputmode="latin" value="' + escapeHtml(draft.englishName) + '"></div>'
-          + '<div class="v2-create-field"><label><i class="req">*</i>单位</label><select data-sku-f="unit" class="' + (draftErr.unit ? 'is-error' : '') + '">'
-          + ['台', '件', '套', '盒', '卷', '双', '米', '千克'].map(function (u) { return '<option value="' + u + '"' + (u === draft.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('')
-          + '</select></div>'
-          + '<div class="v2-create-field"><label><i class="req">*</i>配货类型</label><select data-sku-f="fitType" class="' + (draftErr.fitType ? 'is-error' : '') + '">'
-          + ['普货', '配件', '耗材&辅料'].map(function (f) { return '<option value="' + f + '"' + (f === draft.fitType ? ' selected' : '') + '>' + f + '</option>'; }).join('')
-          + '</select></div>'
-          + '<div class="v2-create-field"><label>新品/老品</label><select data-sku-f="newness">'
-          + ['', '新品', '老品', '待识别'].map(function (n) { return '<option value="' + n + '"' + (n === draft.newness ? ' selected' : '') + '>' + (n || '请选择') + '</option>'; }).join('')
-          + '</select></div>'
-          + '<div class="v2-create-field"><label>销售状态</label><select data-sku-f="salesStatus">'
+          + '<div class="v2-create-field"><label><i class="req">*</i>型号</label><div class="v2-model-input-wrap' + (draftErr.model ? ' is-error' : '') + '"><input data-sku-f="model" placeholder="输入供应商型号" value="' + escapeHtml(draft.model || '') + '">'
+          + (!isReadOnly && spuMeta.code && spuMeta.code.indexOf('待') !== 0
+            ? (function () {
+                var sameSpu = String(draft.model || '').trim() === spuMeta.code;
+                return '<button type="button" class="v2-model-spu-btn' + (sameSpu ? ' is-filled' : '') + '" data-fill-spu-model="' + escapeHtml(spuMeta.code) + '" title="无供应商型号时，一键填入当前 SPU 编码（' + escapeHtml(spuMeta.code) + '）">' + (sameSpu ? '已用 SPU' : '同 SPU') + '</button>';
+              }())
+            : '')
+          + '</div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>销售状态</label><select data-sku-f="salesStatus" data-placeholder="请选择" class="' + (draftErr.salesStatus ? 'is-error' : '') + '">'
+          + '<option value="">请选择</option>'
           + ['新品', '常规', '在售', '清仓', '停售', '未上市'].map(function (s) { return '<option value="' + s + '"' + (s === draft.salesStatus ? ' selected' : '') + '>' + s + '</option>'; }).join('')
           + '</select></div>'
-          + '<div class="v2-create-field"><label>特殊标识</label><select data-sku-f="specialTag">'
-          + ['', 'B端产品', '返修件'].map(function (t) { return '<option value="' + t + '"' + (t === draft.specialTag ? ' selected' : '') + '>' + (t || '无') + '</option>'; }).join('')
+          + '<div class="v2-create-field v2-create-field--span2"><label><i class="req">*</i>品名（中文）</label><input data-sku-f="name" class="' + (draftErr.name ? 'is-error' : '') + '" placeholder="请输入中文品名" value="' + escapeHtml(draft.name) + '"></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>单位</label><select data-sku-f="unit" data-custom-select-addable="true" data-custom-select-add-label="新增单位" data-placeholder="请选择" class="' + (draftErr.unit ? 'is-error' : '') + '">'
+          + '<option value="">请选择</option>'
+          + unitOptions.map(function (u) { return '<option value="' + escapeHtml(u) + '"' + (u === draft.unit ? ' selected' : '') + '>' + escapeHtml(u) + '</option>'; }).join('')
           + '</select></div>'
-          + '<div class="v2-create-field"><label>识别码 <span class="ui-help-icon" title="UPC/EAN/ISBN/GTIN/IMEI/SN等">?</span></label><input data-sku-f="identificationCode" placeholder="请输入识别码" value="' + escapeHtml(draft.identificationCode) + '"></div>'
-          + '<div class="v2-create-field"><label>领星 SKU</label><input data-sku-f="lingxingSku" placeholder="选填，同步后可映射" value="' + escapeHtml(draft.lingxingSku) + '"></div>'
-          + '<div class="v2-create-field v2-create-field--span2"><label>销售平台</label><div class="v2-var-multi v2-plat-multi' + (skuPlatformOpen && !isReadOnly ? ' is-open' : '') + '">'
+          + '<div class="v2-create-field v2-create-field--span2"><label>品名（英文）</label><input data-sku-f="englishName" placeholder="请输入英文品名" inputmode="latin" value="' + escapeHtml(draft.englishName) + '"></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>产品负责人</label><select data-sku-f="owner" data-placeholder="请选择" class="' + (draftErr.owner ? 'is-error' : '') + '">'
+          + '<option value="">请选择</option>'
+          + ['Admin', '张三', '李四'].map(function (o) { return '<option value="' + o + '"' + (o === draft.owner ? ' selected' : '') + '>' + o + '</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>配货类型</label><select data-sku-f="fitType" data-placeholder="请选择" class="' + (draftErr.fitType ? 'is-error' : '') + '">'
+          + '<option value="">请选择</option>'
+          + ['普货', '配件', '耗材&辅料'].map(function (f) { return '<option value="' + f + '"' + (f === draft.fitType ? ' selected' : '') + '>' + f + '</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="v2-create-field"><label>特殊标识</label><select data-sku-f="specialTag" data-custom-select-addable="true" data-custom-select-add-label="新增特殊标识" data-placeholder="请选择">'
+          + '<option value="">请选择</option>'
+          + specialTagOptions.map(function (t) { return '<option value="' + escapeHtml(t) + '"' + (t === draft.specialTag ? ' selected' : '') + '>' + escapeHtml(t) + '</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="v2-create-field"><label>识别码 <span class="ui-help-icon" data-tooltip="UPC/EAN/ISBN/GTIN/IMEI/SN等" tabindex="0">?</span></label><input data-sku-f="identificationCode" placeholder="请输入识别码" value="' + escapeHtml(draft.identificationCode) + '"></div>'
+          + '<div class="v2-create-field"><label>新品/老品</label><select data-sku-f="newness" data-placeholder="请选择">'
+          + ['', '新品', '老品', '待识别'].map(function (n) { return '<option value="' + n + '"' + (n === draft.newness ? ' selected' : '') + '>' + (n || '请选择') + '</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="v2-create-field"><label>首次立项时间</label>' + renderDateInputHtml('data-sku-f="firstProjectDate"', draft.firstProjectDate || '', '请选择', isReadOnly) + '</div>'
+          + '<div class="v2-create-field"><label>上市时间</label>' + renderDateInputHtml('data-sku-f="launchDate"', draft.launchDate || '', '请选择', isReadOnly) + '</div>'
+          + '<div class="v2-create-field v2-create-field--full"><label>销售平台</label><div class="v2-var-multi v2-plat-multi' + (skuPlatformOpen && !isReadOnly ? ' is-open' : '') + '">'
           + '<div class="v2-var-trigger" data-plat-trigger tabindex="0">'
           + ((draft.salesPlatforms && draft.salesPlatforms.length)
             ? draft.salesPlatforms.map(function (pl) { return '<span class="v2-var-chip">' + escapeHtml(pl) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-plat-rm="' + escapeHtml(pl) + '" aria-label="移除 ' + escapeHtml(pl) + '">×</button>') + '</span>'; }).join('')
-            : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择销售平台（可多选）') + '</span>')
+            : '<span class="v2-var-placeholder">' + (isReadOnly ? '—' : '请选择') + '</span>')
+          + (!isReadOnly && draft.salesPlatforms && draft.salesPlatforms.length ? '<button type="button" class="v2-var-clear" data-plat-clear title="清空" aria-label="清空销售平台">×</button>' : '')
           + '<span class="v2-var-arrow">⌄</span></div>'
           + '<div class="v2-var-panel"' + (skuPlatformOpen && !isReadOnly ? '' : ' hidden') + '>'
           + (SALES_PLATFORMS.length > 6 ? '<div class="v2-multi-search"><input type="text" data-v2-multi-filter placeholder="搜索销售平台..."></div>' : '')
           + SALES_PLATFORMS.map(function (pl) { var chk = (draft.salesPlatforms || []).indexOf(pl) > -1; return '<label class="v2-var-opt' + (chk ? ' is-checked' : '') + '" data-v2-multi-opt="' + escapeHtml(pl.toLowerCase()) + '"><input type="checkbox" data-plat-check value="' + escapeHtml(pl) + '"' + (chk ? ' checked' : '') + '><span>' + escapeHtml(pl) + '</span></label>'; }).join('')
           + '<div class="v2-multi-empty" data-v2-multi-empty hidden>无匹配结果</div>'
           + '</div></div></div>'
-          + '<div class="v2-create-field"><label>首次立项时间</label>' + renderDateInputHtml('data-sku-f="firstProjectDate"', draft.firstProjectDate || '', '请选择立项时间', isReadOnly) + '</div>'
-          + '<div class="v2-create-field"><label>上市时间</label>' + renderDateInputHtml('data-sku-f="launchDate"', draft.launchDate || '', '请选择上市时间', isReadOnly) + '</div>'
           + '<div class="v2-create-field v2-create-field--full"><label>备注</label><textarea data-sku-f="remark" placeholder="请输入备注">' + escapeHtml(draft.remark) + '</textarea></div>'
           + '</div></section>';
 
@@ -3592,15 +4672,16 @@
             var taken = usedAttrKeys.indexOf(a.key) > -1 && a.key !== vr.attrKey;
             return '<option value="' + a.key + '"' + (a.key === vr.attrKey ? ' selected' : '') + (taken ? ' disabled' : '') + '>' + escapeHtml(a.label) + '</option>';
           }).join('');
+          var isColorAttr = Boolean(attrDef && attrDef.key === 'color');
           var chipsHtml = vals.length
-            ? vals.map(function (v) { return '<span class="v2-var-chip">' + escapeHtml(v) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-var-chip-rm="' + vIdx + '" data-var-val="' + escapeHtml(v) + '" aria-label="移除 ' + escapeHtml(v) + '">×</button>') + '</span>'; }).join('')
-            : '<span class="v2-var-placeholder">' + (attrDef ? '请选择属性值（可多选）' : '请先选择属性') + '</span>';
+            ? vals.map(function (v) { return '<span class="v2-var-chip">' + (isColorAttr ? renderColorSwatchHtml(v, true) : '') + escapeHtml(v) + (isReadOnly ? '' : '<button type="button" class="v2-var-chip-x" data-var-chip-rm="' + vIdx + '" data-var-val="' + escapeHtml(v) + '" aria-label="移除 ' + escapeHtml(v) + '">×</button>') + '</span>'; }).join('')
+            : '<span class="v2-var-placeholder">' + (attrDef ? '请选择属性值' : '请先选择属性') + '</span>';
           var panelHtml = attrDef
             ? ('<div class="v2-var-panel"' + (isOpen ? '' : ' hidden') + '>'
               + (attrDef.options.length > 6 ? '<div class="v2-multi-search"><input type="text" data-v2-multi-filter placeholder="搜索' + escapeHtml(attrDef.label) + '..."></div>' : '')
               + attrDef.options.map(function (opt) {
                   var checked = vals.indexOf(opt) > -1;
-                  return '<label class="v2-var-opt' + (checked ? ' is-checked' : '') + '" data-v2-multi-opt="' + escapeHtml(String(opt).toLowerCase()) + '"><input type="checkbox" data-var-val-check="' + vIdx + '" value="' + escapeHtml(opt) + '"' + (checked ? ' checked' : '') + '><span>' + escapeHtml(opt) + '</span></label>';
+                  return '<label class="v2-var-opt' + (checked ? ' is-checked' : '') + '" data-v2-multi-opt="' + escapeHtml(String(opt).toLowerCase()) + '"><input type="checkbox" data-var-val-check="' + vIdx + '" value="' + escapeHtml(opt) + '"' + (checked ? ' checked' : '') + '>' + (isColorAttr ? renderColorSwatchHtml(opt, false) : '') + '<span>' + escapeHtml(opt) + '</span></label>';
                 }).join('')
               + '<div class="v2-multi-empty" data-v2-multi-empty hidden>无匹配结果</div>'
               + '</div>')
@@ -3608,7 +4689,7 @@
           return '<div class="v2-variant-row">'
             + '<div class="v2-variant-attr-col"><select data-var-attr-idx="' + vIdx + '">' + attrOptsHtml + '</select></div>'
             + '<div class="v2-variant-val-col"><div class="v2-var-multi' + (isOpen ? ' is-open' : '') + (!attrDef ? ' is-disabled' : '') + '">'
-            + '<div class="v2-var-trigger" data-var-trigger="' + vIdx + '" tabindex="0">' + chipsHtml + '<span class="v2-var-arrow">⌄</span></div>'
+            + '<div class="v2-var-trigger" data-var-trigger="' + vIdx + '" tabindex="0">' + chipsHtml + (!isReadOnly && vals.length ? '<button type="button" class="v2-var-clear" data-var-clear="' + vIdx + '" title="清空" aria-label="清空属性值">×</button>' : '') + '<span class="v2-var-arrow">⌄</span></div>'
             + panelHtml
             + '</div></div>'
             + (isReadOnly ? '' : '<div class="v2-variant-op-col"><button type="button" class="v2-var-remove-btn" data-var-remove="' + vIdx + '"' + (onlyEmptyRow ? ' disabled' : '') + '>删除</button></div>')
@@ -3623,47 +4704,56 @@
           + '</section>';
 
         var tcRows = Array.isArray(draft.techChangeRows) ? draft.techChangeRows : [];
+        var ecnSyncPrompt = draft.ecnSyncPrompt || null;
+        var ecnSyncBannerHtml = (ecnSyncPrompt && ecnSyncPrompt.matchedSkus && ecnSyncPrompt.matchedSkus.length)
+          ? '<div class="v2-ecn-sync-banner">'
+            + '<span class="v2-ecn-sync-txt">检测到技改单《' + escapeHtml(ecnSyncPrompt.fileName) + '》还涉及系统内其他 <b>' + ecnSyncPrompt.matchedSkus.length + '</b> 个 SKU（' + escapeHtml(ecnSyncPrompt.matchedSkus.join('、')) + '），是否一键同步写入技改记录？</span>'
+            + '<div class="v2-ecn-sync-acts">'
+            + '<button type="button" class="ui-query-button ui-query-button--primary" data-ecn-sync-apply>一键同步全部</button>'
+            + '<button type="button" class="ui-query-button" data-ecn-sync-dismiss>暂不同步</button>'
+            + '</div></div>'
+          : '';
+        var ecnDropHtml = isReadOnly
+          ? ''
+          : '<div class="v2-pdoc-dropbar" data-ecn-drop data-ecn-pick>'
+            + '<div class="v2-pdoc-drop-left">'
+            + '<span class="v2-pdoc-drop-plus">＋</span>'
+            + '<div class="v2-pdoc-drop-texts"><strong>点击或拖拽上传技改单</strong><span>支持 DOCX / PDF，单文件 ≤ 20MB，上传后自动解析变更前/后内容、变更日期与关联 SKU</span></div>'
+            + '</div></div>';
         var tcRowsHtml = tcRows.length
           ? tcRows.map(function (tc, idx) {
-              return '<tr><td>' + (idx + 1) + '</td>'
-                + '<td>' + renderDateInputHtml('data-tc-idx="' + idx + '" data-tc-f="date"', tc.date || '', '选择日期', isReadOnly) + '</td>'
-                + '<td><input data-tc-idx="' + idx + '" data-tc-f="version" value="' + escapeHtml(tc.version || '') + '" placeholder="如：V2.3"></td>'
-                + '<td><input data-tc-idx="' + idx + '" data-tc-f="content" value="' + escapeHtml(tc.content || '') + '" placeholder="请输入技术变更内容说明"></td>'
-                + '<td>' + (isReadOnly ? '<span class="v2-muted">—</span>' : '<button type="button" class="link danger-link" data-tc-remove="' + idx + '">移除</button>') + '</td></tr>';
+              var isExp = Boolean(tc._expanded);
+              var tType = tc.changeType || '待确认';
+              var typeCls = tType === '立即变更' ? 'is-immediate' : (tType === '自然变更' ? 'is-natural' : 'is-pending');
+              var beforeTxt = tc.beforeContent || '';
+              var afterTxt = tc.afterContent || tc.content || '';
+              var mainTr = '<tr>'
+                + '<td class="v2-ecn-date-td">' + escapeHtml(tc.date || '—') + '</td>'
+                + '<td><span class="v2-ecn-type-tag ' + typeCls + '">' + escapeHtml(tType) + '</span></td>'
+                + '<td class="v2-ecn-text-td">' + (beforeTxt ? '<span class="v2-ecn-tip-wrap" tabindex="0"><span class="v2-ecn-ellipsis">' + escapeHtml(beforeTxt) + '</span><span class="v2-ecn-tooltip" role="tooltip">' + escapeHtml(beforeTxt) + '</span></span>' : '—') + '</td>'
+                + '<td class="v2-ecn-text-td">' + (afterTxt ? '<span class="v2-ecn-tip-wrap" tabindex="0"><span class="v2-ecn-ellipsis">' + escapeHtml(afterTxt) + '</span><span class="v2-ecn-tooltip" role="tooltip">' + escapeHtml(afterTxt) + '</span></span>' : '—') + '</td>'
+                + '<td>' + escapeHtml(tc.changer || 'Admin') + '</td>'
+                + '<td><div class="v2-ecn-acts">'
+                + '<button type="button" class="link" data-ecn-toggle="' + idx + '">' + (isExp ? '收起' : '详情') + '</button>'
+                + (tc.fileName ? '<button type="button" class="link" data-ecn-dl="' + idx + '">下载原件</button>' : '')
+                + (isReadOnly ? '' : '<button type="button" class="link danger-link" data-tc-remove="' + idx + '">删除</button>')
+                + '</div></td></tr>';
+              var detailTr = isExp
+                ? '<tr class="v2-ecn-detail-row"><td colspan="6"><div class="v2-ecn-detail-grid">'
+                  + '<div><span>技改单原件</span><b>' + escapeHtml(tc.fileName || '—') + (tc.sizeText ? '（' + escapeHtml(tc.sizeText) + '）' : '') + '</b></div>'
+                  + '<div><span>申请部门</span><b>' + escapeHtml(tc.dept || '产品部') + '</b></div>'
+                  + '<div><span>单据关联 SKU</span><b>' + escapeHtml((Array.isArray(tc.skus) && tc.skus.length) ? tc.skus.join('、') : '仅当前 SKU') + '</b></div>'
+                  + '<div class="is-full"><span>技改方案确认</span><b>' + escapeHtml(tc.planConfirm || afterTxt || '—') + '</b></div>'
+                  + '<div class="is-full"><span>库存处理</span><b>' + escapeHtml(tc.inventoryHandling || '—') + '</b></div>'
+                  + '<div class="is-full"><span>费用核算</span><b>' + escapeHtml(tc.costEval || '—') + '</b></div>'
+                  + '</div></td></tr>'
+                : '';
+              return mainTr + detailTr;
             }).join('')
-          : '<tr><td colspan="5" class="v2-subtable-empty">暂无技术变更记录</td></tr>';
-
-        var manualsList = Array.isArray(draft.manualFiles) ? draft.manualFiles : [];
-        var manualsHtml = manualsList.length
-          ? manualsList.map(function (mf, idx) {
-              return '<div class="v2-pdf-card">'
-                + '<span class="v2-pdf-badge">PDF</span>'
-                + '<div class="v2-pdf-meta"><div class="v2-pdf-name" title="' + escapeHtml(mf.name) + '">' + escapeHtml(mf.name) + '</div><div class="v2-pdf-sub">' + escapeHtml((mf.sizeText || '—') + ' · ' + (mf.uploadedAt || '—')) + '</div></div>'
-                + '<div class="v2-pdf-acts">'
-                + '<button type="button" class="v2-pdf-act" data-manual-preview="' + idx + '">预览</button>'
-                + (isReadOnly ? '<button type="button" class="v2-pdf-act" data-manual-download="' + idx + '">下载 PDF</button>' : '<button type="button" class="v2-pdf-act is-danger" data-manual-del="' + idx + '">删除</button>')
-                + '</div></div>';
-            }).join('')
-          : (isReadOnly
-              ? '<div class="v2-pdf-empty">暂未上传产品说明书</div>'
-              : '<button type="button" class="v2-pdf-dropzone" data-manual-pick data-manual-drop><span class="v2-pdf-drop-plus">＋</span><span>点击或拖拽上传 PDF 说明书（支持多份，单文件 ≤ 20MB）</span></button>');
-
-        var specFile = draft.activeSpecFile || null;
-        var specHtml = specFile
-          ? ('<div class="v2-pdf-card">'
-              + '<span class="v2-pdf-badge">PDF</span>'
-              + '<div class="v2-pdf-meta"><div class="v2-pdf-name" title="' + escapeHtml(specFile.name) + '">' + escapeHtml(specFile.name) + '</div><div class="v2-pdf-sub">' + escapeHtml((specFile.sizeText || '—') + ' · ' + (specFile.uploadedAt || '—')) + '</div></div>'
-              + '<div class="v2-pdf-acts">'
-              + '<button type="button" class="v2-pdf-act" data-spec-preview>预览</button>'
-              + (isReadOnly ? '<button type="button" class="v2-pdf-act" data-spec-download>下载 PDF</button>' : '<button type="button" class="v2-pdf-act" data-spec-pick>替换</button><button type="button" class="v2-pdf-act is-danger" data-spec-del>删除</button>')
-              + '</div></div>')
-          : (isReadOnly
-              ? '<div class="v2-pdf-empty">暂未上传当前有效规格书</div>'
-              : '<button type="button" class="v2-pdf-dropzone" data-spec-pick data-spec-drop><span class="v2-pdf-drop-plus">＋</span><span>点击或拖拽上传当前有效规格书 PDF（≤ 20MB）</span></button>');
+          : '<tr><td colspan="6" class="v2-subtable-empty">暂无技术变更记录，请上传技改单附件（自动解析变更信息）</td></tr>';
 
         var techCard = '<section class="v2-sec-card" data-anchor-sec="tech">'
-          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">技术参数与文档</span></div>'
-          + '<div class="v2-sec-subhead">技术参数</div>'
+          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">技术参数</span></div>'
           + '<div class="v2-create-grid v2-create-grid--3">'
           + '<div class="v2-create-field"><label>额定功率</label><input data-sku-f="ratedPower" placeholder="如：5.5 kW" value="' + escapeHtml(draft.ratedPower || '') + '"></div>'
           + '<div class="v2-create-field"><label>电压</label><input data-sku-f="voltage" placeholder="如：110V / 220V" value="' + escapeHtml(draft.voltage || '') + '"></div>'
@@ -3676,43 +4766,116 @@
           + '<div class="v2-create-field v2-create-field--full"><label>核心性能参数</label><textarea data-sku-f="corePerfParams" placeholder="请输入核心性能参数（如暂载率、适配焊丝规格等）">' + escapeHtml(draft.corePerfParams || '') + '</textarea></div>'
           + '<div class="v2-create-field v2-create-field--full"><label>功能配置</label><textarea data-sku-f="featureConfig" placeholder="请输入主要功能配置（如脉冲、Synergic、防粘条、热引弧等）">' + escapeHtml(draft.featureConfig || '') + '</textarea></div>'
           + '</div>'
-          + '<div class="v2-sec-subhead v2-sec-subhead--gap">规格文档与技术变更</div>'
-          + '<div class="v2-doc-grid">'
-          + '<div class="v2-doc-box"><div class="v2-doc-box-head"><span class="v2-doc-box-title">产品说明书（PDF）<em class="v2-doc-cnt">' + manualsList.length + ' 份</em></span>' + (!isReadOnly && manualsList.length ? '<button type="button" class="v2-doc-upload-btn" data-manual-pick>+ 上传 PDF</button>' : '') + '</div><div class="v2-pdf-list" data-manual-drop>' + manualsHtml + '</div><input type="file" data-manual-file accept=".pdf,application/pdf" multiple hidden></div>'
-          + '<div class="v2-doc-box"><div class="v2-doc-box-head"><span class="v2-doc-box-title">当前有效规格书（PDF）</span><span class="v2-doc-tag">唯一有效版</span></div><div class="v2-pdf-list" data-spec-drop>' + specHtml + '</div><input type="file" data-spec-file accept=".pdf,application/pdf" hidden></div>'
+          + '<div class="clearance-fee-block v2-ecn-block">'
+          + '<div class="clearance-fee-head v2-ecn-head"><h3>技术变更记录（技改单）</h3><div class="v2-pdoc-head-right"><span class="v2-sec-card-sub">已归档 ' + tcRows.length + ' 份</span>' + (isReadOnly && draft.isExisting ? '<button type="button" class="v2-doc-upload-btn" data-ecn-pick>＋ 补传技改单</button>' : '') + '</div></div>'
+          + ecnDropHtml
+          + ecnSyncBannerHtml
+          + '<div class="clearance-table-wrap v2-ecn-table-wrap"><table class="clearance-table v2-ecn-table"><thead><tr><th style="width:102px">变更日期</th><th style="width:94px">技改类型</th><th style="width:24%">变更前（现状）</th><th>变更后（变更内容）</th><th style="width:76px">变更人</th><th style="width:154px">操作</th></tr></thead><tbody>' + tcRowsHtml + '</tbody></table></div>'
+          + '<input type="file" data-ecn-file accept=".docx,.pdf" multiple hidden>'
           + '</div>'
-          + '<div class="clearance-fee-block"><div class="clearance-fee-head"><h3>技术变更记录</h3></div><div class="clearance-table-wrap"><table class="clearance-table v2-tc-table"><thead><tr><th style="width:52px">序号</th><th style="width:146px">变更日期</th><th style="width:116px">版本号</th><th>变更内容说明</th><th style="width:68px">操作</th></tr></thead><tbody>' + tcRowsHtml + '</tbody></table>' + (isReadOnly ? '' : '<div class="clearance-add-row"><button type="button" class="clearance-add-button" data-tc-add aria-label="添加变更记录">＋</button><span class="clearance-add-text">添加变更记录</span></div>') + '</div></div>'
           + '</section>';
 
-        var certList = Array.isArray(draft.certRows) ? draft.certRows : [];
-        var certRowsHtml = certList.length
-          ? certList.map(function (ct, idx) {
-              return '<tr><td>' + (idx + 1) + '</td>'
-                + '<td><select data-cert-idx="' + idx + '" data-cert-f="type"><option value="">请选择</option>' + CERT_TYPES.map(function (t) { return '<option value="' + t + '"' + (t === ct.type ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></td>'
-                + '<td><input data-cert-idx="' + idx + '" data-cert-f="certNo" value="' + escapeHtml(ct.certNo || '') + '" placeholder="请输入证书编号"></td>'
-                + '<td><input data-cert-idx="' + idx + '" data-cert-f="holder" value="' + escapeHtml(ct.holder || '') + '" placeholder="请输入持证主体"></td>'
-                + '<td>' + renderDateInputHtml('data-cert-idx="' + idx + '" data-cert-f="applyDate"', ct.applyDate || '', '选择日期', isReadOnly) + '</td>'
-                + '<td>' + renderDateInputHtml('data-cert-idx="' + idx + '" data-cert-f="validUntil"', ct.validUntil || '', '选择日期', isReadOnly) + '</td>'
-                + '<td>' + renderDateInputHtml('data-cert-idx="' + idx + '" data-cert-f="renewDate"', ct.renewDate || '', '选择日期', isReadOnly) + '</td>'
-                + '<td><select data-cert-idx="' + idx + '" data-cert-f="status" class="v2-cert-status-sel is-' + (ct.status === '有效' ? 'valid' : (ct.status === '待更新' ? 'warn' : (ct.status === '失效' ? 'danger' : 'muted'))) + '">' + CERT_STATUSES.map(function (st) { return '<option value="' + st + '"' + (st === (ct.status || '有效') ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>'
-                + '<td>' + (isReadOnly ? '<span class="v2-muted">—</span>' : '<button type="button" class="link danger-link" data-cert-remove="' + idx + '">移除</button>') + '</td></tr>';
+        var allDocs = Array.isArray(draft.productDocs) ? draft.productDocs : [];
+        var curDocTab = (draft.docTab && PRODUCT_DOC_CATEGORIES.indexOf(draft.docTab) > -1) ? draft.docTab : '说明书';
+        var visibleDocs = allDocs.filter(function (doc) { return doc.category === curDocTab; });
+        var docTabsHtml = PRODUCT_DOC_CATEGORIES.map(function (cat) {
+          var cnt = allDocs.filter(function (d) { return d.category === cat; }).length;
+          return '<button type="button" class="v2-pdoc-tab' + (curDocTab === cat ? ' is-active' : '') + '" data-pdoc-tab="' + escapeHtml(cat) + '"><span>' + escapeHtml(cat) + '</span><em>' + cnt + '</em></button>';
+        }).join('');
+        var docRowsHtml = visibleDocs.length
+          ? visibleDocs.map(function (doc) {
+              var badge = docFileBadgeInfo(doc.name);
+              var catCls = docCategoryCls(doc.category);
+              var canSetActive = !isReadOnly && doc.category === '规格书' && !doc.isActiveSpec;
+              return '<div class="v2-pdoc-row">'
+                + '<span class="v2-pdoc-ext ' + badge.cls + '">' + escapeHtml(badge.ext) + '</span>'
+                + '<div class="v2-pdoc-info">'
+                + '<div class="v2-pdoc-name-line"><span class="v2-pdoc-name" title="' + escapeHtml(doc.name) + '">' + escapeHtml(doc.name) + '</span>'
+                + '<span class="v2-pdoc-cat-tag ' + catCls + '">' + escapeHtml(doc.category || '其他资料') + '</span>'
+                + (doc.category === '规格书' && doc.isActiveSpec ? '<span class="v2-pdoc-active-spec">当前有效</span>' : '')
+                + '</div>'
+                + '<div class="v2-pdoc-meta">' + escapeHtml((doc.sizeText || '—') + ' · 上传人：' + (doc.uploader || 'Admin') + ' · ' + (doc.uploadedAt || '—')) + '</div>'
+                + '</div>'
+                + '<div class="v2-pdoc-acts">'
+                + '<button type="button" class="v2-pdf-act" data-pdoc-preview="' + escapeHtml(doc.id) + '">预览</button>'
+                + '<button type="button" class="v2-pdf-act" data-pdoc-download="' + escapeHtml(doc.id) + '">下载文件</button>'
+                + (canSetActive ? '<button type="button" class="v2-pdf-act is-success" data-pdoc-set-active="' + escapeHtml(doc.id) + '">设为有效</button>' : '')
+                + (isReadOnly ? '' : '<button type="button" class="v2-pdf-act is-danger" data-pdoc-del="' + escapeHtml(doc.id) + '">删除</button>')
+                + '</div></div>';
             }).join('')
-          : '<tr><td colspan="9" class="v2-subtable-empty">暂无合规认证记录</td></tr>';
+          : '<div class="v2-pdoc-empty">' + (curDocTab === '全部' ? '暂未上传产品文档（选填，支持建品后随时补传）' : ('「' + escapeHtml(curDocTab) + '」分类下暂无文档')) + '</div>';
 
+        var docUploadBarHtml = isReadOnly
+          ? ''
+          : ('<div class="v2-pdoc-dropbar" data-pdoc-drop data-pdoc-pick>'
+              + '<div class="v2-pdoc-drop-left">'
+              + '<span class="v2-pdoc-drop-plus">＋</span>'
+              + '<div class="v2-pdoc-drop-texts"><strong>点击或拖拽上传附件</strong><span>支持 PDF / JPG / JPEG / PNG / DOC / DOCX / XLSX，单文件 ≤ 50MB</span></div>'
+              + '</div></div>');
+
+        var docsCard = '<section class="v2-sec-card" data-anchor-sec="docs">'
+          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">产品文档</span>'
+          + '<div class="v2-pdoc-head-right">'
+          + '<span class="v2-pdoc-perm-badge" title="文档存储于公司私有服务器，按角色控制可见与下载权限">受控存储 · 按角色隔离权限</span>'
+          + (isReadOnly && draft.isExisting ? '<button type="button" class="v2-doc-upload-btn" data-pdoc-pick>＋ 补传文档</button>' : '')
+          + '</div></div>'
+          + '<div class="v2-pdoc-tabs" role="tablist">' + docTabsHtml + '</div>'
+          + docUploadBarHtml
+          + '<div class="v2-pdoc-list">' + docRowsHtml + '</div>'
+          + '<input type="file" data-pdoc-file accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx" multiple hidden>'
+          + '</section>';
+
+        var certFilesList = Array.isArray(draft.certFiles) ? draft.certFiles : [];
+        var curCertType = draft.certUploadType || 'UL';
+        var certFileRowsHtml = certFilesList.length
+          ? certFilesList.map(function (cf) {
+              var badge = docFileBadgeInfo(cf.name);
+              return '<div class="v2-pdoc-row">'
+                + '<span class="v2-pdoc-ext ' + badge.cls + '">' + escapeHtml(badge.ext) + '</span>'
+                + '<div class="v2-pdoc-info">'
+                + '<div class="v2-pdoc-name-line"><span class="v2-pdoc-name" title="' + escapeHtml(cf.name) + '">' + escapeHtml(cf.name) + '</span>'
+                + '<span class="v2-pdoc-cat-tag is-label">' + escapeHtml(cf.certType || '其他') + '</span>'
+                + '</div>'
+                + '<div class="v2-pdoc-meta">' + escapeHtml((cf.sizeText || '—') + ' · 上传人：' + (cf.uploader || 'Admin') + ' · ' + (cf.uploadedAt || '—')) + '</div>'
+                + '</div>'
+                + '<div class="v2-pdoc-acts">'
+                + '<button type="button" class="v2-pdf-act" data-cert-preview="' + escapeHtml(cf.id) + '">预览</button>'
+                + '<button type="button" class="v2-pdf-act" data-cert-download="' + escapeHtml(cf.id) + '">下载文件</button>'
+                + (isReadOnly ? '' : '<button type="button" class="v2-pdf-act is-danger" data-cert-del="' + escapeHtml(cf.id) + '">删除</button>')
+                + '</div></div>';
+            }).join('')
+          : '<div class="v2-pdoc-empty">暂未上传认证证书附件（选填，支持建品后补传）</div>';
+        var certUploadBarHtml = isReadOnly
+          ? ''
+          : ('<div class="v2-pdoc-dropbar" data-cert-drop>'
+              + '<div class="v2-pdoc-drop-left" data-cert-pick>'
+              + '<span class="v2-pdoc-drop-plus">＋</span>'
+              + '<div class="v2-pdoc-drop-texts"><strong>点击或拖拽上传认证证书</strong><span>支持 PDF / 图片 / ZIP，单文件 ≤ 50MB，无需手填多列台账</span></div>'
+              + '</div>'
+              + '<div class="v2-pdoc-drop-right">'
+              + '<span class="v2-pdoc-cat-lbl">认证类型</span><select class="v2-pdoc-cat-sel" data-cert-upload-type>' + CERT_TYPES.concat(['其他']).map(function (t) { return '<option value="' + escapeHtml(t) + '"' + (t === curCertType ? ' selected' : '') + '>' + escapeHtml(t) + '</option>'; }).join('') + '</select>'
+              + '<button type="button" class="v2-doc-upload-btn" data-cert-pick>选择证书</button>'
+              + '</div></div>');
         var certCard = '<section class="v2-sec-card" data-anchor-sec="cert">'
-          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">合规认证</span><span class="v2-sec-card-sub">按产品出口市场维护对应认证证书与有效期（共 ' + certList.length + ' 项）</span></div>'
-          + '<div class="clearance-table-wrap v2-cert-table-wrap"><table class="clearance-table v2-cert-table"><thead><tr><th style="width:46px">序号</th><th style="width:94px">认证类型</th><th style="width:146px">证书编号</th><th style="width:146px">持证主体</th><th style="width:126px">申请日期</th><th style="width:126px">有效期</th><th style="width:126px">续期时间</th><th style="width:94px">认证状态</th><th style="width:58px">操作</th></tr></thead><tbody>' + certRowsHtml + '</tbody></table>' + (isReadOnly ? '' : '<div class="clearance-add-row"><button type="button" class="clearance-add-button" data-cert-add aria-label="添加认证">＋</button><span class="clearance-add-text">添加认证</span></div>') + '</div>'
+          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">合规认证</span>'
+          + '<div class="v2-pdoc-head-right"><span class="v2-sec-card-sub">已上传 ' + certFilesList.length + ' 份证书</span>'
+          + (isReadOnly && draft.isExisting ? '<button type="button" class="v2-doc-upload-btn" data-cert-pick>＋ 补传证书</button>' : '')
+          + '</div></div>'
+          + certUploadBarHtml
+          + '<div class="v2-pdoc-list">' + certFileRowsHtml + '</div>'
+          + '<input type="file" data-cert-file accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.zip,.rar" multiple hidden>'
           + '</section>';
 
         var sizeCard = '<section class="v2-sec-card" data-anchor-sec="size">'
           + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">尺寸重量</span></div>'
           + '<div class="v2-create-grid">'
-          + '<div class="v2-create-field"><label>单品尺寸（长*宽*高）</label><div class="size-triple"><input data-sku-f="singleL" value="' + escapeHtml(draft.singleL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="singleW" value="' + escapeHtml(draft.singleW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="singleH" value="' + escapeHtml(draft.singleH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-          + '<div class="v2-create-field"><label>单品净重</label><div class="size-unit-input"><input data-sku-f="singleWeight" value="' + escapeHtml(draft.singleWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
-          + '<div class="v2-create-field"><label>包装尺寸（长*宽*高）</label><div class="size-triple"><input data-sku-f="pkgL" value="' + escapeHtml(draft.pkgL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="pkgW" value="' + escapeHtml(draft.pkgW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="pkgH" value="' + escapeHtml(draft.pkgH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-          + '<div class="v2-create-field"><label>包装毛重</label><div class="size-unit-input"><input data-sku-f="pkgWeight" value="' + escapeHtml(draft.pkgWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
-          + '<div class="v2-create-field"><label>箱规尺寸（长*宽*高）</label><div class="size-triple"><input data-sku-f="cartonL" value="' + escapeHtml(draft.cartonL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="cartonW" value="' + escapeHtml(draft.cartonW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="cartonH" value="' + escapeHtml(draft.cartonH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
-          + '<div class="v2-create-field"><label>箱规数量</label><div class="size-unit-input"><input data-sku-f="cartonQty" value="' + escapeHtml(draft.cartonQty) + '" placeholder="请输入" inputmode="numeric"><span class="size-unit">pcs</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>单品尺寸（长*宽*高）</label><div class="size-triple' + (draftErr.singleSize ? ' is-error' : '') + '"><input data-sku-f="singleL" value="' + escapeHtml(draft.singleL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="singleW" value="' + escapeHtml(draft.singleW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="singleH" value="' + escapeHtml(draft.singleH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>单品净重</label><div class="size-unit-input' + (draftErr.singleWeight ? ' is-error' : '') + '"><input data-sku-f="singleWeight" value="' + escapeHtml(draft.singleWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>包装尺寸（长*宽*高）</label><div class="size-triple' + (draftErr.pkgSize ? ' is-error' : '') + '"><input data-sku-f="pkgL" value="' + escapeHtml(draft.pkgL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="pkgW" value="' + escapeHtml(draft.pkgW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="pkgH" value="' + escapeHtml(draft.pkgH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>包装毛重</label><div class="size-unit-input' + (draftErr.pkgWeight ? ' is-error' : '') + '"><input data-sku-f="pkgWeight" value="' + escapeHtml(draft.pkgWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>箱规尺寸（长*宽*高）</label><div class="size-triple' + (draftErr.cartonSize ? ' is-error' : '') + '"><input data-sku-f="cartonL" value="' + escapeHtml(draft.cartonL) + '" placeholder="长" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="cartonW" value="' + escapeHtml(draft.cartonW) + '" placeholder="宽" inputmode="decimal"><span class="size-sep">×</span><input data-sku-f="cartonH" value="' + escapeHtml(draft.cartonH) + '" placeholder="高" inputmode="decimal"><span class="size-unit">cm</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>箱规重量</label><div class="size-unit-input' + (draftErr.cartonWeight ? ' is-error' : '') + '"><input data-sku-f="cartonWeight" value="' + escapeHtml(draft.cartonWeight) + '" placeholder="请输入" inputmode="decimal"><span class="size-unit">kg</span></div></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>箱规数量</label><div class="size-unit-input' + (draftErr.cartonQty ? ' is-error' : '') + '"><input data-sku-f="cartonQty" value="' + escapeHtml(draft.cartonQty) + '" placeholder="请输入" inputmode="numeric"><span class="size-unit">pcs</span></div></div>'
           + '</div></section>';
 
         var clearanceRowsHtml = draft.clearanceRows.length
@@ -3731,12 +4894,12 @@
           + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">物流报关清关</span></div>'
           + '<div class="v2-create-grid v2-create-grid--3">'
           + '<div class="v2-create-field"><label>HS code</label><input data-sku-f="hsCode" inputmode="numeric" maxlength="10" placeholder="请输入" value="' + escapeHtml(draft.hsCode) + '"></div>'
-          + '<div class="v2-create-field"><label>申报价值</label><input data-sku-f="declarationValue" type="number" min="0" step="0.01" placeholder="请输入申报价值" value="' + escapeHtml(draft.declarationValue) + '"></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>申报价值（USD）</label><input data-sku-f="declarationValue" class="' + (draftErr.declarationValue ? 'is-error' : '') + '" type="number" min="0" step="0.01" placeholder="请输入申报价值" value="' + escapeHtml(draft.declarationValue) + '"></div>'
           + '<div class="v2-create-field"><label>物流属性</label><select data-sku-f="logistics">'
           + ['普货', '含电', '纯电', '液体', '粉末', '膏体', '带磁', '纺织品', '木质'].map(function (l) { return '<option value="' + l + '"' + (l === draft.logistics ? ' selected' : '') + '>' + l + '</option>'; }).join('')
           + '</select></div>'
-          + '<div class="v2-create-field"><label>申报中文名</label><input data-sku-f="declareCn" placeholder="请输入申报中文名" value="' + escapeHtml(draft.declareCn) + '"></div>'
-          + '<div class="v2-create-field v2-create-field--span2"><label>申报英文名</label><input data-sku-f="declareEn" placeholder="请输入申报英文名" value="' + escapeHtml(draft.declareEn) + '"></div>'
+          + '<div class="v2-create-field"><label><i class="req">*</i>申报中文名</label><input data-sku-f="declareCn" class="' + (draftErr.declareCn ? 'is-error' : '') + '" placeholder="请输入申报中文名" value="' + escapeHtml(draft.declareCn) + '"></div>'
+          + '<div class="v2-create-field v2-create-field--span2"><label><i class="req">*</i>申报英文名</label><input data-sku-f="declareEn" class="' + (draftErr.declareEn ? 'is-error' : '') + '" placeholder="请输入申报英文名" value="' + escapeHtml(draft.declareEn) + '"></div>'
           + '</div>'
           + '<div class="clearance-fee-block"><div class="clearance-fee-head"><h3>清关费用</h3></div><div class="clearance-table-wrap"><table class="clearance-table"><thead><tr><th>序号</th><th>国家</th><th>清关 HS CODE</th><th>清关单价</th><th>清关税率</th><th>备注</th><th>操作</th></tr></thead><tbody>' + clearanceRowsHtml + '</tbody></table><div class="clearance-add-row"><button type="button" class="clearance-add-button" data-cr-add aria-label="添加国家">＋</button><span class="clearance-add-text">添加国家</span></div></div></div>'
           + '</section>';
@@ -3748,6 +4911,7 @@
             + '<td><div class="purchase-supplier-cell"><select data-pr-idx="' + idx + '" data-pr-f="name"><option value="">请选择供应商</option>' + supplierCatalog.map(function (s) { return '<option value="' + escapeHtml(s.name) + '"' + (s.name === pr.name ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'; }).join('') + '</select>' + (isDef ? '<span class="purchase-default-tag">默认</span>' : '') + '</div></td>'
             + '<td><select data-pr-idx="' + idx + '" data-pr-f="proxySupplier"><option value="">请选择代采供应商</option>' + defaultProxySuppliers.map(function (s) { return '<option value="' + escapeHtml(s) + '"' + (s === pr.proxySupplier ? ' selected' : '') + '>' + escapeHtml(s) + '</option>'; }).join('') + '</select></td>'
             + '<td><input data-pr-idx="' + idx + '" data-pr-f="partNo" value="' + escapeHtml(pr.partNo) + '" placeholder="请输入"></td>'
+            + '<td><input data-pr-idx="' + idx + '" data-pr-f="cost" value="' + escapeHtml(pr.cost || '') + '" inputmode="decimal" placeholder="0.00"></td>'
             + '<td><input data-pr-idx="' + idx + '" data-pr-f="cycle" value="' + escapeHtml(pr.cycle) + '" inputmode="numeric" placeholder="请输入"></td>'
             + '<td><input data-pr-idx="' + idx + '" data-pr-f="moq" value="' + escapeHtml(pr.moq) + '" inputmode="numeric" placeholder="请输入"></td>'
             + '<td><span class="purchase-reference' + (pr.buyer ? '' : ' empty') + '">' + escapeHtml(pr.buyer || '—') + '</span></td>'
@@ -3755,9 +4919,11 @@
             + '</tr>';
         }).join('');
 
+        var curSkuObjForPo = draft.isExisting ? products.find(function (p) { return p.id === draft.existingId; }) : null;
+        var skuPoCnt = curSkuObjForPo ? getSkuPurchaseHistory(curSkuObjForPo).length : 0;
         var purchaseCard = '<section class="v2-sec-card" data-anchor-sec="purchase">'
-          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">采购信息</span><button type="button" class="button primary purchase-add-button" data-pr-add>＋ 新增采购</button></div>'
-          + '<div class="purchase-info-table-wrap"><table class="editor-purchase-table"><thead><tr><th>供应商编码</th><th>供应商名称</th><th>代采供应商</th><th>供应商料号</th><th>采购周期（天数）</th><th>最小起订量</th><th>采购员</th><th>操作</th></tr></thead><tbody>' + purchaseRowsHtml + '</tbody></table></div>'
+          + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">采购信息</span><div class="v2-pdoc-head-right">' + (curSkuObjForPo ? '<button type="button" class="v2-doc-upload-btn" data-open-sku-po-history>历史采购记录 (' + skuPoCnt + ')</button>' : '') + '<button type="button" class="button primary purchase-add-button" data-pr-add>＋ 新增采购</button></div></div>'
+          + '<div class="purchase-info-table-wrap"><table class="editor-purchase-table"><thead><tr><th>供应商编码</th><th>供应商名称</th><th>代采供应商</th><th>供应商料号</th><th>采购成本</th><th>采购周期（天数）</th><th>最小起订量</th><th>采购员</th><th>操作</th></tr></thead><tbody>' + purchaseRowsHtml + '</tbody></table></div>'
           + '</section>';
 
         var matTotal = draft.materialRows.reduce(function (s, m) { return s + ((Number(m.cost) || 0) * (Number(m.ratio) || 0) / 100); }, 0).toFixed(4);
@@ -3772,7 +4938,7 @@
 
         var materialsCard = '<section class="v2-sec-card" data-anchor-sec="materials">'
           + '<div class="v2-sec-card-head"><span class="v2-sec-card-title">关联辅料</span></div>'
-          + '<div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本（¥）</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody>' + materialRowsHtml + '<tr class="material-add-row"><td><button type="button" class="material-add-button" data-mr-add aria-label="新增关联辅料">＋</button></td><td colspan="5"><span>新增关联辅料</span></td></tr></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本（¥）：<b>' + matTotal + '</b></span></td></tr></tfoot></table></div>'
+          + '<div class="material-table-wrap"><table class="editor-material-table"><thead><tr><th>序号</th><th>辅料品名 / 辅料SKU</th><th>单位成本</th><th>辅料比例 <span class="material-help">i</span></th><th>备注</th><th>操作</th></tr></thead><tbody>' + materialRowsHtml + '<tr class="material-add-row"><td><button type="button" class="material-add-button" data-mr-add aria-label="新增关联辅料">＋</button></td><td colspan="5"><span>新增关联辅料</span></td></tr></tbody><tfoot><tr><td colspan="6"><strong>总计</strong><span>成本：<b>' + matTotal + '</b></span></td></tr></tfoot></table></div>'
           + '</section>';
 
         var mediaCard = renderPictureWallCard({
@@ -3781,29 +4947,30 @@
           mediaTab: draft.mediaTab,
           mainImages: draft.mainImages,
           realImages: draft.realImages,
-          readOnly: isReadOnly
+          readOnly: isReadOnly,
+          urlOpen: draft.imgUrlOpen,
+          urlDraft: draft.imgUrlDraft
         });
 
         var navTabs = [
           { key: 'basic', label: '基本信息' },
           { key: 'attrs', label: '变体信息' },
-          { key: 'tech', label: '技术参数与文档' },
-          { key: 'cert', label: '合规认证' },
           { key: 'size', label: '尺寸重量' },
-          { key: 'logistics', label: '物流报关清关' },
           { key: 'purchase', label: '采购信息' },
+          { key: 'media', label: '图片信息' },
+          { key: 'logistics', label: '物流报关清关' },
           { key: 'materials', label: '关联辅料' },
-          { key: 'media', label: '图片信息' }
+          { key: 'docs', label: '产品文档' },
+          { key: 'tech', label: '技术参数' }
         ];
 
         bodyHtml = '<div class="v2-step2-spu-bar">'
           + '<div class="v2-step2-spu-info">'
           + '<span class="v2-step2-kv"><em class="v2-step2-k">SPU 编码：</em><span class="v2-step2-spu-badge">' + escapeHtml(spuMeta.code) + '</span></span>'
-          + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">SPU 名称：</em><b>' + escapeHtml(spuMeta.name || '—') + '</b></span>'
+          + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv v2-step2-kv--name" title="' + escapeHtml(spuMeta.name || '—') + '"><em class="v2-step2-k">SPU 名称：</em><b class="v2-step2-spu-name-txt">' + escapeHtml(spuMeta.name || '—') + '</b></span>'
           + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">品牌：</em><b>' + escapeHtml(spuMeta.brand || '—') + '</b></span>'
           + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">产品类目：</em><b>' + escapeHtml(formatCategoryPath(spuMeta)) + '</b></span>'
-          + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">型号：</em><b>' + escapeHtml(spuMeta.model || '—') + '</b></span>'
-          + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">产品负责人：</em><b>' + escapeHtml(spuMeta.owner || 'Admin') + '</b></span>'
+          + '<span class="v2-step2-spu-sep">|</span><span class="v2-step2-kv"><em class="v2-step2-k">创建人：</em><b>' + escapeHtml(spuMeta.creator || 'Admin') + '</b></span>'
           + '</div>'
           + '</div>'
           + '<div class="v2-step2-split">'
@@ -3831,7 +4998,7 @@
           + '</div></aside>'
           + '<div class="v2-step2-main">'
           + '<div class="v2-step2-scroll-pane" data-step2-scroll>'
-          + basicCard + attrsCard + techCard + certCard + sizeCard + logisticsCard + purchaseCard + materialsCard + mediaCard
+          + basicCard + attrsCard + sizeCard + purchaseCard + mediaCard + logisticsCard + materialsCard + docsCard + techCard
           + '</div>'
           + '<nav class="v2-step2-anchor-rail" aria-label="模块锚点导航">'
           + navTabs.map(function (t) { return '<button type="button" class="v2-anchor-btn' + (t.key === activeSkuTab ? ' is-active' : '') + '" data-anchor-jump="' + t.key + '">' + t.label + '</button>'; }).join('')
@@ -3943,7 +5110,6 @@
       } else if (mode === 'new') {
         if (!spuForm.brand) { errorMsg = '请选择品牌'; renderCreateModal(); return; }
         if (!spuForm.category1 || !spuForm.category2) { errorMsg = '请选择产品类目'; renderCreateModal(); return; }
-        if (!String(spuForm.model || '').trim()) { errorMsg = '请填写 SPU 型号'; renderCreateModal(); return; }
         if (!String(spuForm.name || '').trim()) { errorMsg = '请填写 SPU 名称'; renderCreateModal(); return; }
       } else {
         if (!spuMeta.code) { errorMsg = '请先选择一个已有 SPU'; renderCreateModal(); return; }
@@ -3954,9 +5120,22 @@
       drafts.forEach(function (d) {
         var errs = {};
         if (!d.country && !d.isExisting) errs.country = true;
+        if (!String(d.model || '').trim()) errs.model = true;
         if (!String(d.name || '').trim()) errs.name = true;
+        if (!d.salesStatus) errs.salesStatus = true;
         if (!d.unit) errs.unit = true;
+        if (!d.owner) errs.owner = true;
         if (!d.fitType) errs.fitType = true;
+        if (!String(d.singleL || '').trim() || !String(d.singleW || '').trim() || !String(d.singleH || '').trim()) errs.singleSize = true;
+        if (!String(d.singleWeight || '').trim()) errs.singleWeight = true;
+        if (!String(d.pkgL || '').trim() || !String(d.pkgW || '').trim() || !String(d.pkgH || '').trim()) errs.pkgSize = true;
+        if (!String(d.pkgWeight || '').trim()) errs.pkgWeight = true;
+        if (!String(d.cartonL || '').trim() || !String(d.cartonW || '').trim() || !String(d.cartonH || '').trim()) errs.cartonSize = true;
+        if (!String(d.cartonWeight || '').trim()) errs.cartonWeight = true;
+        if (!String(d.cartonQty || '').trim()) errs.cartonQty = true;
+        if (!String(d.declarationValue === undefined || d.declarationValue === null ? '' : d.declarationValue).trim()) errs.declarationValue = true;
+        if (!String(d.declareCn || '').trim()) errs.declareCn = true;
+        if (!String(d.declareEn || '').trim()) errs.declareEn = true;
         if (Object.keys(errs).length) {
           step2Errors[d.uid] = errs;
           if (!firstInvalidUid) firstInvalidUid = d.uid;
@@ -3965,20 +5144,25 @@
       if (firstInvalidUid) {
         step = 2;
         activeDraftUid = firstInvalidUid;
-        activeSkuTab = 'basic';
+        var fErr = step2Errors[firstInvalidUid] || {};
+        var hasBasicInvalid = Boolean(fErr.country || fErr.model || fErr.name || fErr.salesStatus || fErr.unit || fErr.owner || fErr.fitType);
+        var hasSizeInvalid = Boolean(fErr.singleSize || fErr.singleWeight || fErr.pkgSize || fErr.pkgWeight || fErr.cartonSize || fErr.cartonWeight || fErr.cartonQty);
+        activeSkuTab = hasBasicInvalid ? 'basic' : (hasSizeInvalid ? 'size' : 'logistics');
         errorMsg = '请先完善标红的必填项';
         renderCreateModal();
         var sp = mask.querySelector('[data-step2-scroll]');
-        if (sp) sp.scrollTop = 0;
+        if (hasBasicInvalid) {
+          if (sp) sp.scrollTop = 0;
+        } else {
+          var targetEl = mask.querySelector('[data-anchor-sec="' + activeSkuTab + '"]');
+          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         return;
       }
       var now = new Date().toISOString().slice(0, 16).replace('T', ' ');
       var finalSpuCode = spuMeta.code;
       if (isDetail && detailSpuObj) {
-        detailSpuObj.model = spuForm.model.trim();
         detailSpuObj.name = spuForm.name.trim();
-        detailSpuObj.owner = spuForm.owner;
-        detailSpuObj.coverImage = spuForm.coverImage || '';
         detailSpuObj.remark = String(spuForm.remark || '').trim();
         detailSpuObj.updater = 'Admin';
         detailSpuObj.updatedAt = now;
@@ -4010,24 +5194,25 @@
                 firmwareVersion: String(d.firmwareVersion || '').trim(),
                 corePerfParams: String(d.corePerfParams || '').trim(),
                 featureConfig: String(d.featureConfig || '').trim(),
-                manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
-                activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
+                productDocs: (d.productDocs || []).map(function (f) { return Object.assign({}, f); }),
                 techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
-                certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
+                certFiles: (d.certFiles || []).map(function (r) { return Object.assign({}, r); }),
                 remark: d.remark.trim(),
-                model: detailSpuObj.model,
-                owner: detailSpuObj.owner,
+                model: String(d.model || '').trim(),
+                owner: d.owner || 'Admin',
                 color: (function () { var r = (d.variantRows || []).find(function (x) { return x.attrKey === 'color'; }); return r && r.values.length ? r.values.join(' / ') : (existingRow.color || ''); }()),
                 size: (function () { var r = (d.variantRows || []).find(function (x) { return x.attrKey === 'size' || x.attrKey === 'hatSize'; }); return r && r.values.length ? r.values.join(' / ') : (existingRow.size || ''); }()),
                 variantRows: (d.variantRows || []).filter(function (x) { return x.attrKey; }).map(function (x) { return { attrKey: x.attrKey, values: x.values.slice() }; }),
                 singleLength: d.singleL, singleWidth: d.singleW, singleHeight: d.singleH, singleWeight: d.singleWeight,
                 packageLength: d.pkgL, packageWidth: d.pkgW, packageHeight: d.pkgH, packageWeight: d.pkgWeight,
-                cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonQuantity: d.cartonQty,
+                cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonWeight: d.cartonWeight, cartonQuantity: d.cartonQty,
                 hsCode: d.hsCode.trim(), declarationValue: d.declarationValue, declareNameCn: d.declareCn.trim(), declareNameEn: d.declareEn.trim(), logistics: d.logistics || '普货',
                 clearanceFees: d.clearanceRows.slice(), purchaseSuppliers: d.purchaseRows.slice(), materials: d.materialRows.slice(),
                 mainImages: d.mainImages.slice(), realImages: d.realImages.slice(),
                 supplier: (d.purchaseRows[0] && d.purchaseRows[0].name) || '—',
                 proxySupplier: (d.purchaseRows[0] && d.purchaseRows[0].proxySupplier) || '',
+                price: (d.purchaseRows[0] && String(d.purchaseRows[0].cost || '').trim()) ? Number(d.purchaseRows[0].cost).toFixed(2) : (existingRow.price || '—'),
+                leadTime: (d.purchaseRows[0] && String(d.purchaseRows[0].cycle || '').trim()) ? (String(d.purchaseRows[0].cycle).trim() + ' 天') : (existingRow.leadTime || '—'),
                 updater: 'Admin', updatedAt: now
               });
               if ((existingRow.auditStatus === '草稿' || existingRow.auditStatus === '已驳回') && targetAuditStatus === '待审核') {
@@ -4050,7 +5235,7 @@
               englishName: d.englishName.trim(),
               productSeries: '',
               newness: d.newness,
-              model: detailSpuObj.model,
+              model: String(d.model || '').trim(),
               brand: detailSpuObj.brand,
               country: d.country,
               color: (function () { var r = (d.variantRows || []).find(function (x) { return x.attrKey === 'color'; }); return r && r.values.length ? r.values.join(' / ') : ''; }()),
@@ -4076,23 +5261,24 @@
               firmwareVersion: String(d.firmwareVersion || '').trim(),
               corePerfParams: String(d.corePerfParams || '').trim(),
               featureConfig: String(d.featureConfig || '').trim(),
-              manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
-              activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
+              productDocs: (d.productDocs || []).map(function (f) { return Object.assign({}, f); }),
               techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
-              certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
+              certFiles: (d.certFiles || []).map(function (r) { return Object.assign({}, r); }),
               unit: d.unit || '台',
-              owner: detailSpuObj.owner || 'Admin',
+              owner: d.owner || 'Admin',
               creator: 'Admin',
               updater: 'Admin',
               logistics: d.logistics || '普货',
               hsCode: d.hsCode.trim(), declarationValue: d.declarationValue, declareNameCn: d.declareCn.trim(), declareNameEn: d.declareEn.trim(),
               singleLength: d.singleL, singleWidth: d.singleW, singleHeight: d.singleH, singleWeight: d.singleWeight,
               packageLength: d.pkgL, packageWidth: d.pkgW, packageHeight: d.pkgH, packageWeight: d.pkgWeight,
-              cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonQuantity: d.cartonQty,
+              cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonWeight: d.cartonWeight, cartonQuantity: d.cartonQty,
               clearanceFees: d.clearanceRows.slice(), purchaseSuppliers: d.purchaseRows.slice(), materials: d.materialRows.slice(),
               mainImages: d.mainImages.slice(), realImages: d.realImages.slice(),
               supplier: (d.purchaseRows[0] && d.purchaseRows[0].name) || '—',
               proxySupplier: (d.purchaseRows[0] && d.purchaseRows[0].proxySupplier) || '',
+              price: (d.purchaseRows[0] && String(d.purchaseRows[0].cost || '').trim()) ? Number(d.purchaseRows[0].cost).toFixed(2) : '—',
+              leadTime: (d.purchaseRows[0] && String(d.purchaseRows[0].cycle || '').trim()) ? (String(d.purchaseRows[0].cycle).trim() + ' 天') : '—',
               remark: d.remark.trim(),
               pushedEchang: false, pushedLingxing: false, enabled: true,
               auditStatus: saveAuditStatus,
@@ -4122,11 +5308,8 @@
           category1: spuForm.category1,
           category2: spuForm.category2,
           category3: spuForm.category3,
-          model: spuForm.model.trim(),
           source: '新规则',
           auditStatus: saveAuditStatus,
-          owner: spuForm.owner,
-          coverImage: spuForm.coverImage || '',
           remark: String(spuForm.remark || '').trim(),
           creator: 'Admin',
           createdAt: now,
@@ -4153,7 +5336,7 @@
           englishName: d.englishName.trim(),
           productSeries: d.productSeries.trim(),
           newness: d.newness,
-          model: spuMeta.model,
+          model: String(d.model || '').trim(),
           brand: spuMeta.brand,
           country: d.country,
           color: (function () { var r = (d.variantRows || []).find(function (x) { return x.attrKey === 'color'; }); return r && r.values.length ? r.values.join(' / ') : ''; }()),
@@ -4179,12 +5362,11 @@
           firmwareVersion: String(d.firmwareVersion || '').trim(),
           corePerfParams: String(d.corePerfParams || '').trim(),
           featureConfig: String(d.featureConfig || '').trim(),
-          manualFiles: (d.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
-          activeSpecFile: d.activeSpecFile ? Object.assign({}, d.activeSpecFile) : null,
+          productDocs: (d.productDocs || []).map(function (f) { return Object.assign({}, f); }),
           techChanges: (d.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
-          certifications: (d.certRows || []).map(function (r) { return Object.assign({}, r); }),
+          certFiles: (d.certFiles || []).map(function (r) { return Object.assign({}, r); }),
           unit: d.unit || '台',
-          owner: d.owner || spuMeta.owner || 'Admin',
+          owner: d.owner || 'Admin',
           creator: 'Admin',
           updater: 'Admin',
           logistics: d.logistics || '普货',
@@ -4194,7 +5376,7 @@
           declareNameEn: d.declareEn.trim(),
           singleLength: d.singleL, singleWidth: d.singleW, singleHeight: d.singleH, singleWeight: d.singleWeight,
           packageLength: d.pkgL, packageWidth: d.pkgW, packageHeight: d.pkgH, packageWeight: d.pkgWeight,
-          cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonQuantity: d.cartonQty,
+          cartonLength: d.cartonL, cartonWidth: d.cartonW, cartonHeight: d.cartonH, cartonWeight: d.cartonWeight, cartonQuantity: d.cartonQty,
           clearanceFees: d.clearanceRows.slice(),
           purchaseSuppliers: d.purchaseRows.slice(),
           materials: d.materialRows.slice(),
@@ -4202,6 +5384,8 @@
           realImages: d.realImages.slice(),
           supplier: (d.purchaseRows[0] && d.purchaseRows[0].name) || '—',
           proxySupplier: (d.purchaseRows[0] && d.purchaseRows[0].proxySupplier) || '',
+          price: (d.purchaseRows[0] && String(d.purchaseRows[0].cost || '').trim()) ? Number(d.purchaseRows[0].cost).toFixed(2) : '—',
+          leadTime: (d.purchaseRows[0] && String(d.purchaseRows[0].cycle || '').trim()) ? (String(d.purchaseRows[0].cycle).trim() + ' 天') : '—',
           remark: d.remark.trim(),
           pushedEchang: false,
           pushedLingxing: false,
@@ -4223,6 +5407,64 @@
         : (mode === 'new' ? ('已创建 SPU ' + finalSpuCode + ' 及 ' + createdCodes.length + ' 个 SKU 并提交审核') : ('已在 ' + finalSpuCode + ' 下新增 ' + createdCodes.length + ' 个 SKU 并提交审核')));
     }
 
+    function handleEcnUploadFiles(files) {
+      if (!files || !files.length) return;
+      var dEcn = activeDraft();
+      if (!Array.isArray(dEcn.techChangeRows)) dEcn.techChangeRows = [];
+      var validFiles = files.filter(function (f) {
+        if (!/\.(docx|pdf)$/i.test(f.name || '')) { toast(f.name + ' 格式不支持，请上传 DOCX 或 PDF 技改单', 'warning'); return false; }
+        if (f.size > 20 * 1024 * 1024) { toast(f.name + ' 超过 20MB 限制', 'warning'); return false; }
+        return true;
+      });
+      if (!validFiles.length) return;
+      Promise.all(validFiles.map(parseEcnFile)).then(function (records) {
+        var curSkuCode = dEcn.existingSku || '';
+        records.forEach(function (rec) {
+          dEcn.techChangeRows.unshift(rec);
+          if (Array.isArray(rec.skus) && rec.skus.length) {
+            var matched = rec.skus.filter(function (code) {
+              return code !== curSkuCode && products.some(function (p) { return p.sku === code; });
+            });
+            if (matched.length) {
+              dEcn.ecnSyncPrompt = { fileName: rec.fileName, record: rec, matchedSkus: matched };
+            }
+          }
+        });
+        if (isReadOnly && dEcn.isExisting) {
+          var existE = products.find(function (p) { return p.id === dEcn.existingId; });
+          if (existE) {
+            existE.techChanges = dEcn.techChangeRows.map(function (r) { return Object.assign({}, r); });
+            addOperationLog(existE, '编辑', '补传技改单：' + records.map(function (r) { return r.fileName; }).join('、'), 'Admin');
+          }
+          snapshotDrafts = cloneDraftList(drafts);
+        }
+        renderCreateModal();
+        toast('已上传并自动解析 ' + records.length + ' 份技改单');
+      });
+    }
+
+    mask.addEventListener('ui-select-option-added', function (e) {
+      var fld = e.target && e.target.getAttribute('data-sku-f');
+      var newVal = e.detail && String(e.detail.value || '').trim();
+      if (!newVal) return;
+      if (fld === 'specialTag') {
+        if (specialTagOptions.indexOf(newVal) === -1) {
+          specialTagOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-special-tags-v1', JSON.stringify(specialTagOptions)); } catch (err) { }
+          toast('已新增特殊标识「' + newVal + '」');
+        }
+        activeDraft().specialTag = newVal;
+        renderCreateModal();
+      } else if (fld === 'unit') {
+        if (unitOptions.indexOf(newVal) === -1) {
+          unitOptions.push(newVal);
+          try { localStorage.setItem('mp-shared-quick-units-v1', JSON.stringify(unitOptions)); } catch (err) { }
+          toast('已新增单位「' + newVal + '」并同步至属性管理');
+        }
+        activeDraft().unit = newVal;
+        renderCreateModal();
+      }
+    });
     mask.addEventListener('change', function (e) {
       var spuField = e.target.getAttribute('data-spu-f');
       if (spuField) {
@@ -4231,14 +5473,6 @@
         errorMsg = '';
         if (e.target.tagName === 'SELECT') {
           if (spuField === 'category1' || spuField === 'category2') syncCategoryChildren(spuField);
-          renderCreateModal();
-        }
-        return;
-      }
-      if (e.target.matches('[data-spu-cover-file]')) {
-        var coverFile = e.target.files && e.target.files[0];
-        if (coverFile) {
-          spuForm.coverImage = URL.createObjectURL(coverFile);
           renderCreateModal();
         }
         return;
@@ -4307,28 +5541,86 @@
         }
         return;
       }
-      if (e.target.matches('[data-manual-file]')) {
-        var dM = activeDraft();
-        if (!Array.isArray(dM.manualFiles)) dM.manualFiles = [];
-        var todayM = new Date().toISOString().slice(0, 10);
-        var addedM = 0;
-        Array.prototype.forEach.call(e.target.files || [], function (file) {
-          if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('仅支持上传 PDF 格式文件', 'warning'); return; }
-          if (file.size > 20 * 1024 * 1024) { toast(file.name + ' 超过 20MB 限制', 'warning'); return; }
-          dM.manualFiles.push({ name: file.name, sizeText: formatFileSize(file.size), uploadedAt: todayM, url: URL.createObjectURL(file) });
-          addedM += 1;
-        });
-        if (addedM) { renderCreateModal(); toast('已上传 ' + addedM + ' 份产品说明书 PDF'); }
+      if (e.target.matches('[data-cert-upload-type]')) {
+        activeDraft().certUploadType = e.target.value;
         return;
       }
-      if (e.target.matches('[data-spec-file]')) {
-        var sf = e.target.files && e.target.files[0];
-        if (!sf) return;
-        if (!/\.pdf$/i.test(sf.name) && sf.type !== 'application/pdf') { toast('仅支持上传 PDF 格式文件', 'warning'); return; }
-        if (sf.size > 20 * 1024 * 1024) { toast(sf.name + ' 超过 20MB 限制', 'warning'); return; }
-        activeDraft().activeSpecFile = { name: sf.name, sizeText: formatFileSize(sf.size), uploadedAt: new Date().toISOString().slice(0, 10), url: URL.createObjectURL(sf) };
-        renderCreateModal();
-        toast('已上传当前有效规格书：' + sf.name);
+      if (e.target.matches('[data-ecn-file]')) {
+        var ecnFiles = Array.prototype.slice.call(e.target.files || []);
+        handleEcnUploadFiles(ecnFiles);
+        return;
+      }
+      if (e.target.matches('[data-cert-file]')) {
+        var dCf = activeDraft();
+        if (!Array.isArray(dCf.certFiles)) dCf.certFiles = [];
+        var cType = dCf.certUploadType || 'UL';
+        var todayC = new Date().toISOString().slice(0, 10);
+        var addedC = [];
+        Array.prototype.forEach.call(e.target.files || [], function (file, fIdx) {
+          if (file.size > 50 * 1024 * 1024) { toast(file.name + ' 超过 50MB 限制', 'warning'); return; }
+          dCf.certFiles.unshift({
+            id: 'cf-' + Date.now() + '-' + fIdx + '-' + Math.random().toString(36).slice(2, 6),
+            certType: cType,
+            name: file.name,
+            sizeText: formatFileSize(file.size),
+            uploader: 'Admin',
+            uploadedAt: todayC,
+            url: URL.createObjectURL(file)
+          });
+          addedC.push(file.name);
+        });
+        if (addedC.length) {
+          if (isReadOnly && dCf.isExisting) {
+            var existPc = products.find(function (p) { return p.id === dCf.existingId; });
+            if (existPc) {
+              existPc.certFiles = dCf.certFiles.map(function (f) { return Object.assign({}, f); });
+              addOperationLog(existPc, '编辑', '补传认证证书（' + cType + '）：' + addedC.join('、'), 'Admin');
+            }
+            snapshotDrafts = cloneDraftList(drafts);
+          }
+          renderCreateModal();
+          toast('已上传 ' + addedC.length + ' 份 ' + cType + ' 认证证书');
+        }
+        return;
+      }
+      if (e.target.matches('[data-pdoc-upload-cat]')) {
+        activeDraft().docUploadCat = e.target.value;
+        return;
+      }
+      if (e.target.matches('[data-pdoc-file]')) {
+        var dDoc = activeDraft();
+        if (!Array.isArray(dDoc.productDocs)) dDoc.productDocs = [];
+        var targetCat = (dDoc.docTab && dDoc.docTab !== '全部') ? dDoc.docTab : (dDoc.docUploadCat || '说明书');
+        var todayD = new Date().toISOString().slice(0, 10);
+        var addedNames = [];
+        Array.prototype.forEach.call(e.target.files || [], function (file, fIdx) {
+          if (!/\.(pdf|jpe?g|png|docx?|xlsx)$/i.test(file.name || '')) { toast(file.name + ' 格式不支持，仅支持 PDF/JPG/JPEG/PNG/DOC/DOCX/XLSX', 'warning'); return; }
+          if (file.size > 50 * 1024 * 1024) { toast(file.name + ' 超过 50MB 限制', 'warning'); return; }
+          var hasActiveSpec = dDoc.productDocs.some(function (x) { return x.category === '规格书' && x.isActiveSpec; });
+          dDoc.productDocs.unshift({
+            id: 'pd-' + Date.now() + '-' + fIdx + '-' + Math.random().toString(36).slice(2, 6),
+            category: targetCat,
+            name: file.name,
+            sizeText: formatFileSize(file.size),
+            uploader: 'Admin',
+            uploadedAt: todayD,
+            isActiveSpec: targetCat === '规格书' && !hasActiveSpec,
+            url: URL.createObjectURL(file)
+          });
+          addedNames.push(file.name);
+        });
+        if (addedNames.length) {
+          if (isReadOnly && dDoc.isExisting) {
+            var existP = products.find(function (p) { return p.id === dDoc.existingId; });
+            if (existP) {
+              existP.productDocs = dDoc.productDocs.map(function (f) { return Object.assign({}, f); });
+              addOperationLog(existP, '编辑', '补传产品文档（' + targetCat + '）：' + addedNames.join('、'), 'Admin');
+            }
+            snapshotDrafts = cloneDraftList(drafts);
+          }
+          renderCreateModal();
+          toast('已上传 ' + addedNames.length + ' 份文档至「' + targetCat + '」');
+        }
         return;
       }
       if (e.target.matches('[data-create-img-file]')) {
@@ -4384,6 +5676,21 @@
       }
     });
     mask.addEventListener('input', function (e) {
+      if (e.target.matches('[data-create-img-url-input]')) { activeDraft().imgUrlDraft = e.target.value; return; }
+      if (e.target.matches('[data-ib-name]')) { inlineBrandAdd.name = e.target.value; inlineBrandAdd.err = ''; return; }
+      if (e.target.matches('[data-ib-code]')) {
+        e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+        inlineBrandAdd.code = e.target.value;
+        inlineBrandAdd.err = '';
+        return;
+      }
+      if (e.target.matches('[data-ic-name]')) { inlineCatAdd.name = e.target.value; inlineCatAdd.err = ''; return; }
+      if (e.target.matches('[data-ic-code]')) {
+        e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+        inlineCatAdd.code = e.target.value;
+        inlineCatAdd.err = '';
+        return;
+      }
       if (e.target.matches('[data-v2-multi-filter]')) {
         var panel = e.target.closest('.v2-var-panel');
         if (!panel) return;
@@ -4405,7 +5712,14 @@
           delete step1Errors[spuField];
           e.target.classList.remove('is-error');
         }
-        if (spuField === 'model' || spuField === 'name') {
+        if (spuField === 'remark') {
+          var cntEl = mask.querySelector('[data-spu-desc-cnt]');
+          if (cntEl) cntEl.textContent = String(e.target.value || '').length + ' / 500';
+        }
+        if (spuField === 'name') {
+          spuNameSuggestOpen = Boolean(String(e.target.value || '').trim());
+          var suggestSlot = mask.querySelector('[data-spu-suggest]');
+          if (suggestSlot) suggestSlot.innerHTML = renderNameSuggestHtml();
           var dedupBox = mask.querySelector('[data-spu-dedup]');
           if (dedupBox) dedupBox.innerHTML = renderDedupListHtml();
         }
@@ -4433,6 +5747,27 @@
       if (skuField) {
         var d = activeDraft();
         d[skuField] = e.target.value;
+        if (skuField === 'model') {
+          var mv = String(e.target.value || '').trim();
+          if (mv && step2Errors[d.uid] && step2Errors[d.uid].model) {
+            delete step2Errors[d.uid].model;
+            if (!Object.keys(step2Errors[d.uid]).length) delete step2Errors[d.uid];
+            var mw = e.target.closest('.v2-model-input-wrap');
+            if (mw) mw.classList.remove('is-error');
+          }
+          var spuBtnM = mask.querySelector('[data-fill-spu-model]');
+          if (spuBtnM) {
+            var isSame = mv === spuBtnM.getAttribute('data-fill-spu-model');
+            spuBtnM.classList.toggle('is-filled', isSame);
+            spuBtnM.textContent = isSame ? '已用 SPU' : '同 SPU';
+          }
+          var stM = draftStatusInfo(d);
+          var hasErrM = Boolean(step2Errors[d.uid] && Object.keys(step2Errors[d.uid]).length);
+          var dotM = mask.querySelector('[data-draft-dot="' + d.uid + '"]');
+          if (dotM) { dotM.className = 'v2-side-status-dot ' + (hasErrM ? 'is-error' : (stM.ready ? 'is-ready' : 'is-pending')); dotM.title = hasErrM ? '存在未填写的必填项' : stM.text; }
+          var readyM = mask.querySelector('[data-ready-count]');
+          if (readyM) readyM.textContent = drafts.filter(isDraftReady).length + '/' + drafts.length;
+        }
         if (skuField === 'name') {
           var t = String(e.target.value || '').trim();
           if (t && step2Errors[d.uid] && step2Errors[d.uid].name) {
@@ -4451,45 +5786,114 @@
           var readyNode = mask.querySelector('[data-ready-count]');
           if (readyNode) { readyNode.textContent = drafts.filter(isDraftReady).length + '/' + drafts.length; }
         }
+        var sizeFieldMap = { singleL: 'singleSize', singleW: 'singleSize', singleH: 'singleSize', singleWeight: 'singleWeight', pkgL: 'pkgSize', pkgW: 'pkgSize', pkgH: 'pkgSize', pkgWeight: 'pkgWeight', cartonL: 'cartonSize', cartonW: 'cartonSize', cartonH: 'cartonSize', cartonWeight: 'cartonWeight', cartonQty: 'cartonQty' };
+        if (sizeFieldMap[skuField]) {
+          var errKey = sizeFieldMap[skuField];
+          var isFilled = errKey === 'singleSize' ? (String(d.singleL || '').trim() && String(d.singleW || '').trim() && String(d.singleH || '').trim())
+            : errKey === 'pkgSize' ? (String(d.pkgL || '').trim() && String(d.pkgW || '').trim() && String(d.pkgH || '').trim())
+            : errKey === 'cartonSize' ? (String(d.cartonL || '').trim() && String(d.cartonW || '').trim() && String(d.cartonH || '').trim())
+            : Boolean(String(d[skuField] || '').trim());
+          if (isFilled && step2Errors[d.uid] && step2Errors[d.uid][errKey]) {
+            delete step2Errors[d.uid][errKey];
+            if (!Object.keys(step2Errors[d.uid]).length) delete step2Errors[d.uid];
+            var szWrap = e.target.closest('.size-triple, .size-unit-input');
+            if (szWrap) szWrap.classList.remove('is-error');
+          }
+          var stSz = draftStatusInfo(d);
+          var hasErrSz = Boolean(step2Errors[d.uid] && Object.keys(step2Errors[d.uid]).length);
+          var cardSz = mask.querySelector('[data-draft-pick="' + d.uid + '"]');
+          if (cardSz) cardSz.classList.toggle('is-error', hasErrSz);
+          var dotSz = mask.querySelector('[data-draft-dot="' + d.uid + '"]');
+          if (dotSz) { dotSz.className = 'v2-side-status-dot ' + (hasErrSz ? 'is-error' : (stSz.ready ? 'is-ready' : 'is-pending')); dotSz.title = hasErrSz ? '存在未填写的必填项' : stSz.text; }
+          var readySz = mask.querySelector('[data-ready-count]');
+          if (readySz) readySz.textContent = drafts.filter(isDraftReady).length + '/' + drafts.length;
+        }
+        if (skuField === 'declarationValue' || skuField === 'declareCn' || skuField === 'declareEn') {
+          if (String(e.target.value || '').trim() && step2Errors[d.uid] && step2Errors[d.uid][skuField]) {
+            delete step2Errors[d.uid][skuField];
+            if (!Object.keys(step2Errors[d.uid]).length) delete step2Errors[d.uid];
+            e.target.classList.remove('is-error');
+          }
+          var stLg = draftStatusInfo(d);
+          var hasErrLg = Boolean(step2Errors[d.uid] && Object.keys(step2Errors[d.uid]).length);
+          var cardLg = mask.querySelector('[data-draft-pick="' + d.uid + '"]');
+          if (cardLg) cardLg.classList.toggle('is-error', hasErrLg);
+          var dotLg = mask.querySelector('[data-draft-dot="' + d.uid + '"]');
+          if (dotLg) { dotLg.className = 'v2-side-status-dot ' + (hasErrLg ? 'is-error' : (stLg.ready ? 'is-ready' : 'is-pending')); dotLg.title = hasErrLg ? '存在未填写的必填项' : stLg.text; }
+          var readyLg = mask.querySelector('[data-ready-count]');
+          if (readyLg) readyLg.textContent = drafts.filter(isDraftReady).length + '/' + drafts.length;
+        }
       }
     });
     mask.addEventListener('dragover', function (e) {
-      var dz = e.target.closest('[data-create-img-drop], [data-manual-drop], [data-spec-drop]');
+      var dz = e.target.closest('[data-create-img-drop], [data-pdoc-drop], [data-cert-drop], [data-ecn-drop]');
       if (!dz || isReadOnly) return;
       e.preventDefault();
       dz.classList.add('is-dragover');
     });
     mask.addEventListener('dragleave', function (e) {
-      var dz = e.target.closest('[data-create-img-drop], [data-manual-drop], [data-spec-drop]');
+      var dz = e.target.closest('[data-create-img-drop], [data-pdoc-drop], [data-cert-drop], [data-ecn-drop]');
       if (dz) dz.classList.remove('is-dragover');
     });
     mask.addEventListener('drop', function (e) {
-      var mDz = e.target.closest('[data-manual-drop]');
-      if (mDz && !isReadOnly) {
+      var eDz = e.target.closest('[data-ecn-drop]');
+      if (eDz && !isReadOnly) {
         e.preventDefault();
-        mDz.classList.remove('is-dragover');
-        var dMd = activeDraft();
-        if (!Array.isArray(dMd.manualFiles)) dMd.manualFiles = [];
-        var todayMd = new Date().toISOString().slice(0, 10);
-        var addedMd = 0;
-        Array.prototype.forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (file) {
-          if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return;
-          dMd.manualFiles.push({ name: file.name, sizeText: formatFileSize(file.size), uploadedAt: todayMd, url: URL.createObjectURL(file) });
-          addedMd += 1;
-        });
-        if (addedMd) { renderCreateModal(); toast('已上传 ' + addedMd + ' 份产品说明书 PDF'); }
-        else toast('请拖入 PDF 格式文件', 'warning');
+        eDz.classList.remove('is-dragover');
+        handleEcnUploadFiles(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []));
         return;
       }
-      var sDz = e.target.closest('[data-spec-drop]');
-      if (sDz && !isReadOnly) {
+      var cDz = e.target.closest('[data-cert-drop]');
+      if (cDz && !isReadOnly) {
         e.preventDefault();
-        sDz.classList.remove('is-dragover');
-        var sfDrop = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (!sfDrop || (!/\.pdf$/i.test(sfDrop.name) && sfDrop.type !== 'application/pdf')) { toast('请拖入 PDF 格式文件', 'warning'); return; }
-        activeDraft().activeSpecFile = { name: sfDrop.name, sizeText: formatFileSize(sfDrop.size), uploadedAt: new Date().toISOString().slice(0, 10), url: URL.createObjectURL(sfDrop) };
-        renderCreateModal();
-        toast('已上传当前有效规格书：' + sfDrop.name);
+        cDz.classList.remove('is-dragover');
+        var dCd = activeDraft();
+        if (!Array.isArray(dCd.certFiles)) dCd.certFiles = [];
+        var cTypeD = dCd.certUploadType || 'UL';
+        var todayCd = new Date().toISOString().slice(0, 10);
+        var addedCd = 0;
+        Array.prototype.forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (file, fIdx) {
+          if (file.size > 50 * 1024 * 1024) { toast(file.name + ' 超过 50MB 限制', 'warning'); return; }
+          dCd.certFiles.unshift({
+            id: 'cf-' + Date.now() + '-' + fIdx + '-' + Math.random().toString(36).slice(2, 6),
+            certType: cTypeD,
+            name: file.name,
+            sizeText: formatFileSize(file.size),
+            uploader: 'Admin',
+            uploadedAt: todayCd,
+            url: URL.createObjectURL(file)
+          });
+          addedCd += 1;
+        });
+        if (addedCd) { renderCreateModal(); toast('已上传 ' + addedCd + ' 份 ' + cTypeD + ' 认证证书'); }
+        return;
+      }
+      var pDz = e.target.closest('[data-pdoc-drop]');
+      if (pDz && !isReadOnly) {
+        e.preventDefault();
+        pDz.classList.remove('is-dragover');
+        var dPd = activeDraft();
+        if (!Array.isArray(dPd.productDocs)) dPd.productDocs = [];
+        var dropCat = (dPd.docTab && dPd.docTab !== '全部') ? dPd.docTab : (dPd.docUploadCat || '说明书');
+        var todayPd = new Date().toISOString().slice(0, 10);
+        var addedPd = 0;
+        Array.prototype.forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (file, fIdx) {
+          if (!/\.(pdf|jpe?g|png|docx?|xlsx)$/i.test(file.name || '')) { toast(file.name + ' 格式不支持，仅支持 PDF/JPG/JPEG/PNG/DOC/DOCX/XLSX', 'warning'); return; }
+          if (file.size > 50 * 1024 * 1024) { toast(file.name + ' 超过 50MB 限制', 'warning'); return; }
+          var hasActiveSpec = dPd.productDocs.some(function (x) { return x.category === '规格书' && x.isActiveSpec; });
+          dPd.productDocs.unshift({
+            id: 'pd-' + Date.now() + '-' + fIdx + '-' + Math.random().toString(36).slice(2, 6),
+            category: dropCat,
+            name: file.name,
+            sizeText: formatFileSize(file.size),
+            uploader: 'Admin',
+            uploadedAt: todayPd,
+            isActiveSpec: dropCat === '规格书' && !hasActiveSpec,
+            url: URL.createObjectURL(file)
+          });
+          addedPd += 1;
+        });
+        if (addedPd) { renderCreateModal(); toast('已上传 ' + addedPd + ' 份文档至「' + dropCat + '」'); }
         return;
       }
       var dz = e.target.closest('[data-create-img-drop]');
@@ -4504,7 +5908,38 @@
       });
       renderCreateModal();
     });
+    mask.addEventListener('keydown', function (e) {
+      if (e.target.matches('[data-ib-name], [data-ib-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var bSub = mask.querySelector('[data-ib-submit]'); if (bSub) bSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var bCan = mask.querySelector('[data-ib-cancel]'); if (bCan) bCan.click(); }
+        return;
+      }
+      if (e.target.matches('[data-ic-name], [data-ic-code]')) {
+        if (e.key === 'Enter') { e.preventDefault(); var cSub = mask.querySelector('[data-ic-submit]'); if (cSub) cSub.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var cCan = mask.querySelector('[data-ic-cancel]'); if (cCan) cCan.click(); }
+      }
+    });
+    mask.addEventListener('focusin', function (e) {
+      if (e.target.matches('[data-spu-f="name"]') && !isDetail) {
+        if (String(spuForm.name || '').trim()) {
+          spuNameSuggestOpen = true;
+          var sSlot = mask.querySelector('[data-spu-suggest]');
+          if (sSlot) sSlot.innerHTML = renderNameSuggestHtml();
+        }
+      }
+    });
     mask.addEventListener('click', function (e) {
+      if (e.target.closest('[data-spu-suggest-close]')) {
+        spuNameSuggestOpen = false;
+        var sSlotClose = mask.querySelector('[data-spu-suggest]');
+        if (sSlotClose) sSlotClose.innerHTML = '';
+        return;
+      }
+      if (spuNameSuggestOpen && !e.target.closest('.v2-spu-name-wrap')) {
+        spuNameSuggestOpen = false;
+        var sSlotOut = mask.querySelector('[data-spu-suggest]');
+        if (sSlotOut) sSlotOut.innerHTML = '';
+      }
       if (e.target === mask) { if (isReadOnly) mask.remove(); return; }
       if (e.target.closest('[data-create-close]')) { mask.remove(); return; }
       var detailTabBtn = e.target.closest('[data-detail-tab]');
@@ -4535,24 +5970,175 @@
       if (e.target.closest('[data-mcas-clear]')) {
         e.stopPropagation();
         spuForm.category1 = spuForm.category2 = spuForm.category3 = '';
+        spuForm.name = '';
+        spuNameSuggestOpen = false;
         modalCasDraft = { l1: '', l2: '', l3: '' };
         modalCasOpen = false;
         renderCreateModal();
         return;
       }
+      if (e.target.closest('[data-brand-clear]')) {
+        e.stopPropagation();
+        spuForm.brand = '';
+        spuForm.name = '';
+        spuNameSuggestOpen = false;
+        brandDropOpen = false;
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-brand-trigger]')) {
+        if (isDetail) return;
+        e.stopPropagation();
+        brandDropOpen = !brandDropOpen;
+        if (brandDropOpen) modalCasOpen = false;
+        renderCreateModal();
+        return;
+      }
+      var brandPickBtn = e.target.closest('[data-brand-pick]');
+      if (brandPickBtn) {
+        var wasReadyB = Boolean(spuForm.brand && spuForm.category1 && spuForm.category2);
+        spuForm.brand = brandPickBtn.getAttribute('data-brand-pick') || '';
+        delete step1Errors.brand;
+        errorMsg = '';
+        brandDropOpen = false;
+        renderCreateModal();
+        if (!wasReadyB && spuForm.brand && spuForm.category1 && spuForm.category2) {
+          var nFocusB = mask.querySelector('[data-spu-f="name"]');
+          if (nFocusB) nFocusB.focus();
+        }
+        return;
+      }
+      if (e.target.closest('[data-quick-add-brand]')) {
+        e.stopPropagation();
+        inlineBrandAdd = { open: true, name: '', code: '', err: '' };
+        renderCreateModal();
+        var ibInp = mask.querySelector('[data-ib-name]');
+        if (ibInp) ibInp.focus();
+        return;
+      }
+      if (e.target.closest('[data-ib-cancel]')) {
+        e.stopPropagation();
+        inlineBrandAdd = { open: false, name: '', code: '', err: '' };
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-ib-submit]')) {
+        e.stopPropagation();
+        var bName = String(inlineBrandAdd.name || '').trim();
+        var bCode = String(inlineBrandAdd.code || '').trim().toUpperCase();
+        if (!bName) { inlineBrandAdd.err = '请输入品牌名称'; renderCreateModal(); return; }
+        if (!/^[A-Z]{2,4}$/.test(bCode)) { inlineBrandAdd.err = '品牌编码需为 2~4 位大写字母'; renderCreateModal(); return; }
+        if (defaultBrands.some(function (x) { return x.toLowerCase() === bName.toLowerCase(); })) {
+          inlineBrandAdd.err = '品牌「' + bName + '」已存在，请直接选择'; renderCreateModal(); return;
+        }
+        var dupB = Object.keys(SPU_BRAND_CODES).find(function (k) { return SPU_BRAND_CODES[k] === bCode; });
+        if (dupB) { inlineBrandAdd.err = '编码「' + bCode + '」已被「' + dupB + '」占用'; renderCreateModal(); return; }
+        persistQuickBrand(bName, bCode);
+        spuForm.brand = bName;
+        delete step1Errors.brand;
+        errorMsg = '';
+        inlineBrandAdd = { open: false, name: '', code: '', err: '' };
+        brandDropOpen = false;
+        renderCreateModal();
+        toast('已新增品牌「' + bName + ' (' + bCode + ')」并同步至属性管理');
+        return;
+      }
+      var qaCatBtn = e.target.closest('[data-quick-add-cat]');
+      if (qaCatBtn && !qaCatBtn.disabled) {
+        e.stopPropagation();
+        var qaLv = Number(qaCatBtn.getAttribute('data-quick-add-cat'));
+        inlineCatAdd = { level: qaLv, name: '', code: '', err: '' };
+        renderCreateModal();
+        var icInp = mask.querySelector('[data-ic-name]');
+        if (icInp) icInp.focus();
+        return;
+      }
+      if (e.target.closest('[data-ic-cancel]')) {
+        e.stopPropagation();
+        inlineCatAdd = { level: 0, name: '', code: '', err: '' };
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-ic-submit]')) {
+        e.stopPropagation();
+        var cLv = inlineCatAdd.level;
+        var cName = String(inlineCatAdd.name || '').trim();
+        var cCode = String(inlineCatAdd.code || '').trim().toUpperCase();
+        var needCode = cLv === 1 || cLv === 2;
+        var lvLabel = cLv === 1 ? '一级类目' : (cLv === 2 ? '二级类目' : '三级类目');
+        if (!cName) { inlineCatAdd.err = '请输入' + lvLabel + '名称'; renderCreateModal(); return; }
+        if (needCode && !/^[A-Z]{2,4}$/.test(cCode)) { inlineCatAdd.err = '类目编码需为 2~4 位大写字母'; renderCreateModal(); return; }
+        if (cLv === 1 && CATEGORY_TREE.some(function (n) { return n.name === cName; })) {
+          inlineCatAdd.err = '一级类目「' + cName + '」已存在'; renderCreateModal(); return;
+        }
+        if (cLv === 2) {
+          var p1n = CATEGORY_TREE.find(function (n) { return n.name === modalCasDraft.l1; });
+          if (p1n && p1n.children.some(function (n) { return n.name === cName; })) {
+            inlineCatAdd.err = '该一级类目下已存在「' + cName + '」'; renderCreateModal(); return;
+          }
+        }
+        if (cLv === 3) {
+          var p1n3 = CATEGORY_TREE.find(function (n) { return n.name === modalCasDraft.l1; });
+          var p2n3 = p1n3 && p1n3.children.find(function (n) { return n.name === modalCasDraft.l2; });
+          if (p2n3 && p2n3.children.indexOf(cName) > -1) {
+            inlineCatAdd.err = '该二级类目下已存在「' + cName + '」'; renderCreateModal(); return;
+          }
+        }
+        if (needCode) {
+          var dupCk = Object.keys(SKU_CATEGORY_CODES).find(function (k) { return SKU_CATEGORY_CODES[k] === cCode; });
+          if (dupCk) { inlineCatAdd.err = '编码「' + cCode + '」已被「' + dupCk + '」占用'; renderCreateModal(); return; }
+        }
+        if (!cCode) cCode = (SKU_CATEGORY_CODES[modalCasDraft.l2] || 'CAT') + '-' + String(Date.now()).slice(-3);
+        persistQuickCategory({ level: cLv, parentL1: modalCasDraft.l1, parentL2: modalCasDraft.l2, name: cName, code: cCode });
+        inlineCatAdd = { level: 0, name: '', code: '', err: '' };
+        if (cLv === 1) {
+          modalCasDraft = { l1: cName, l2: '', l3: '' };
+          modalCasOpen = true;
+        } else if (cLv === 2) {
+          modalCasDraft.l2 = cName;
+          modalCasDraft.l3 = '';
+          spuForm.category1 = modalCasDraft.l1;
+          spuForm.category2 = cName;
+          spuForm.category3 = '';
+          delete step1Errors.category;
+          modalCasOpen = false;
+        } else if (cLv === 3) {
+          modalCasDraft.l3 = cName;
+          spuForm.category1 = modalCasDraft.l1;
+          spuForm.category2 = modalCasDraft.l2;
+          spuForm.category3 = cName;
+          delete step1Errors.category;
+          modalCasOpen = false;
+        }
+        errorMsg = '';
+        renderCreateModal();
+        toast('已新增' + lvLabel + '「' + cName + '」并同步至属性管理');
+        return;
+      }
+      if (brandDropOpen && !e.target.closest('.v2-brand-dropdown')) {
+        brandDropOpen = false;
+        inlineBrandAdd = { open: false, name: '', code: '', err: '' };
+        renderCreateModal();
+      }
       if (e.target.closest('[data-mcas-trigger]')) {
         e.stopPropagation();
         modalCasOpen = !modalCasOpen;
-        if (modalCasOpen) modalCasDraft = { l1: spuForm.category1, l2: spuForm.category2, l3: spuForm.category3 };
+        if (modalCasOpen) {
+          brandDropOpen = false;
+          inlineBrandAdd = { open: false, name: '', code: '', err: '' };
+          inlineCatAdd = { level: 0, name: '', code: '', err: '' };
+          modalCasDraft = { l1: spuForm.category1, l2: spuForm.category2, l3: spuForm.category3 };
+        }
         renderCreateModal();
         return;
       }
       var mc1 = e.target.closest('[data-mcas-l1]');
-      if (mc1) { modalCasDraft = { l1: mc1.getAttribute('data-mcas-l1'), l2: '', l3: '' }; renderCreateModal(); return; }
+      if (mc1) { inlineCatAdd = { level: 0, name: '', code: '', err: '' }; modalCasDraft = { l1: mc1.getAttribute('data-mcas-l1'), l2: '', l3: '' }; renderCreateModal(); return; }
       var mc2 = e.target.closest('[data-mcas-l2]');
-      if (mc2) { modalCasDraft.l2 = mc2.getAttribute('data-mcas-l2'); modalCasDraft.l3 = ''; renderCreateModal(); return; }
+      if (mc2) { inlineCatAdd = { level: 0, name: '', code: '', err: '' }; modalCasDraft.l2 = mc2.getAttribute('data-mcas-l2'); modalCasDraft.l3 = ''; renderCreateModal(); return; }
       var mc3 = e.target.closest('[data-mcas-l3]');
       if (mc3) {
+        var wasReady3 = Boolean(spuForm.brand && spuForm.category1 && spuForm.category2);
         spuForm.category1 = modalCasDraft.l1;
         spuForm.category2 = modalCasDraft.l2;
         spuForm.category3 = mc3.getAttribute('data-mcas-l3');
@@ -4560,16 +6146,23 @@
         modalCasOpen = false;
         errorMsg = '';
         renderCreateModal();
+        if (!wasReady3 && spuForm.brand && spuForm.category1 && spuForm.category2) {
+          var nFocus3 = mask.querySelector('[data-spu-f="name"]');
+          if (nFocus3) nFocus3.focus();
+        }
         return;
       }
       if (e.target.closest('[data-mcas-reset]')) {
         spuForm.category1 = spuForm.category2 = spuForm.category3 = '';
+        spuForm.name = '';
+        spuNameSuggestOpen = false;
         modalCasDraft = { l1: '', l2: '', l3: '' };
         renderCreateModal();
         return;
       }
       if (e.target.closest('[data-mcas-confirm]')) {
         if (!modalCasDraft.l1 || !modalCasDraft.l2) { toast('请至少选择至二级类目'); return; }
+        var wasReadyC = Boolean(spuForm.brand && spuForm.category1 && spuForm.category2);
         spuForm.category1 = modalCasDraft.l1;
         spuForm.category2 = modalCasDraft.l2;
         spuForm.category3 = modalCasDraft.l3;
@@ -4577,23 +6170,15 @@
         modalCasOpen = false;
         errorMsg = '';
         renderCreateModal();
+        if (!wasReadyC && spuForm.brand && spuForm.category1 && spuForm.category2) {
+          var nFocusC = mask.querySelector('[data-spu-f="name"]');
+          if (nFocusC) nFocusC.focus();
+        }
         return;
       }
       if (modalCasOpen && !e.target.closest('.v2-modal-cascader')) {
         modalCasOpen = false;
         renderCreateModal();
-      }
-      var clearCoverBtn = e.target.closest('[data-spu-cover-clear]');
-      if (clearCoverBtn) {
-        e.stopPropagation();
-        spuForm.coverImage = '';
-        renderCreateModal();
-        return;
-      }
-      if (e.target.closest('[data-spu-cover-pick]')) {
-        var coverInput = mask.querySelector('[data-spu-cover-file]');
-        if (coverInput) coverInput.click();
-        return;
       }
       var switchExistingBtn = e.target.closest('[data-switch-existing-spu]');
       if (switchExistingBtn) {
@@ -4603,7 +6188,6 @@
           mode = 'existing';
           lockSpu = true;
           selectedSpuCode = foundSpu.code;
-          drafts.forEach(function (d) { d.owner = foundSpu.owner || 'Admin'; });
           step = 2;
           errorMsg = '';
           renderCreateModal();
@@ -4613,8 +6197,6 @@
       }
       if (e.target.closest('[data-step-next]')) {
         if (!validateStep1()) { renderCreateModal(); return; }
-        var meta = currentSpuMeta();
-        drafts.forEach(function (d) { d.owner = meta.owner || 'Admin'; });
         step = 2;
         errorMsg = '';
         renderCreateModal();
@@ -4673,6 +6255,22 @@
         openVariantIdx = -1;
         renderCreateModal();
       }
+      var fillSpuBtn = e.target.closest('[data-fill-spu-model]');
+      if (fillSpuBtn && !isReadOnly) {
+        var spuVal = fillSpuBtn.getAttribute('data-fill-spu-model') || '';
+        if (spuVal) {
+          var dFill = activeDraft();
+          dFill.model = spuVal;
+          if (step2Errors[dFill.uid] && step2Errors[dFill.uid].model) {
+            delete step2Errors[dFill.uid].model;
+            if (!Object.keys(step2Errors[dFill.uid]).length) delete step2Errors[dFill.uid];
+          }
+          renderCreateModal();
+          var mInpAfter = mask.querySelector('[data-sku-f="model"]');
+          if (mInpAfter) mInpAfter.focus();
+        }
+        return;
+      }
       var platRm = e.target.closest('[data-plat-rm]');
       if (platRm) {
         e.stopPropagation();
@@ -4680,6 +6278,22 @@
         var rmPl = platRm.getAttribute('data-plat-rm');
         var dPl = activeDraft();
         dPl.salesPlatforms = (dPl.salesPlatforms || []).filter(function (x) { return x !== rmPl; });
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-plat-clear]')) {
+        e.stopPropagation();
+        if (isReadOnly) return;
+        activeDraft().salesPlatforms = [];
+        renderCreateModal();
+        return;
+      }
+      var varClearBtn = e.target.closest('[data-var-clear]');
+      if (varClearBtn) {
+        e.stopPropagation();
+        if (isReadOnly) return;
+        var vrCl = activeDraft().variantRows[Number(varClearBtn.getAttribute('data-var-clear'))];
+        if (vrCl) vrCl.values = [];
         renderCreateModal();
         return;
       }
@@ -4694,61 +6308,119 @@
         skuPlatformOpen = false;
         renderCreateModal();
       }
-      if (e.target.closest('[data-manual-pick]')) {
-        if (isReadOnly) return;
-        var mfInp = mask.querySelector('[data-manual-file]');
-        if (mfInp) mfInp.click();
-        return;
-      }
-      var mPrev = e.target.closest('[data-manual-preview]');
-      if (mPrev) {
-        var fP = (activeDraft().manualFiles || [])[Number(mPrev.getAttribute('data-manual-preview'))];
-        if (fP) openPdfPreviewModal(fP);
-        return;
-      }
-      var mDl = e.target.closest('[data-manual-download]');
-      if (mDl) {
-        var fD = (activeDraft().manualFiles || [])[Number(mDl.getAttribute('data-manual-download'))];
-        if (fD) {
-          if (fD.url) { var a1 = document.createElement('a'); a1.href = fD.url; a1.download = fD.name; a1.click(); }
-          toast('已开始下载：' + fD.name);
-        }
-        return;
-      }
-      var mDel = e.target.closest('[data-manual-del]');
-      if (mDel && !isReadOnly) {
-        activeDraft().manualFiles.splice(Number(mDel.getAttribute('data-manual-del')), 1);
+      var pdocTabBtn = e.target.closest('[data-pdoc-tab]');
+      if (pdocTabBtn) {
+        var nextTab = pdocTabBtn.getAttribute('data-pdoc-tab') || '说明书';
+        var dTab = activeDraft();
+        dTab.docTab = nextTab;
+        if (nextTab !== '全部') dTab.docUploadCat = nextTab;
         renderCreateModal();
         return;
       }
-      if (e.target.closest('[data-spec-pick]')) {
-        if (isReadOnly) return;
-        var sfInp = mask.querySelector('[data-spec-file]');
-        if (sfInp) sfInp.click();
+      if (e.target.closest('[data-pdoc-pick]')) {
+        var pdInp = mask.querySelector('[data-pdoc-file]');
+        if (pdInp) { pdInp.value = ''; pdInp.click(); }
         return;
       }
-      if (e.target.closest('[data-spec-preview]')) {
-        if (activeDraft().activeSpecFile) openPdfPreviewModal(activeDraft().activeSpecFile);
+      var pdocPrev = e.target.closest('[data-pdoc-preview]');
+      if (pdocPrev) {
+        var pid = pdocPrev.getAttribute('data-pdoc-preview');
+        var fPrev = (activeDraft().productDocs || []).find(function (x) { return x.id === pid; });
+        if (fPrev) openDocPreviewModal(fPrev);
         return;
       }
-      if (e.target.closest('[data-spec-download]')) {
-        var spD = activeDraft().activeSpecFile;
-        if (spD) {
-          if (spD.url) { var a2 = document.createElement('a'); a2.href = spD.url; a2.download = spD.name; a2.click(); }
-          toast('已开始下载：' + spD.name);
+      var pdocDl = e.target.closest('[data-pdoc-download]');
+      if (pdocDl) {
+        var dlId = pdocDl.getAttribute('data-pdoc-download');
+        var fDl = (activeDraft().productDocs || []).find(function (x) { return x.id === dlId; });
+        if (fDl) {
+          if (fDl.url) { var aDl = document.createElement('a'); aDl.href = fDl.url; aDl.download = fDl.name; aDl.click(); }
+          toast('已开始下载：' + fDl.name);
         }
         return;
       }
-      if (e.target.closest('[data-spec-del]') && !isReadOnly) {
-        activeDraft().activeSpecFile = null;
+      var pdocSetAct = e.target.closest('[data-pdoc-set-active]');
+      if (pdocSetAct && !isReadOnly) {
+        var actId = pdocSetAct.getAttribute('data-pdoc-set-active');
+        (activeDraft().productDocs || []).forEach(function (x) {
+          if (x.category === '规格书') x.isActiveSpec = (x.id === actId);
+        });
         renderCreateModal();
+        toast('已设为当前有效规格书');
         return;
       }
-      if (e.target.closest('[data-tc-add]')) {
-        if (isReadOnly) return;
-        var dTc = activeDraft();
-        if (!Array.isArray(dTc.techChangeRows)) dTc.techChangeRows = [];
-        dTc.techChangeRows.push({ date: new Date().toISOString().slice(0, 10), version: '', content: '' });
+      var pdocDel = e.target.closest('[data-pdoc-del]');
+      if (pdocDel && !isReadOnly) {
+        var delId = pdocDel.getAttribute('data-pdoc-del');
+        var dDel = activeDraft();
+        dDel.productDocs = (dDel.productDocs || []).filter(function (x) { return x.id !== delId; });
+        renderCreateModal();
+        toast('已移除文档');
+        return;
+      }
+      if (e.target.closest('[data-ecn-pick]')) {
+        var ecnInp = mask.querySelector('[data-ecn-file]');
+        if (ecnInp) { ecnInp.value = ''; ecnInp.click(); }
+        return;
+      }
+      var ecnTog = e.target.closest('[data-ecn-toggle]');
+      if (ecnTog) {
+        var tIdx = Number(ecnTog.getAttribute('data-ecn-toggle'));
+        var tRow = (activeDraft().techChangeRows || [])[tIdx];
+        if (tRow) { tRow._expanded = !tRow._expanded; renderCreateModal(); }
+        return;
+      }
+      var ecnEd = e.target.closest('[data-ecn-edit]');
+      if (ecnEd && !isReadOnly) {
+        var eIdx = Number(ecnEd.getAttribute('data-ecn-edit'));
+        var eRow = (activeDraft().techChangeRows || [])[eIdx];
+        if (eRow) { eRow._editing = true; renderCreateModal(); }
+        return;
+      }
+      var ecnDone = e.target.closest('[data-ecn-edit-done]');
+      if (ecnDone && !isReadOnly) {
+        var dIdx = Number(ecnDone.getAttribute('data-ecn-edit-done'));
+        var dRow = (activeDraft().techChangeRows || [])[dIdx];
+        if (dRow) { dRow._editing = false; renderCreateModal(); }
+        return;
+      }
+      var ecnDl = e.target.closest('[data-ecn-dl]');
+      if (ecnDl) {
+        var dlIdx = Number(ecnDl.getAttribute('data-ecn-dl'));
+        var dlRow = (activeDraft().techChangeRows || [])[dlIdx];
+        if (dlRow) {
+          if (dlRow.url) {
+            var aEcn = document.createElement('a');
+            aEcn.href = dlRow.url;
+            aEcn.download = dlRow.fileName || '技改单.docx';
+            aEcn.click();
+          }
+          toast('开始下载技改单原件：' + (dlRow.fileName || '技改单.docx'));
+        }
+        return;
+      }
+      if (e.target.closest('[data-ecn-sync-apply]')) {
+        var dSync = activeDraft();
+        var prm = dSync.ecnSyncPrompt;
+        if (prm && prm.record && prm.matchedSkus && prm.matchedSkus.length) {
+          var synced = 0;
+          prm.matchedSkus.forEach(function (skuCode) {
+            var targetP = products.find(function (p) { return p.sku === skuCode; });
+            if (targetP) {
+              if (!Array.isArray(targetP.techChanges)) targetP.techChanges = [];
+              targetP.techChanges.unshift(Object.assign({}, prm.record, { id: 'ecn-' + Date.now() + '-' + synced }));
+              addOperationLog(targetP, '编辑', '同步关联技改单：' + prm.fileName, 'Admin');
+              synced += 1;
+            }
+          });
+          dSync.ecnSyncPrompt = null;
+          renderCreateModal();
+          toast('已一键同步技改记录至其他 ' + synced + ' 个 SKU');
+        }
+        return;
+      }
+      if (e.target.closest('[data-ecn-sync-dismiss]')) {
+        activeDraft().ecnSyncPrompt = null;
         renderCreateModal();
         return;
       }
@@ -4759,25 +6431,47 @@
         renderCreateModal();
         return;
       }
-      if (e.target.closest('[data-cert-add]')) {
-        if (isReadOnly) return;
-        var dCert = activeDraft();
-        if (!Array.isArray(dCert.certRows)) dCert.certRows = [];
-        dCert.certRows.push({ type: '', certNo: '', holder: '', applyDate: '', validUntil: '', renewDate: '', status: '有效' });
-        renderCreateModal();
+      if (e.target.closest('[data-cert-pick]')) {
+        var cfInp = mask.querySelector('[data-cert-file]');
+        if (cfInp) { cfInp.value = ''; cfInp.click(); }
         return;
       }
-      var certRem = e.target.closest('[data-cert-remove]');
-      if (certRem) {
-        if (isReadOnly) return;
-        activeDraft().certRows.splice(Number(certRem.getAttribute('data-cert-remove')), 1);
+      var cPrev = e.target.closest('[data-cert-preview]');
+      if (cPrev) {
+        var cfId = cPrev.getAttribute('data-cert-preview');
+        var cfObj = (activeDraft().certFiles || []).find(function (x) { return x.id === cfId; });
+        if (cfObj) openDocPreviewModal({ name: cfObj.name, category: (cfObj.certType || '合规认证') + ' 证书', sizeText: cfObj.sizeText, uploader: cfObj.uploader, uploadedAt: cfObj.uploadedAt, url: cfObj.url });
+        return;
+      }
+      var cDl = e.target.closest('[data-cert-download]');
+      if (cDl) {
+        var cfDlId = cDl.getAttribute('data-cert-download');
+        var cfDlObj = (activeDraft().certFiles || []).find(function (x) { return x.id === cfDlId; });
+        if (cfDlObj) {
+          if (cfDlObj.url) { var aCf = document.createElement('a'); aCf.href = cfDlObj.url; aCf.download = cfDlObj.name; aCf.click(); }
+          toast('已开始下载：' + cfDlObj.name);
+        }
+        return;
+      }
+      var cDel = e.target.closest('[data-cert-del]');
+      if (cDel && !isReadOnly) {
+        var cfDelId = cDel.getAttribute('data-cert-del');
+        var dCfDel = activeDraft();
+        dCfDel.certFiles = (dCfDel.certFiles || []).filter(function (x) { return x.id !== cfDelId; });
         renderCreateModal();
+        toast('已移除认证证书');
         return;
       }
       if (e.target.closest('[data-cr-add]')) { activeDraft().clearanceRows.push({ country: '', hsCode: '', unitPrice: '', currency: 'CNY', taxRate: '', remark: '' }); renderCreateModal(); return; }
       var crRem = e.target.closest('[data-cr-remove]');
       if (crRem) { activeDraft().clearanceRows.splice(Number(crRem.getAttribute('data-cr-remove')), 1); renderCreateModal(); return; }
-      if (e.target.closest('[data-pr-add]')) { activeDraft().purchaseRows.push({ code: '', name: '', proxySupplier: '', partNo: '', cycle: '', moq: '', buyer: '' }); renderCreateModal(); return; }
+      if (e.target.closest('[data-open-sku-po-history]')) {
+        var dPo = activeDraft();
+        var pObj = dPo && dPo.isExisting ? products.find(function (p) { return p.id === dPo.existingId; }) : null;
+        if (pObj) openSkuPurchaseHistoryModal(pObj);
+        return;
+      }
+      if (e.target.closest('[data-pr-add]')) { activeDraft().purchaseRows.push({ code: '', name: '', proxySupplier: '', partNo: '', cost: '', cycle: '', moq: '', buyer: '' }); renderCreateModal(); return; }
       var prDef = e.target.closest('[data-pr-default]');
       if (prDef) { var idxP = Number(prDef.getAttribute('data-pr-default')); var pArr = activeDraft().purchaseRows; if (idxP > 0) { var mv = pArr.splice(idxP, 1)[0]; pArr.unshift(mv); renderCreateModal(); } return; }
       var prRem = e.target.closest('[data-pr-remove]');
@@ -4787,6 +6481,47 @@
       if (mrRem) { activeDraft().materialRows.splice(Number(mrRem.getAttribute('data-mr-remove')), 1); renderCreateModal(); return; }
       var mTab = e.target.closest('[data-create-media-tab]');
       if (mTab) { activeDraft().mediaTab = mTab.getAttribute('data-create-media-tab'); renderCreateModal(); return; }
+      if (e.target.closest('[data-create-img-url-toggle]') && !isReadOnly) {
+        var dUrl = activeDraft();
+        dUrl.imgUrlOpen = !dUrl.imgUrlOpen;
+        dUrl.imgUrlDraft = '';
+        renderCreateModal();
+        if (dUrl.imgUrlOpen) { var uInp = mask.querySelector('[data-create-img-url-input]'); if (uInp) uInp.focus(); }
+        return;
+      }
+      if (e.target.closest('[data-create-img-url-cancel]')) {
+        var dUrlC = activeDraft();
+        dUrlC.imgUrlOpen = false;
+        dUrlC.imgUrlDraft = '';
+        renderCreateModal();
+        return;
+      }
+      if (e.target.closest('[data-create-img-url-submit]') && !isReadOnly) {
+        var dUrlS = activeDraft();
+        var rawStrU = String(dUrlS.imgUrlDraft || '').trim();
+        var rawUrls = [];
+        rawStrU.split(/\r?\n/).forEach(function (line) {
+          var l = line.trim();
+          if (!l) return;
+          if (/^data:image\//i.test(l)) rawUrls.push(l);
+          else l.split(/[\s,，]+/).forEach(function (part) { if (part.trim()) rawUrls.push(part.trim()); });
+        });
+        var validUrls = rawUrls.filter(function (u) { return /^https?:\/\/.+/i.test(u) || /^data:image\//i.test(u); });
+        if (!validUrls.length) { toast('请输入有效的图片 URL（以 http:// 或 https:// 开头）', 'warning'); return; }
+        var bucketU = dUrlS.mediaTab === 'physical' ? dUrlS.realImages : dUrlS.mainImages;
+        var addedU = 0;
+        validUrls.forEach(function (u) {
+          if (bucketU.length >= 30) return;
+          var shortName = u.split('/').pop().split('?')[0] || 'URL 图片';
+          bucketU.push({ name: shortName, src: u });
+          addedU += 1;
+        });
+        dUrlS.imgUrlOpen = false;
+        dUrlS.imgUrlDraft = '';
+        renderCreateModal();
+        toast('已通过 URL 添加 ' + addedU + ' 张图片');
+        return;
+      }
       var crPrev = e.target.closest('[data-create-img-preview]');
       if (crPrev) {
         var dP = activeDraft();
@@ -4832,10 +6567,9 @@
           salesPlatforms: (srcD.salesPlatforms || []).slice(),
           attrs: Object.assign({}, srcD.attrs),
           variantRows: (srcD.variantRows || []).map(function (vr) { return { attrKey: vr.attrKey || '', values: (vr.values || []).slice() }; }),
-          manualFiles: (srcD.manualFiles || []).map(function (f) { return Object.assign({}, f); }),
-          activeSpecFile: srcD.activeSpecFile ? Object.assign({}, srcD.activeSpecFile) : null,
+          productDocs: (srcD.productDocs || []).map(function (f) { return Object.assign({}, f); }),
           techChangeRows: (srcD.techChangeRows || []).map(function (r) { return Object.assign({}, r); }),
-          certRows: (srcD.certRows || []).map(function (r) { return Object.assign({}, r); }),
+          certFiles: (srcD.certFiles || []).map(function (r) { return Object.assign({}, r); }),
           clearanceRows: srcD.clearanceRows.map(function (r) { return Object.assign({}, r); }),
           purchaseRows: srcD.purchaseRows.map(function (r) { return Object.assign({}, r); }),
           materialRows: srcD.materialRows.map(function (r) { return Object.assign({}, r); }),
