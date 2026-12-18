@@ -152,9 +152,10 @@
     return item ? item.label : (codesMap[name] ? `${name}（${codesMap[name]}）` : String(name || ''));
   };
 
-  function buildCascadeTree(scope = 'inventory-query') {
+  function buildCascadeTree(scope = 'inventory-query', additionalWarehouses = []) {
     const isFlow = scope === 'inventory-flow';
-    const activeItems = catalog.filter((item) => item.status === '启用' && (!isFlow || !FLOW_EXCLUDED_TYPES.has(item.type)));
+    const activeItems = [...catalog.filter((item) => item.status === '启用'), ...additionalWarehouses]
+      .filter((item) => !isFlow || !FLOW_EXCLUDED_TYPES.has(item.type));
 
     return TYPE_ORDER
       .filter((type) => !isFlow || !FLOW_EXCLUDED_TYPES.has(type))
@@ -214,6 +215,11 @@
       props: {
         modelValue: { type: Array, default: () => [] },
         scope: { type: String, default: 'inventory-query' },
+        allowedTypes: { type: Array, default: () => [] },
+        additionalWarehouses: { type: Array, default: () => [] },
+        single: { type: Boolean, default: false },
+        disabledValues: { type: Array, default: () => [] },
+        disabledReason: { type: String, default: '' },
         placeholder: { type: String, default: '请选择仓库' }
       },
       emits: ['update:modelValue', 'change'],
@@ -222,15 +228,18 @@
         const hovering = ref(false);
         const searchKeyword = ref('');
         const searchInputRef = ref(null);
-        const tree = computed(() => buildCascadeTree(props.scope));
+        const tree = computed(() => buildCascadeTree(props.scope, props.additionalWarehouses).filter((node) =>
+          !props.allowedTypes.length || props.allowedTypes.includes(node.type)
+        ));
         const activeType = ref(tree.value[0]?.type || '');
         const activeSubGroup = ref(tree.value[0]?.subGroups?.[0]?.key || '');
 
         const selectedList = computed(() => (Array.isArray(props.modelValue) ? props.modelValue : []));
         const selectedSet = computed(() => new Set(selectedList.value));
+        const disabledSet = computed(() => new Set(props.disabledValues));
 
         const syncActiveToFirstSelected = () => {
-          const first = selectedList.value.find((val) => itemByName[val]);
+          const first = selectedList.value[0];
           const matchedTypeNode = first
             ? tree.value.find((node) => node.leafValues.includes(first))
             : null;
@@ -325,6 +334,11 @@
         };
 
         const toggleLeaf = (val) => {
+          if (disabledSet.value.has(val)) return;
+          if (props.single) {
+            updateSelection([val]);
+            return;
+          }
           if (selectedSet.value.has(val)) {
             updateSelection(selectedList.value.filter((v) => v !== val));
           } else {
@@ -361,8 +375,9 @@
           updateSelection([...selectedList.value, ...valuesToAdd]);
         };
 
-        const firstSelectedLabel = computed(() => (selectedList.value.length ? labelOf(selectedList.value[0]) : ''));
-        const restSelectedLabels = computed(() => selectedList.value.slice(1).map((val) => labelOf(val)));
+        const selectedLabel = (value) => allSearchableLeaves.value.find((item) => item.value === value)?.label || labelOf(value);
+        const firstSelectedLabel = computed(() => (selectedList.value.length ? selectedLabel(selectedList.value[0]) : ''));
+        const restSelectedLabels = computed(() => selectedList.value.slice(1).map(selectedLabel));
         const showClearIcon = computed(() => hovering.value && selectedList.value.length > 0);
 
         return {
@@ -375,6 +390,7 @@
           activeSubGroup,
           selectedList,
           selectedSet,
+          disabledSet,
           currentTypeNode,
           currentSubGroupNode,
           currentWarehouses,
@@ -449,7 +465,7 @@
             </div>
           </template>
 
-          <div class="wh-cascader-panel" @click.stop @keydown.esc.stop="popoverVisible = false">
+          <div class="wh-cascader-panel" :class="{'is-single':single}" @click.stop @keydown.esc.stop="popoverVisible = false">
             <div class="wh-cascader-search">
               <el-input
                 ref="searchInputRef"
@@ -461,17 +477,24 @@
 
             <div v-if="searchKeyword.trim()" class="wh-cascader-search-list">
               <template v-if="filteredLeaves.length">
-                <label
+                <div
                   v-for="item in filteredLeaves"
                   :key="item.value"
                   class="wh-cascader-search-item"
-                  :class="{ 'is-checked': selectedSet.has(item.value) }"
+                  :class="{ 'is-checked': selectedSet.has(item.value), 'is-disabled': disabledSet.has(item.value) }"
+                  :role="single ? 'radio' : 'checkbox'"
+                  :aria-checked="selectedSet.has(item.value)"
+                  :aria-disabled="disabledSet.has(item.value)"
+                  :title="disabledSet.has(item.value) ? disabledReason : item.label"
+                  :tabindex="disabledSet.has(item.value) ? -1 : 0"
                   @click.prevent="toggleLeaf(item.value)"
+                  @keydown.enter.prevent="toggleLeaf(item.value)"
+                  @keydown.space.prevent="toggleLeaf(item.value)"
                 >
                   <span class="wh-check-box" :class="{ 'is-checked': selectedSet.has(item.value) }"></span>
                   <span class="wh-cascader-search-item__path">{{ item.pathText }}</span>
-                  <span class="wh-cascader-search-item__name">{{ item.name }}<small>（{{ item.code }}）</small></span>
-                </label>
+                  <span class="wh-cascader-search-item__name">{{ item.name }}<small v-if="item.code">（{{ item.code }}）</small></span>
+                </div>
               </template>
               <div v-else class="wh-cascader-empty">未找到匹配的启用仓库</div>
             </div>
@@ -489,6 +512,7 @@
                     @click="activateType(typeNode)"
                   >
                     <span
+                      v-if="!single"
                       class="wh-check-box"
                       :class="{
                         'is-checked': isGroupAllChecked(typeNode.leafValues),
@@ -520,6 +544,7 @@
                     @click="activateSubGroup(sg)"
                   >
                     <span
+                      v-if="!single"
                       class="wh-check-box"
                       :class="{
                         'is-checked': isGroupAllChecked(sg.leafValues),
@@ -546,15 +571,20 @@
                     v-for="wh in currentWarehouses"
                     :key="wh.value"
                     class="wh-cascader-leaf-row"
-                    :class="{ 'is-checked': selectedSet.has(wh.value) }"
-                    role="checkbox"
+                    :class="{ 'is-checked': selectedSet.has(wh.value), 'is-disabled': disabledSet.has(wh.value) }"
+                    :role="single ? 'radio' : 'checkbox'"
                     :aria-checked="selectedSet.has(wh.value)"
+                    :aria-disabled="disabledSet.has(wh.value)"
+                    :title="disabledSet.has(wh.value) ? disabledReason : wh.label"
+                    :tabindex="disabledSet.has(wh.value) ? -1 : 0"
                     @click="toggleLeaf(wh.value)"
+                    @keydown.enter.prevent="toggleLeaf(wh.value)"
+                    @keydown.space.prevent="toggleLeaf(wh.value)"
                   >
                     <span class="wh-check-box" :class="{ 'is-checked': selectedSet.has(wh.value) }"></span>
-                    <span class="wh-cascader-leaf-row__text" :title="wh.label">
+                    <span class="wh-cascader-leaf-row__text" :title="disabledSet.has(wh.value) ? disabledReason : wh.label">
                       <span class="wh-cascader-leaf-row__name">{{ wh.name }}</span>
-                      <small class="wh-cascader-leaf-row__code">（{{ wh.code }}）</small>
+                      <small v-if="wh.code" class="wh-cascader-leaf-row__code">（{{ wh.code }}）</small>
                     </span>
                   </div>
                 </div>
@@ -565,7 +595,7 @@
               <span class="wh-cascader-footer__summary">已选 <b>{{ selectedList.length }}</b> 个仓库</span>
               <div class="wh-cascader-footer__actions">
                 <button
-                  v-if="searchKeyword.trim() && filteredLeaves.length"
+                  v-if="!single && searchKeyword.trim() && filteredLeaves.length"
                   type="button"
                   class="wh-cascader-footer__link"
                   @click="selectAllFiltered"

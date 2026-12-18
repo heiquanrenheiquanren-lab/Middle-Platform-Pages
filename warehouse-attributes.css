@@ -50,6 +50,10 @@
 .wh-check-box.is-checked,.wh-check-box.is-indeterminate{border-color:#1677ff;background:#1677ff}
 .wh-check-box.is-checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
 .wh-check-box.is-indeterminate::after{content:"";position:absolute;left:2px;top:5px;width:8px;height:1.8px;background:#fff}
+.wh-cascader-panel.is-single .wh-check-box{border-radius:50%;background:#fff}
+.wh-cascader-panel.is-single .wh-check-box.is-checked::after{inset:3px;width:auto;height:auto;border:0;border-radius:50%;background:#1677ff;transform:none}
+.wh-cascader-panel .wh-cascader-leaf-row.is-disabled,.wh-cascader-panel .wh-cascader-search-item.is-disabled{cursor:not-allowed;color:#a8abb2}
+.wh-cascader-panel .is-disabled .wh-check-box{border-color:#dcdfe6;background:#f5f7fa}
 
 /* 搜索结果列表与底部操作栏 */
 .wh-cascader-search-list{height:284px;overflow-y:auto;padding:4px 0}

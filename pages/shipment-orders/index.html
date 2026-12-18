@@ -7,9 +7,10 @@
   <link rel="stylesheet" href="../../vendor/element-plus.css">
   
   
-  <link rel="stylesheet" href="styles.css?v=1.8.3">
+  <link rel="stylesheet" href="styles.css?v=1.8.6">
   <link rel="stylesheet" href="../purchase-orders/column-config.css?v=1.0.1">
   <link rel="stylesheet" href="../../document-list.css?v=1.0.0">
+  <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.5">
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
 </head>
@@ -52,21 +53,35 @@
             <div class="query-grid">
               <div class="query-item query-combo query-code-combo"><el-select v-model="query.codeType" filterable class="query-type-select" aria-label="单号类型"><el-option v-for="item in codeTypeOptions" :key="item.value" :label="item.label" :value="item.value"></el-option></el-select><el-input v-model="query.codeText" clearable :placeholder="`请输入${codeTypeLabel}，支持输入多个，用逗号、空格或换行隔开`" aria-label="单号查询"></el-input></div>
               <div class="query-item query-combo query-sku-combo"><el-select v-model="query.skuType" filterable class="query-type-select" aria-label="SKU类型"><el-option v-for="item in skuTypeOptions" :key="item.value" :label="item.label" :value="item.value"></el-option></el-select><el-input v-model="query.skuText" clearable :placeholder="`请输入${skuTypeLabel}，支持输入多个，用逗号、空格或换行隔开`" aria-label="SKU查询"></el-input></div>
-              <div class="query-item"><el-select v-model="query.shipModes" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择发货方式（可多选）" class="query-select"><el-option v-for="x in shipModes" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.froms" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择发货仓（可多选）" class="query-select"><el-option v-for="x in warehouses" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.tos" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择目的仓（可多选）" class="query-select"><el-option v-for="x in destWarehouses" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.channels" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择物流渠道（可多选）" class="query-select"><el-option v-for="x in channels" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.transports" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择运输方式（可多选）" class="query-select"><el-option v-for="x in transports" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.platforms" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择平台（可多选）" class="query-select"><el-option v-for="x in platformOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.stores" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择店铺（可多选）" class="query-select"><el-option v-for="x in storeOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item"><el-select v-model="query.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择团队（可多选）" class="query-select"><el-option v-for="x in teamOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item query-advanced-item"><el-select v-model="query.creators" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择创建人（可多选）" class="query-select"><el-option v-for="x in creatorOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
-              <div class="query-item query-advanced-item query-date-item"><el-date-picker v-model="query.createdRange" type="daterange" :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker" aria-label="创建日期范围"></el-date-picker></div>
+              <div class="query-item"><el-select v-model="query.shipModes" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择发货方式" class="query-select"><el-option v-for="x in shipModes" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><el-select v-model="query.froms" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择发货仓" class="query-select"><el-option v-for="x in warehouses" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><warehouse-cascader v-model="query.tos" :allowed-types="destinationWarehouseTypes" :additional-warehouses="historicalQueryDestinations" placeholder="请选择目的仓"></warehouse-cascader></div>
+              <div class="query-item"><el-select v-model="query.channels" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择物流渠道" class="query-select"><el-option v-for="x in channels" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><el-select v-model="query.transports" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择运输方式" class="query-select"><el-option v-for="x in transports" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><el-select v-model="query.platforms" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择平台" class="query-select"><el-option v-for="x in platformOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><el-select v-model="query.stores" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择店铺" class="query-select"><el-option v-for="x in storeOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item"><el-select v-model="query.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择团队" class="query-select"><el-option v-for="x in teamOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item query-advanced-item"><el-select v-model="query.creators" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择创建人" class="query-select"><el-option v-for="x in creatorOptions" :key="x" :label="x" :value="x"></el-option></el-select></div>
+              <div class="query-item query-combo query-advanced-item query-date-item">
+                <el-select v-model="query.dateType" class="query-type-select" aria-label="日期类型">
+                  <el-option v-for="item in dateTypeOptions" :key="item.value" :label="item.label" :value="item.value"></el-option>
+                </el-select>
+                <el-date-picker v-model="query.dateRange" type="daterange" :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker" aria-label="日期范围"></el-date-picker>
+              </div>
               <div class="query-item query-action-item"><div class="query-actions"><button v-show="queryOverflow" class="query-inline-expand" type="button" :aria-expanded="String(queryExpanded)" @click="queryExpanded=!queryExpanded"><span>{{queryExpanded?'⌃':'⌄'}}</span><span>{{queryExpanded?'收起':'展开'}}</span></button><el-button type="primary" @click="applyQuery">查询</el-button><el-button @click="resetQuery">重置</el-button></div></div>
             </div>
           </el-form>
         </div>
-        <div class="action-bar"><div class="action-bar-left"><el-button type="primary" @click="openCreate">＋ 新建发货单</el-button><el-button @click="openImport('fee')">导入物流费用</el-button><el-button @click="openImport('track')">导入轨迹信息</el-button><!-- 其他头程费用分摊按钮暂隐藏，后续需要再恢复：<el-button @click="openCostApportion">其他头程费用分摊</el-button> --><el-dropdown @command="handleExportCommand" style="margin-left:0"><el-button>导出<el-icon style="margin-left:4px"><i class="el-icon--right">⌄</i></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item command="shipmentInfo">发货单信息</el-dropdown-item><el-dropdown-item command="skuDetail">发货 SKU 明细</el-dropdown-item></el-dropdown-menu></template></el-dropdown></div><button class="column-config-trigger" id="openColumnConfig" type="button" title="列配置" aria-label="列配置" @click="openColumnConfig"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
+        <div class="action-bar"><div class="action-bar-left"><el-button type="primary" @click="openCreate">＋ 新建发货单</el-button>
+          <el-button v-if="statusTab==='草稿'" :disabled="!canActOnSelectedDocs" @click="submitSelectedDrafts">提交</el-button>
+          <el-dropdown v-if="statusTab==='草稿'||statusTab==='待发货'" trigger="click" @command="handleOrderCommand">
+            <el-button>更多 <span aria-hidden="true">⌄</span></el-button>
+            <template #dropdown><el-dropdown-menu>
+              <el-dropdown-item v-if="statusTab==='草稿'" command="void" :disabled="!canActOnSelectedDocs" :style="canActOnSelectedDocs ? {color:'var(--el-color-danger)'} : null">作废</el-dropdown-item>
+              <el-dropdown-item v-if="statusTab==='待发货'" command="cancel" :disabled="!canActOnSelectedDocs">取消发货</el-dropdown-item>
+            </el-dropdown-menu></template>
+          </el-dropdown>
+          <el-button @click="openImport('fee')">导入物流费用</el-button><el-button @click="openImport('track')">导入轨迹信息</el-button><!-- 其他头程费用分摊按钮暂隐藏，后续需要再恢复：<el-button @click="openCostApportion">其他头程费用分摊</el-button> --><el-dropdown @command="handleExportCommand" style="margin-left:0"><el-button>导出<el-icon style="margin-left:4px"><i class="el-icon--right">⌄</i></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item command="shipmentInfo">发货单信息</el-dropdown-item><el-dropdown-item command="skuDetail">发货 SKU 明细</el-dropdown-item></el-dropdown-menu></template></el-dropdown></div><button class="column-config-trigger" id="openColumnConfig" type="button" title="列配置" aria-label="列配置" @click="openColumnConfig"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
         <div class="card status-card"><el-tabs v-model="statusTab" class="status-tabs"><el-tab-pane v-for="s in statuses" :key="s" :name="s"><template #label><span>{{s}}<i class="tab-count" :class="{'is-danger':s==='异常'&&statusCount(s)>0}">{{statusCount(s)}}</i></span></template></el-tab-pane></el-tabs></div>
         <div class="card list-card">
           <el-table ref="mainTableRef" :key="parentTableKey" :data="pagedDocs" row-key="id" height="100%" :expand-row-keys="expandedRowKeys" class="main-table document-list" style="width:100%" @selection-change="onDocSelection" @expand-change="onExpandChange">
@@ -105,10 +120,10 @@
             <el-table-column v-else-if="col.key==='action'" label="操作" fixed="right" min-width="110">
               <template #default="{row}">
                 <div class="flow-ops">
-                  <template v-if="row.status==='草稿'"><el-button link type="primary" @click="openEdit(row)">编辑</el-button><el-button link type="primary" @click="transitionStatus(row,'待发货','提交')">提交</el-button><el-button link type="danger" @click="voidDocument(row)">作废</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
-                  <template v-else-if="row.status==='待发货'"><template v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')"><el-button link type="primary" @click="openShip(row)">发货</el-button><el-button link type="danger" @click="cancelShip(row)">取消发货</el-button></template><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
+                  <template v-if="row.status==='草稿'"><el-button link type="primary" @click="openEdit(row)">编辑</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
+                  <template v-else-if="row.status==='待发货'"><template v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')"><el-button link type="primary" @click="openShip(row)">发货</el-button></template><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
                   <template v-else-if="row.status==='异常'"><el-button link type="primary" @click="openShip(row)">确认发货</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
-                  <template v-else-if="row.status==='待收货'"><!-- 手动收货入口已隐藏（自动收货为主），如需恢复去掉注释即可 --><template v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')"><el-button link type="primary" @click="openReceive(row)">收货</el-button><el-button link type="warning" @click="openQuantityAdjust(row)">数量调整</el-button></template><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
+                  <template v-else-if="row.status==='待收货'"><el-button v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')" link type="primary" @click="openReceive(row)">收货</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
                   <template v-else-if="row.status==='部分收货'"><!-- 手动收货入口已隐藏（自动收货为主），如需恢复去掉注释即可 --><template v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')"><el-button link type="primary" @click="openReceive(row)">收货</el-button><el-button link type="warning" @click="openQuantityAdjust(row)">数量调整</el-button></template><el-button link type="warning" @click="openComplete(row)">手动完成</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
                   <template v-else-if="row.status==='已完成'"><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
                   <template v-else-if="row.status==='已作废'"><el-button v-if="!(row.yicangNo==='—'&&row.lingxingNo&&row.lingxingNo!=='—')" link type="primary" @click="openEdit(row)">编辑</el-button><el-button link class="log-action-btn" @click="openLog(row)">日志</el-button></template>
@@ -127,26 +142,29 @@
     </div>
   </div>
 
-  <el-dialog v-model="createVisible" width="min(1500px, calc(100vw - 48px))" align-center class="create-dialog" :close-on-click-modal="false">
+  <el-dialog v-model="createVisible" width="min(1500px, calc(100vw - 48px))" align-center class="create-dialog" :class="{'create-dialog--new':!editingDoc}" :close-on-click-modal="false">
     <template #header>
       <div class="minimal-dialog-head">
         <h3>{{editingDoc?`编辑发货单｜${editingDoc.id}`:'新建发货单'}}</h3>
-        <p>{{editingDoc?'修改发货单信息与 SKU 明细，保存后单据状态不变':'从发货计划选择 SKU，填写发货单基础信息'}}</p>
+        <p>{{editingDoc ? (editingDoc.status==='已作废' ? '保存草稿后可重新提交' : '修改发货单资料与 SKU 明细') : '从发货计划选择 SKU，填写发货单基础信息'}}</p>
       </div>
     </template>
     <div class="create-layout">
       <section class="minimal-card">
         <div class="minimal-card-head"><div class="minimal-card-title"><span class="minimal-title-bar"></span><b>发货单资料</b></div></div>
-      <el-form ref="createFormRef" class="public-form" :model="createForm" :rules="createRules">
+      <el-form ref="createFormRef" class="public-form" label-position="left" :model="createForm" :rules="createRules">
         <div class="public-grid">
           <el-form-item label="发货仓" prop="from"><el-select v-model="createForm.from" filterable placeholder="请选择发货仓" style="width:100%"><el-option v-for="x in createFromWarehouses" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
-          <el-form-item label="目的仓" prop="to"><el-select v-model="createForm.to" filterable placeholder="请选择目的仓" style="width:100%"><el-option v-for="x in destWarehouses" :key="x" :label="x" :value="x"></el-option><el-option label="FBA专属仓" value="__FBA__" disabled></el-option></el-select></el-form-item>
+          <el-form-item label="目的仓" prop="to">
+            <warehouse-cascader v-if="!editingDoc" v-model="createDestinationSelection" :allowed-types="destinationWarehouseTypes" :disabled-values="fbaDestinationWarehouses" disabled-reason="FBA 发货单由领星同步" placeholder="请选择目的仓" single @change="validateCreateDestination"></warehouse-cascader>
+            <el-select v-else v-model="createForm.to" filterable placeholder="请选择目的仓" style="width:100%"><el-option v-for="x in destWarehouses" :key="x" :label="x" :value="x"></el-option><el-option label="FBA专属仓" value="__FBA__" disabled></el-option></el-select>
+          </el-form-item>
           <el-form-item label="发货方式" prop="shipMode"><el-select v-model="createForm.shipMode" filterable placeholder="请选择发货方式" style="width:100%"><el-option v-for="x in createShipModes" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
           <el-form-item label="头程服务商" prop="provider"><el-select v-model="createForm.provider" filterable placeholder="请选择头程服务商" style="width:100%"><el-option v-for="x in providers" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
-          <el-form-item label="运输方式" prop="transport"><el-select v-model="createForm.transport" placeholder="请选择运输方式" style="width:100%"><el-option v-for="x in createTransports" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
+          <el-form-item label="运输方式" prop="transport"><el-select v-model="createForm.transport" placeholder="请选择运输方式" style="width:100%"><el-option v-for="x in transports" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
           <el-form-item label="物流渠道" prop="channel"><el-select v-model="createForm.channel" filterable placeholder="请选择物流渠道" style="width:100%"><el-option v-for="x in createChannels" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
           <el-form-item label="目的地国家"><el-select v-model="createForm.country" filterable clearable placeholder="请选择国家" style="width:100%" disabled><el-option v-for="x in countries" :key="x" :label="x" :value="x"></el-option></el-select></el-form-item>
-          <el-form-item label="仓库类型"><el-select v-model="createForm.warehouseType" clearable placeholder="请选择仓库类型" style="width:100%" disabled><el-option label="海外仓" value="海外仓"></el-option><el-option label="本地仓" value="本地仓"></el-option><el-option label="中转仓" value="中转仓"></el-option></el-select></el-form-item>
+          <el-form-item label="仓库类型"><el-select v-model="createForm.warehouseType" clearable placeholder="请选择仓库类型" style="width:100%" disabled><el-option label="海外仓" value="海外仓"></el-option><el-option label="平台仓" value="平台仓"></el-option><el-option label="本地仓" value="本地仓"></el-option><el-option label="中转仓" value="中转仓"></el-option></el-select></el-form-item>
           <el-form-item label="物流商单号"><el-input v-model="createForm.logisticsNo" placeholder="选填，可提交后补录"></el-input></el-form-item>
         </div>
         <div class="address-area">
@@ -176,7 +194,7 @@
               <div class="address-field"><span>邮编</span><el-input v-model="createForm.toAddress.zip" placeholder="请输入邮编" disabled></el-input></div>
             </div>
           </div>
-          <div class="remark-row"><el-form-item label="备注"><el-input v-model="createForm.remark" type="textarea" :rows="3" placeholder="请输入备注"></el-input></el-form-item></div>
+          <div class="remark-row"><el-form-item label="备注"><el-input v-model="createForm.remark" type="textarea" :rows="editingDoc ? 3 : 2" placeholder="请输入备注"></el-input></el-form-item></div>
         </div>
       </el-form>
       </section>
@@ -210,7 +228,7 @@
     <template #footer><div class="minimal-dialog-footer"><div class="minimal-stats"><span class="minimal-pill">已选 <em>{{selectedSkus.length}}</em> 个 SKU</span><span class="minimal-pill">发货量 <em>{{declareTotal}}</em></span></div><div class="minimal-footer-actions"><el-button @click="createVisible=false">取消</el-button><el-button @click="saveDraft">保存草稿</el-button><el-button type="primary" @click="submitCreate">提交</el-button></div></div></template>
   </el-dialog>
 
-  <el-dialog v-model="skuVisible" width="min(1360px, calc(100vw - 48px))" align-center class="sku-dialog" append-to-body :close-on-click-modal="false">
+  <el-dialog v-model="skuVisible" :width="skuDialogSize.width" :style="{maxHeight:skuDialogSize.maxHeight}" align-center class="sku-dialog" append-to-body :close-on-click-modal="false">
     <template #header>
       <div class="minimal-dialog-head">
         <h3>新增 SKU</h3>
@@ -235,7 +253,7 @@
         <div class="minimal-card-head"><div class="minimal-card-title"><span class="minimal-title-bar"></span><b>SKU 列表</b></div></div>
         <div class="sku-table-wrap">
           <el-table ref="skuTableRef" :data="filteredSkuCandidates" row-key="sku" border max-height="380" class="sku-table" @selection-change="onSkuSelection">
-            <el-table-column type="selection" width="52" reserve-selection></el-table-column>
+            <el-table-column type="selection" width="52" fixed="left" reserve-selection></el-table-column>
             <el-table-column prop="sku" label="SKU" min-width="140" fixed="left"></el-table-column>
             <el-table-column prop="planNo" label="发货计划" min-width="155"></el-table-column>
             <el-table-column prop="destWarehouse" label="目的仓" min-width="200" show-overflow-tooltip></el-table-column>
@@ -243,7 +261,7 @@
             <el-table-column prop="lingxingSku" label="领星SKU" min-width="120"></el-table-column>
             <el-table-column prop="team" label="团队" min-width="110"></el-table-column>
             <el-table-column prop="planQty" label="计划发货量" width="110"></el-table-column>
-            <el-table-column label="发货量" width="145"><template #header><span style="color:#f56c6c">*</span> 发货量</template><template #default="{row}"><el-input-number v-model="row.declareQty" :min="1" :max="row.remain" controls-position="right" class="declare-input"></el-input-number></template></el-table-column>
+            <el-table-column label="发货量" width="145" fixed="right"><template #header><span style="color:#f56c6c">*</span> 发货量</template><template #default="{row}"><el-input-number v-model="row.declareQty" :min="1" :max="row.remain" controls-position="right" class="declare-input"></el-input-number></template></el-table-column>
             <el-table-column prop="pickupWarehouse" label="提货仓" min-width="120"></el-table-column>
             <el-table-column label="备注" min-width="190"><template #default="{row}"><el-input v-model="row.skuRemark" clearable placeholder="默认带出发货计划备注"></el-input></template></el-table-column>
             <el-table-column prop="platform" label="平台" min-width="120"></el-table-column>
@@ -370,7 +388,7 @@
           <el-table-column prop="received" label="累计收货" width="95"></el-table-column>
           <el-table-column prop="remain" label="剩余可收" width="95"><template #default="{row}"><span :class="{pickupDone:row.remain===0}">{{row.remain}}</span></template></el-table-column>
           <el-table-column label="收发差异" width="110"><template #header><span>收发差异<el-tooltip content="收发差异=收货数量 − 实际发货量" placement="top"><span style="color:#909399;cursor:help;margin-left:3px;border:1px solid #c0c4cc;border-radius:50%;display:inline-block;width:16px;height:16px;text-align:center;line-height:15px;font-size:11px">?</span></el-tooltip></span></template><template #default="{row}"><span>{{ Number(row.received||0) + Number(row.receiveQty||0) - Number(row.shipped||0) }}</span></template></el-table-column>
-          <el-table-column label="本次收货数量" width="150"><template #header><span style="color:#f56c6c">*</span> 本次收货数量</template><template #default="{row}"><el-input-number v-model="row.receiveQty" :min="1" :max="row.remain" controls-position="right" :disabled="!isReceiveSelected(row)"></el-input-number></template></el-table-column>
+          <el-table-column label="本次收货数量" width="150" fixed="right"><template #header><span style="color:#f56c6c">*</span> 本次收货数量</template><template #default="{row}"><el-input-number v-model="row.receiveQty" :min="1" :max="row.remain" controls-position="right" :disabled="!isReceiveSelected(row)"></el-input-number></template></el-table-column>
         </el-table>
       </div>
     </div>
@@ -385,19 +403,19 @@
         <div class="pickup-summary-item"><span class="label">发货仓</span><b>{{shipDoc.from||'—'}}</b></div>
         <div class="pickup-summary-item"><span class="label">发货量合计</span><b>{{shipPlanTotal}}</b></div>
       </div>
-      <div class="receive-toolbar"><div><b>SKU 发货明细</b><span class="muted">　仅填写实际发货量</span></div><el-button @click="fillShipRemaining">按发货量填充</el-button></div>
+      <div class="receive-toolbar"><div><b>SKU 发货明细</b></div><el-button @click="fillShipRemaining">按发货量填充</el-button></div>
       <div class="pickup-table-wrap">
         <el-table ref="shipTableRef" :data="shipRows" row-key="key" border class="pickup-table" max-height="410" @selection-change="onShipSelection">
           <el-table-column type="selection" width="52" fixed="left" reserve-selection :selectable="shipSelectable"></el-table-column>
           <el-table-column prop="sku" label="SKU" width="145" fixed="left"></el-table-column>
-          <el-table-column label="品名" width="210" fixed="left"><template #default="{row}"><div class="product-cell"><el-image :src="placeholderProductImage" fit="contain" class="product-image"></el-image><el-tooltip :content="row.name||'—'" placement="top"><div class="product-title">{{row.name||'—'}}</div></el-tooltip></div></template></el-table-column>
+          <el-table-column label="品名" min-width="190"><template #default="{row}"><div class="product-cell"><el-image :src="placeholderProductImage" fit="contain" class="product-image"></el-image><el-tooltip :content="row.name||'—'" placement="top"><div class="product-title">{{row.name||'—'}}</div></el-tooltip></div></template></el-table-column>
           <el-table-column prop="plan" label="计划号" width="150"></el-table-column>
           <el-table-column prop="shipPlan" label="发货量" width="95"></el-table-column>
           <el-table-column prop="availableStock" label="发货仓可用库存" width="130"><template #default="{row}"><span :class="{pickupDone:row.availableStock===0}">{{row.availableStock}}</span></template></el-table-column>
-          <el-table-column label="实际发货量" width="150"><template #header><span style="color:#f56c6c">*</span> 实际发货量</template><template #default="{row}"><el-input-number v-model="row.shipQty" :min="1" :max="row.availableStock" controls-position="right" :disabled="!isShipSelected(row)"></el-input-number></template></el-table-column>
           <el-table-column label="发货差异" width="105"><template #header><span>发货差异<el-tooltip content="实际发货量 − 发货量" placement="top"><span style="color:#909399;cursor:help;margin-left:3px;border:1px solid #c0c4cc;border-radius:50%;display:inline-block;width:16px;height:16px;text-align:center;line-height:15px;font-size:11px">?</span></el-tooltip></span></template><template #default="{row}"><span v-if="Number(row.shipQty||0)>0">{{ Number(row.shipQty||0) - Number(row.shipPlan||0) }}</span><span v-else>—</span></template></el-table-column>
           <el-table-column label="发货备注" min-width="180"><template #default="{row}"><el-input v-model="row.shipRemark" clearable maxlength="200" placeholder="请输入备注" :disabled="!isShipSelected(row)"></el-input></template></el-table-column>
-          <el-table-column label="差异原因" width="160"><template #header><span v-if="shipSelection.some(r=>Number(r.shipQty||0)>0&&Number(r.shipQty||0)-Number(r.shipPlan||0)<0)" style="color:#f56c6c">*</span> 差异原因</template><template #default="{row}"><el-select v-if="Number(row.shipQty||0)>0&&Number(row.shipQty||0)-Number(row.shipPlan||0)<0&&isShipSelected(row)" v-model="row.diffReason" placeholder="请选择" clearable :disabled="!isShipSelected(row)"><el-option v-for="x in diffReasonOptions" :key="x" :label="x" :value="x"></el-option></el-select><span v-else class="muted">—</span></template></el-table-column>
+          <el-table-column label="实际发货量" width="150" fixed="right"><template #header><span style="color:#f56c6c">*</span> 实际发货量</template><template #default="{row}"><el-input-number v-model="row.shipQty" :min="1" :max="row.availableStock" controls-position="right" :disabled="!isShipSelected(row)"></el-input-number></template></el-table-column>
+          <el-table-column label="差异原因" width="160" fixed="right"><template #header><span v-if="shipSelection.some(r=>Number(r.shipQty||0)>0&&Number(r.shipQty||0)-Number(r.shipPlan||0)<0)" style="color:#f56c6c">*</span> 差异原因</template><template #default="{row}"><el-select v-if="Number(row.shipQty||0)>0&&Number(row.shipQty||0)-Number(row.shipPlan||0)<0&&isShipSelected(row)" v-model="row.diffReason" placeholder="请选择" clearable :disabled="!isShipSelected(row)"><el-option v-for="x in diffReasonOptions" :key="x" :label="x" :value="x"></el-option></el-select><span v-else class="muted">—</span></template></el-table-column>
         </el-table>
       </div>
     </div>
@@ -407,7 +425,7 @@
   <el-dialog v-model="completeVisible" :title="completeDocs.length>1?'批量手动完结':'手动完结｜'+completeDoc?.id" width="560px" align-center class="complete-dialog" append-to-body :close-on-click-modal="false">
     <div v-if="completeDoc">
       <div v-if="completeDocs.length>1" class="pickup-summary" style="grid-template-columns:1fr 1fr"><div class="pickup-summary-item" style="grid-column:1/-1"><span class="label">选择单据</span><b>{{completeDocs.length}} 张发货单</b></div></div>
-      <div class="pickup-summary" v-else>
+      <div class="pickup-summary complete-summary" v-else>
         <div class="pickup-summary-item"><span class="label">履约状态</span><span><el-tag :type="tagType(completeDoc.status)">{{completeDoc.status}}</el-tag></span></div>
         <!-- <div class="pickup-summary-item"><span class="label">申报数量</span><b>{{completeDoc.declare}}</b></div> -->
         <div class="pickup-summary-item"><span class="label">已发货</span><b>{{completeDoc.ship}}</b></div>
@@ -423,8 +441,8 @@
   </el-dialog>
 
   <el-dialog v-model="cancelVisible" title="取消发货确认" width="520px" align-center class="cancel-dialog" append-to-body :close-on-click-modal="false" destroy-on-close>
-    <div v-if="cancelDoc">
-      <el-alert :title="`确认取消发货单 ${cancelDoc.id} 吗？取消后单据将流转为“已取消”。`" type="warning" :closable="false" show-icon></el-alert>
+    <div v-if="cancelDocs.length">
+      <el-alert :title="cancelDocs.length===1 ? `确认取消发货单 ${cancelDocs[0].id} 吗？取消后单据将流转为“已取消”。` : `确认取消所选 ${cancelDocs.length} 张发货单吗？取消后单据将流转为“已取消”。`" type="warning" :closable="false" show-icon></el-alert>
       <el-form class="inline-label-form" style="margin-top:18px">
         <el-form-item label="取消原因（选填）"><el-input v-model="cancelRemark" maxlength="200" show-word-limit clearable placeholder="请输入取消原因"></el-input></el-form-item>
       </el-form>
@@ -434,9 +452,7 @@
 
   <el-dialog v-model="quantityAdjustVisible" :title="`数量调整｜${quantityAdjustDoc?.id||''}`" width="min(960px, calc(100vw - 48px))" align-center class="quantity-adjust-dialog" append-to-body :close-on-click-modal="false" destroy-on-close>
     <div v-if="quantityAdjustDoc">
-      <el-form class="quantity-adjust-form inline-label-form">
-        <el-form-item label="调整类型"><el-radio-group v-model="quantityAdjustType" @change="changeQuantityAdjustType"><el-radio-button v-for="item in quantityAdjustTypeOptions" :key="item.value" :label="item.value">{{item.label}}</el-radio-button></el-radio-group></el-form-item>
-      </el-form>
+      <p class="quantity-adjust-caption">调整类型：收货数量</p>
       <div class="quantity-adjust-table-wrap">
         <el-table :data="quantityAdjustRows" border size="small" class="quantity-adjust-table">
           <el-table-column prop="sku" label="SKU" min-width="150" fixed="left"></el-table-column>
@@ -444,7 +460,7 @@
           <el-table-column prop="ship" label="发货量" width="100" align="right"></el-table-column>
           <el-table-column prop="ship" label="实际发货量" width="110" align="right"></el-table-column>
           <el-table-column prop="receive" label="收货数量" width="100" align="right"></el-table-column>
-          <el-table-column :label="`调整后${quantityAdjustTypeLabel}`" min-width="200" fixed="right"><template #default="{row}"><el-input-number v-if="!row.locked" v-model="row.targetQty" :min="1" :max="row.upperLimit" :precision="0" :controls="false" size="small" class="quantity-adjust-input"></el-input-number><div v-else class="quantity-adjust-locked"><span class="locked-value">{{row.targetQty}}</span><el-tag type="info" size="small">已锁定</el-tag></div><div v-if="quantityAdjustRowError(row)" class="quantity-adjust-error">{{quantityAdjustRowError(row)}}</div></template></el-table-column>
+          <el-table-column label="调整后收货数量" width="180" fixed="right"><template #default="{row}"><el-input-number v-model="row.targetQty" :min="1" :max="row.upperLimit" :precision="0" :controls="false" size="small" class="quantity-adjust-input"></el-input-number><div v-if="quantityAdjustRowError(row)" class="quantity-adjust-error">{{quantityAdjustRowError(row)}}</div></template></el-table-column>
         </el-table>
       </div>
       <el-form class="quantity-adjust-form inline-label-form">
@@ -465,48 +481,33 @@
     </div>
   </el-dialog>
 
-  <el-dialog v-model="importVisible" :title="importTitle" width="680px" align-center class="import-dialog" append-to-body :close-on-click-modal="false">
-    <el-steps :active="importStep" align-center finish-status="success" class="import-steps"><el-step title="下载模板"></el-step><el-step title="选择文件"></el-step><el-step title="确认导入"></el-step></el-steps>
-    <div class="import-guide">
-      <div class="import-guide-title">第一步：使用标准模板整理数据</div>
-      <div class="muted">请勿修改模板表头。支持 .xlsx 文件，单次仅导入一个文件。</div>
-      <div class="import-fields"><el-tag v-for="field in importFields" :key="field" size="small" type="info" effect="plain">{{field}}</el-tag></div>
-      <el-button type="primary" plain style="margin-top:12px" @click="downloadImportTemplate">下载模板</el-button>
-    </div>
-    <div class="import-upload">
-      <el-upload ref="importUploadRef" drag :auto-upload="false" :limit="1" accept=".xlsx" :on-change="onImportFileChange" :on-remove="removeImportFile">
-        <div style="font-size:34px;color:#a8abb2;line-height:1;margin-bottom:10px">⇧</div>
-        <div class="el-upload__text">将 Excel 文件拖到此处，或<em>点击选择文件</em></div>
-        <template #tip><div class="el-upload__tip">选择文件后点击「确认导入」，系统将自动校验文件，校验不通过会提示具体原因。</div></template>
-      </el-upload>
-    </div>
-    <template #footer><div class="import-footer"><span class="muted">{{importFile?`当前文件：${importFile.name}`:'尚未选择文件'}}</span><div class="import-footer-actions"><el-button @click="importVisible=false">取消</el-button><el-button type="primary" :disabled="!importFile" @click="submitImport">确认导入</el-button></div></div></template>
-  </el-dialog>
-
   <el-dialog v-model="batchVisible" title="新增履约批次" width="760px" align-center append-to-body>
     <el-form class="inline-label-form"><div class="batch-grid"><el-form-item label="批次类型"><el-select v-model="batchForm.type" style="width:100%"><el-option label="提货" value="提货"></el-option><el-option label="发货" value="发货"></el-option><el-option label="收货" value="收货"></el-option></el-select></el-form-item><el-form-item label="批次日期"><el-date-picker v-model="batchForm.date" type="date" value-format="YYYY-MM-DD" style="width:100%"></el-date-picker></el-form-item><el-form-item label="物流单号"><el-input v-model="batchForm.logisticsNo" placeholder="选填"></el-input></el-form-item></div></el-form>
     <el-table :data="batchRows" border><el-table-column prop="sku" label="SKU"></el-table-column><!-- <el-table-column prop="declare" label="申报量"></el-table-column> --><el-table-column prop="ship" label="已完成"></el-table-column><el-table-column label="本批数量" width="150"><template #default="{row}"><el-input-number v-model="row.batchQty" :min="0" :max="row.declare-row.ship" controls-position="right" style="width:120px"></el-input-number></template></el-table-column></el-table>
     <template #footer><el-button @click="batchVisible=false">取消</el-button><el-button type="primary" @click="saveBatch">保存批次</el-button></template>
   </el-dialog>
 
-  <el-dialog v-model="logVisible" class="shipment-log-dialog" width="960px" align-center append-to-body>
+  <el-dialog v-model="logVisible" class="shipment-log-dialog" width="min(960px, calc(100vw - 48px))" align-center append-to-body>
     <template #header>
       <div class="minimal-dialog-head">
         <h3>操作日志</h3>
         <p v-if="logDoc">发货单：{{logDoc.id}}</p>
       </div>
     </template>
-    <div v-if="logDoc">
-      <div class="shipment-log-table-card">
-        <el-table :data="logRows" border size="small" class="log-table">
+    <div v-if="logDoc" class="shipment-log-table-card">
+      <el-table :data="logRows" height="100%" border size="small" class="log-table">
         <el-table-column prop="type" label="操作类型" width="100" align="center"></el-table-column>
         <el-table-column prop="content" label="日志内容" min-width="280" show-overflow-tooltip></el-table-column>
         <el-table-column prop="operator" label="操作人" width="120" align="center"></el-table-column>
         <el-table-column prop="time" label="操作时间" width="170" align="center"></el-table-column>
-        </el-table>
-      </div>
-      <div class="log-pagination"><span class="log-total">共 {{logDoc?.logs?.length||0}} 条</span><el-pagination v-model:current-page="logPage" background layout="prev, pager, next" :total="logDoc?.logs?.length||0" :page-size="logPageSize"></el-pagination></div>
+      </el-table>
     </div>
+    <template #footer>
+      <div class="log-pagination">
+        <span class="log-total">共 {{logDoc?.logs?.length||0}} 条</span>
+        <el-pagination v-model:current-page="logPage" background layout="prev, pager, next" :total="logDoc?.logs?.length||0" :page-size="logPageSize"></el-pagination>
+      </div>
+    </template>
   </el-dialog>
 
   <!-- 差异明细 -->
@@ -520,7 +521,7 @@
       <el-table-column label="实际发货量" width="100"><template #default="{row}">{{row.shipped ?? row.ship ?? 0}}</template></el-table-column>
       <el-table-column prop="receive" label="收货数量" width="95"></el-table-column>
       <el-table-column prop="pendingReceive" label="待收货数量" width="105"></el-table-column>
-      <el-table-column label="收发差异" width="110"><template #header><span>收发差异<el-tooltip content="收发差异=收货数量 − 实际发货量" placement="top"><span class="col-help-icon">?</span></el-tooltip></span></template><template #default="{row}"><span :class="row.shipReceiveDiff? 'diff-value':'zero-diff'">{{row.shipReceiveDiff}}</span></template></el-table-column>
+      <el-table-column label="收发差异" width="110" fixed="right"><template #header><span>收发差异<el-tooltip content="收发差异=收货数量 − 实际发货量" placement="top"><span class="col-help-icon">?</span></el-tooltip></span></template><template #default="{row}"><span :class="row.shipReceiveDiff? 'diff-value':'zero-diff'">{{row.shipReceiveDiff}}</span></template></el-table-column>
     </el-table>
     <template #footer></template>
   </el-dialog>
@@ -583,9 +584,11 @@
 </div>
 <script src="../../vendor/vue.global.prod.js"></script>
 <script src="../../vendor/element-plus.js"></script>
+<script src="../../vendor/xlsx.full.min.js"></script>
 <script src="../../ui-kit.js?v=1.0.6"></script>
+<script src="../../warehouse-attributes.js?v=1.0.6"></script>
 <script src="column-config.js?v=1.0.0"></script>
-<script src="app.js?v=1.7.33"></script>
+<script src="app.js?v=1.7.40"></script>
 <script src="../../global-export.js?v=1.7.37"></script>
   <script src="../../navigation.js?v=1.8.04"></script>
 </body>

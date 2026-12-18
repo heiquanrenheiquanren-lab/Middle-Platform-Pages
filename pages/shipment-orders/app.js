@@ -15,10 +15,41 @@ createApp({
         localStorage.setItem(BRIDGE_KEY, JSON.stringify(data));
       } catch {}
     };
+    const warehouseDirectory = window.WarehouseAttributes;
+    const destinationWarehouseTypes = ['海外仓', '平台仓'];
+    const destinationCatalog = warehouseDirectory.catalog.filter((warehouse) =>
+      warehouse.status === '启用' && destinationWarehouseTypes.includes(warehouse.type),
+    );
+    const fbaDestinationWarehouses = destinationCatalog
+      .filter((warehouse) => warehouse.type === '平台仓' && warehouse.subGroup === 'Amazon')
+      .map((warehouse) => warehouse.name);
+    const destinationAliases = new Map([
+      ['跨跃猫美西一件代发仓 美西仓', '跨跃猫美西一件代发仓 美西洛杉矶仓'],
+      ['ONT8-美西FBA仓', '亚马逊ONT8仓'],
+    ]);
+    const normalizeDestination = (name) => destinationAliases.get(name) || name;
+    const historicalQueryDestinations = [
+      ...['美国西部仓', '美国东部仓', '德国仓', '英国仓'].map((name, index) => ({
+        name,
+        value: name,
+        label: name,
+        code: '',
+        type: '海外仓',
+        subGroup: '历史目的仓',
+        groupOrder: 99,
+        priority: index + 1,
+      })),
+      {
+        name: 'LGB8-美西FBA仓', value: 'LGB8-美西FBA仓', label: 'LGB8-美西FBA仓', code: 'LGB8',
+        type: '平台仓', subGroup: 'Amazon', groupOrder: 1, priority: 99,
+      },
+    ];
+    const countryLabel = (value) => value.replace(/（([A-Z]{2})）$/, ' - $1');
+
     const warehouses = ['跨跃猫物流仓', '深圳仓', '东莞工厂', '义乌仓'],
       createFromWarehouses = ['跨跃猫物流仓'],
       pickupWarehouses = ['深圳仓', '东莞工厂', '义乌仓', '华南物流中转仓', '美西集货仓'],
-      destWarehouses = [
+      destWarehouses = [...new Set([
         '跨跃猫美西一件代发仓 美西仓',
         '跨跃猫美西一件代发仓 多伦多3仓',
         '跨跃猫美西一件代发仓 纽约仓',
@@ -26,12 +57,12 @@ createApp({
         '美国东部仓',
         '德国仓',
         '英国仓',
-      ];
+        ...destinationCatalog.filter((warehouse) => !fbaDestinationWarehouses.includes(warehouse.name)).map((warehouse) => warehouse.name),
+      ])];
     const shipModes = ['本地仓发货'],
       createShipModes = ['本地仓发货'],
       providers = ['马士基', 'DHL', '顺丰国际'],
-      transports = ['海派（6000）', '海卡（6000）', '空派（5000）', '快递（8000）', '铁运（5000）', '卡航（5000）', '一件代发（8000）', '海运', '空运', '快递'],
-      createTransports = [
+      transports = [
         '海派（6000）',
         '海卡（6000）',
         '空派（5000）',
@@ -42,7 +73,7 @@ createApp({
       ],
       channels = ['普船卡派', '普船快递派', '空运', '快船快递派', '快船卡派', '铁路', '自提卡派', '标准海运', '空派', '国际快递'],
       createChannels = ['普船卡派', '普船快递派', '空运', '快船快递派', '快船卡派', '铁路', '自提卡派'],
-      countries = ['中国 - CN', '美国 - US', '德国 - DE', '英国 - GB'];
+      countries = [...new Set(['中国 - CN', '美国 - US', '德国 - DE', '英国 - GB', ...destinationCatalog.map((warehouse) => countryLabel(warehouse.country))])];
     const platformOptions = ['Amazon US', 'Amazon DE', 'Walmart'],
       teamOptions = ['北美一组', '北美二组', '欧洲组'];
     const docs = reactive([
@@ -2756,12 +2787,20 @@ createApp({
       { label: 'ERP发货单号', value: 'erpNo' },
       { label: '计划单号', value: 'planNo' },
       { label: '物流单号', value: 'logisticsNo' },
+      { label: '服务商单号', value: 'providerNo' },
       { label: 'FBA 货件号', value: 'shipmentLinkNo' },
     ];
     const skuTypeOptions = [
       { label: 'SKU', value: 'sku' },
+      { label: '领星 SKU', value: 'lingxingSku' },
       { label: '海外仓 SKU', value: 'overseasSku' },
       { label: 'FNSKU', value: 'fnsku' },
+    ];
+    const dateTypeOptions = [
+      { label: '创建日期', value: 'created' },
+      { label: '预计发货日期', value: 'expectedShipDate' },
+      { label: '实际发货日期', value: 'actualShipDate' },
+      { label: '预计到货日期', value: 'eta' },
     ];
     const storeOptions = [
       'Amazon-US 旗舰店',
@@ -2788,7 +2827,8 @@ createApp({
         stores: [],
         teams: [],
         creators: [],
-        createdRange: [],
+        dateType: 'created',
+        dateRange: [],
       }),
       appliedQuery = reactive({
         codeType: 'shipmentNo',
@@ -2804,7 +2844,8 @@ createApp({
         stores: [],
         teams: [],
         creators: [],
-        createdRange: [],
+        dateType: 'created',
+        dateRange: [],
       }),
       statusTab = ref('全部'),
       queryExpanded = ref(false),
@@ -2852,9 +2893,23 @@ createApp({
         referenceId: [doc.referenceId],
         planNo: (doc.items || []).map((item) => item.plan),
         logisticsNo: [doc.logisticsNo],
+        providerNo: doc.providerNo === '—' ? [] : [doc.providerNo],
       })[type] || [];
-    const skuCandidatesForDoc = (doc, type) =>
-      (doc.items || []).map((item) => (type === 'sku' ? item.sku : skuMeta(item.sku)[type] || ''));
+    const skuCandidatesForDoc = (doc, type) => (doc.items || []).map((item) => {
+      if (type === 'sku') return item.sku;
+      if (type === 'lingxingSku' && item.lingxingSku && !['—', '-'].includes(item.lingxingSku)) return item.lingxingSku;
+      return skuMeta(item.sku)[type] || '';
+    });
+    const calendarDate = (value) => /^\d{4}[-/]\d{2}[-/]\d{2}(?=$|[T\s])/.exec(String(value ?? '').trim())?.[0].replaceAll('/', '-') || '';
+    const matchDateRange = (doc) => {
+      const [start, end] = appliedQuery.dateRange || [];
+      if (!start || !end) return true;
+      const type = appliedQuery.dateType;
+      const date = calendarDate(doc[type]) || (type === 'actualShipDate'
+        ? calendarDate(doc.batches?.find((batch) => batch.type === '发货' && calendarDate(batch.date))?.date)
+        : '');
+      return Boolean(date && date >= start && date <= end);
+    };
     const querySnapshot = () => ({
       ...query,
       shipModes: [...query.shipModes],
@@ -2866,7 +2921,7 @@ createApp({
       stores: [...query.stores],
       teams: [...query.teams],
       creators: [...query.creators],
-      createdRange: [...query.createdRange],
+      dateRange: [...(query.dateRange || [])],
     });
     const layoutQuery = () => {
       const grid = document.querySelector('.query-grid');
@@ -2896,22 +2951,20 @@ createApp({
     const filteredDocs = computed(() =>
       docs.filter((d) => {
         const tabMatch = statusTab.value === '全部' || d.status === statusTab.value;
-        const [start, end] = appliedQuery.createdRange || [];
         return (
           tabMatch &&
           textMatch(codeCandidates(d, appliedQuery.codeType), appliedQuery.codeText) &&
           textMatch(skuCandidatesForDoc(d, appliedQuery.skuType), appliedQuery.skuText) &&
           selectMatch([d.shipMode], appliedQuery.shipModes) &&
           selectMatch([d.from], appliedQuery.froms) &&
-          selectMatch([d.to], appliedQuery.tos) &&
+          selectMatch([normalizeDestination(d.to)], appliedQuery.tos) &&
           selectMatch([d.channel], appliedQuery.channels) &&
-          selectMatch([d.transport], appliedQuery.transports) &&
+          selectMatch([d.transport === '快递' ? '快递（8000）' : d.transport], appliedQuery.transports) &&
           selectMatch(d.items?.map((item) => skuMeta(item.sku).platform) || [], appliedQuery.platforms) &&
           selectMatch(d.items?.map((item) => skuMeta(item.sku).store) || [], appliedQuery.stores) &&
           selectMatch(d.items?.map((item) => skuMeta(item.sku).team) || [], appliedQuery.teams) &&
           selectMatch([d.creator], appliedQuery.creators) &&
-          (!start || (d.created || '') >= start) &&
-          (!end || (d.created || '') <= end)
+          matchDateRange(d)
         );
       }),
     );
@@ -2944,7 +2997,8 @@ createApp({
         stores: [],
         teams: [],
         creators: [],
-        createdRange: [],
+        dateType: 'created',
+        dateRange: [],
       });
       Object.assign(appliedQuery, querySnapshot());
       statusTab.value = '全部';
@@ -3001,6 +3055,11 @@ createApp({
       transport: [{ required: true, message: '请选择运输方式', trigger: 'change' }],
       channel: [{ required: true, message: '请选择物流渠道', trigger: 'change' }],
     };
+    const createDestinationSelection = computed({
+      get: () => createForm.to ? [createForm.to] : [],
+      set: (selection) => { createForm.to = selection[0] || ''; },
+    });
+    const validateCreateDestination = () => createFormRef.value?.validateField('to', () => {});
     watch(
       () => createForm.to,
       (val) => {
@@ -3009,8 +3068,10 @@ createApp({
           createForm.warehouseType = '';
           return;
         }
-        createForm.country = val.includes('德国') ? '德国 - DE' : val.includes('英国') ? '英国 - GB' : '美国 - US';
-        createForm.warehouseType = '海外仓';
+        const country = warehouseDirectory.countryOf(val);
+        createForm.country = country ? countryLabel(country)
+          : val.includes('德国') ? '德国 - DE' : val.includes('英国') ? '英国 - GB' : '美国 - US';
+        createForm.warehouseType = warehouseDirectory.of(val) || '海外仓';
       },
     );
     const selectedSkus = ref([]),
@@ -3671,6 +3732,7 @@ createApp({
         });
     });
     const skuVisible = ref(false),
+      skuDialogSize = reactive({ width: 1280, maxHeight: 'calc(100vh - 96px)' }),
       skuTableRef = ref(),
       skuSearch = reactive({ planNos: '', skus: '', destWarehouses: [], platforms: [], stores: [], teams: [] }),
       skuApplied = reactive({ planNos: '', skus: '', destWarehouses: [], platforms: [], stores: [], teams: [] }),
@@ -3688,17 +3750,22 @@ createApp({
           !x.fbaShipmentNo &&
           (!ps.length || ps.some((v) => x.planNo.includes(v))) &&
           (!ss.length || ss.some((v) => x.sku.includes(v))) &&
-          (!skuApplied.destWarehouses.length || skuApplied.destWarehouses.includes(x.destWarehouse)) &&
+          (!skuApplied.destWarehouses.length || skuApplied.destWarehouses.some(
+            (warehouse) => normalizeDestination(warehouse) === normalizeDestination(x.destWarehouse),
+          )) &&
           (!skuApplied.platforms.length || skuApplied.platforms.includes(x.platform)) &&
           (!skuApplied.stores.length || skuApplied.stores.includes(x.store)) &&
           (!skuApplied.teams.length || skuApplied.teams.includes(x.team)),
       );
     });
-    const openSkuDialog = () => {
+    const openSkuDialog = (event) => {
       if (!canAddSku.value) {
         ElementPlus.ElMessage.warning('请先填写顶部必填字段');
         return;
       }
+      const parent = event.currentTarget.closest('.el-dialog').getBoundingClientRect();
+      skuDialogSize.width = Math.floor(Math.min(1280, parent.width - 80));
+      skuDialogSize.maxHeight = `${Math.floor(parent.height - 48)}px`;
       if (typeof syncBridgeShippingOrders === 'function') syncBridgeShippingOrders();
       const defaultDest = createForm.to ? [createForm.to] : [];
       Object.assign(skuSearch, {
@@ -4102,44 +4169,6 @@ createApp({
     window.addEventListener('storage', (e) => {
       if (e.key === BRIDGE_KEY) syncBridgeShippingOrders();
     });
-    const transitionStatus = (row, next, action) => {
-      const previous = row.status;
-      if (previous === next) {
-        ElementPlus.ElMessage.success(`${action}已记录，当前仍为${next}`);
-        return;
-      }
-      row.status = next;
-      row.items?.forEach((item) => {
-        item.status = next;
-      });
-      if (next === '待发货') {
-        row.logistics = '未发货';
-      }
-      if (next === '待收货') {
-        row.logistics = '已发货';
-        row.ship = row.planQty || row.declare;
-        row.items?.forEach((item) => {
-          item.ship = item.declare;
-        });
-        row.pendingReceive = Math.max(row.ship - (row.receive || 0), 0);
-      }
-      if (next === '部分收货') {
-        row.receive = Math.min(row.ship || row.declare, Math.max(1, Math.floor((row.ship || row.declare) * 0.5)));
-        row.pendingReceive = Math.max((row.ship || row.declare) - row.receive, 0);
-        row.logistics = '部分收货';
-      }
-      syncShipmentOrdersToV2Bridge(row);
-      if (next === '已完成') {
-        row.receive = row.ship || row.declare;
-        row.pendingReceive = 0;
-        row.logistics = '已完成';
-        row.items?.forEach((item) => {
-          item.receive = item.ship || item.declare;
-        });
-      }
-      updateDocDiffs(row);
-      ElementPlus.ElMessage.success(`${action}成功，状态已更新为${next}`);
-    };
     const completeVisible = ref(false),
       completeDoc = ref(null),
       completeFormRef = ref(),
@@ -4238,6 +4267,31 @@ createApp({
     const onDocSelection = (rows) => {
       selectedDocs.value = rows;
     };
+    const clearDocSelection = () => {
+      selectedDocs.value = [];
+      mainTableRef.value?.clearSelection();
+    };
+    watch(statusTab, clearDocSelection);
+    const canActOnSelectedDocs = computed(() =>
+      selectedDocs.value.length > 0 && selectedDocs.value.every((row) =>
+        row.status === statusTab.value && !(row.yicangNo === '—' && row.lingxingNo && row.lingxingNo !== '—'),
+      ),
+    );
+    const submitSelectedDrafts = () => {
+      if (statusTab.value !== '草稿' || !canActOnSelectedDocs.value) return;
+      const rows = [...selectedDocs.value];
+      rows.forEach((row) => {
+        row.status = '待发货';
+        row.logistics = '未发货';
+        row.items?.forEach((item) => {
+          item.status = '待发货';
+        });
+        syncShipmentOrdersToV2Bridge(row);
+        updateDocDiffs(row);
+      });
+      clearDocSelection();
+      ElementPlus.ElMessage.success(`已提交 ${rows.length} 张发货单，状态已更新为待发货`);
+    };
     const onExpandChange = (row, expandedRows) => {
       expandedRowKeys.value = (expandedRows || []).map((item) => item.id);
     };
@@ -4321,14 +4375,19 @@ createApp({
         docs.length === 1 ? `发货单 ${docs[0].id} 已手动完结` : `${docs.length} 张发货单已手动完结`,
       );
     };
-    const voidDocument = async (row) => {
-      if (!['草稿', '待发货'].includes(row.status)) return;
+    const voidSelectedDrafts = async () => {
+      const rows = [...selectedDocs.value];
+      const target = rows.length === 1 ? `发货单 ${rows[0].id}` : `所选 ${rows.length} 张发货单`;
       try {
         await ElementPlus.ElMessageBox.confirm(
-          `确认作废发货单 ${row.id} 吗？作废后关联发货计划将释放回「待生成发货单」。`,
+          `确认作废${target}吗？作废后关联发货计划将释放回「待生成发货单」。`,
           '作废确认',
           { type: 'warning', confirmButtonText: '确认作废', cancelButtonText: '取消' },
         );
+      } catch {
+        return;
+      }
+      rows.forEach((row) => {
         row.status = '已作废';
         row.logistics = '已作废';
         row.items?.forEach((item) => {
@@ -4342,48 +4401,51 @@ createApp({
           time: formatOperationTime(),
         });
         syncShipmentOrdersToV2Bridge(row);
-        ElementPlus.ElMessage.success('发货单已作废，关联发货计划已释放回「待生成发货单」');
-      } catch {}
+      });
+      clearDocSelection();
+      ElementPlus.ElMessage.success(`已作废 ${rows.length} 张发货单，关联发货计划已释放回「待生成发货单」`);
     };
     const cancelVisible = ref(false),
-      cancelDoc = ref(null),
+      cancelDocs = ref([]),
       cancelRemark = ref(''),
       cancelSubmitting = ref(false);
-    const cancelShip = (row) => {
-      if (row.status !== '待发货') {
-        ElementPlus.ElMessage.warning('仅待发货状态允许取消发货');
-        return;
+    const handleOrderCommand = (command) => {
+      if (!canActOnSelectedDocs.value) return;
+      if (command === 'void' && statusTab.value === '草稿') return voidSelectedDrafts();
+      if (command === 'cancel' && statusTab.value === '待发货') {
+        cancelDocs.value = [...selectedDocs.value];
+        cancelRemark.value = '';
+        cancelVisible.value = true;
       }
-      cancelDoc.value = row;
-      cancelRemark.value = '';
-      cancelVisible.value = true;
     };
     const submitCancelShip = () => {
-      const row = cancelDoc.value;
-      if (!row) return;
+      const rows = cancelDocs.value;
+      if (!rows.length || cancelSubmitting.value) return;
       cancelSubmitting.value = true;
       const remark = cancelRemark.value.trim();
-      row.status = '已取消';
-      row.logistics = '已取消';
-      row.cancelRemark = remark;
-      row.items?.forEach((item) => {
-        item.status = '已取消';
+      rows.forEach((row) => {
+        row.status = '已取消';
+        row.logistics = '已取消';
+        row.cancelRemark = remark;
+        row.items?.forEach((item) => {
+          item.status = '已取消';
+        });
+        if (!row.logs) row.logs = [];
+        row.logs.unshift({
+          type: '编辑',
+          content: `取消发货单，关联发货计划已释放回「待生成发货单」${remark ? `，取消原因：${remark}` : '（未填写取消原因）'}`,
+          operator: 'Admin',
+          time: formatOperationTime(),
+        });
+        syncShipmentOrdersToV2Bridge(row);
       });
-      if (!row.logs) row.logs = [];
-      row.logs.unshift({
-        type: '编辑',
-        content: `取消发货单，关联发货计划已释放回「待生成发货单」${remark ? `，取消原因：${remark}` : '（未填写取消原因）'}`,
-        operator: 'Admin',
-        time: formatOperationTime(),
-      });
-      syncShipmentOrdersToV2Bridge(row);
+      clearDocSelection();
       cancelSubmitting.value = false;
       cancelVisible.value = false;
-      ElementPlus.ElMessage.success('发货单已取消，关联发货计划已释放回「待生成发货单」');
+      ElementPlus.ElMessage.success(`已取消 ${rows.length} 张发货单，关联发货计划已释放回「待生成发货单」`);
     };
     const quantityAdjustVisible = ref(false),
       quantityAdjustDoc = ref(null),
-      quantityAdjustType = ref(''),
       quantityAdjustRows = ref([]),
       quantityAdjustReason = ref(''),
       quantityAdjustRemark = ref(''),
@@ -4396,77 +4458,23 @@ createApp({
       '少收已确认',
       '其他',
     ];
-    const quantityAdjustTypeOptions = computed(() => {
-      const doc = quantityAdjustDoc.value;
-      if (!doc) return [];
-      const options = [];
-      if (doc.status === '待收货' && Number(doc.ship || 0) > 0) options.push({ value: 'shipment', label: '实际发货量' });
-      if (['待收货', '部分收货'].includes(doc.status) && Number(doc.receive || 0) > 0)
-        options.push({ value: 'receive', label: '收货数量' });
-      return options;
+    const buildQuantityAdjustRows = (doc) => (doc.items || []).map((item) => {
+      const current = Number(item.receive || 0);
+      return {
+        ...item,
+        currentQty: current,
+        targetQty: current,
+        upperLimit: Number(item.ship || 0),
+      };
     });
-    const quantityAdjustTypeLabel = computed(
-      () => quantityAdjustTypeOptions.value.find((x) => x.value === quantityAdjustType.value)?.label || '数量',
-    );
-    const quantityAdjustField = (type) => ({ pickup: 'pick', shipment: 'ship', receive: 'receive' })[type];
-    const quantityAdjustDownstream = ({ type, item }) =>
-      type === 'pickup'
-        ? Math.max(Number(item.processedQty || 0), Number(item.ship || 0))
-        : type === 'shipment'
-          ? Number(item.receive || 0)
-          : 0;
-    const buildQuantityAdjustRows = (type) => {
-      const doc = quantityAdjustDoc.value;
-      if (!doc) return [];
-      const field = quantityAdjustField(type);
-      const primaryBatch = (doc.batches && doc.batches.length) ? doc.batches[0] : null;
-      const primaryWarehouse = primaryBatch ? primaryBatch.warehouse : doc.from;
-      return (doc.items || []).map((item, index) => {
-        const current = Number(item[field] || 0),
-          planQty = Number(skuMeta(item.sku).planQty ?? item.planQty ?? item.declare ?? 0);
-        const meta = skuMeta(item.sku);
-        const isCombo = meta && meta.skuType === '组合' && comboBom[item.sku];
-        const processedQty = Number(item.processedQty || 0);
-        const subSetPickedQty = Number(item.subSetPickedQty || 0);
-        const subPartsProcessed = isCombo && subSetPickedQty > 0 && processedQty >= subSetPickedQty;
-        const isSubPickup = isCombo && (item.pickupMethod === '子件提货' || (!item.pickupMethod && index % 2 === 0 && isCombo));
-        const subDetails = isSubPickup ? comboBom[item.sku].map(sub => {
-          const subMeta = skuMeta(sub.sku);
-          const subWh = (item.subWarehouses && item.subWarehouses[sub.sku]) || defaultPickupWarehouse(sub.sku);
-          const subBatch = item.pickupBatch || (primaryBatch ? primaryBatch.no : '—');
-          return { sku: sub.sku, name: subMeta.title || sub.name || sub.sku, ratio: sub.ratio, warehouse: subWh, batch: subBatch };
-        }) : [];
-        return {
-          ...item,
-          key: `${item.sku}-${item.plan}-${index}`,
-          planQty,
-          currentQty: current,
-          targetQty: current,
-          downstreamUsed: quantityAdjustDownstream({ type, item }),
-          upperLimit:
-            type === 'pickup' ? planQty : type === 'shipment' ? (Number(item.pick || 0) > 0 ? Number(item.pick) : Number(item.declare || 0)) : Number(item.ship || 0),
-          locked: type === 'pickup' && subPartsProcessed,
-          pickupMethod: isSubPickup ? '子件提货' : '成品提货',
-          pickupWarehouse: isSubPickup ? '—' : (item.pickupWarehouse || primaryWarehouse),
-          pickupBatch: isSubPickup ? '—' : (item.pickupBatch || (primaryBatch ? primaryBatch.no : '—')),
-          isSubPickup,
-          subDetails,
-        };
-      });
-    };
-    const changeQuantityAdjustType = (type) => {
-      quantityAdjustType.value = type;
-      quantityAdjustRows.value = buildQuantityAdjustRows(type);
-    };
     const quantityAdjustRowError = (row) => {
       const value = Number(row.targetQty);
       if (!Number.isInteger(value) || value < 0) return '请输入不小于 0 的整数';
       if (value > Number(row.upperLimit || 0)) return `不能超过上限数量 ${row.upperLimit}`;
-      if (value < Number(row.downstreamUsed || 0)) return `不能低于下游已使用数量 ${row.downstreamUsed}`;
       return '';
     };
     const quantityAdjustChanged = computed(() =>
-      quantityAdjustRows.value.some((row) => !row.locked && Number(row.targetQty) !== Number(row.currentQty)),
+      quantityAdjustRows.value.some((row) => Number(row.targetQty) !== Number(row.currentQty)),
     );
     const refreshStatusAfterQuantityAdjust = (doc) => {
       if (doc.ship <= 0) {
@@ -4494,25 +4502,23 @@ createApp({
       syncShipmentOrdersToV2Bridge(doc);
     };
     const openQuantityAdjust = (row) => {
-      if (!['待发货', '待收货', '部分收货'].includes(row.status)) {
+      if (row.status !== '部分收货') {
         ElementPlus.ElMessage.warning('当前状态不允许数量调整');
+        return;
+      }
+      if (Number(row.receive || 0) <= 0) {
+        ElementPlus.ElMessage.warning('当前单据暂无可调整的业务数量');
         return;
       }
       quantityAdjustDoc.value = row;
       quantityAdjustReason.value = '';
       quantityAdjustRemark.value = '';
-      const options = quantityAdjustTypeOptions.value;
-      if (!options.length) {
-        ElementPlus.ElMessage.warning('当前单据暂无可调整的业务数量');
-        return;
-      }
-      quantityAdjustType.value = options[0].value;
-      quantityAdjustRows.value = buildQuantityAdjustRows(quantityAdjustType.value);
+      quantityAdjustRows.value = buildQuantityAdjustRows(row);
       quantityAdjustVisible.value = true;
     };
     const submitQuantityAdjust = async () => {
-      if (!quantityAdjustDoc.value) return;
-      const invalid = quantityAdjustRows.value.find((row) => !row.locked && quantityAdjustRowError(row));
+      if (quantityAdjustDoc.value?.status !== '部分收货') return;
+      const invalid = quantityAdjustRows.value.find(quantityAdjustRowError);
       if (invalid) {
         ElementPlus.ElMessage.error(`SKU ${invalid.sku}：${quantityAdjustRowError(invalid)}`);
         return;
@@ -4530,14 +4536,10 @@ createApp({
         return;
       }
       const doc = quantityAdjustDoc.value,
-        changedRows = quantityAdjustRows.value.filter(
-          (row) => !row.locked && Number(row.targetQty) !== Number(row.currentQty),
-        ),
-        field = quantityAdjustField(quantityAdjustType.value),
-        typeLabel = quantityAdjustTypeLabel.value;
+        changedRows = quantityAdjustRows.value.filter((row) => Number(row.targetQty) !== Number(row.currentQty));
       try {
         await ElementPlus.ElMessageBox.confirm(
-          `确认调整${typeLabel}吗？本次将调整 ${changedRows.length} 个 SKU。`,
+          `确认调整收货数量吗？本次将调整 ${changedRows.length} 个 SKU。`,
           '确认数量调整',
           { type: 'warning', confirmButtonText: '确认调整', cancelButtonText: '取消' },
         );
@@ -4549,10 +4551,10 @@ createApp({
       changedRows.forEach((row) => {
         const item = doc.items.find((x) => x.sku === row.sku && x.plan === row.plan);
         if (!item) return;
-        const before = Number(item[field] || 0),
+        const before = Number(item.receive || 0),
           after = Number(row.targetQty || 0),
           delta = after - before;
-        item[field] = after;
+        item.receive = after;
         logDetails.push(`${row.sku} ${before}→${after}（${delta > 0 ? '+' : ''}${delta}）`);
       });
       doc.pick = doc.items.reduce((sum, item) => sum + Number(item.pick || 0), 0);
@@ -4563,7 +4565,7 @@ createApp({
       if (!doc.logs) doc.logs = buildLogs(doc);
       doc.logs.unshift({
         type: '编辑',
-        content: `调整${typeLabel}：${logDetails.join('；')}。原因：${quantityAdjustReason.value}${quantityAdjustRemark.value.trim() ? `，备注：${quantityAdjustRemark.value.trim()}` : ''}`,
+        content: `调整收货数量：${logDetails.join('；')}。原因：${quantityAdjustReason.value}${quantityAdjustRemark.value.trim() ? `，备注：${quantityAdjustRemark.value.trim()}` : ''}`,
         operator: 'Admin',
         time: formatOperationTime(),
       });
@@ -5756,11 +5758,6 @@ createApp({
       processingVisible.value = false;
       ElementPlus.ElMessage.success(`物流加工完成，共加工 ${total} 件组合 SKU`);
     };
-    const importVisible = ref(false),
-      importUploadRef = ref(),
-      importType = ref('fee'),
-      importFile = ref(null),
-      importTemplateDownloaded = ref(false);
     const feeImportFields = [
       '发货单号',
       '箱规重量（kg）',
@@ -5785,7 +5782,6 @@ createApp({
       '总辅料成本（CNY）',
       '头程费用合计（CNY）',
     ];
-    const feeAutoFields = ['体积重（kg）', '计费重（kg）', '实际体积重（kg）', '实际计费重（kg）'];
     const trackImportFields = [
       '中台发货单号',
       '物流状态',
@@ -5804,18 +5800,6 @@ createApp({
       '承运商',
     ];
     const trackRequiredFields = ['中台发货单号'];
-    const trackDateFields = [
-      '下单日期',
-      '预计发货日期',
-      '实际发货日期',
-      '预计开船日期',
-      '实际开船日期',
-      '预计到港日期',
-      '实际到港日期',
-      '预计到货日期',
-      '实际到货日期',
-    ];
-    const trackIntFields = ['预计物流时长（整数）', '实际物流时长（整数）'];
     const feeImportHints = [
       '必填，填写中台发货单号',
       '数字，如 3',
@@ -5824,10 +5808,6 @@ createApp({
       '数字，如 3',
       '数字，如 15',
       '数字，如 45',
-      '数字，如 3',
-      '数字，如 0.0001',
-      '数字',
-      '数字',
       '数字，如 15',
       '必填，数字，如 100',
       '必填，数字，如 20',
@@ -5853,143 +5833,30 @@ createApp({
       '整数，如 32',
       '格式：承运商名称：上网单号：备注；示例：美国邮政：YD467897：港口到旧金山；',
     ];
-    const importTitle = computed(() => (importType.value === 'fee' ? '导入物流费用' : '导入轨迹信息'));
-    const importFields = computed(() => (importType.value === 'fee' ? feeImportFields : trackImportFields));
-    const importStep = computed(() => (importFile.value ? 2 : importTemplateDownloaded.value ? 1 : 0));
     const openImport = (type) => {
-      importType.value = type;
-      importFile.value = null;
-      importTemplateDownloaded.value = false;
-      importVisible.value = true;
-      nextTick(() => importUploadRef.value?.clearFiles());
-    };
-    const onImportFileChange = (file) => {
-      importFile.value = file;
-    };
-    const removeImportFile = () => {
-      importFile.value = null;
-    };
-    const parseCsvLine = (line) => {
-      const out = [];
-      let cur = '',
-        q = false;
-      for (let i = 0; i < line.length; i++) {
-        const c = line[i];
-        if (q) {
-          if (c === '"') {
-            if (line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else q = false;
-          } else cur += c;
-        } else {
-          if (c === '"') q = true;
-          else if (c === ',') {
-            out.push(cur);
-            cur = '';
-          } else cur += c;
-        }
-      }
-      out.push(cur);
-      return out;
-    };
-    const downloadImportTemplate = () => {
-      const fields = importType.value === 'fee' ? feeImportFields : trackImportFields;
-      const required = importType.value === 'fee' ? feeRequiredFields : trackRequiredFields;
-      const hints = importType.value === 'fee' ? feeImportHints : trackImportHints;
-      const headers = fields.map((f) => (required.includes(f) ? `*${f}` : f));
-      const csv =
-        '\ufeff' + headers.map((field) => `"${field}"`).join(',') + '\n' + hints.map((h) => `"${h}"`).join(',') + '\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-        url = URL.createObjectURL(blob),
-        link = document.createElement('a');
-      link.href = url;
-      link.download = `${importTitle.value}模板.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      importTemplateDownloaded.value = true;
-      ElementPlus.ElMessage.success('模板已下载，请按模板填写后导入');
-    };
-    const checkImportFile = (onSuccess) => {
-      if (!importFile.value) {
-        ElementPlus.ElMessage.warning('请先选择需要导入的文件');
-        return;
-      }
-      const name = (importFile.value.name || '').toLowerCase();
-      if (!name.endsWith('.xlsx')) {
-        ElementPlus.ElMessage.error('文件格式不正确，请上传 .xlsx 文件');
-        return;
-      }
-      onSuccess();
-      return;
-      const file = importFile.value.raw || importFile.value;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = String(reader.result || '').replace(/^\ufeff/, '');
-        const lines = text.split(/\r?\n/).filter((l) => l.trim());
-        if (!lines.length) {
-          ElementPlus.ElMessage.error('文件内容为空，导入失败');
-          return;
-        }
-        const header = parseCsvLine(lines[0]).map((h) => h.trim().replace(/^\*/, ''));
-        const required = importType.value === 'fee' ? feeRequiredFields : trackRequiredFields;
-        if (importType.value === 'fee') {
-          const unsupported = feeAutoFields.filter((f) => header.includes(f));
-          if (unsupported.length) {
-            ElementPlus.ElMessage.error(`导入失败：以下字段由系统自动计算，不支持导入：${unsupported.join('、')}`);
+      const isFee = type === 'fee';
+      const title = isFee ? '导入物流费用' : '导入轨迹信息';
+      const fields = isFee ? feeImportFields : trackImportFields;
+      const required = isFee ? feeRequiredFields : trackRequiredFields;
+      const hints = isFee ? feeImportHints : trackImportHints;
+      window.UIKit.openImportDialog({
+        title,
+        onDownload() {
+          const headers = fields.map((field) => required.includes(field) ? `*${field}` : field);
+          const XLSX = window.XLSX;
+          const book = XLSX.utils.book_new();
+          const sheet = XLSX.utils.aoa_to_sheet([headers, hints]);
+          XLSX.utils.book_append_sheet(book, sheet, '导入模板');
+          XLSX.writeFile(book, `${title}模板.xlsx`);
+        },
+        onConfirm(file, close) {
+          if (!/\.xlsx$/i.test(file.name)) {
+            ElementPlus.ElMessage.error('文件格式不正确，请上传 .xlsx 文件');
             return;
           }
-        }
-        const missing = required.filter((f) => !header.includes(f));
-        if (missing.length) {
-          ElementPlus.ElMessage.error(`导入失败：模板表头缺少必填字段 ${missing.join('、')}`);
-          return;
-        }
-        const errors = [];
-        lines.slice(2).forEach((line, i) => {
-          const cells = parseCsvLine(line);
-          required.forEach((f) => {
-            const idx = header.indexOf(f);
-            const v = (cells[idx] || '').trim();
-            if (!v) errors.push(`第${i + 3}行「${f}」为空`);
-          });
-          if (importType.value === 'track') {
-            trackDateFields.forEach((f) => {
-              const idx = header.indexOf(f);
-              if (idx > -1) {
-                const v = (cells[idx] || '').trim();
-                if (v && !/^\d{4}\/\d{2}\/\d{2}$/.test(v)) errors.push(`第${i + 3}行「${f}」格式应为 YYYY/MM/DD`);
-              }
-            });
-            trackIntFields.forEach((f) => {
-              const idx = header.indexOf(f);
-              if (idx > -1) {
-                const v = (cells[idx] || '').trim();
-                if (v && !/^\d+$/.test(v)) errors.push(`第${i + 3}行「${f}」应为整数`);
-              }
-            });
-          }
-        });
-        if (errors.length) {
-          ElementPlus.ElMessage.error(
-            `导入失败：${errors.slice(0, 5).join('；')}${errors.length > 5 ? ` 等共 ${errors.length} 处` : ''}`,
-          );
-          return;
-        }
-        onSuccess();
-      };
-      reader.onerror = () => {
-        ElementPlus.ElMessage.error('文件读取失败，请重试');
-      };
-      reader.readAsText(file);
-    };
-    const submitImport = () => {
-      checkImportFile(() => {
-        const title = importTitle.value;
-        importVisible.value = false;
-        ElementPlus.ElMessage.success(`${title}成功，系统将按发货单号更新对应数据`);
+          close();
+          ElementPlus.ElMessage.success(`${title}成功，系统将按发货单号更新对应数据`);
+        },
       });
     };
 
@@ -6952,11 +6819,15 @@ createApp({
       createFromWarehouses,
       pickupWarehouses,
       destWarehouses,
+      destinationWarehouseTypes,
+      historicalQueryDestinations,
+      fbaDestinationWarehouses,
+      createDestinationSelection,
+      validateCreateDestination,
       shipModes,
       createShipModes,
       providers,
       transports,
-      createTransports,
       channels,
       createChannels,
       countries,
@@ -6968,6 +6839,7 @@ createApp({
       comboSubStockByWarehouse,
       codeTypeOptions,
       skuTypeOptions,
+      dateTypeOptions,
       codeTypeLabel,
       skuTypeLabel,
       query,
@@ -6993,12 +6865,13 @@ createApp({
       openEdit,
       editingDoc,
       cancelVisible,
-      cancelDoc,
+      cancelDocs,
       cancelRemark,
       cancelSubmitting,
-      cancelShip,
+      handleOrderCommand,
       submitCancelShip,
       skuVisible,
+      skuDialogSize,
       skuTableRef,
       skuSearch,
       skuSelection,
@@ -7012,8 +6885,8 @@ createApp({
       removeSku,
       saveDraft,
       submitCreate,
-      transitionStatus,
-      voidDocument,
+      canActOnSelectedDocs,
+      submitSelectedDrafts,
       selectedDocs,
       mainTableRef,
       expandedRowKeys,
@@ -7043,9 +6916,6 @@ createApp({
       submitComplete,
       quantityAdjustVisible,
       quantityAdjustDoc,
-      quantityAdjustType,
-      quantityAdjustTypeOptions,
-      quantityAdjustTypeLabel,
       quantityAdjustReasonOptions,
       quantityAdjustRows,
       quantityAdjustReason,
@@ -7054,7 +6924,6 @@ createApp({
       quantityAdjustChanged,
       quantityAdjustRowError,
       openQuantityAdjust,
-      changeQuantityAdjustType,
       submitQuantityAdjust,
       subDetailVisible,
       subDetailRow,
@@ -7138,17 +7007,7 @@ createApp({
       openProcessing,
       openBatchProcessing,
       submitProcessing,
-      importVisible,
-      importUploadRef,
-      importFile,
-      importTitle,
-      importFields,
-      importStep,
       openImport,
-      onImportFileChange,
-      removeImportFile,
-      downloadImportTemplate,
-      submitImport,
       costApportionVisible,
       costApportionTypeFormRef,
       costApportionFormRef,
@@ -7221,4 +7080,5 @@ createApp({
   },
 })
   .use(ElementPlus, { locale: window.UIKit && window.UIKit.elLocaleZhCn })
+  .use(window.WarehouseAttributes)
   .mount('#app');
