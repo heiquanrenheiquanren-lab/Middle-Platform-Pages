@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var workbookScriptUrl = new URL('vendor/xlsx.full.min.js', document.currentScript.src).href;
+  var workbookLibraryRequest;
   var STORAGE_KEY = 'middle-platform-export-tasks-v1';
   var PAGE_SIZE = 8;
   var state = { open: false, page: 1, filters: { status: '', taskTypes: [], templateName: '' } };
@@ -94,6 +96,7 @@
       id: uid(), taskType: options.taskType || sourcePage + '导出', templateName: options.templateName || sourcePage + '导出',
       sourcePage: sourcePage, status: 'processing', operator: 'Admin', startedAt: nowText(), completedAt: '—', duration: '—',
       failureReason: '—', filterSnapshot: options.filterSnapshot || getFilterSnapshot(), fileType: options.fileType || (sourcePage === '产品列表' || sourcePage === '头程费用' ? 'xlsx' : 'csv'),
+      exportSheetName: options.exportSheetName || '',
       exportHeaders: Array.isArray(options.exportHeaders) ? options.exportHeaders : null,
       exportRows: Array.isArray(options.exportRows) ? options.exportRows : null
     };
@@ -204,9 +207,36 @@
     return Date.now() - completed > 24 * 60 * 60 * 1000;
   }
 
+  function loadWorkbookLibrary() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (!workbookLibraryRequest) {
+      workbookLibraryRequest = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = workbookScriptUrl;
+        script.onload = function () { if (window.XLSX) resolve(window.XLSX); else reject(new Error('XLSX 未加载')); };
+        script.onerror = reject;
+        document.head.appendChild(script);
+      }).catch(function (error) {
+        workbookLibraryRequest = null;
+        throw error;
+      });
+    }
+    return workbookLibraryRequest;
+  }
+
   function downloadTask(task) {
     if (task.status !== 'success') return;
     if (isDownloadExpired(task)) { showToast('超过 24 小时，文件已过期，请回到页面重新导出', 'gx-toast-error'); return; }
+    if (task.exportSheetName) {
+      loadWorkbookLibrary().then(function (xlsx) {
+        var book = xlsx.utils.book_new();
+        var sheet = xlsx.utils.aoa_to_sheet([task.exportHeaders].concat(task.exportRows));
+        xlsx.utils.book_append_sheet(book, sheet, task.exportSheetName);
+        xlsx.writeFile(book, task.templateName + '.xlsx');
+        showToast('文件已开始下载');
+      }).catch(function () { showToast('文件生成失败，请重试下载', 'gx-toast-error'); });
+      return;
+    }
     saveTasks(); renderTable();
     var content = '\ufeff任务类型,模板名称,来源页面,筛选条件快照\n' + [task.taskType, task.templateName, task.sourcePage, task.filterSnapshot || '当前页面筛选条件'].map(function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; }).join(',') + '\n';
     var isXlsx = task.fileType === 'xlsx' || task.sourcePage === '产品列表' || task.sourcePage === '头程费用';

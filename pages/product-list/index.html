@@ -4,13 +4,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>产品列表｜产品</title>
+  <link rel="stylesheet" href="../../vendor/element-plus.css">
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
-  <link rel="stylesheet" href="../../global-sync.css?v=1.0.2">
+  <link rel="stylesheet" href="../../global-sync.css?v=1.0.3">
   <link rel="stylesheet" href="../../custom-select.css?v=1.1.0">
   <link rel="stylesheet" href="../../ui-kit.css?v=1.0.5">
   <link rel="stylesheet" href="../../document-list.css?v=1.0.0">
-  <link rel="stylesheet" href="./styles.css?v=2.0.0">
+  <link rel="stylesheet" href="./styles.css?v=2.0.23">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
 </head>
 
@@ -125,12 +127,11 @@
             </div>
             <select id="salesStatus">
               <option value="">销售状态</option>
-              <option>新品</option>
-              <option>常规</option>
+              <option>开发中</option>
+              <option>在途</option>
               <option>在售</option>
               <option>清仓</option>
               <option>停售</option>
-              <option>未上市</option>
             </select>
             <select id="auditStatusFilter" class="query-person-select" aria-label="审核状态">
               <option value="">审核状态</option>
@@ -148,25 +149,6 @@
               <option>Admin</option>
               <option>张三</option>
               <option>李四</option>
-            </select>
-            <select id="certTypeFilter" aria-label="认证类型">
-              <option value="">认证类型</option>
-              <option value="UL">UL</option>
-              <option value="ETL">ETL</option>
-              <option value="FCC">FCC</option>
-              <option value="CE">CE</option>
-              <option value="UKCA">UKCA</option>
-              <option value="RoHS">RoHS</option>
-              <option value="CSA">CSA</option>
-              <option value="RCM">RCM</option>
-              <option value="其他">其他</option>
-            </select>
-            <select id="certStatusFilter" class="query-person-select" aria-label="认证状态">
-              <option value="">认证状态</option>
-              <option value="有效">有效</option>
-              <option value="待更新">待更新</option>
-              <option value="暂停">暂停</option>
-              <option value="失效">失效</option>
             </select>
             <input id="remarkQuery" class="query-text-input" placeholder="备注">
             <select id="creator" class="query-person-select">
@@ -209,8 +191,8 @@
               id="addComboButton" class="ui-list-action-button combo-create-btn" type="button">+ 新增组合 SKU</button><button
               id="auditButton" class="ui-list-action-button ui-list-action-button--success" type="button"><span>批量审核</span><span id="auditPendingBadge" class="v2-btn-badge" hidden>0</span></button><button
               id="submitAuditButton" class="ui-list-action-button" type="button">提交审核</button><button
-              id="importProductButton" class="ui-list-action-button" type="button">批量导入</button><button
-              id="batchButton" class="ui-list-action-button" type="button">批量编辑</button><button id="exportButton"
+              id="withdrawAuditButton" class="ui-list-action-button" type="button">撤回审核</button><button
+              id="batchButton" class="ui-list-action-button" type="button">批量编辑</button><button id="exportButton" data-custom-export="true"
               class="ui-list-action-button" type="button">导出</button>
             <div class="push-menu"><button id="pushButton" class="ui-list-action-button" type="button"
                 aria-expanded="false">推送产品 <span aria-hidden="true">⌄</span></button>
@@ -219,6 +201,12 @@
                   data-push-target="lingxing" role="menuitem">推送至领星</button><button type="button"
                   data-push-target="both" role="menuitem">同时推送至易仓和领星</button></div>
             </div><button id="pushRecordsButton" class="ui-list-action-button" type="button">推送记录</button>
+            <div class="more-menu" id="moreMenu"><button id="moreButton" class="ui-list-action-button" type="button"
+                aria-expanded="false">更多 <span aria-hidden="true">⌄</span></button>
+              <div id="moreMenuPanel" class="more-menu-panel" hidden role="menu"><button type="button"
+                  data-more-action="disable" role="menuitem">停用</button><button type="button"
+                  data-more-action="delete" class="is-danger" role="menuitem">删除</button></div>
+            </div>
           </div>
           <div class="action-right">
             <button id="pendingAuditPill" class="v2-pending-pill" type="button" hidden title="点击一键筛选全部待审核产品"><span class="v2-pending-dot"></span><span>待审核</span><b id="pendingAuditCount">0</b></button>
@@ -249,9 +237,14 @@
 
   <script src="../../custom-select.js?v=1.1.0"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
-  <script src="../../global-sync.js?v=1.0.3"></script>
-  <script src="./app.js?v=2.0.1"></script>
-  <script src="../../global-export.js?v=1.7.38"></script>
+  <script src="../../global-sync.js?v=1.0.6"></script>
+  <script src="../../product-data.js?v=1.0.5"></script>
+  <script src="../../vendor/vue.global.prod.js"></script>
+  <script src="../../vendor/element-plus.js"></script>
+  <script src="../../vendor/xlsx.full.min.js"></script>
+  <script src="./batch-editor.js?v=1.0.6"></script>
+  <script src="./app.js?v=2.0.33"></script>
+  <script src="../../global-export.js?v=1.7.39"></script>
   <script src="../../navigation.js?v=1.8.04"></script>
 </body>
 

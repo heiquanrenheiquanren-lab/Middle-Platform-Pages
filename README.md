@@ -1,285 +1,83 @@
-# 🏢 中台原型项目 (Middle-Platform-Pages)
+# 供应链中台原型与需求文档库
 
-> 一个用于企业中台系统的交互原型项目，支持 GitHub Pages 直接预览。
+这里维护焊捷供应链中台的交互原型、产品需求和业务规则，供产品评审、研发对接和验收使用。原型使用模拟数据，部分跨页交互通过浏览器本地存储演示。页面可操作不代表生产接口已接通或功能已上线。
 
----
+截至 2026-12-15，仓库包含 26 个独立 HTML 入口和 41 份 `PRD/` 下的 Markdown 文档。当前重点包括产品管理 V3、发货全链路协同、库存中心 2.1 和成本核算。
 
-## 📋 项目简介
+## 快速预览
 
-这是一个基于 Vue 3 + Element Plus 技术栈的中台系统交互原型，包含需求预测、备货计划、采购计划、发货计划、采购单和发货单等核心业务模块。
+- [GitHub Pages 预览](https://heiquanrenheiquanren-lab.github.io/Middle-Platform-Pages/) · [GitHub 仓库](https://github.com/heiquanrenheiquanren-lab/Middle-Platform-Pages)
+- 在仓库根目录启动本地服务，浏览器打开 [默认入口](http://127.0.0.1:8000/)、[产品列表](http://127.0.0.1:8000/#productList) 或 [库存查询](http://127.0.0.1:8000/#inventoryQuery)。
 
-**当前功能**：
-- ✅ 需求预测
-- ✅ 备货计划
-- ✅ 采购计划
-- ✅ 发货计划
-- ✅ 采购单管理（含货权调整）
-- ✅ 发货单管理（含差异明细、物流加工、装箱详情）
-- ✅ 供应商库存（含货权调整）
-- ✅ 会议纪要归档
-
-**技术栈**：
-- 前端框架：Vue 3（全局构建版本）
-- UI 组件：Element Plus（全局构建版本）
-- 部署方式：GitHub Pages（纯静态）
-
----
-
-## 🗺️ 左侧导航结构
-
-```
-库存管理
-  ├── 团队库存
-  ├── 平台仓&海外仓
-  └── 供应商库存
-
-计划管理
-  ├── 需求预测
-  ├── 备货计划
-  ├── 采购计划
-  └── 发货计划
-
-供应链协同
-  ├── 采购单
-  └── 发货单
-```
-
-- 所有页面统一浅色导航：顶部 global-bar（盾牌 logo） + shell 布局（sidebar 190px + main 1fr）
-- 导航分组标题：`.nav-group-title`（带 emoji + 箭头图标）
-- 菜单项：`.nav-item`（带 mini 图标 + `data-page-nav="路由key"`）
-- 选中态：`.nav-item.active { background:#dff5ff; color:#1890ff; border-right:2px solid #1890ff }`
-
----
-
-## 📎 项目核心约定
-
-### ⚠️ 版本隔离
-
-| 规则 | 说明 |
-|------|------|
-| `2.0 MP` 是独立项目 | 与 1.0 `Middle-Platform-Pages` 同级目录，**绝对禁止**将 2.0 MP 改动推送到本仓库 |
-| 两个项目独立开发 | 修改其中一个项目时不得触碰另一个项目的文件 |
-
-### 📝 文档同步规则
-
-| 触发条件 | 操作 |
-|----------|------|
-| 开发中（日常改代码） | 正常改文件，**不改版本号**，不更新版本文档 |
-| 你说「推送到 GitHub」「push」 | 推送前必须根据实际变更更新 `docs/CHANGELOG.md`，记录本次变更内容；未经明确授权不得推送 |
-| 你说「上传 GitHub Pages」 | **版本定型**：递增 VER → 更新 `CHANGELOG.md` / `BUSINESS_LOGIC.md` / `UI_SPEC.md` / `README.md` → 统一提交并推送 |
-
-### 🧠 规则记忆与文档职责
-
-- `README.md`：记录项目协作约定、版本管理、Git 操作、发布流程和文档同步规则。
-- `docs/BUSINESS_LOGIC.md`：只记录长期有效的业务流程、状态流转、数据生成/计算/回写、库存、模块依赖、异常和一致性规则；不记录页面字段排列、表格列、弹窗布局、按钮、提示文案或局部交互。
-- `docs/UI_SPEC.md`：记录跨页面复用的 UI/UX 交互规范和视觉约束。
-- `PRD/`：记录具体页面的需求、字段、弹窗、交互、提示文案和验收标准。
-- 判断是否写入 `BUSINESS_LOGIC.md` 时，先确认该内容是否改变业务结果，或是否需要被多个模块长期共同遵守；仅属于页面展示或交互细节的内容只写入对应 PRD，无法判断时先确认，不直接写入业务逻辑知识库。
-
-### 🔐 Git 推送规则
-
-- **绝对禁止**未经允许执行 `git push`
-- 日常改动只做文件修改，不自动推送；是否提交和推送以你的明确指令为准
-- 只有你说「推送到 GitHub」「push」等明确指令时才 push
-- 每次执行明确的 GitHub 推送前，必须先更新 `docs/CHANGELOG.md`；未更新变更记录不得推送
-
----
-
-## 📚 文档索引
-
-| 文件 | 用途 |
-|------|------|
-| [CHANGELOG.md](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/docs/CHANGELOG.md) | 版本变更记录（完整历史，最权威） |
-| [BUSINESS_LOGIC.md](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/docs/BUSINESS_LOGIC.md) | 业务流程、数据流转、库存与模块依赖规则 |
-| [UI_SPEC.md](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/docs/UI_SPEC.md) | UI/UX 交互规范（弹窗、表格、滚动等强制规则） |
-| `docs/发货单产品方案确认文档.md` | 发货单功能版本确认 |
-| `docs/发货单待确认问题清单.md` | 发货单待确认事项 |
-| `docs/货权调整弹窗批量SKU调整-PRD.md` | 货权调整 PRD |
-| `docs/中台项目功能清单.md` | 全项目功能梳理 |
-| `docs/meeting-notes/` | 会议纪要归档（含命名规范） |
-| `PRD/` | 产品需求文档（供应商库存 / 采购单货权调整） |
-
----## �� 目录结构
-
-```
-Middle-Platform-Pages/
-├── pages/                              # 📁 各页面模块
-│   ├── demand-forecast/                # 需求预测
-│   │   └── index.html
-│   ├── stock-plan/                     # 备货计划
-│   │   ├── index.html
-│   │   ├── app.js
-│   │   └── styles.css
-│   ├── purchase-plan-2/                # 采购计划（业务方确定方案，保留原目录路径）
-│   │   ├── index.html
-│   │   ├── app.js
-│   │   └── styles.css
-│   ├── purchase-orders/                # 采购单
-│   │   ├── index.html
-│   │   ├── app.js
-│   │   ├── styles.css
-│   │   ├── ownership.js                # 货权调整弹窗
-│   │   └── ownership.css
-│   ├── shipment-orders/                # 发货单
-│   │   ├── index.html
-│   │   ├── app.js
-│   │   └── styles.css
-│   ├── shipment-plan/                  # 发货计划
-│   │   ├── index.html
-│   │   ├── app.js
-│   │   └── styles.css
-│   └── supplier-inventory/             # 供应商库存
-│       ├── index.html
-│       ├── app.js
-│       ├── styles.css
-│       ├── ownership.js                # 货权调整弹窗
-│       └── ownership.css
-│
-├── vendor/                             # 📁 共享依赖（所有页面共用）
-│   ├── vue.global.prod.js
-│   ├── element-plus.js
-│   └── element-plus.css
-│
-├── docs/                               # 📁 文档
-│   ├── CHANGELOG.md                    # 版本变更记录（完整历史）
-│   ├── BUSINESS_LOGIC.md               # 业务逻辑与规则
-│   ├── UI_SPEC.md                      # UI/UX 交互规范
-│   ├── 发货单产品方案确认文档.md
-│   ├── 发货单待确认问题清单.md
-│   ├── 货权调整弹窗批量SKU调整-PRD.md
-│   ├── 中台项目功能清单.md
-│   └── meeting-notes/                  # 会议纪要
-│       ├── README.md
-│       └── *.txt / *.md
-│
-├── PRD/                                # � 产品需求文档
-│   ├── 供应商库存货权调整-PRD.md
-│   └── 采购单货权调整弹窗-PRD.md
-│
-├── app.js                              # 🏠 主路由（含版本号 VER）
-├── index.html                          # 🏠 主入口
-├── styles.css                          # 🏠 全局样式
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🔗 访问地址
-
-- **GitHub Pages 预览**：https://heiquanrenheiquanren-lab.github.io/Middle-Platform-Pages
-- **GitHub 仓库**：https://github.com/heiquanrenheiquanren-lab/Middle-Platform-Pages
-
----
-
-## 🚀 快速上手
-
-### 本地预览
-
-1. 用浏览器直接打开 `index.html`
-2. 或者启动本地服务器：
-   ```bash
-   # Python 3
-   python3 -m http.server 8000
-   
-   # 然后访问
-   http://localhost:8000
-   ```
-
-### 提交到 GitHub
-
-**日常开发**（不改变版本号、不更新版本文档）：
 ```bash
-# 按你的明确指令决定是否提交；默认不 push
-git add . && git commit -m "描述你改了什么"
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-**明确推送到 GitHub**（你说「推送到 GitHub」或「push」时）：
+HTTP 环境下，根目录 `index.html` 加载 `app.js`，通过 URL 中的 `#路由键` 和 iframe 切换页面，默认打开备货计划。使用 `file://` 直接打开时会跳到子页。多页面评审建议使用 HTTP 服务。
+
+## 业务地图
+
+产品资料和 SKU 映射为计划、采购、仓储和物流提供统一商品标识。需求预测经备货计划形成采购与发货安排。采购单记录采购在途，提货签收和发货收货改变库存。财务根据采购价格、仓库入库记录和头程费用追踪成本。
+
+| 业务域 | 主要对象与业务边界 | 先读这些文档 |
+|---|---|---|
+| 产品 | 属性字典、SPU、单品与组合 SKU、新品审核、产品文档、外部编码映射 | [产品管理 V3](<PRD/产品管理 V3（属性管理&产品列表）-PRD.md>) · [SKU 映射](PRD/SKU映射页面PRD.md) |
+| 计划与采购 | 需求预测、备货、采购计划拆单、采购变更、收货与回写 | [采购计划与采购单](PRD/采购计划&采购单改造PRD.md) · [采购变更](PRD/采购变更全流程管理PRD.md) |
+| 物流履约 | 发货计划、FBA 货件、提货单、发货单。区分领星同步与中台自建两条路径 | [V2 发货全链路](PRD/V2发货单全链路协同管理PRD.md) |
+| 库存中心 | 按 SKU、仓库、团队记账，支持仓库与 SKU 汇总、批次和流水追溯 | [库存中心 2.0](PRD/库存中心2.0-库存查询批次库存库存流水PRD.md) · [2.1 查询与汇总](PRD/库存中心2.1-三页查询与汇总视图优化PRD.md) |
+| 仓储作业 | 调拨处理移仓与货权，加工处理组合品，损益处理盘差，其它出入库承接非标准收发 | [调拨](PRD/调拨单全流程管理-PRD.md) · [加工](<PRD/加工单全流程管理 PRD.md>) · [损益](PRD/损益单全流程管理PRD.md) · [其它出入库](PRD/其它出入库-PRD.md) |
+| 财务 | 按采购单审核通过时间追踪历史价，按发货单与 SKU 分摊头程，按 SKU 与仓库核算移动加权价 | [历史采购价](PRD/历史采购价管理PRD.md) · [头程费用](<PRD/头程费用迭代 V1.1PRD.md>) · [移动加权平均价](PRD/移动加权平均价PRD.md) |
+| 基础 | 供应商、仓库、角色、审批流程和敏感字段权限 | [仓库管理 V2.1](<PRD/仓库管理优化 V2.1-PRD.md>) · [供应商列表](PRD/供应商列表-PRD.md) · [业务知识库](docs/BUSINESS_LOGIC.md) |
+
+[下阶段候选项目](docs/中台下阶段重点项目规划.md)记录规划建议。经营决策看板、订单归集与预算对比等方向需结合评审结论确认范围和排期。
+
+## 原型入口索引
+
+顶部导航包含基础、财务、供应链、运营和产品。运营目前为预留入口。下表按业务域列出各独立入口，括号内是根路由键。仓库管理复用基础页面。
+
+| 分组 | 页面与路由 |
+|---|---|
+| 基础 | [基础配置](pages/workbench/index.html#basic)（`base`） · [仓库管理](pages/workbench/index.html#warehouseSku)（`warehouseSku`） · [角色管理](pages/role-management/index.html)（`roleManagement`） · [流程管理](pages/workflow-management/index.html)（`workflowManagement`） · [供应商列表](pages/supplier-list/index.html)（`supplierList`） |
+| 产品 | [产品列表](pages/product-list/index.html)（`productList`） · [属性管理](pages/category-management/index.html)（`categoryManagement`） · [SKU 映射](pages/overseas-sku-mapping/index.html)（`overseasSkuMapping`） |
+| 计划 | [需求预测](pages/demand-forecast/index.html)（`forecast`） · [备货计划](pages/stock-plan/index.html)（`stock`） · [采购计划](pages/purchase-plan-2/index.html)（`purchase`） · [发货计划](pages/shipment-plan-v2/index.html)（`shipment`，兼容 `shipmentV2`） |
+| 采购与履约 | [采购单](pages/purchase-orders/index.html)（`purchaseOrder`） · [采购变更](pages/purchase-changes/index.html)（`purchaseChange`） · [FBA 货件](pages/fba-shipment/index.html)（`fbaShipment`） · [提货单](pages/pickup-orders/index.html)（`pickupOrder`） · [发货单](pages/shipment-orders/index.html)（`shipmentOrder`） |
+| 库存 | [库存查询](pages/inventory-query/index.html)（`inventoryQuery`） · [库存流水](pages/inventory-flow/index.html)（`inventoryFlow`） · [批次库存](pages/batch-inventory/index.html)（`batchInventory`） |
+| 仓储作业 | [加工单](pages/processing-orders/index.html)（`processingOrder`） · [调拨单](pages/transfer-orders/index.html)（`transferOrder`） · [损益单](pages/inventory-adjustments/index.html)（`inventoryAdjustment`） · [其它出入库](pages/other-stock-orders/index.html)（`otherStockOrder`） |
+| 财务 | [移动加权价](pages/moving-weighted-avg-cost/index.html)（`movingWeightedAverageCost`） · [头程费用](pages/sku-first-leg-cost/index.html)（`skuFirstLegCost`） · [历史采购价](pages/historical-purchase-price/index.html)（`historicalPurchasePrice`） |
+
+### 评审前注意
+
+- **FBA 发货单**按最新 PRD 从领星同步。[发货计划原型](pages/shipment-plan-v2/app.js)仍保留旧的齐套自动生单逻辑，评审时请以全链路 PRD 第 4、13 章为准。第 12 章 Q12～Q14 仍待确认。
+
+## 文档分工
+
+| 需要了解的内容 | 位置与维护原则 |
+|---|---|
+| 项目约定、需求工作流 | [AGENTS.md](AGENTS.md) · 本地工作流位于 `.agents/skills/pm-requirement-workflow/` 和 `.agents/skills/ui-page-change/`，由本机维护，Git 不跟踪该目录。 |
+| 长期业务规则 | [BUSINESS_LOGIC.md](docs/BUSINESS_LOGIC.md) 记录跨模块状态、计算、库存、回写、权限和异常。涉及新规则或口径变化，先与需求方确认再写入。 |
+| 页面需求与验收 | [PRD/](PRD/) 记录字段、弹窗、文案、交互及验收标准。使用 PM 工作流的 `references/prd-template.md`，一级标题下直接写正文，流程图用 Mermaid。 |
+| 公共设计 | [UI_SPEC.md](docs/UI_SPEC.md) 记录共用组件与交互规范，三块布局以采购计划为基准。 |
+| 历史与依据 | [CHANGELOG.md](docs/CHANGELOG.md) 按日期记录变更。[会议纪要](docs/meeting-notes/)和[专业知识](<Professional knowledge/>)提供背景，待确认内容和推测需明确标注。 |
+
+不同版本有冲突时，先核对对应 PRD 的评审后改动和确认记录，再与原型、提交记录比对。原型实现差异、待确认问题和规划建议要分开记录。
+
+## 原型开发与验证
+
+- 纯静态 HTML、CSS、JavaScript，部分页面使用 `vendor/` 中的 Vue 3 和 Element Plus。页面资源放在 `pages/<目录>/`，现有页面以其 `index.html` 实际引用的文件为准。
+- 根 `app.js` 维护 `pages` 和 `pageNames`，`navigation.js` 维护独立子页路由和导航。新增入口时同步检查两处映射、菜单的 `data-page-nav` 及事件绑定，保留已有 URL。
+- 复用 `ui-kit.*`、`navigation.*`、`document-list.css`、`custom-select.*`、`warehouse-attributes.*`、`global-export.*` 与 `global-sync.*`。修改页面资源后按页面规范更新对应缓存参数。
+- 修改原型后启动本地 HTTP 服务，运行下面的检查。第二条命令依赖本地页面改动技能。三块布局脚本示例以库存查询为目标页，实际使用时换成改动页。
+
 ```bash
-# 先根据实际变更更新 docs/CHANGELOG.md，再提交并 push
-git add . && git commit -m "记录本次变更" && git push
+node scripts/validate-ui.mjs
+python3 .agents/skills/ui-page-change/scripts/check-three-blocks.py --base http://127.0.0.1:8000 inventory-query --ref purchase-plan-2
 ```
 
-**版本发布**（你说「上传 GitHub Pages」时）：
-```bash
-# 递增 app.js 的 VER → 更新 CHANGELOG/BUSINESS_LOGIC/UI_SPEC/README → 提交 → push
-git add . && git commit -m "feat: vx.x.x 版本说明" && git push
-```
+使用本机 Chrome 和 Playwright 无头模式实测相关点击流程，包括全选与行勾选、弹窗确认、保存及状态流转，检查 `pageerror` 与非预期报错。涉及表格时同时核对 1440px 和 1920px 视口的列对齐与展开宽度。语法检查不能替代交互验证。
 
-### 更新版本号（防止缓存问题）
+## 版本隔离与发布
 
-在 [app.js](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/app.js#L1) 中修改 `VER` 变量：
-
-```javascript
-   const VER = '1.7.6';  // 每次上传前递增版本号
-```
-
----
-
-## 📝 新增页面规范
-
-### 添加新页面
-
-1. 在 `pages/` 下创建新文件夹，如 `pages/new-module/`
-2. 按以下结构创建文件：
-   ```
-   pages/new-module/
-   ├── index.html
-   ├── app.js
-   └── styles.css
-   ```
-3. 在根目录 [app.js](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/app.js#L1) 中添加路由：
-   ```javascript
-   const pages = {
-     ...现有页面...,
-     newModule: './pages/new-module/index.html?v=${VER}'
-   };
-   ```
-4. 在 `index.html` 的导航菜单中添加新入口
-
-### 添加新弹窗/组件
-
-在对应页面文件夹下创建：
-```
-pages/purchase-orders/
-├── popup-name.js     ← 弹窗逻辑
-└── popup-name.css    ← 弹窗样式
-```
-
----
-
-## 🎨 UI 规范
-
-- 设计风格：Element Plus 企业后台风格
-- 组件库：Element Plus（el-table、el-dialog、el-form 等）
-- 完整交互规范（弹窗规则、表格溢出处理、差异数量颜色等）见 [UI_SPEC.md](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/docs/UI_SPEC.md)
-
----
-
-## 📚 相关资源
-
-- **PM 工作流**：https://github.com/heiquanrenheiquanren-lab/PM-
-- **Element Plus 文档**：https://element-plus.org/zh-CN/
-- **Vue 3 文档**：https://cn.vuejs.org/
-
----
-
-## 📝 更新日志
-
-| 版本 | 日期 | 变更内容 |
-|------|------|----------|
-| v1.7.6 | 2026-08-09 | 货权调整重构：调入团队手动选择 + 公共库存支持；发货单差异值蓝色可点击下钻 |
-| v1.7.5 | 2026-08-09 | 发货单大版本更新：新增已取消状态、差异明细弹窗、操作列重构、详情弹窗完善 |
-| v1.7.0 | 2026-08-09 | 接入需求预测与新版备货计划；统一浅色导航 |
-| v1.6.2 | 2026-08-09 | 货权调整弹窗全面重做（两步合一 + 搜索增强 + 团队字段） |
-| v1.5.2 | 2026-08-08 | 新增 docs/meeting-notes/ 会议纪要归档目录 |
-| v1.5.1 | 2026-08-08 | 发货单页面接入 + 统一浅色导航栏 |
-| v1.5.0 | 2026-08-07 | 货权调整弹窗改为 Vue 3 + Element Plus 版 |
-| v1.4.0 | 2026-08-07 | 修复缓存问题，刷新版本号 |
-| v1.3.1 | 2026-08-07 | 初始版本 |
-
-> 完整变更记录见 [CHANGELOG.md](file:///Users/kafeiyang/我的项目（焊捷）/Middle-Platform-Pages/docs/CHANGELOG.md)
-
----
-
-*这个 README 帮助你快速识别和管理此项目。如果新增了重要功能，请记得更新此处的说明。*
+1. 本仓库与同级独立项目 `2.0 MP` 分开维护，禁止跨项目修改或推送。文档中的业务版本号不代表仓库切换。
+2. 日常改动不自动递增根 `app.js` 的发布版本 `VER`，不自动提交或推送。页面资源缓存参数与根发布版本分开维护。
+3. 明确要求推送 GitHub 时，先按实际改动更新 [CHANGELOG.md](docs/CHANGELOG.md)，再按授权范围提交、推送。未经明确授权不得执行 `git push`。
+4. 明确要求上传 GitHub Pages 时，递增 `VER`，核对根脚本及子页缓存引用，同步 CHANGELOG、BUSINESS_LOGIC、UI_SPEC 和 README，验证完成后统一提交并推送。跨模块业务规则仍需先确认。

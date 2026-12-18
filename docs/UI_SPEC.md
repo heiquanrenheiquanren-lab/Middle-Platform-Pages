@@ -206,6 +206,15 @@
    ```
 6. **实现参照**：`pages/purchase-orders/app-1.7.61.js`（`renderBatchEditModal` / `syncBatchNavItem`）、`pages/purchase-orders/styles-1.7.60.css`（`.purchase-batch-modal .pb-nav-*`）以及 `pages/purchase-orders/change-initiate.css`（`.ci-nav-*`）。
 
+### 1.10 弹窗内「已有 + 新增」子项卡片导航与次级新增按钮规范（强制）
+
+> 适用于在弹窗左侧同时展示「已有子项 + 本次新增子项」并支持弹窗内继续新增/复制的场景（如：**新增 SKU / 编辑 SPU 弹窗**左侧「关联 SKU」导航）。
+
+1. **未选中卡片常驻细边框**：左侧导航卡片在常态（未选中）时**必须**具备清晰的 `1px solid #e2e8f0` 浅灰边框与 `8px` 圆角白底（禁止使用透明无边框导致仅选中项有框、其余卡片漂浮）；悬停态加深为 `border-color: #b9dcff; background: #f7faff`，卡片间距 `gap: 8px`。
+2. **新增 / 复制项一律置顶**：点击 `+ 新增` 或卡片内「复制」生成的新草稿，以及进入「新增 SKU」弹窗时默认创建的空白草稿，**必须排在左侧列表最上方**并自动聚焦选中，打绿色 `新增` 标签与已有项区分，避免长列表下新建项被压在底部难以找到。
+3. **弹窗内次级 `+ 新增` 按钮采用淡蓝虚线边框**：弹窗左侧栏头或区块内的 `+ 新增` 属于次级操作，**禁止使用深蓝实心按钮**（避免与弹窗底部「保存 / 提交审核」主按钮争抢视觉重心）；统一采用淡蓝虚线边框样式：`background: #f2f7ff; color: #1677ff; border: 1px dashed #91caff; border-radius: 5px`（悬停 `background: #e6f0ff; border-color: #1677ff`）。
+4. **附件拖拽上传区文字层级**：上传区底色采用清爽淡蓝 `#f0f6ff` + 虚线边框 `#91caff`；主提示（「点击或拖拽上传附件」）蓝色高亮（`#1677ff; font-weight: 600`），下方格式与大小说明统一为细灰色小字（`font-size: 11.5px; font-weight: 400; color: #8c95a3`）。
+
 ---
 
 ## 二、表格列规范
@@ -345,6 +354,37 @@ console.log({
 - **字段平铺展示，禁止按业务分类分组**：字段直接以复选框网格平铺排列，不得出现分组标题、组级「全选/取消」按钮等任何分组结构。该规则适用于现有页面（采购计划、采购单等）及后续所有新增的列配置功能。
 - 面板保留能力：字段搜索、固定列锁定展示（锁定项勾选且禁用）、已选列拖拽排序、恢复默认、保存并应用。
 - 列定义数据中的 `group` 字段仅作代码维护用途，不再驱动面板分组展示；新增页面定义列时仍可填写，但面板一律平铺。
+
+### 2.9 卡片式分组列表 / 展开式独立卡片视图规范（强制）
+
+> 适用于「一个父对象 + 展开子明细列表」且父对象间需要清晰视觉隔离的表格视图（如：**产品列表 SPU 视图**及后续类似分组展开列表）。保留原生 `<table>` 的表头吸顶、列配置、列宽拖拽与全宽子表能力，同时让每组父子内容呈现为彼此独立的白底圆角卡片。
+
+1. **灰底画布 + 独立白卡片（10px 间隔）**：
+   - 滚动容器 `.table-wrap`（加视图状态类如 `.is-spu-card-view`）与 `<table>` 统一铺页面背景灰 `#e9edf3`，内边距 `0 10px 10px`；`<table>` 使用 `border-collapse: separate; border-spacing: 0`。
+   - 吸顶表头 `thead th` 保持 `#f5f7fa` 底色，通过 `border-bottom: 10px solid #e9edf3` 与首张卡片自然拉开 `10px` 间距。
+   - 每个父对象（收起态为单行主行，展开态为「主行 + 子明细行」）构成一张完整白底卡片：外框 `1px solid #d8dfe8`、四角 `8px` 圆角（收起态主行四角圆角；展开态主行上圆角 + 柔和浅蓝灰 `#fafcff`、子明细行下圆角 + 纯白 `#fff`）。独立卡片内嵌子表不再额外加左侧彩色竖线，保持四周统一的细边框即可。
+2. **卡片间隔行防覆盖（避坑铁律）**：
+   - 相邻两张卡片之间插入 `<tr class="spu-card-spacer" aria-hidden="true"><td colspan="..."></td></tr>`，高度固定 `10px`，**必须显式设置 `background: #e9edf3 !important`**（与外层画布同色）并清零 `padding`、`border`、`box-shadow` 与 `position: static`。
+   - **严禁仅写 `background: transparent` 或低优先级选择器**：表格若有左右固定列规则（如 `.product-table.v2-spu-table tbody > tr:not(.spu-variants-row) > td.v2-sticky-left` 设了白底），间隔行选择器必须覆盖 `.v2-sticky-left` / `.v2-sticky-right`，并在交付前通过无头浏览器实测确认 `getComputedStyle(spacerTd).backgroundColor` 为画布灰色而非白色。
+3. **标准 CSS 模板**：
+   ```css
+   .table-wrap.is-spu-card-view { background: #e9edf3 !important; padding: 0 10px 10px; }
+   .v2-spu-table { border-collapse: separate !important; border-spacing: 0 !important; background: #e9edf3 !important; }
+   .v2-spu-table thead th { border-bottom: 10px solid #e9edf3 !important; background: #f5f7fa !important; }
+   .product-table.v2-spu-table tbody > tr.spu-card-spacer,
+   .product-table.v2-spu-table tbody > tr.spu-card-spacer > td,
+   .product-table.v2-spu-table tbody > tr.spu-card-spacer > td.v2-sticky-left,
+   .product-table.v2-spu-table tbody > tr.spu-card-spacer > td.v2-sticky-right {
+     position: static !important;
+     height: 10px !important;
+     padding: 0 !important;
+     border: 0 !important;
+     box-shadow: none !important;
+     background: #e9edf3 !important;
+     pointer-events: none;
+   }
+   ```
+4. **实现参照**：`pages/product-list/app.js`（`renderSpuView`）与 `pages/product-list/styles.css`（`.table-wrap.is-spu-card-view` / `.spu-card-head` / `.spu-card-spacer`）。
 
 ## 三、交互操作规范
 
