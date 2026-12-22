@@ -259,7 +259,7 @@
 2. **Grid/Flex 容器层**：CSS Grid 子元素默认 `min-width:auto`，即使内部表格设置了 `overflow-x:auto` 也无法收缩，会被内容撑破父容器
 3. **Element Plus el-table 层**：
    - 外层容器 `.el-table` 或父包装 div 如果设置了 `overflow:hidden`，会把 el-scrollbar 的横向滚动条裁剪掉
-   - `.el-table__body-wrapper` / `.el-table__header-wrapper` 内部的 `.el-scrollbar__wrap` 会被 Element Plus JS 动态设置为 `overflow-x:hidden`，必须用 `!important` 强制覆盖
+   - Element Plus 用表体内部的 `.el-scrollbar__wrap` 承接横向滚动，表头和合计由组件同步位置。对表头强制设置 `overflow-x:auto` 会在表头下方多出一条滚动条
 
 #### 2.6.2 必须遵守的布局层级（从外到内）
 
@@ -269,8 +269,8 @@
 | 2. 业务区容器 | `.stock-business`（Grid 子项）| `min-width:0; min-height:0; overflow:auto` | 无 |
 | 3. 表格包装容器 | `.xxx-table` | `width:100%; min-width:0` | `overflow:hidden`（会裁剪滚动条）|
 | 4. el-table 本体 | `.el-table` | `width:100%`；圆角在这一层实现 | 无 |
-| 5. el-table 滚动容器 | `.el-table__body-wrapper` / `.el-table__header-wrapper` | `overflow-x:auto !important` | 无 |
-| 6. el-scrollbar 滚动条 | `.el-scrollbar__wrap`（body/header 内部）| `overflow-x:auto !important` | 无 |
+| 5. 表头、表体外层及合计容器 | `.el-table__header-wrapper`、`.el-table__body-wrapper`、`.el-table__footer-wrapper` | 保留组件默认溢出样式 | `overflow-x:auto/scroll` |
+| 6. 表体滚动容器 | `.el-table__body-wrapper .el-scrollbar__wrap` | 保留组件滚动行为，横向条位于表体底部、合计或分页上方 | 重复添加横向滚动容器 |
 | 7. table 标签 | `table` | `min-width:XXXpx !important; width:XXXpx !important`（根据列宽总和设定）| 无 |
 | 8. 查询面板/表单 | `.query-panel` | 如果内部表单总宽超过容器，必须自己 `overflow-x:auto` | 不能让表单撑宽外层容器 |
 | 9. 操作按钮栏 | `.action-strip` | `min-width:0; overflow-x:auto; white-space:nowrap` | 无 |
@@ -294,11 +294,7 @@
 .stock-business-table > .el-table{border-radius:6px;overflow:hidden}
 .stock-business-table .el-table{width:100%}
 
-/* 强制启用横向滚动（Element Plus 会动态覆盖，必须 !important）*/
-.stock-business-table .el-table .el-table__body-wrapper,
-.stock-business-table .el-table .el-table__header-wrapper{overflow-x:auto!important}
-.stock-business-table .document-table .el-table__body-wrapper .el-scrollbar__wrap,
-.stock-business-table .document-table .el-table__header-wrapper .el-scrollbar__wrap{overflow-x:auto!important}
+/* 保留 Element Plus 表体自带的滚动条，表头和合计由组件同步 */
 
 /* 表格最小宽度 = 所有列的 min-width 之和 + 边框，防止列被压缩 */
 .stock-business-table .document-table table{min-width:1060px!important;width:1060px!important}
@@ -1096,7 +1092,7 @@ border-radius: 8px;
 - [ ] **表格横向滚动（强制必查）**：
   - [ ] 所有 Grid/Flex 子项容器（`.stock-business`、表格包装层、查询面板）是否都加了 `min-width:0`？
   - [ ] 表格包装容器是否**没有**设置 `overflow:hidden`？（会裁剪滚动条）
-  - [ ] `.el-table__body-wrapper` / `.el-scrollbar__wrap` 是否强制 `overflow-x:auto !important`？
+  - [ ] 1440px、1920px 实测宽表：横向条只在表体底部。拖至最右时，表头、表体和合计列对齐，固定列仍可见。切换 Tab 后重复检查。
   - [ ] `table` 标签是否设置了正确的 `min-width`（等于所有列 min-width 之和）？
   - [ ] 查询面板/操作栏/状态栏是否自己处理了 `overflow-x:auto`，不会撑宽外层？
   - [ ] 控制台验证：`wrap.scrollWidth > wrap.clientWidth` 时 `getComputedStyle(wrap).overflowX === "auto"`，且横向滚动到底能看到操作列所有按钮？

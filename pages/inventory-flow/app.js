@@ -11,7 +11,7 @@
   const defaultDateRange=()=>[];
 
   // 库存流水示例数据：覆盖常用出入库类型与各快捷时间段（今天/昨天/近7天/近30天/本月/上月）
-  const sourceFlows=[
+  const sourceFlows=[InventoryFlowAge.sample,
     {sku:'FF123456',warehouse:'跨跃猫物流仓',team:'TikTok',opType:'采购入库',before:0,after:200,opNo:'RK20261130003',bizNo:'TH20261130001',batchNos:['PC2611300003'],operator:'系统',operatedAt:daysAgoAt(0,'10:45')},
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'销售出库',before:210,after:180,opNo:'XS20261130019',bizNo:'SO20261130088',batchNos:[],operator:'系统',operatedAt:daysAgoAt(0,'09:20')},
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'调拨入库',before:150,after:210,opNo:'RK20261129005',bizNo:'DN20261110002',batchNos:[],operator:'系统',operatedAt:daysAgoAt(1,'16:20')},
@@ -35,12 +35,12 @@
     {sku:'34001001110',warehouse:'梧州供应商仓',team:'供应商团队',opType:'采购入库',before:26,after:56,opNo:'WZ-RK20260819007',bizNo:'CG20260818004',batchNos:['PC2608190001'],operator:'系统',operatedAt:'2026-08-19 10:00'},
     {sku:'U00US160015',warehouse:'台州华熙灯饰有限公司',team:'采购团队',opType:'采购入库',before:0,after:50,opNo:'TZ-RK20260903006',bizNo:'CG20260901003',batchNos:['PC2609030001'],operator:'系统',operatedAt:'2026-09-03 10:00'}
   ];
-  const productNames={FF123456:'自动变光焊接面罩基础款',U00US160015:'ARC160焊机美规套装',U00US260010:'CUT55 ProLux等离子切割机','130US160003':'ARC160（AC-美规）','140US260008':'CUT55 ProLux','34001001110':'焊接帽子迷彩2-6 7/8'};
+  const productNames={'MIG-200':'多功能气保焊机 200A',FF123456:'自动变光焊接面罩基础款',U00US160015:'ARC160焊机美规套装',U00US260010:'CUT55 ProLux等离子切割机','130US160003':'ARC160（AC-美规）','140US260008':'CUT55 ProLux','34001001110':'焊接帽子迷彩2-6 7/8'};
   const supportedFlows=sourceFlows.filter(row=>window.WarehouseAttributes.of(row.warehouse)!=='平台仓');
 
   const appInstance=createApp({
     setup(){
-      const flows=ref(clone(supportedFlows).map(row=>({...row,name:productNames[row.sku]||'—',warehouseCode:window.WarehouseAttributes.codeOf(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'-'})));
+      const flows=ref(clone(supportedFlows).map(InventoryFlowAge.withChanges).map(row=>({...row,name:productNames[row.sku]||'—',warehouseCode:window.WarehouseAttributes.codeOf(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'-'})));
       const filters=reactive({skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});
       const applied=reactive(clone(filters));
       const page=ref(1),pageSize=ref(20);
@@ -77,9 +77,10 @@
       const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
       const exportPlaceholder=()=>ElMessage.info('导出功能开发中，敬请期待');
 
-      return{filters,teams,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
+      return{flowAge:ref(null),supportsAge:InventoryFlowAge.supports,filters,teams,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
     }
   });
+  appInstance.component('FlowAgeDialog',InventoryFlowAge.dialog);
   window.WarehouseAttributes.install(appInstance);
   appInstance.use(window.ElementPlus,{locale:window.UIKit&&window.UIKit.elLocaleZhCn}).mount('#app');
 })();

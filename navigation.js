@@ -30,7 +30,8 @@
     movingWeightedAverageCost: '../moving-weighted-avg-cost/index.html',
     inventoryQuery: '../inventory-query/index.html',
     inventoryFlow: '../inventory-flow/index.html',
-    batchInventory: '../batch-inventory/index.html',
+    teamAging: '../team-aging/index.html',
+    batchInventory: '../team-aging/index.html#batch',
     processingOrder: '../processing-orders/index.html',
     transferOrder: '../transfer-orders/index.html',
     inventoryAdjustment: '../inventory-adjustments/index.html',
@@ -72,6 +73,7 @@
   ];
 
   var sideIcons = [
+    { label: '库存中心', icon: 'inventory' },
     { label: '仓储管理', icon: 'inventory' },
     { label: '计划管理', icon: 'plan' },
     { label: '供应链协同', icon: 'collaboration' },
@@ -428,6 +430,25 @@
         node.nodeValue = node.nodeValue.replace(/发货计划\s*V[12]/g, '发货计划');
       }
       if (location.pathname.indexOf('/shipment-plan-v2/') >= 0) item.classList.add('active');
+    });
+  }
+
+  function mountInventoryCenter() {
+    document.querySelectorAll('[data-page-nav="batchInventory"]').forEach(function (batch) {
+      var group = batch.parentElement;
+      var query = group.querySelector('[data-page-nav="inventoryQuery"]');
+      if (!query || group.querySelector('[data-page-nav="teamAging"]')) return;
+      var title = query.previousElementSibling;
+      if (!title || !/仓储管理|库存管理/.test(title.textContent)) return;
+      var item = batch.cloneNode(true);
+      item.dataset.pageNav = 'teamAging';
+      item.classList.toggle('active', location.pathname.includes('/team-aging/'));
+      item.innerHTML = '<span class="mini">▥</span>团队库龄';
+      batch.replaceWith(item);
+      var center = title.cloneNode(true);
+      center.innerHTML = center.innerHTML.replace(/仓储管理|库存管理/, '库存中心');
+      title.before(center);
+      item.after(title);
     });
   }
 
@@ -822,6 +843,7 @@
     mountFbaShipmentNav();
     normalizeShipmentPlanNav();
     renameWarehouseNavigation();
+    mountInventoryCenter();
 
     var collapsed = false;
     try { collapsed = window.localStorage.getItem('middle-platform-nav-collapsed') === '1'; } catch (error) { /* local file fallback */ }

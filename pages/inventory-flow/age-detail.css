@@ -1,0 +1,13 @@
+.flow-age-dialog.el-dialog{border-radius:10px;padding:20px 24px;box-shadow:0 24px 64px rgba(15,27,45,.18),0 6px 20px rgba(15,27,45,.08)}
+.flow-age-dialog .el-dialog__title{font-size:16px;font-weight:600}
+.flow-age-dialog p{margin:0 0 8px;color:#677489;font-size:13px}
+.flow-age-dialog table{width:100%;border-spacing:0;margin-top:16px;font-size:13px;font-variant-numeric:tabular-nums}
+.flow-age-dialog :is(td,th){padding:12px;text-align:right;border-bottom:1px solid #e9edf3}
+.flow-age-dialog :is(thead,tbody) tr>:nth-child(-n+2),.flow-age-dialog tfoot th:first-child{text-align:left}
+.flow-age-dialog th{background:#f6f8fb;color:#344154}
+.flow-age-dialog .negative{color:#d34d42}
+.flow-age-dialog .positive{color:#158451}
+.flow-age-foot{display:flex;align-items:center;gap:10px;font-size:13px}
+.flow-age-foot span{background:#f5f7fa;border-radius:999px;padding:6px 12px;color:#606975;font-size:12px}
+.flow-age-foot b{color:#243246}
+.flow-age-foot button{margin-left:auto;min-width:72px}

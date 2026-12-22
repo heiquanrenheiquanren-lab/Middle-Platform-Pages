@@ -2,13 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>库存查询</title>
   <link rel="stylesheet" href="../../vendor/element-plus.css">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
-  <link rel="stylesheet" href="./styles.css?v=1.0.36">
+  <link rel="stylesheet" href="./styles.css?v=1.0.39">
   <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.0">
 </head>
 <body data-ui-kit-page="standard" class="ui-page-canvas">
   <div id="app" v-cloak>
@@ -47,26 +49,37 @@
           </section>
 
           <section class="action-strip">
-            <div class="action-left"><el-button>导出</el-button><el-tooltip :disabled="!groupByWarehouseSku" content="货权调拨需指定调出团队，请取消勾选「按仓库+SKU汇总」后操作" placement="top"><span class="ownership-btn-wrap"><el-button type="primary" :disabled="groupByWarehouseSku || !selectedRows.length" @click="openBatchOwnershipTransfer">货权调拨{{ !groupByWarehouseSku && selectedRows.length ? `（${selectedRows.length}）` : '' }}</el-button></span></el-tooltip></div>
-            <div class="action-right"><div class="action-check-group"><el-checkbox v-model="groupByWarehouseSku" @change="handleGroupByChange">按仓库+SKU汇总</el-checkbox><el-tooltip content="勾选后合并同一仓库、同一 SKU 下各团队的库存数据；取消勾选恢复按团队明细展示" placement="top"><span class="header-help zero-help" tabindex="0" aria-label="按仓库+SKU汇总说明">?</span></el-tooltip></div><div class="action-check-group"><el-checkbox v-model="hideZero" @change="page=1">隐藏 0 库存数据</el-checkbox><el-tooltip content="勾选后隐藏可用库存、不可用库存、头程在途、在库总量、待采购库存同时都为0的数据" placement="top"><span class="header-help zero-help" tabindex="0" aria-label="隐藏0库存数据说明">?</span></el-tooltip></div></div>
+            <div class="action-left"><el-button data-custom-export="true" @click="exportVisible" :disabled="!sortedRows.length">导出</el-button><el-tooltip :disabled="!groupByWarehouseSku" content="货权调拨需指定调出团队，请取消勾选「按仓库+SKU汇总」后操作" placement="top"><span class="ownership-btn-wrap"><el-button type="primary" :disabled="groupByWarehouseSku || !selectedRows.length" @click="openBatchOwnershipTransfer">货权调拨{{ !groupByWarehouseSku && selectedRows.length ? `（${selectedRows.length}）` : '' }}</el-button></span></el-tooltip></div>
+            <div class="action-right"><div class="action-check-group"><el-checkbox v-model="groupByWarehouseSku" @change="handleGroupByChange">按仓库+SKU汇总</el-checkbox><el-tooltip content="勾选后合并同一仓库、同一 SKU 下各团队的库存数据；取消勾选恢复按团队明细展示" placement="top"><span class="header-help zero-help" tabindex="0" aria-label="按仓库+SKU汇总说明">?</span></el-tooltip></div><div class="action-check-group"><el-checkbox v-model="hideZero" @change="page=1">隐藏 0 库存数据</el-checkbox><el-tooltip content="勾选后隐藏可用库存、不可用库存、头程在途、在库总量、待采购库存同时都为0的数据" placement="top"><span class="header-help zero-help" tabindex="0" aria-label="隐藏0库存数据说明">?</span></el-tooltip></div>
+              <button class="column-config-trigger" type="button" title="列配置" aria-label="列配置" @click="editColumns">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"></rect><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"></path></svg>
+              </button>
+            </div>
           </section>
 
           <section class="table-area">
-            <el-table ref="inventoryTable" :data="pagedRows" height="100%" row-key="rowKey" class="inventory-table" show-summary :summary-method="getSummaries" @sort-change="handleSortChange" @selection-change="handleSelectionChange">
+            <el-table ref="inventoryTable" scrollbar-always-on :data="pagedRows" height="100%" row-key="rowKey" class="inventory-table" show-summary :summary-method="getSummaries" @sort-change="handleSortChange" @selection-change="handleSelectionChange">
               <el-table-column type="selection" width="46" fixed="left" reserve-selection :selectable="canSelectRow"></el-table-column>
               <el-table-column prop="warehouse" label="仓库名称" min-width="200" fixed="left" show-overflow-tooltip><template #default="scope"><div class="warehouse-cell"><span class="warehouse-attribute-inline__name">{{ scope.row.warehouse }}</span><div class="warehouse-code-line"><small>{{ scope.row.warehouseCode }}</small><el-tag v-if="scope.row.warehouseAttribute" size="small" type="info" effect="plain">{{ scope.row.warehouseAttribute }}</el-tag></div></div></template></el-table-column>
               <el-table-column prop="sku" label="SKU" width="198" fixed="left"><template #default="scope"><div class="sku-cell"><div class="sku-values"><div class="sku-primary"><span class="sku-code">{{ scope.row.sku }}</span><button class="copy-sku-button" :class="{copied:copiedRowKey===scope.row.rowKey}" type="button" :title="copiedRowKey===scope.row.rowKey?'已复制':'复制 SKU'" :aria-label="copiedRowKey===scope.row.rowKey?`已复制 SKU ${scope.row.sku}`:`复制 SKU ${scope.row.sku}`" @click.stop="copySku(scope.row.sku,scope.row.rowKey)"><svg v-if="copiedRowKey===scope.row.rowKey" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div><div class="sku-secondary">领星 SKU：{{ scope.row.lingxingSku }}</div></div></div></template></el-table-column>
               <el-table-column label="海外仓/FNSKU" width="206" fixed="left"><template #default="scope"><div class="sku-mapping-cell"><div><span>海外仓 SKU：</span><b>{{ scope.row.overseasSku }}</b></div><div><span>FNSKU：</span><b>{{ scope.row.fnsku }}</b></div></div></template></el-table-column>
               <el-table-column v-if="!groupByWarehouseSku" prop="team" label="团队" width="130" fixed="left" show-overflow-tooltip></el-table-column>
-              <el-table-column prop="name" label="产品名称" min-width="260"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg class="image-placeholder-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
-              <el-table-column prop="available" width="104" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">可用库存<el-tooltip content="可被销售订单、发货单、加工单等业务单据直接占用并安排出库的数量。可用库存=在库库存−不可用库存；库存流水仅记录可用库存的实际变动。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button v-if="groupByWarehouseSku" class="number-link" :class="{'qty-danger':scope.row.available<0}" @click="openMetric(scope.row,'team','')">{{ qty(scope.row.available) }}</button><span v-else :class="quantityClass(scope.row.available)">{{ qty(scope.row.available) }}</span></template></el-table-column>
-              <el-table-column prop="unavailable" width="112" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">不可用库存<el-tooltip content="在库但当前不可销售的数量。不可用库存=订单占用+冻结+其他不可售库存，也等于在库库存−可用库存；点击查看构成来源" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button v-if="unavailableVisible(scope.row)&&scope.row.unavailable!=null" class="number-link" @click="openMetric(scope.row,'unavailable')">{{ qty(scope.row.unavailable) }}</button><span v-else class="qty-muted">—</span></template></el-table-column>
-              <el-table-column prop="inTransit" width="104" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">头程在途<el-tooltip content="已从国内仓库发出、尚未完成目标海外仓入库的数量，由中台按发货单计算，可点击查看明细，来源单据仅为发货单。海外仓在途（无团队）是海外仓接口返回的在途数量，两者口径不同，不可相加。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button class="number-link" @click="openMetric(scope.row,'inTransit')">{{ qty(scope.row.inTransit) }}</button></template></el-table-column>
-              <el-table-column prop="inStockTotal" width="128" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">在库总量<el-tooltip content="在库总量=可用库存+不可用库存。海外仓、平台仓按接口返回的在库与可用快照计算不可用库存，可与可用库存直接相加" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="inStockVisible(scope.row)?'qty-normal':'qty-muted'">{{ inStockVisible(scope.row)?qty(scope.row.inStockTotal):'—' }}</span></template></el-table-column>
-              <el-table-column prop="overseasInTransit" width="176" align="right"><template #header><span class="header-with-help header-with-help--nowrap">海外仓在途（无团队）<el-tooltip content="直接取自海外仓接口返回的在途数量，中台不做计算，也不按团队拆分。同一 SKU 在该仓库下各团队行显示相同数值，因此不参与列表合计。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="scope.row.overseasInTransit==null?'qty-muted':'qty-normal'">{{ scope.row.overseasInTransit==null?'—':qty(scope.row.overseasInTransit) }}</span></template></el-table-column>
-              <el-table-column prop="pendingPurchase" width="112" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">待采购库存<el-tooltip content="采购单状态为「待提交」「待审核」的采购数量合计。未勾选「按仓库+SKU汇总」时按当前行所属团队统计；勾选后合并统计该仓库 + SKU 下全部团队的待采购数量。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="scope.row.pendingPurchase==null?'qty-muted':'qty-normal'">{{ scope.row.pendingPurchase==null?'—':qty(scope.row.pendingPurchase) }}</span></template></el-table-column>
-              <el-table-column v-if="!groupByWarehouseSku" prop="weightedAge" width="118" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">加权库龄<el-tooltip content="仅自营仓、物流中转仓展示批次加权库龄；其他仓库不记录批次，显示—" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button v-if="scope.row.weightedAge!=null" class="number-link weighted-age-link" @click="openMetric(scope.row,'age')">{{ ageText(scope.row.weightedAge) }}</button><span v-else class="qty-muted">—</span></template></el-table-column>
-              <el-table-column prop="developer" label="产品负责人" width="110" align="center" show-overflow-tooltip></el-table-column>
+              <template v-for="(field,index) in visibleFields" :key="field+'-'+index">
+                <el-table-column v-if="field==='name'" prop="name" label="产品名称" min-width="260"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg class="image-placeholder-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
+                <el-table-column v-if="field==='available'" prop="available" width="104" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">可用库存<el-tooltip content="可被销售订单、发货单、加工单等业务单据直接占用并安排出库的数量。可用库存=在库库存−不可用库存；库存流水仅记录在库库存的实际变动。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button v-if="groupByWarehouseSku" class="number-link" :class="{'qty-danger':scope.row.available<0}" @click="openMetric(scope.row,'team','')">{{ qty(scope.row.available) }}</button><span v-else :class="quantityClass(scope.row.available)">{{ qty(scope.row.available) }}</span></template></el-table-column>
+                <el-table-column v-if="field==='unavailable'" prop="unavailable" width="112" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">不可用库存<el-tooltip content="在库但当前不可销售的数量。不可用库存=订单占用+冻结+其他不可售库存，也等于在库库存−可用库存；点击查看构成来源" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button v-if="unavailableVisible(scope.row)&&scope.row.unavailable!=null" class="number-link" @click="openMetric(scope.row,'unavailable')">{{ qty(scope.row.unavailable) }}</button><span v-else class="qty-muted">—</span></template></el-table-column>
+                <el-table-column v-if="field==='inTransit'" prop="inTransit" width="104" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">头程在途<el-tooltip content="已从国内仓库发出、尚未完成目标海外仓入库的数量，由中台按发货单计算，可点击查看明细，来源单据仅为发货单。海外仓在途（无团队）是海外仓接口返回的在途数量，两者口径不同，不可相加。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><button class="number-link" @click="openMetric(scope.row,'inTransit')">{{ qty(scope.row.inTransit) }}</button></template></el-table-column>
+                <el-table-column v-if="field==='inStockTotal'" prop="inStockTotal" width="128" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">在库总量<el-tooltip content="在库总量=可用库存+不可用库存。海外仓、平台仓按接口返回的在库与可用快照计算不可用库存，可与可用库存直接相加" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="inStockVisible(scope.row)?'qty-normal':'qty-muted'">{{ inStockVisible(scope.row)?qty(scope.row.inStockTotal):'—' }}</span></template></el-table-column>
+                <el-table-column v-if="field==='overseasInTransit'" prop="overseasInTransit" width="176" align="right"><template #header><span class="header-with-help header-with-help--nowrap">海外仓在途（无团队）<el-tooltip content="直接取自海外仓接口返回的在途数量，中台不做计算，也不按团队拆分。同一 SKU 在该仓库下各团队行显示相同数值，因此不参与列表合计。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="scope.row.overseasInTransit==null?'qty-muted':'qty-normal'">{{ scope.row.overseasInTransit==null?'—':qty(scope.row.overseasInTransit) }}</span></template></el-table-column>
+                <el-table-column v-if="field==='pendingPurchase'" prop="pendingPurchase" width="112" align="right" sortable="custom" :sort-orders="['ascending','descending',null]"><template #header><span class="header-with-help">待采购库存<el-tooltip content="采购单状态为「待提交」「待审核」的采购数量合计。未勾选「按仓库+SKU汇总」时按当前行所属团队统计；勾选后合并统计该仓库 + SKU 下全部团队的待采购数量。" placement="top"><span class="header-help" @click.stop>?</span></el-tooltip></span></template><template #default="scope"><span :class="scope.row.pendingPurchase==null?'qty-muted':'qty-normal'">{{ scope.row.pendingPurchase==null?'—':qty(scope.row.pendingPurchase) }}</span></template></el-table-column>
+                <el-table-column v-if="field==='developer'" prop="developer" label="产品负责人" width="110" align="center" show-overflow-tooltip></el-table-column>
+                <el-table-column v-if="isBand(field)" :prop="field" :label="fieldLabels[field]" width="134" align="right" sortable="custom">
+                  <template #header><el-tooltip content="该库龄段的剩余在库件数，含占用和冻结。— 表示不适用或缺少数据。" placement="top">
+                    <span>{{fieldLabels[field]}}</span>
+                  </el-tooltip></template>
+                  <template #default="{row}"><span :class="{'qty-muted':row[field]==null || row[field]===0}">{{row[field]==null?'—':qty(row[field])}}</span></template>
+                </el-table-column>
+              </template>
               <el-table-column label="操作" width="88" fixed="right" align="center"><template #default="scope"><div class="inventory-row-actions"><el-button link type="primary" @click="openMetric(scope.row,'flow')">库存流水</el-button></div></template></el-table-column>
               <template #empty><el-empty description="暂无符合条件的库存记录"></el-empty></template>
             </el-table>
@@ -77,40 +90,74 @@
             <el-pagination v-model:current-page="page" v-model:page-size="pageSize" layout="sizes, prev, pager, next, jumper" :page-sizes="[10,20,50]" :total="filteredRows.length"></el-pagination>
           </footer>
         </main>
+        <flow-age-dialog ref="flowAge"></flow-age-dialog>
       </div>
 
+      <el-drawer v-model="configOpen" direction="rtl" size="680px" append-to-body :with-header="false" class="purchase-column-drawer">
+        <div class="purchase-column-config">
+          <header class="purchase-column-header">
+            <div class="purchase-column-title">列配置</div>
+          </header>
+          <div class="purchase-column-content">
+            <div class="purchase-column-options">
+              <input class="purchase-column-search" v-model="keyword" placeholder="搜索字段，如 180、库龄" aria-label="搜索字段">
+              <div class="purchase-column-checks">
+                <label v-for="key in choices" :key="key" :class="{ locked: locked.includes(key) }">
+                  <input type="checkbox" :checked="locked.includes(key)||draft.includes(key)" :disabled="locked.includes(key)" @change="toggleColumn(key,$event.target.checked)">
+                  <span>{{fieldLabels[key]}}</span>
+                </label>
+              </div>
+              <div v-if="!choices.length" class="purchase-column-none">没有匹配的字段</div>
+            </div>
+            <div class="purchase-column-selected">
+              <div class="purchase-column-selected-title">已选 <span>({{draft.length+locked.length}})</span></div>
+              <p>拖动可调整非固定列顺序</p>
+              <div class="purchase-column-selected-list">
+                <div v-for="(key,index) in [...locked.slice(0,-1),...draft,'action']" :key="key" :data-column="key"
+                  class="purchase-column-selected-item" :class="{ locked: locked.includes(key) }"
+                  :draggable="!locked.includes(key)"
+                  @dragstart="dragColumn($event,key)" @dragend="dragKey=''" @dragover.prevent @drop.prevent="dropColumn($event,key)">
+                  <span class="purchase-column-grip">{{ locked.includes(key) ? '·' : '⋮⋮' }}</span>
+                  <span class="purchase-column-order">{{ index + 1 }}</span>
+                  <span>{{fieldLabels[key]}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer class="purchase-column-footer">
+            <button class="ui-button" type="button" @click="restoreColumns">恢复默认</button>
+            <div>
+              <button class="ui-button" type="button" @click="configOpen=false">取消</button>
+              <button class="ui-button ui-button--primary" type="button" @click="saveColumns">保存并应用</button>
+            </div>
+          </footer>
+        </div>
+      </el-drawer>
       <el-dialog v-model="detailVisible" :width="detailMode==='flow' ? '1280px' : '920px'" align-center destroy-on-close :class="['inventory-modal',{'inventory-modal--flow':detailMode==='flow'}]">
         <template #header><div class="modal-title"><div><h2>{{ currentRow?.sku }}｜{{ detailTitle }}</h2><p>{{ currentRow?.warehouse }} · {{ currentRow?.name }}<span v-if="detailTeam && detailMode!=='team' && detailMode!=='flow'"> · {{ detailTeam }}</span></p></div></div></template>
         <template v-if="currentRow">
-          <div class="modal-summary" v-if="detailMode!=='flow' && detailMode!=='age'">
+          <div class="modal-summary" v-if="detailMode!=='flow'">
             <div><span>可用库存</span><b :class="quantityClass(detailSummary.available)">{{ qty(detailSummary.available) }}</b></div><div><span>不可用库存</span><b>{{ qty(detailSummary.unavailable) }}</b></div><div><span>头程在途</span><b>{{ qty(detailSummary.inTransit) }}</b></div><div><span>在库库存</span><b>{{ inStockVisible(currentRow)?qty(detailSummary.onHand):'—' }}</b></div><div><span>待采购库存</span><b>{{ detailSummary.pendingPurchase==null?'—':qty(detailSummary.pendingPurchase) }}</b></div>
           </div>
 
-          <section v-else-if="detailMode==='age'" class="modal-section age-section">
-            <div class="age-overview"><div><span>加权库龄</span><b>{{ ageText(detailSummary.weightedAge) }}</b></div><div><span>剩余可用库存</span><b>{{ qty(detailSummary.available) }}</b></div></div>
-            <div class="age-note"><span class="age-note-icon">i</span><span>按入库批次的剩余可用库存统计；不含不可用、在途及待采购库存。</span></div>
-            <div class="age-bucket-grid"><div v-for="bucket in ageBuckets" :key="bucket.key" class="age-bucket-card"><span>{{ bucket.label }}</span><b>{{ qty(bucket.qty) }}</b><small>占可用库存 {{ bucket.ratio }}%</small></div></div>
-            <div class="age-formula">加权库龄 = Σ（批次剩余可用库存 × 批次库龄）÷ 剩余可用库存合计</div>
-          </section>
 
           <section v-if="detailMode==='team' || detailMode==='available'" class="modal-section">
             <h3>团队库存明细</h3>
-            <el-table :data="detailTeams" border><el-table-column prop="team" label="团队" min-width="110"></el-table-column><el-table-column prop="available" label="可用库存" width="96" align="right"></el-table-column><el-table-column prop="unavailable" label="不可用库存" width="104" align="right"></el-table-column><el-table-column prop="inTransit" label="头程在途" width="96" align="right"></el-table-column><el-table-column prop="onHand" label="在库库存" width="96" align="right"><template #default="scope">{{ inStockVisible(currentRow)?qty(scope.row.onHand):'—' }}</template></el-table-column><el-table-column prop="pendingPurchase" label="待采购库存" width="106" align="right"><template #default="scope">{{ scope.row.pendingPurchase==null?'—':qty(scope.row.pendingPurchase) }}</template></el-table-column><el-table-column prop="weightedAge" label="库龄" width="78" align="right"><template #default="scope">{{ ageText(scope.row.weightedAge) }}</template></el-table-column></el-table>
+            <el-table :data="detailTeams" border><el-table-column prop="team" label="团队" min-width="110"></el-table-column><el-table-column prop="available" label="可用库存" width="96" align="right"></el-table-column><el-table-column prop="unavailable" label="不可用库存" width="104" align="right"></el-table-column><el-table-column prop="inTransit" label="头程在途" width="96" align="right"></el-table-column><el-table-column prop="onHand" label="在库库存" width="96" align="right"><template #default="scope">{{ inStockVisible(currentRow)?qty(scope.row.onHand):'—' }}</template></el-table-column><el-table-column prop="pendingPurchase" label="待采购库存" width="106" align="right"><template #default="scope">{{ scope.row.pendingPurchase==null?'—':qty(scope.row.pendingPurchase) }}</template></el-table-column></el-table>
           </section>
 
           <section v-else-if="detailMode==='batch'" class="modal-section">
             <h3>有效批次</h3>
-            <el-alert type="info" :closable="false" title="加权库龄按当前剩余在库数量计算；不可用库存仍在仓内，参与库龄计算。"></el-alert>
             <el-table :data="detailRows" border><el-table-column prop="team" label="团队" min-width="110"></el-table-column><el-table-column prop="batchNo" label="批次号" min-width="150"></el-table-column><el-table-column prop="source" label="来源" min-width="120"></el-table-column><el-table-column prop="receivedAt" label="入库日期" width="112"></el-table-column><el-table-column prop="qty" label="剩余数量" width="96" align="right"></el-table-column><el-table-column prop="age" label="库龄（天）" width="96" align="right"></el-table-column></el-table>
           </section>
 
           <section v-else-if="detailMode==='flow'" class="modal-section flow-modal-section">
             <h3>库存流水</h3>
             <div class="flow-scope-note">
-              <div>1. 页面默认查询当天库存流水，可调整日期范围查看历史数据。</div>
+              <div>1. 页面默认查询全部库存流水，可调整日期范围查看历史数据。</div>
               <div>2. 本页库存流水记录的是「在库库存」的增减变动：操作前在库、操作数量、操作后在库均为在库口径；占用、冻结等不可用变化不单独产生在库流水，可用库存按「在库 − 不可用库存」计算。</div>
-              <div>3. 当前展示自营仓、物流中转仓、供应商仓、海外仓及平台仓（FBA）的库存流水。</div>
-              <div>4. 海外仓流水优先通过外部单据号匹配中台业务单据并确定所属团队；平台仓（FBA）流水按平台接口同步展示。</div>
+              <div>3. 当前展示自营仓、物流中转仓、供应商仓及海外仓的库存流水。</div>
+              <div>4. 海外仓流水优先通过外部单据号匹配中台业务单据并确定所属团队。</div>
             </div>
             <div class="flow-query-grid">
               <div class="flow-query-item"><warehouse-cascader v-model="flowFilters.warehouses" scope="inventory-flow" placeholder="请选择仓库"></warehouse-cascader></div>
@@ -133,6 +180,12 @@
               <el-table-column prop="opNo" label="操作单号" min-width="140" show-overflow-tooltip></el-table-column>
               <el-table-column prop="operator" label="操作人" width="84" align="center"></el-table-column>
               <el-table-column prop="operatedAt" label="操作时间" min-width="140" show-overflow-tooltip></el-table-column>
+              <el-table-column label="操作" width="132" fixed="right" align="center">
+                <template #default="{row}">
+                  <el-button v-if="supportsAge(row)" link type="primary" @click="flowAge.open(row)">库龄变动明细</el-button>
+                  <span v-else>—</span>
+                </template>
+              </el-table-column>
               <template #empty><el-empty description="暂无符合条件的库存流水记录"></el-empty></template>
             </el-table>
             <div class="flow-pagination"><span>共 {{ flowFilteredRows.length }} 条流水记录</span><el-pagination v-model:current-page="flowPage" v-model:page-size="flowPageSize" layout="sizes, prev, pager, next, jumper" :page-sizes="[10,20,50]" :total="flowFilteredRows.length"></el-pagination></div>
@@ -173,8 +226,9 @@
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
-  <script src="./app.js?v=1.0.43"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.1"></script>
+  <script src="./app.js?v=1.0.46"></script>
   <script src="../../global-export.js?v=1.0.0"></script>
-  <script src="../../navigation.js?v=1.8.04"></script>
+  <script src="../../navigation.js?v=1.8.04-aging2"></script>
 </body>
 </html>

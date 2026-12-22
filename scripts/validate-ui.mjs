@@ -19,6 +19,24 @@ const pageIndexes = readdirSync(resolve(root, 'pages'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(resolve(root, 'pages', entry.name, 'index.html')))
   .map((entry) => `pages/${entry.name}/index.html`);
 
+// Element Plus synchronizes the header and footer from the body scrollbar.
+const stylesheets = readdirSync(root).filter((name) => name.endsWith('.css'));
+for (const index of pageIndexes) {
+  const directory = index.replace('/index.html', '');
+  stylesheets.push(...readdirSync(resolve(root, directory))
+    .filter((name) => name.endsWith('.css')).map((name) => `${directory}/${name}`));
+}
+for (const stylesheet of stylesheets) {
+  const css = read(stylesheet).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, selector, declarations] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const mirrors = /\.el-table__(?:header|footer)-wrapper\s*(?:\.el-scrollbar__wrap\s*)?(?:,|$)/;
+    const createsScrollbar = /(?:^|;)\s*overflow(?:-x)?\s*:\s*(?:auto|scroll)\b/;
+    if (mirrors.test(selector) && createsScrollbar.test(declarations)) {
+      errors.push(`${stylesheet} 的 Element Plus 表头或合计开启了独立滚动条。请使用表体滚动容器。`);
+    }
+  }
+}
+
 Object.values(files).forEach((file) => { if (!existsSync(resolve(root, file))) errors.push(`缺少共享 UI 文件：${file}`); });
 if (!errors.length) {
   const kit = read(files.kit);

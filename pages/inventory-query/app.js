@@ -7,16 +7,19 @@
   const productThumbnail=sku=>{const visuals={FF123456:{bg:'#eaf2ff',accent:'#3b82f6',label:'焊接面罩',shape:'mask'},U00US160015:{bg:'#eef9f2',accent:'#22a06b',label:'焊机套装',shape:'machine'},U00US260010:{bg:'#fff5e8',accent:'#f59e0b',label:'等离子切割机',shape:'machine'},'130US160003':{bg:'#f4efff',accent:'#7c5ce6',label:'ARC 焊机',shape:'machine'},'140US260008':{bg:'#e9f7f8',accent:'#0f9da4',label:'CUT55',shape:'machine'},'34001001110':{bg:'#fff0f3',accent:'#e05270',label:'焊接帽',shape:'cap'},ZERO00001:{bg:'#f1f3f5',accent:'#98a2b3',label:'商品',shape:'box'}};const visual=visuals[sku]||visuals.ZERO00001;const shape={mask:`<path d="M21 19h38l-3 23H24z" fill="${visual.accent}"/><path d="M28 26h24v8H28z" fill="#fff" opacity=".9"/>`,machine:`<rect x="18" y="22" width="44" height="31" rx="6" fill="${visual.accent}"/><circle cx="31" cy="38" r="6" fill="#fff" opacity=".9"/><path d="M52 29h8v17h-8" stroke="#fff" stroke-width="3" fill="none"/>`,cap:`<path d="M18 43c2-16 12-25 25-25s23 9 25 25H18z" fill="${visual.accent}"/><path d="M26 43h34l8 7H18l8-7z" fill="#fff" opacity=".9"/>`,box:`<path d="m21 29 22-11 22 11v27L43 67 21 56V29z" fill="${visual.accent}"/><path d="m21 29 22 12 22-12M43 41v26" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/>`}[visual.shape];return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86"><rect width="86" height="86" rx="10" fill="${visual.bg}"/>${shape}<text x="43" y="78" text-anchor="middle" fill="${visual.accent}" font-family="Arial, sans-serif" font-size="8" font-weight="700">${visual.label}</text></svg>`)}`};
 
   const sourceRows=[
+    {warehouse:InventoryFlowAge.sample.warehouse,warehouseType:'海外仓',sku:'MIG-200',name:'多功能气保焊机 200A',unit:'件',developer:'李二',buyer:'杨琴',updatedAt:'2026-12-21 15:30',teams:[
+      {team:'eBay',lingxingSku:'LX-MIG-200',overseasSku:'OVS-MIG-200',fnsku:'-',logicalBands:[3, 21, 15, 22, 0, 0, 9],onHand:70,unavailable:0,occupied:0,frozen:0,inTransit:0,overseasInTransit:0,batches:[]}
+    ]},
     {warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',warehouseType:'海外仓',sku:'FF123456',name:'自动变光焊接面罩基础款',unit:'件',developer:'李二',buyer:'杨琴',updatedAt:'2026-09-20 10:35',teams:[
-      {team:'TikTok',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',onHand:180,unavailable:20,occupied:0,frozen:0,inTransit:60,overseasInTransit:60,batches:[]},
-      {team:'独立站',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',onHand:95,unavailable:15,occupied:0,frozen:0,inTransit:30,overseasInTransit:60,batches:[]}
+      {team:'TikTok',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',logicalBands:[55, 32, 20, 18, 11, 10, 9, 7, 5, 4, 3, 2, 4],onHand:180,unavailable:20,occupied:0,frozen:0,inTransit:60,overseasInTransit:60,batches:[]},
+      {team:'独立站',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',logicalBands:[21, 16, 11, 10, 8, 7, 6, 4, 3, 3, 2, 2, 2],onHand:95,unavailable:15,occupied:0,frozen:0,inTransit:30,overseasInTransit:60,batches:[]}
     ]},
     {warehouse:'跨越美国洛杉矶仓',warehouseType:'海外仓',sku:'FF123456',name:'自动变光焊接面罩基础款',unit:'件',developer:'李二',buyer:'杨琴',updatedAt:'2026-09-20 10:20',teams:[
-      {team:'TikTok',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',onHand:120,unavailable:20,occupied:0,frozen:0,inTransit:50,overseasInTransit:52,batches:[]},
-      {team:'eBay',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',onHand:60,unavailable:10,occupied:0,frozen:0,inTransit:20,overseasInTransit:52,batches:[]}
+      {team:'TikTok',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',logicalBands:[50, 30, 12, 8, 5, 5, 4, 3, 2, 1],onHand:120,unavailable:20,occupied:0,frozen:0,inTransit:50,overseasInTransit:52,batches:[]},
+      {team:'eBay',lingxingSku:'LX-FF123456',overseasSku:'OW-FF123456',fnsku:'-',logicalBands:[14, 12, 10, 8, 6, 4, 3, 2, 1],onHand:60,unavailable:10,occupied:0,frozen:0,inTransit:20,overseasInTransit:52,batches:[]}
     ]},
     {warehouse:'万邑通 USWC Warehouse',warehouseType:'海外仓',sku:'U00US160015',name:'ARC160焊机美规套装',unit:'件',developer:'王一',buyer:'杨琴',updatedAt:'2026-09-20 10:25',teams:[
-      {team:'TikTok',lingxingSku:'LX-U00US160015',overseasSku:'WYT-U00US160015',fnsku:'-',onHand:140,unavailable:10,occupied:0,frozen:0,inTransit:40,overseasInTransit:40,batches:[]}
+      {team:'TikTok',lingxingSku:'LX-U00US160015',overseasSku:'WYT-U00US160015',fnsku:'-',logicalBands:[40, 35, 20, 15, 10, 8, 5, 4, 2, 1],onHand:140,unavailable:10,occupied:0,frozen:0,inTransit:40,overseasInTransit:40,batches:[]}
     ]},
     {warehouse:'坪山自营仓',warehouseType:'自营仓',sku:'U00US160015',name:'ARC160焊机美规套装',unit:'件',developer:'王一',buyer:'杨琴',updatedAt:'2026-09-20 10:32',teams:[
       {team:'TikTok',lingxingSku:'LX-U00US160015',overseasSku:'-',fnsku:'-',onHand:90,occupied:20,frozen:0,inTransit:0,batches:[{batchNo:'PC2609120002',source:'采购入库',receivedAt:'2026-09-12',qty:90,age:8}]}
@@ -75,7 +78,7 @@
   const batchWarehouseAttributes=new Set(['自营仓','物流中转仓']);
   // 仅供原型展示；正式数量应从采购计划/请购等待采购业务数据汇总。
   const pendingPurchaseSamples={'跨跃猫物流仓|FF123456|TikTok':60,'美通物流中转仓|FF123456|TikTok':45,'元速跨境物流中转仓|U00US260010|TikTok':80,'深圳市华英科技有限公司|140US260008|eBay':120};
-  const flowSource=[
+  const flowSource=[InventoryFlowAge.sample,
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',category:'在库',opType:'调拨入库',before:120,after:180,opNo:'RK20260918005',bizNo:'DN20260829002',operator:'系统',operatedAt:'2026-09-18 11:20'},
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'独立站',category:'在库',opType:'调拨入库',before:65,after:95,opNo:'RK20260918006',bizNo:'DN20260829003',operator:'系统',operatedAt:'2026-09-18 11:25'},
     {sku:'FF123456',warehouse:'跨越美国洛杉矶仓',team:'TikTok',category:'在库',opType:'调拨入库',before:80,after:120,opNo:'RK20260916008',bizNo:'DN20260825009',operator:'系统',operatedAt:'2026-09-16 14:10'},
@@ -102,17 +105,52 @@
   ];
 
   const unavailableOf=team=>team&&team.unavailable!=null?Number(team.unavailable||0):Number(team?.occupied||0)+Number(team?.frozen||0);
-  const allocateAvailableBatches=team=>{
-    const batches=(team.batches||[]).map(batch=>({...batch}));
-    const available=Math.max(0,Number(team.onHand||0)-unavailableOf(team));
-    const batchTotal=batches.reduce((sum,batch)=>sum+Number(batch.qty||0),0);
-    if(!available||!batchTotal)return batches.map(batch=>({...batch,availableQty:0}));
-    let assigned=0;
-    return batches.map((batch,index)=>{const availableQty=index===batches.length-1?available-assigned:Math.round(available*Number(batch.qty||0)/batchTotal);assigned+=availableQty;return {...batch,availableQty:Math.max(0,availableQty)}});
+  const normalizeTeam=team=>{
+    const unavailable=unavailableOf(team);
+    return {...team,unavailable,available:Math.max(0,Number(team.onHand||0)-unavailable)};
   };
-  const weightedAge=teams=>{const batches=teams.flatMap(team=>team.availableBatches||allocateAvailableBatches(team));const total=batches.reduce((sum,batch)=>sum+batch.availableQty,0);return total?Math.round(batches.reduce((sum,batch)=>sum+batch.availableQty*batch.age,0)/total):null};
-  const normalizeTeam=team=>{const unavailable=unavailableOf(team);const available=Math.max(0,Number(team.onHand||0)-unavailable);const availableBatches=allocateAvailableBatches(team);return {...team,unavailable,available,availableBatches,weightedAge:weightedAge([{...team,availableBatches}])}};
-  const summarize=(row,teams,aggregated=false)=>{const warehouseAttribute=window.WarehouseAttributes.of(row.warehouse);const warehouseCountry=window.WarehouseAttributes.countryOf(row.warehouse)||'';const batchEnabled=batchWarehouseAttributes.has(warehouseAttribute);const normalized=teams.map(team=>({...normalizeTeam(batchEnabled?team:{...team,batches:[]}),pendingPurchase:pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?Number(pendingPurchaseSamples[`${row.warehouse}|${row.sku}|${team.team}`]||0):null}));const team=aggregated?'':(normalized[0]?.team||'');const sum=key=>normalized.reduce((total,item)=>total+Number(item[key]||0),0);const available=sum('available'),unavailable=sum('unavailable'),occupied=sum('occupied'),frozen=sum('frozen'),inTransit=sum('inTransit'),inStockTotal=available+unavailable,overseasInTransit=normalized.find(item=>item.overseasInTransit!=null)?.overseasInTransit??null;const pendingPurchase=pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?normalized.reduce((total,item)=>total+Number(item.pendingPurchase||0),0):null;return {...row,team,aggregated,warehouseAttribute,warehouseCountry,batchEnabled,warehouseCode:warehouseCodes[row.warehouse]||'-',rowKey:aggregated?`${row.warehouse}|${row.sku}|__ALL__`:`${row.warehouse}|${row.sku}|${team}`,teams:normalized,lingxingSku:normalized[0]?.lingxingSku||'-',overseasSku:normalized[0]?.overseasSku||'-',fnsku:normalized[0]?.fnsku||'-',onHand:sum('onHand'),unavailable,occupied,frozen,available,inTransit,pendingPurchase,total:inStockTotal+inTransit,inStockTotal,overseasInTransit,weightedAge:aggregated?null:(batchEnabled?weightedAge(normalized):null)};};
+  const bandLabels=Array.from({length:12},(_,i)=>(i?30*i+1:0)+'～'+(i+1)*30+'天').concat('361天以上');
+  const bandKeys=bandLabels.map((_,i)=>'age'+i);
+  const isBand=key=>bandKeys.includes(key);
+  const fieldLabels={
+    warehouse:'仓库名称',sku:'SKU',mapping:'海外仓/FNSKU',team:'团队',name:'产品名称',
+    available:'可用库存',unavailable:'不可用库存',inTransit:'头程在途',inStockTotal:'在库总量',
+    ...Object.fromEntries(bandKeys.map((key,i)=>[key,bandLabels[i]])),
+    overseasInTransit:'海外仓在途（无团队）',pendingPurchase:'待采购库存',developer:'产品负责人',action:'操作'
+  };
+  const allKeys=Object.keys(fieldLabels);
+  const pinned=['warehouse','sku','mapping','team','action'];
+  const defaults=allKeys.filter(k=>!pinned.includes(k));
+  const storageKey='inventory-query:columns:v1';
+  function readColumns(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(storageKey));
+      if(Array.isArray(saved)&&saved.every(k=>defaults.includes(k)))return [...new Set(saved)];
+    }catch{/* 本地存储不可用时使用默认列 */}
+    return [...defaults];
+  }
+  function bandBalances(type,teams){
+    const totals=bandKeys.map(()=>0);
+    const missing=()=>Object.fromEntries(bandKeys.map(k=>[k,null]));
+    if(type!=='海外仓'&&!batchWarehouseAttributes.has(type))return missing();
+    for(const t of teams){
+      let count=0;
+      if(type==='海外仓'){
+        if(!t.logicalBands && t.onHand!==0)return missing();
+        (t.logicalBands||[]).forEach((n,i)=>{totals[i]+=n;count+=n;});
+      }else{
+        for(const b of t.batches||[]){
+          if(!Number.isInteger(b.age)||b.age<0)return missing();
+          const i=Math.min(12,Math.max(0,Math.ceil(b.age/30)-1));
+          totals[i]+=b.qty;
+          count+=b.qty;
+        }
+      }
+      if(count!==t.onHand)return missing();
+    }
+    return Object.fromEntries(bandKeys.map((key,i)=>[key,totals[i]]));
+  }
+  const summarize=(row,teams,aggregated=false)=>{const warehouseAttribute=window.WarehouseAttributes.of(row.warehouse);const warehouseCountry=window.WarehouseAttributes.countryOf(row.warehouse)||'';const batchEnabled=batchWarehouseAttributes.has(warehouseAttribute);const normalized=teams.map(team=>({...normalizeTeam(batchEnabled?team:{...team,batches:[]}),pendingPurchase:pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?Number(pendingPurchaseSamples[`${row.warehouse}|${row.sku}|${team.team}`]||0):null}));const team=aggregated?'':(normalized[0]?.team||'');const sum=key=>normalized.reduce((total,item)=>total+Number(item[key]||0),0);const available=sum('available'),unavailable=sum('unavailable'),occupied=sum('occupied'),frozen=sum('frozen'),inTransit=sum('inTransit'),inStockTotal=available+unavailable,overseasInTransit=normalized.find(item=>item.overseasInTransit!=null)?.overseasInTransit??null;const pendingPurchase=pendingPurchaseWarehouseAttributes.has(warehouseAttribute)?normalized.reduce((total,item)=>total+Number(item.pendingPurchase||0),0):null;return {...row,...bandBalances(warehouseAttribute,normalized),team,aggregated,warehouseAttribute,warehouseCountry,batchEnabled,warehouseCode:warehouseCodes[row.warehouse]||'-',rowKey:aggregated?`${row.warehouse}|${row.sku}|__ALL__`:`${row.warehouse}|${row.sku}|${team}`,teams:normalized,lingxingSku:normalized[0]?.lingxingSku||'-',overseasSku:normalized[0]?.overseasSku||'-',fnsku:normalized[0]?.fnsku||'-',onHand:sum('onHand'),unavailable,occupied,frozen,available,inTransit,pendingPurchase,total:inStockTotal+inTransit,inStockTotal,overseasInTransit};};
 
   const appInstance=createApp({
     setup(){
@@ -134,10 +172,6 @@
         if(checked){
           filters.teams=[];
           applied.teams=[];
-          if(sortState.prop==='weightedAge'){
-            sortState.prop='';
-            sortState.order='';
-          }
         }
         nextTick(()=>{inventoryTable.value?.doLayout?.();});
       };
@@ -149,7 +183,7 @@
 
       // —— 库存流水弹窗（查询项/字段与 inventory-flow 页面一致；平台仓无流水数据）——
       const dateShortcuts=window.WarehouseAttributes.createDateShortcuts();
-      const flowRows=ref(clone(flowSource).filter(row=>window.WarehouseAttributes.of(row.warehouse)!=='平台仓').map(row=>({...row,warehouseAttribute:window.WarehouseAttributes.of(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'X00'+row.sku})));
+      const flowRows=ref(clone(flowSource).map(InventoryFlowAge.withChanges).filter(row=>window.WarehouseAttributes.of(row.warehouse)!=='平台仓').map(row=>({...row,warehouseAttribute:window.WarehouseAttributes.of(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'X00'+row.sku})));
       const flowTeamOptions=[...new Set([...teams,...flowRows.value.map(row=>row.team).filter(Boolean)])];
       const flowFilters=reactive({skuType:'sku',sku:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});
       const flowApplied=reactive(clone(flowFilters));
@@ -215,7 +249,7 @@
       const handleSortChange=({prop,order})=>{sortState.prop=order?prop:'';sortState.order=order||'';page.value=1;};
       const detailTeams=computed(()=>{if(!currentRow.value)return[];if(detailMode.value==='team'){const sourceRow=rows.value.find(row=>row.warehouse===currentRow.value.warehouse&&row.sku===currentRow.value.sku);const teams=[...(sourceRow?.teams||currentRow.value.teams)];if(detailTeam.value)teams.sort((left,right)=>Number(right.team===detailTeam.value)-Number(left.team===detailTeam.value));return currentRow.value.batchEnabled?teams:teams.map(team=>normalizeTeam({...team,batches:[]}));}const teams=detailTeam.value?currentRow.value.teams.filter(team=>team.team===detailTeam.value):currentRow.value.teams;return currentRow.value.batchEnabled?teams:teams.map(team=>normalizeTeam({...team,batches:[]}))});
       const detailSummary=computed(()=>currentRow.value?summarize(currentRow.value,detailTeams.value):{onHand:0,occupied:0,frozen:0,unavailable:0,available:0,inTransit:0,pendingPurchase:null});
-      const detailTitle=computed(()=>({team:'团队库存明细',available:'可用库存构成',age:'库龄分布',batch:'批次与库龄',unavailable:'不可用库存明细',inTransit:'头程在途明细',pending:'待采购库存明细',flow:'库存流水'}[detailMode.value]||'库存明细'));
+      const detailTitle=computed(()=>({team:'团队库存明细',available:'可用库存构成',batch:'批次与库龄',unavailable:'不可用库存明细',inTransit:'头程在途明细',pending:'待采购库存明细',flow:'库存流水'}[detailMode.value]||'库存明细'));
       const detailUnavailableMessage=computed(()=>{
         if(!currentRow.value)return'';
         const attribute=currentRow.value.warehouseAttribute;
@@ -223,8 +257,6 @@
         if(detailMode.value==='inTransit'&&attribute==='平台仓')return'平台仓暂不提供头程在途明细，仅自营仓、物流中转仓、供应商仓、海外仓可展示';
         return'';
       });
-      const ageBucketDefinitions=[{key:'within30',label:'30天以内',min:0,max:30},{key:'day31to60',label:'31–60天',min:31,max:60},{key:'day61to90',label:'61–90天',min:61,max:90},{key:'day91to120',label:'91–120天',min:91,max:120},{key:'day121to180',label:'121–180天',min:121,max:180},{key:'over180',label:'181天以上',min:181,max:Infinity}];
-      const ageBuckets=computed(()=>{const batches=detailTeams.value.flatMap(team=>team.availableBatches||allocateAvailableBatches(team));const total=batches.reduce((sum,batch)=>sum+Number(batch.availableQty||0),0);return ageBucketDefinitions.map(bucket=>{const bucketQty=batches.filter(batch=>batch.age>=bucket.min&&batch.age<=bucket.max).reduce((sum,batch)=>sum+Number(batch.availableQty||0),0);return {...bucket,qty:bucketQty,ratio:total?Math.round(bucketQty/total*100):0}})});
       const detailRows=computed(()=>{
         if(!currentRow.value)return[];
         if(detailUnavailableMessage.value)return[];
@@ -246,17 +278,72 @@
 
       const qty=value=>Number(value||0).toLocaleString('zh-CN');
       const docTypeLabel=type=>({'发货占用':'发货单','加工占用':'加工单','质量冻结':'冻结单','发货在途':'发货单','待确认入库':'收货单'}[type]||'');
-      const ageText=value=>value==null?'—':`${qty(value)}天`;
       const quantityClass=value=>value<0?'qty-danger':'qty-normal';
+      const visibleFields=ref(readColumns());
+      const configOpen=ref(false),draft=ref([]),keyword=ref(''),dragKey=ref('');
+      const locked=computed(()=>pinned.filter(k=>k!=='team'||!groupByWarehouseSku.value));
+      const choices=computed(()=>allKeys.filter(k=>(k!=='team'||!groupByWarehouseSku.value)&&
+        ((isBand(k)?'库龄段':'')+fieldLabels[k]).toLowerCase().includes(keyword.value.trim().toLowerCase())));
+      function editColumns(){
+        draft.value=[...visibleFields.value];
+        keyword.value='';
+        configOpen.value=true;
+      }
+      function restoreColumns(){draft.value=[...defaults];keyword.value='';}
+      function toggleColumn(key,checked){
+        if(locked.value.includes(key))return;
+        if(checked&&!draft.value.includes(key))draft.value.push(key);
+        if(!checked)draft.value=draft.value.filter(k=>k!==key);
+      }
+      function dragColumn(event,key){
+        if(locked.value.includes(key)){event.preventDefault();return;}
+        dragKey.value=key;
+        if(event.dataTransfer){
+          event.dataTransfer.effectAllowed='move';
+          event.dataTransfer.setData('text/plain',key);
+        }
+      }
+      function dropColumn(event,target){
+        const source=dragKey.value||(event.dataTransfer&&event.dataTransfer.getData('text/plain'))||'';
+        dragKey.value='';
+        if(!source||source===target||locked.value.includes(source)||locked.value.includes(target))return;
+        const from=draft.value.indexOf(source),to=draft.value.indexOf(target);
+        if(from<0||to<0||from===to)return;
+        const next=draft.value.filter(k=>k!==source);
+        next.splice(next.indexOf(target),0,source);
+        draft.value=next;
+      }
+      function saveColumns(){
+        if(sortState.prop&&!draft.value.includes(sortState.prop)){
+          inventoryTable.value.clearSort();
+          handleSortChange({});
+        }
+        visibleFields.value=[...draft.value];
+        configOpen.value=false;
+        try{localStorage.setItem(storageKey,JSON.stringify(draft.value));ElMessage.success('列配置已应用');}
+        catch{ElMessage.warning('本次配置仅在当前页面生效');}
+        nextTick(()=>inventoryTable.value.doLayout());
+      }
+      function exportVisible(){
+        const keys=[...locked.value.slice(0,-1),...visibleFields.value];
+        const fields=keys.flatMap(k=>k==='mapping'?['overseasSku','fnsku']:k==='sku'?['sku','lingxingSku']:[k]);
+        const names={...fieldLabels,lingxingSku:'领星 SKU',overseasSku:'海外仓 SKU',fnsku:'FNSKU'};
+        if(!window.GlobalExportWorkbench)return ElMessage.warning('导出中心加载中，请稍后重试');
+        GlobalExportWorkbench.createTask({sourcePage:'库存查询',fileType:'xlsx',exportSheetName:'库存查询',
+          exportHeaders:fields.map(k=>names[k]),exportRows:sortedRows.value.map(row=>fields.map(k=>row[k]??'—'))});
+      }
       const summaryFields=['available','unavailable','inTransit','inStockTotal','pendingPurchase'];
       const unavailableVisible=row=>Boolean(row);
       const inStockVisible=row=>Boolean(row);
       const isOverseasRow=row=>Boolean(row&&row.warehouseAttribute==='海外仓');
-      const getSummaries=({columns})=>{const firstDataIndex=columns.findIndex(column=>column.type!=='selection');return columns.map((column,index)=>{if(index===firstDataIndex)return'合计';if(column.property==='overseasInTransit')return'—';if(!summaryFields.includes(column.property))return'';if(column.property==='pendingPurchase'&&!filteredRows.value.some(row=>row.pendingPurchase!==null))return'—';if(column.property==='inStockTotal'&&filteredRows.value.some(row=>row.inStockTotal==null))return'—';return qty(filteredRows.value.reduce((sum,row)=>sum+Number(row[column.property]||0),0));});};
+      const getSummaries=({columns})=>{const firstDataIndex=columns.findIndex(column=>column.type!=='selection');return columns.map((column,index)=>{if(index===firstDataIndex)return'合计';if(isBand(column.property)){
+        const known=filteredRows.value.filter(r=>r[column.property]!=null);
+        return known.length?qty(known.reduce((n,r)=>n+r[column.property],0)):'—';
+      }if(column.property==='overseasInTransit')return'—';if(!summaryFields.includes(column.property))return'';if(column.property==='pendingPurchase'&&!filteredRows.value.some(row=>row.pendingPurchase!==null))return'—';if(column.property==='inStockTotal'&&filteredRows.value.some(row=>row.inStockTotal==null))return'—';return qty(filteredRows.value.reduce((sum,row)=>sum+Number(row[column.property]||0),0));});};
       const query=()=>{Object.assign(applied,clone(filters));page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条库存记录`)};
       const resetFilters=()=>{Object.assign(filters,{codeType:'sku',codes:'',productName:'',warehouses:[],countries:[],teams:[],developers:[]});Object.assign(applied,clone(filters));hideZero.value=true;page.value=1};
       const openMetric=(row,mode,team=row.team||'')=>{
-        if((mode==='batch'||mode==='age')&&!row.batchEnabled){ElMessage.info('该仓库类型暂不记录库存批次');return;}
+        if(mode==='batch'&&!row.batchEnabled){ElMessage.info('该仓库类型暂不记录库存批次');return;}
         currentRow.value=row;detailMode.value=mode;detailTeam.value=team;
         if(mode==='flow'){Object.assign(flowFilters,{skuType:'sku',sku:row.sku,warehouses:[row.warehouse],teams:team?[team]:[],opTypes:[],docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;}
         detailVisible.value=true;
@@ -288,9 +375,10 @@
       const fallbackCopy=text=>{const input=document.createElement('textarea');input.value=text;input.setAttribute('readonly','');input.style.position='fixed';input.style.left='-9999px';input.style.top='0';input.style.opacity='0';document.body.appendChild(input);input.focus();input.select();input.setSelectionRange(0,text.length);const copied=document.execCommand('copy');document.body.removeChild(input);if(!copied)throw new Error('copy failed')};
       const copySku=async(sku,rowKey)=>{try{let copied=false;if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(sku);copied=true}catch(error){copied=false}}if(!copied)fallbackCopy(sku);copiedRowKey.value=rowKey;window.setTimeout(()=>{if(copiedRowKey.value===rowKey)copiedRowKey.value=''},1500);ElMessage.success(`已复制 SKU：${sku}`)}catch(error){ElMessage.error('复制失败，请手动复制 SKU')}};
 
-      return{filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,ageBuckets,productThumbnail,qty,docTypeLabel,ageText,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowTeamOptions,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
+      return{visibleFields,fieldLabels,isBand,configOpen,draft,keyword,dragKey,locked,choices,editColumns,restoreColumns,toggleColumn,dragColumn,dropColumn,saveColumns,exportVisible,flowAge:ref(null),supportsAge:InventoryFlowAge.supports,filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,productThumbnail,qty,docTypeLabel,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowTeamOptions,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
     }
   });
+  appInstance.component('FlowAgeDialog',InventoryFlowAge.dialog);
   window.WarehouseAttributes.install(appInstance);
   appInstance.use(window.ElementPlus,{locale:window.UIKit&&window.UIKit.elLocaleZhCn}).mount('#app');
 })();

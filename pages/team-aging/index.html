@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>团队库龄</title>
+  <link rel="stylesheet" href="../../vendor/element-plus.css">
+  <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
+  <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.0">
+  <link rel="stylesheet" href="../batch-inventory/styles.css?v=1.0.7">
+  <link rel="stylesheet" href="./styles.css?v=1.0.8">
+</head>
+<body data-ui-kit-page="standard" class="ui-page-canvas">
+  <div id="app" v-cloak>
+    <div class="app">
+      <header class="global-bar">
+        <div class="global-left"><span class="brand-shield"></span><button class="top-icon">工作台</button><button class="top-icon">财务</button><button class="top-icon active">供应链</button><button class="top-icon">运营</button><button class="top-icon">产品</button></div>
+        <div class="global-right"><span class="admin">Admin⌄</span></div>
+      </header>
+
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="nav-scroll">
+            <div class="nav-group-title"><span>♙</span><span>库存管理</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="inventoryQuery"><span class="mini">▤</span>库存查询</div>
+            <div class="nav-item" data-page-nav="inventoryFlow"><span class="mini">▦</span>库存流水</div>
+            <div class="nav-item" data-page-nav="batchInventory"><span class="mini">▤</span>批次库存</div>
+            <div class="nav-item" data-page-nav="processingOrder"><span class="mini">▦</span>加工单</div>
+            <div class="nav-group-title"><span>♧</span><span>计划管理</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="forecast"><span class="mini">▣</span>需求预测</div><div class="nav-item" data-page-nav="stock"><span class="mini">▤</span>备货计划</div><div class="nav-item" data-page-nav="purchase"><span class="mini">▥</span>采购计划</div><div class="nav-item" data-page-nav="shipment"><span class="mini">♨</span>发货计划</div>
+            <div class="nav-group-title"><span>▱</span><span>供应链协同</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="purchaseOrder"><span class="mini">▰</span>采购单</div><div class="nav-item" data-page-nav="shipmentOrder"><span class="mini">▤</span>发货单</div></div>
+          <div class="collapse">≡</div>
+        </aside>
+
+        <main class="main">
+          <section class="query-panel">
+            <nav class="ui-tabs" aria-label="库存视图">
+              <button :class="{'is-active':!batch}" @click="switchView(false)">团队库龄</button>
+              <button :class="{'is-active':batch}" @click="switchView(true)">批次库存</button>
+            </nav>
+            <div class="query-grid" :key="view">
+              <div v-if="batch" class="query-item combo">
+                <el-select v-model="filters.keyType"><el-option value="批次号"></el-option><el-option value="来源单据"></el-option></el-select>
+                <el-input v-model="filters.key" clearable :placeholder="filters.keyType+'，支持多个'" @keyup.enter="query"></el-input>
+              </div>
+              <div class="query-item"><warehouse-cascader v-model="filters.warehouses" :allowed-types="batch?['海外仓','自营仓','物流中转仓']:['海外仓']" placeholder="请选择仓库"></warehouse-cascader></div>
+              <div v-if="!batch" class="query-item"><country-region-cascader v-model="filters.countries" placeholder="请选择国家（地区）"></country-region-cascader></div>
+              <div class="query-item"><el-tooltip :disabled="batch || !state.groupByWarehouseSku" content="按仓库+SKU汇总模式下统计全团队库龄，如需按指定团队筛选请取消勾选汇总" placement="top"><div class="team-filter-wrap"><el-select v-model="filters.teams" multiple filterable clearable collapse-tags collapse-tags-tooltip :disabled="!batch && state.groupByWarehouseSku" placeholder="请选择团队">
+                <el-option v-for="team in teams" :key="team" :value="team"></el-option>
+              </el-select></div></el-tooltip></div>
+              <div class="query-item combo"><el-select v-model="filters.code">
+                <el-option v-for="c in ['SKU','领星 SKU','海外仓 SKU','FNSKU']" :key="c" :value="c"></el-option>
+              </el-select><el-input v-model="filters.sku" clearable placeholder="支持多个，逗号/空格分隔" @keyup.enter="query"></el-input></div>
+              <div class="query-item"><el-input v-model="filters.name" clearable placeholder="请输入品名" @keyup.enter="query"></el-input></div>
+              <div class="query-item"><el-select v-model="filters.band" multiple filterable collapse-tags collapse-tags-tooltip clearable placeholder="请选择当前库龄段">
+                <el-option v-for="band in bands" :key="band" :value="band"></el-option>
+              </el-select></div>
+              <template v-if="batch">
+                <div class="query-item"><el-select v-model="filters.inboundTypes" multiple filterable collapse-tags collapse-tags-tooltip clearable placeholder="请选择入库类型">
+                  <el-option v-for="type in inboundTypes" :key="type" :value="type"></el-option>
+                </el-select></div>
+                <div class="query-item batch-date">
+                  <el-date-picker v-model="filters.range" type="daterange" unlink-panels :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" start-placeholder="入库开始日期" end-placeholder="入库结束日期" range-separator="至"></el-date-picker>
+                </div>
+              </template>
+              <div class="query-actions"><el-button type="primary" @click="query">查询</el-button><el-button @click="reset">重置</el-button></div>
+            </div>
+          </section>
+          <section class="action-strip">
+            <div class="toolbar-left">
+              <el-button v-if="view==='drill'" @click="switchView(false)">返回团队库龄</el-button>
+              <el-button :disabled="!rows.length" data-custom-export="true" @click="exportRows">导出</el-button>
+              <span v-if="state.context" class="drill-context">{{state.context}}</span>
+            </div>
+            <div v-if="batch" class="toolbar-note batch-toolbar-right">
+              <el-checkbox v-model="state.hideZero" @change="restart">隐藏 0 库存批次</el-checkbox>
+              <span class="batch-meta-group">
+                <time :datetime="updatedAt.replace(' ','T')">最新更新时间：{{ updatedAt }}</time>
+                <el-tooltip content="展示海外仓（中台逻辑批次）及自营仓、物流中转仓（实际业务批次），不含平台仓与供应商仓；海外仓期初逻辑批次无精确入库时间，入库时间与在库库龄显示 —。" placement="top">
+                  <span class="batch-help" tabindex="0" aria-label="批次库存口径说明">?</span>
+                </el-tooltip>
+              </span>
+              <button class="column-config-trigger" type="button" title="列配置" aria-label="列配置" @click="editColumns">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"></rect><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"></path></svg>
+              </button>
+            </div>
+            <div v-else class="toolbar-note batch-toolbar-right">
+              <div class="aging-quick-filter" role="group" aria-label="超龄快捷筛选">
+                <button v-for="opt in ageThresholdOptions" :key="opt.value" type="button" :class="{'is-active': state.ageThreshold===opt.value}" @click="setAgeThreshold(opt.value)">{{ opt.label }}</button>
+              </div>
+              <span class="batch-meta-group">
+                <el-checkbox v-model="state.groupByWarehouseSku" @change="handleGroupByChange">按仓库+SKU汇总</el-checkbox>
+                <el-tooltip content="勾选后合并同一仓库、同一 SKU 下各团队的库龄数据；取消勾选恢复按团队明细展示" placement="top"><span class="batch-help" tabindex="0" aria-label="按仓库+SKU汇总说明">?</span></el-tooltip>
+              </span>
+              <span class="batch-meta-group">
+                <time :datetime="updatedAt.replace(' ','T')">最新更新时间：{{ updatedAt }}</time>
+                <el-tooltip content="中台逻辑库龄，按在库件数统计。按 30 天分段，点击非零件数查看对应批次；181～360天橙色预警，361天以上红色高亮。" placement="top"><span class="batch-help" tabindex="0" aria-label="团队库龄口径说明">?</span></el-tooltip>
+              </span>
+              <button class="column-config-trigger" type="button" title="列配置" aria-label="列配置" @click="editColumns">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"></rect><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"></path></svg>
+              </button>
+            </div>
+          </section>
+          <section class="table-area">
+            <el-table :key="view + '-' + (state.groupByWarehouseSku ? 'agg' : 'team')" ref="table" :default-sort="state.order" :data="paged" height="100%" scrollbar-always-on row-key="id" class="batch-table" :row-class-name="rowClassName" show-summary :summary-method="summary" @sort-change="sort">
+              <el-table-column prop="warehouse" label="仓库" width="196" fixed="left" show-overflow-tooltip>
+                <template #default="{row}"><div class="wh-cell"><span class="wh-name">{{row.fullName}}</span><small class="wh-code">{{row.code}}</small></div></template>
+              </el-table-column>
+              <el-table-column v-if="batch" prop="batchNo" label="批次号" width="146" fixed="left" show-overflow-tooltip></el-table-column>
+              <el-table-column prop="sku" label="SKU" width="136" fixed="left">
+                <template #default="{row}"><div class="sku-inline"><span class="sku-text" :title="row.sku">{{row.sku}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id}" type="button" :title="copiedKey===row.id?'已复制':'复制 SKU'" :aria-label="'复制 SKU '+row.sku" @click.stop="copySku(row.sku,row.id)"><svg v-if="copiedKey===row.id" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div></template>
+              </el-table-column>
+              <el-table-column v-if="batch || !state.groupByWarehouseSku" prop="team" label="团队" width="96" fixed="left" show-overflow-tooltip></el-table-column>
+              <template v-if="batch">
+                <template v-for="col in configuredColumns" :key="col.key">
+                  <el-table-column v-if="col.key==='name'" prop="name" label="品名" min-width="220"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
+                  <el-table-column v-else-if="col.key==='status'" prop="status" :label="col.title" :min-width="col.width">
+                    <template #default="{row}"><span class="batch-status-tag" :class="row.balance ? 'is-active' : 'is-empty'">{{ row.status }}</span></template>
+                  </el-table-column>
+                  <el-table-column v-else :prop="col.key" :label="col.title" :min-width="col.width" :align="col.numeric?'right':'left'" :sortable="col.numeric||col.key==='band'?'custom':false" show-overflow-tooltip>
+                    <template #default="{row}"><span :class="{'zero-qty':row[col.key]==null||(col.key==='balance'&&row.balance===0),'batch-qty-strong':col.key==='balance'&&row.balance>0}">{{row[col.key] ?? '—'}}</span></template>
+                  </el-table-column>
+                </template>
+              </template>
+              <template v-else>
+                <template v-for="col in configuredAgingColumns" :key="col.key">
+                  <el-table-column v-if="col.key==='name'" prop="name" label="品名" min-width="210"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
+                  <el-table-column v-else-if="col.key==='total'" prop="total" :label="col.title" :min-width="col.width" sortable="custom" align="right">
+                    <template #default="{row}"><el-button v-if="row.total" link type="primary" @click="drill(row,'total')">{{row.total}}</el-button><span v-else class="zero-qty">0</span></template>
+                  </el-table-column>
+                  <el-table-column v-else :prop="col.key" :label="col.title" :min-width="col.width" align="right" sortable="custom">
+                    <template #default="{row}"><el-button v-if="row[col.key]" link type="primary" :class="bandRiskClass(col.bandIndex)" @click="drill(row,col.band)">{{ row[col.key] }}</el-button><span v-else class="zero-qty">0</span></template>
+                  </el-table-column>
+                </template>
+                <el-table-column label="操作" width="196" align="center" fixed="right">
+                  <template #default="{row}">
+                    <div class="aging-row-actions">
+                      <el-button link type="primary" @click="open(row)">明细</el-button>
+                      <el-button link type="primary" @click="openFlow(row)">库存流水</el-button>
+                      <el-tooltip :disabled="!state.groupByWarehouseSku" content="货权调拨需指定调出团队，请取消勾选「按仓库+SKU汇总」后操作" placement="top">
+                        <span><el-button link type="primary" :disabled="state.groupByWarehouseSku || !row.total" @click="openOwnership(row)">货权调拨</el-button></span>
+                      </el-tooltip>
+                    </div>
+                  </template>
+                </el-table-column>
+              </template>
+              <template #empty><el-empty description="暂无符合条件的数据"></el-empty></template>
+            </el-table>
+          </section>
+          <footer class="bottom-bar"><span>共 {{ rows.length }} 条</span><el-pagination :key="view" v-model:current-page="state.page" v-model:page-size="state.size" layout="sizes, prev, pager, next, jumper" :page-sizes="[10,20,50]" :total="rows.length" @size-change="restart"></el-pagination></footer>
+          <el-dialog v-model="visible" title="团队库龄明细" width="min(860px, 94vw)" align-center class="age-detail" append-to-body>
+            <template v-if="current">
+              <p>{{ current.fullName }}　/　{{ current.sku }}　/　{{ current.name }}　·　可见团队（件）</p>
+              <div class="age-scroll">
+                <table class="age-detail-table">
+                  <thead><tr><th>库龄段</th><th v-for="r in peers" :class="{focus:!current.aggregated && r.id===current.id}">{{ r.team }}</th><th>可见团队合计</th><th>占可见合计比例</th></tr></thead>
+                  <tbody><tr v-for="(band,i) in bands" :class="{muted: !aggregate['age'+i]}">
+                    <td>{{ band }}</td><td v-for="r in peers" :class="{focus:!current.aggregated && r.id===current.id}">{{ r['age'+i] }}</td>
+                    <td>{{ aggregate['age'+i] }}</td>
+                    <td><div class="age-share"><span><i :style="{width:percent(aggregate['age'+i]/aggregate.total)}"></i></span>{{ percent(aggregate['age'+i]/aggregate.total) }}</div></td>
+                  </tr></tbody>
+                  <tfoot><tr><th>合计</th><th v-for="r in peers" :class="{focus:!current.aggregated && r.id===current.id}">{{ r.total }}</th><th>{{ aggregate.total }}</th><th>100%</th></tr></tfoot>
+                </table>
+              </div>
+            </template>
+            <template #footer><div class="age-footer" v-if="current">
+              <span>{{ current.aggregated ? '可见团队合计在库' : current.team + '在库库存' }} <b>{{ current.total }}</b></span>
+              <el-button @click="visible=false">关闭</el-button>
+            </div></template>
+          </el-dialog>
+          <el-dialog v-model="flowVisible" title="库存流水" width="min(1200px, 94vw)" align-center class="age-detail aging-flow-modal" append-to-body destroy-on-close>
+            <template v-if="flowTarget">
+              <p>{{ flowTarget.fullName }}　/　{{ flowTarget.sku }}　/　{{ flowTarget.name }}　·　{{ flowTarget.aggregated ? '全部可见团队' : flowTarget.team }}</p>
+              <el-table :data="flowRows" height="400" row-key="opNo" class="aging-flow-table">
+                <el-table-column prop="team" label="团队" width="90" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="direction" label="出库/入库" width="88" align="center"></el-table-column>
+                <el-table-column prop="opType" label="变动类型" min-width="104" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="before" label="操作前在库" width="96" align="right"></el-table-column>
+                <el-table-column label="操作数量" width="88" align="right">
+                  <template #default="{row}"><span :class="{'qty-plus': row.after - row.before > 0, 'qty-minus': row.after - row.before < 0}">{{ signed(row.after - row.before) }}</span></template>
+                </el-table-column>
+                <el-table-column prop="after" label="操作后在库" width="96" align="right"></el-table-column>
+                <el-table-column prop="bizNo" label="来源单据" min-width="132" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="opNo" label="操作单号" min-width="132" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="operator" label="操作人" width="76" align="center"></el-table-column>
+                <el-table-column prop="operatedAt" label="操作时间" width="144" show-overflow-tooltip></el-table-column>
+                <el-table-column label="操作" width="114" fixed="right" align="center">
+                  <template #default="{row}"><el-button link type="primary" @click="flowAge.open(row)">库龄变动明细</el-button></template>
+                </el-table-column>
+                <template #empty><el-empty description="暂无符合条件的库存流水"></el-empty></template>
+              </el-table>
+            </template>
+            <template #footer><div class="age-footer">
+              <span>共 <b>{{ flowRows.length }}</b> 条在库变动流水</span>
+              <el-button @click="flowVisible=false">关闭</el-button>
+            </div></template>
+          </el-dialog>
+          <el-dialog v-model="ownershipVisible" title="货权调拨" width="min(1120px, 94vw)" align-center :close-on-click-modal="false" class="age-detail aging-ownership-modal" append-to-body destroy-on-close>
+            <template v-if="ownershipForm">
+              <div class="ownership-summary-bar">
+                <span>调拨类型：<b>同仓货权调拨</b></span>
+                <span>库龄规则：<b>按 FIFO 优先移高库龄，调入方严格继承原库龄</b></span>
+              </div>
+              <el-table :data="[ownershipForm]" class="aging-ownership-table">
+                <el-table-column prop="warehouse" label="仓库" min-width="170" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="sku" label="SKU" width="108" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="name" label="品名" min-width="160" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="team" label="调出团队" width="90"></el-table-column>
+                <el-table-column prop="available" label="可调拨在库" width="96" align="right"></el-table-column>
+                <el-table-column width="120" align="center">
+                  <template #header><span class="req-star">调拨数量</span></template>
+                  <template #default="{row}"><el-input v-model="row.quantity" type="number" min="1" :max="row.available" placeholder="请输入"></el-input></template>
+                </el-table-column>
+                <el-table-column width="144">
+                  <template #header><span class="req-star">调入团队</span></template>
+                  <template #default="{row}"><el-select v-model="row.targetTeam" placeholder="请选择"><el-option v-for="t in targetTeams(row)" :key="t" :label="t" :value="t"></el-option></el-select></template>
+                </el-table-column>
+                <el-table-column label="备注" min-width="150">
+                  <template #default="{row}"><el-input v-model="row.remark" maxlength="120" placeholder="选填，如协助清滞销"></el-input></template>
+                </el-table-column>
+              </el-table>
+            </template>
+            <template #footer><div class="age-footer">
+              <span v-if="ownershipForm">调拨数量 <b>{{ Number(ownershipForm.quantity) || 0 }}</b></span>
+              <div class="ownership-footer-btns">
+                <el-button @click="ownershipVisible=false">取消</el-button>
+                <el-button type="primary" @click="submitOwnership">提交审核</el-button>
+              </div>
+            </div></template>
+          </el-dialog>
+          <flow-age-dialog ref="flowAge"></flow-age-dialog>
+          <el-drawer v-model="configOpen" direction="rtl" size="680px" append-to-body :with-header="false" class="purchase-column-drawer">
+            <div class="purchase-column-config">
+              <header class="purchase-column-header">
+                <div class="purchase-column-title">列配置</div>
+              </header>
+              <div class="purchase-column-content">
+                <div class="purchase-column-options">
+                  <input class="purchase-column-search" v-model="keyword" :placeholder="batch ? '搜索字段' : '搜索字段，如 180、库龄'" aria-label="搜索字段">
+                  <div class="purchase-column-checks">
+                    <label v-for="key in choices" :key="key" :class="{ locked: activeFixed.includes(key) }">
+                      <input type="checkbox" :checked="activeFixed.includes(key)||draft.includes(key)" :disabled="activeFixed.includes(key)" @change="toggleColumn(key,$event.target.checked)">
+                      <span>{{activeLabels[key]}}</span>
+                    </label>
+                  </div>
+                  <div v-if="!choices.length" class="purchase-column-none">没有匹配的字段</div>
+                </div>
+                <div class="purchase-column-selected">
+                  <div class="purchase-column-selected-title">已选 <span>({{selectedColumnOrder.length}})</span></div>
+                  <p>拖动可调整非固定列顺序</p>
+                  <div class="purchase-column-selected-list">
+                    <div v-for="(key,index) in selectedColumnOrder" :key="key" :data-column="key"
+                      class="purchase-column-selected-item" :class="{ locked: activeFixed.includes(key) }"
+                      :draggable="!activeFixed.includes(key)"
+                      @dragstart="dragColumn($event,key)" @dragend="dragKey=''" @dragover.prevent @drop.prevent="dropColumn($event,key)">
+                      <span class="purchase-column-grip">{{ activeFixed.includes(key) ? '·' : '⋮⋮' }}</span>
+                      <span class="purchase-column-order">{{ index + 1 }}</span>
+                      <span>{{activeLabels[key]}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="purchase-column-footer">
+                <button class="ui-button" type="button" @click="restoreColumns">恢复默认</button>
+                <div>
+                  <button class="ui-button" type="button" @click="configOpen=false">取消</button>
+                  <button class="ui-button ui-button--primary" type="button" @click="saveColumns">保存并应用</button>
+                </div>
+              </footer>
+            </div>
+          </el-drawer>
+        </main>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../../vendor/vue.global.prod.js"></script>
+  <script src="../../vendor/element-plus.js"></script>
+  <script src="../../ui-kit.js?v=1.0.6"></script>
+  <script src="../../warehouse-attributes.js?v=1.0.4"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.1"></script>
+  <script src="./app.js?v=1.0.8"></script>
+  <script src="../../navigation.js?v=1.8.04-aging2"></script>
+</body>
+</html>
