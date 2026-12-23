@@ -115,13 +115,14 @@
   const fieldLabels={
     warehouse:'仓库名称',sku:'SKU',mapping:'海外仓/FNSKU',team:'团队',name:'产品名称',
     available:'可用库存',unavailable:'不可用库存',inTransit:'头程在途',inStockTotal:'在库总量',
+    overseasInTransit:'海外仓在途（无团队）',pendingPurchase:'待采购库存',
     ...Object.fromEntries(bandKeys.map((key,i)=>[key,bandLabels[i]])),
-    overseasInTransit:'海外仓在途（无团队）',pendingPurchase:'待采购库存',developer:'产品负责人',action:'操作'
+    developer:'产品负责人',action:'操作'
   };
   const allKeys=Object.keys(fieldLabels);
   const pinned=['warehouse','sku','mapping','team','action'];
   const defaults=allKeys.filter(k=>!pinned.includes(k));
-  const storageKey='inventory-query:columns:v1';
+  const storageKey='inventory-query:columns:v2';
   function readColumns(){
     try{
       const saved=JSON.parse(localStorage.getItem(storageKey));
