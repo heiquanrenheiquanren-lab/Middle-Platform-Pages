@@ -270,3 +270,9 @@
 .list-remark-input{height:48px}
 .table-help-icon{vertical-align:-3px}
 .table-help-icon::after{white-space:pre-line}
+
+/* 新建/编辑调拨单仓库级联选择器 */
+.transfer-wh-cascader {width:100%;min-width:0}
+.transfer-wh-cascader .wh-cascader {width:100%}
+.transfer-wh-readonly {width:100%;height:32px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#f5f7fa;color:#909399;font-size:13px}
+.el-popper.wh-cascader-popper {z-index:3000!important}

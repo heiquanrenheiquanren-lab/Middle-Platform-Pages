@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="../../vendor/element-plus.css">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
-  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.0">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.1">
   <link rel="stylesheet" href="../batch-inventory/styles.css?v=1.0.7">
-  <link rel="stylesheet" href="./styles.css?v=1.0.8">
+  <link rel="stylesheet" href="./styles.css?v=1.0.11">
 </head>
 <body data-ui-kit-page="standard" class="ui-page-canvas">
   <div id="app" v-cloak>
@@ -43,22 +43,22 @@
             </nav>
             <div class="query-grid" :key="view">
               <div v-if="batch" class="query-item combo">
-                <el-select v-model="filters.keyType"><el-option value="批次号"></el-option><el-option value="来源单据"></el-option></el-select>
+                <el-select v-model="filters.keyType"><el-option value="批次号"></el-option><el-option value="继承批次"></el-option><el-option value="来源单据"></el-option></el-select>
                 <el-input v-model="filters.key" clearable :placeholder="filters.keyType+'，支持多个'" @keyup.enter="query"></el-input>
               </div>
               <div class="query-item"><warehouse-cascader v-model="filters.warehouses" :allowed-types="batch?['海外仓','自营仓','物流中转仓']:['海外仓']" placeholder="请选择仓库"></warehouse-cascader></div>
-              <div v-if="!batch" class="query-item"><country-region-cascader v-model="filters.countries" placeholder="请选择国家（地区）"></country-region-cascader></div>
+              <div class="query-item"><country-region-cascader v-model="filters.countries" placeholder="请选择国家（地区）"></country-region-cascader></div>
               <div class="query-item"><el-tooltip :disabled="batch || !state.groupByWarehouseSku" content="按仓库+SKU汇总模式下统计全团队库龄，如需按指定团队筛选请取消勾选汇总" placement="top"><div class="team-filter-wrap"><el-select v-model="filters.teams" multiple filterable clearable collapse-tags collapse-tags-tooltip :disabled="!batch && state.groupByWarehouseSku" placeholder="请选择团队">
                 <el-option v-for="team in teams" :key="team" :value="team"></el-option>
               </el-select></div></el-tooltip></div>
               <div class="query-item combo"><el-select v-model="filters.code">
-                <el-option v-for="c in ['SKU','领星 SKU','海外仓 SKU','FNSKU']" :key="c" :value="c"></el-option>
+                <el-option v-for="c in ['SKU','领星 SKU','海外仓 SKU']" :key="c" :value="c"></el-option>
               </el-select><el-input v-model="filters.sku" clearable placeholder="支持多个，逗号/空格分隔" @keyup.enter="query"></el-input></div>
               <div class="query-item"><el-input v-model="filters.name" clearable placeholder="请输入品名" @keyup.enter="query"></el-input></div>
-              <div class="query-item"><el-select v-model="filters.band" multiple filterable collapse-tags collapse-tags-tooltip clearable placeholder="请选择当前库龄段">
-                <el-option v-for="band in bands" :key="band" :value="band"></el-option>
-              </el-select></div>
               <template v-if="batch">
+                <div class="query-item"><el-select v-model="filters.band" multiple filterable collapse-tags collapse-tags-tooltip clearable placeholder="请选择当前库龄段">
+                  <el-option v-for="band in bands" :key="band" :value="band"></el-option>
+                </el-select></div>
                 <div class="query-item"><el-select v-model="filters.inboundTypes" multiple filterable collapse-tags collapse-tags-tooltip clearable placeholder="请选择入库类型">
                   <el-option v-for="type in inboundTypes" :key="type" :value="type"></el-option>
                 </el-select></div>
@@ -79,7 +79,7 @@
               <el-checkbox v-model="state.hideZero" @change="restart">隐藏 0 库存批次</el-checkbox>
               <span class="batch-meta-group">
                 <time :datetime="updatedAt.replace(' ','T')">最新更新时间：{{ updatedAt }}</time>
-                <el-tooltip content="展示海外仓（中台逻辑批次）及自营仓、物流中转仓（实际业务批次），不含平台仓与供应商仓；海外仓期初逻辑批次无精确入库时间，入库时间与在库库龄显示 —。" placement="top">
+                <el-tooltip content="展示海外仓（中台逻辑批次）及自营仓、物流中转仓（实际业务批次），不含平台仓与供应商仓；数据粒度为 仓库 × SKU × 团队 × 批次号。" placement="top">
                   <span class="batch-help" tabindex="0" aria-label="批次库存口径说明">?</span>
                 </el-tooltip>
               </span>
@@ -88,9 +88,6 @@
               </button>
             </div>
             <div v-else class="toolbar-note batch-toolbar-right">
-              <div class="aging-quick-filter" role="group" aria-label="超龄快捷筛选">
-                <button v-for="opt in ageThresholdOptions" :key="opt.value" type="button" :class="{'is-active': state.ageThreshold===opt.value}" @click="setAgeThreshold(opt.value)">{{ opt.label }}</button>
-              </div>
               <span class="batch-meta-group">
                 <el-checkbox v-model="state.groupByWarehouseSku" @change="handleGroupByChange">按仓库+SKU汇总</el-checkbox>
                 <el-tooltip content="勾选后合并同一仓库、同一 SKU 下各团队的库龄数据；取消勾选恢复按团队明细展示" placement="top"><span class="batch-help" tabindex="0" aria-label="按仓库+SKU汇总说明">?</span></el-tooltip>
@@ -105,20 +102,49 @@
             </div>
           </section>
           <section class="table-area">
-            <el-table :key="view + '-' + (state.groupByWarehouseSku ? 'agg' : 'team')" ref="table" :default-sort="state.order" :data="paged" height="100%" scrollbar-always-on row-key="id" class="batch-table" :row-class-name="rowClassName" show-summary :summary-method="summary" @sort-change="sort">
-              <el-table-column prop="warehouse" label="仓库" width="196" fixed="left" show-overflow-tooltip>
-                <template #default="{row}"><div class="wh-cell"><span class="wh-name">{{row.fullName}}</span><small class="wh-code">{{row.code}}</small></div></template>
+            <el-table :key="view + '-' + (state.groupByWarehouseSku ? 'agg' : 'team')" ref="table" border :default-sort="state.order" :data="paged" height="100%" scrollbar-always-on row-key="id" class="batch-table" :row-class-name="rowClassName" show-summary :summary-method="summary" @sort-change="sort">
+              <el-table-column prop="warehouse" label="仓库名称" width="260" fixed="left" show-overflow-tooltip>
+                <template #default="{row}"><div class="warehouse-attribute-inline"><span class="warehouse-attribute-inline__name" :title="row.fullName">{{row.fullName}}</span><el-tag v-if="row.warehouseAttribute" size="small" type="info" effect="plain">{{row.warehouseAttribute}}</el-tag></div></template>
               </el-table-column>
-              <el-table-column v-if="batch" prop="batchNo" label="批次号" width="146" fixed="left" show-overflow-tooltip></el-table-column>
-              <el-table-column prop="sku" label="SKU" width="136" fixed="left">
-                <template #default="{row}"><div class="sku-inline"><span class="sku-text" :title="row.sku">{{row.sku}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id}" type="button" :title="copiedKey===row.id?'已复制':'复制 SKU'" :aria-label="'复制 SKU '+row.sku" @click.stop="copySku(row.sku,row.id)"><svg v-if="copiedKey===row.id" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div></template>
+              <el-table-column v-if="batch" prop="batchNo" label="批次号" width="176" fixed="left">
+                <template #header>
+                  <span class="col-header-tip"><span>批次号</span><el-tooltip popper-class="aging-days-tip" placement="top" content="每条记录按 仓库 × SKU × 团队 × 批次号 唯一标识。常规入库、期初入库均生成独立批次号；发生货权调拨或仓间调拨时，调出方扣减原批次剩余在库，调入方在目标仓和目标团队下生成新的调拨入库批次号，并严格继承源批次库龄。"><span class="batch-help col-help" tabindex="0" aria-label="批次号说明" @click.stop>?</span></el-tooltip><button class="th-copy-btn" type="button" title="复制当前列表全部批次号" aria-label="复制全部批次号" @click.stop="copyColumn('batchNo','批次号')"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></span>
+                </template>
+                <template #default="{row}"><div class="sku-inline"><span class="sku-text" :title="row.batchNo">{{row.batchNo}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id+':batchNo'}" type="button" :title="copiedKey===row.id+':batchNo'?'已复制':'复制批次号'" :aria-label="'复制批次号 '+row.batchNo" @click.stop="copyCode(row.batchNo,row.id+':batchNo','批次号')"><svg v-if="copiedKey===row.id+':batchNo'" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div></template>
               </el-table-column>
-              <el-table-column v-if="batch || !state.groupByWarehouseSku" prop="team" label="团队" width="96" fixed="left" show-overflow-tooltip></el-table-column>
+              <el-table-column prop="sku" label="SKU" width="142" fixed="left">
+                <template #header>
+                  <span class="col-header-tip"><span>SKU</span><button class="th-copy-btn" type="button" title="复制当前列表全部 SKU" aria-label="复制全部 SKU" @click.stop="copyColumn('sku','SKU')"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></span>
+                </template>
+                <template #default="{row}"><div class="sku-inline"><span class="sku-text" :title="row.sku">{{row.sku}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id+':sku'}" type="button" :title="copiedKey===row.id+':sku'?'已复制':'复制 SKU'" :aria-label="'复制 SKU '+row.sku" @click.stop="copyCode(row.sku,row.id+':sku','SKU')"><svg v-if="copiedKey===row.id+':sku'" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div></template>
+              </el-table-column>
+              <el-table-column v-if="!batch && !state.groupByWarehouseSku" prop="team" label="团队" width="96" fixed="left" show-overflow-tooltip></el-table-column>
               <template v-if="batch">
                 <template v-for="col in configuredColumns" :key="col.key">
-                  <el-table-column v-if="col.key==='name'" prop="name" label="品名" min-width="220"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
-                  <el-table-column v-else-if="col.key==='status'" prop="status" :label="col.title" :min-width="col.width">
-                    <template #default="{row}"><span class="batch-status-tag" :class="row.balance ? 'is-active' : 'is-empty'">{{ row.status }}</span></template>
+                  <el-table-column v-if="col.key==='lingxingSku' || col.key==='overseasSku'" :prop="col.key" :label="col.title" :min-width="col.width">
+                    <template #header>
+                      <span class="col-header-tip"><span>{{ col.title }}</span><button class="th-copy-btn" type="button" :title="'复制当前列表全部 '+col.title" :aria-label="'复制全部 '+col.title" @click.stop="copyColumn(col.key,col.title)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></span>
+                    </template>
+                    <template #default="{row}">
+                      <div v-if="row[col.key]" class="sku-inline"><span class="sku-text" :title="row[col.key]">{{row[col.key]}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id+':'+col.key}" type="button" :title="copiedKey===row.id+':'+col.key?'已复制':'复制 '+col.title" :aria-label="'复制 '+col.title+' '+row[col.key]" @click.stop="copyCode(row[col.key],row.id+':'+col.key,col.title)"><svg v-if="copiedKey===row.id+':'+col.key" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div>
+                      <span v-else class="zero-qty">—</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column v-else-if="col.key==='name'" prop="name" label="品名" min-width="220"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
+                  <el-table-column v-else-if="col.key==='inheritedBatch'" prop="inheritedBatch" :label="col.title" :min-width="col.width">
+                    <template #header>
+                      <span class="col-header-tip"><span>{{ col.title }}</span><el-tooltip popper-class="aging-days-tip" placement="top" content="仅调拨入库（货权调拨 / 仓间调拨）有值，展示该批次所继承的源批次号；若继承多个源批次则以逗号分隔。其他入库类型显示 —。"><span class="batch-help col-help" tabindex="0" aria-label="继承批次说明" @click.stop>?</span></el-tooltip><button class="th-copy-btn" type="button" title="复制当前列表全部继承批次" aria-label="复制全部继承批次" @click.stop="copyColumn('inheritedBatch','继承批次')"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></span>
+                    </template>
+                    <template #default="{row}">
+                      <div v-if="row.inheritedBatch" class="sku-inline"><span class="sku-text" :title="row.inheritedBatch">{{row.inheritedBatch}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id+':inheritedBatch'}" type="button" :title="copiedKey===row.id+':inheritedBatch'?'已复制':'复制继承批次'" :aria-label="'复制继承批次 '+row.inheritedBatch" @click.stop="copyCode(row.inheritedBatch,row.id+':inheritedBatch','继承批次')"><svg v-if="copiedKey===row.id+':inheritedBatch'" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div>
+                      <span v-else class="zero-qty">—</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column v-else-if="col.key==='days'" prop="days" :label="col.title" :min-width="col.width" align="right" sortable="custom" show-overflow-tooltip>
+                    <template #header>
+                      <span class="col-header-tip"><span>{{ col.title }}</span><el-tooltip popper-class="aging-days-tip" placement="top" content="调拨入库（货权调拨/仓间调拨）：不按本次调拨入库时间重算，严格继承源批次已累计库龄并继续按天累加；其他的入库类型按实际入库日期起算，入库当日为1天，次日起每日 +1"><span class="batch-help col-help" tabindex="0" aria-label="在库库龄计算说明" @click.stop>?</span></el-tooltip></span>
+                    </template>
+                    <template #default="{row}"><span :class="{'zero-qty':row.days==null}">{{row.days ?? '—'}}</span></template>
                   </el-table-column>
                   <el-table-column v-else :prop="col.key" :label="col.title" :min-width="col.width" :align="col.numeric?'right':'left'" :sortable="col.numeric||col.key==='band'?'custom':false" show-overflow-tooltip>
                     <template #default="{row}"><span :class="{'zero-qty':row[col.key]==null||(col.key==='balance'&&row.balance===0),'batch-qty-strong':col.key==='balance'&&row.balance>0}">{{row[col.key] ?? '—'}}</span></template>
@@ -127,18 +153,29 @@
               </template>
               <template v-else>
                 <template v-for="col in configuredAgingColumns" :key="col.key">
-                  <el-table-column v-if="col.key==='name'" prop="name" label="品名" min-width="210"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
+                  <el-table-column v-if="col.key==='lingxingSku' || col.key==='overseasSku'" :prop="col.key" :label="col.title" :min-width="col.width">
+                    <template #header>
+                      <span class="col-header-tip"><span>{{ col.title }}</span><button class="th-copy-btn" type="button" :title="'复制当前列表全部 '+col.title" :aria-label="'复制全部 '+col.title" @click.stop="copyColumn(col.key,col.title)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></span>
+                    </template>
+                    <template #default="{row}">
+                      <div v-if="row[col.key]" class="sku-inline"><span class="sku-text" :title="row[col.key]">{{row[col.key]}}</span><button class="copy-sku-btn" :class="{copied:copiedKey===row.id+':'+col.key}" type="button" :title="copiedKey===row.id+':'+col.key?'已复制':'复制 '+col.title" :aria-label="'复制 '+col.title+' '+row[col.key]" @click.stop="copyCode(row[col.key],row.id+':'+col.key,col.title)"><svg v-if="copiedKey===row.id+':'+col.key" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg><svg v-else viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.25"></rect><path d="M10.75 4V3.25A1.25 1.25 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6a1.25 1.25 0 0 0 1.25 1.25H4"></path></svg></button></div>
+                      <span v-else class="zero-qty">—</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column v-else-if="col.key==='name'" prop="name" label="品名" min-width="210"><template #default="scope"><el-tooltip :content="scope.row.name" placement="top" :show-after="300"><div class="product-cell"><div class="product-thumb" role="img" :aria-label="`${scope.row.name}图片占位符`"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="19" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="m8 22 5-5 4 4 3-3 4 4"></path></svg></div><span class="product-name">{{ scope.row.name }}</span></div></el-tooltip></template></el-table-column>
                   <el-table-column v-else-if="col.key==='total'" prop="total" :label="col.title" :min-width="col.width" sortable="custom" align="right">
+                    <template #header>
+                      <span class="col-header-tip"><span>{{ col.title }}</span><el-tooltip popper-class="aging-days-tip" placement="top" content="当前在仓实物在库总量（含已占用与冻结库存，不含在途）"><span class="batch-help col-help" tabindex="0" aria-label="在库库存说明" @click.stop>?</span></el-tooltip></span>
+                    </template>
                     <template #default="{row}"><el-button v-if="row.total" link type="primary" @click="drill(row,'total')">{{row.total}}</el-button><span v-else class="zero-qty">0</span></template>
                   </el-table-column>
                   <el-table-column v-else :prop="col.key" :label="col.title" :min-width="col.width" align="right" sortable="custom">
                     <template #default="{row}"><el-button v-if="row[col.key]" link type="primary" :class="bandRiskClass(col.bandIndex)" @click="drill(row,col.band)">{{ row[col.key] }}</el-button><span v-else class="zero-qty">0</span></template>
                   </el-table-column>
                 </template>
-                <el-table-column label="操作" width="196" align="center" fixed="right">
+                <el-table-column label="操作" width="150" align="center" fixed="right">
                   <template #default="{row}">
                     <div class="aging-row-actions">
-                      <el-button link type="primary" @click="open(row)">明细</el-button>
                       <el-button link type="primary" @click="openFlow(row)">库存流水</el-button>
                       <el-tooltip :disabled="!state.groupByWarehouseSku" content="货权调拨需指定调出团队，请取消勾选「按仓库+SKU汇总」后操作" placement="top">
                         <span><el-button link type="primary" :disabled="state.groupByWarehouseSku || !row.total" @click="openOwnership(row)">货权调拨</el-button></span>
@@ -282,8 +319,8 @@
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
-  <script src="../inventory-flow/age-detail.js?v=1.0.1"></script>
-  <script src="./app.js?v=1.0.8"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.2"></script>
+  <script src="./app.js?v=1.0.14"></script>
   <script src="../../navigation.js?v=1.8.04-aging2"></script>
 </body>
 </html>

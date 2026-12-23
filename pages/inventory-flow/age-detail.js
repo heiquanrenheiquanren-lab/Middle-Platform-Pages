@@ -33,8 +33,14 @@ window.InventoryFlowAge = (() => {
       <el-dialog v-model="visible" append-to-body align-center destroy-on-close title="库龄变动明细"
         width="min(820px,94vw)" class="flow-age-dialog">
         <template v-if="row">
-          <p>{{row.warehouse}}　/　{{row.sku}}　/　{{row.team}}</p>
-          <p>{{row.opType}}　·　{{row.opNo}}　·　{{row.operatedAt}}</p>
+          <div class="flow-age-meta">
+            <div class="flow-age-meta-item"><span>仓库名称</span><b :title="row.warehouse">{{row.warehouse}}</b></div>
+            <div class="flow-age-meta-item"><span>SKU</span><b>{{row.sku}}</b></div>
+            <div class="flow-age-meta-item"><span>团队</span><b>{{row.team}}</b></div>
+            <div class="flow-age-meta-item"><span>变动类型</span><b>{{row.opType}}</b></div>
+            <div class="flow-age-meta-item"><span>操作单号</span><b>{{row.opNo}}</b></div>
+            <div class="flow-age-meta-item"><span>操作时间</span><b>{{row.operatedAt}}</b></div>
+          </div>
           <el-alert v-if="!row.changes.length" type="info" :closable="false" title="该笔流水暂无可追溯的库龄明细"></el-alert>
           <template v-else>
             <el-alert v-if="!valid" type="warning" :closable="false" title="批次变动合计与流水不符，请核对"></el-alert>
@@ -48,8 +54,6 @@ window.InventoryFlowAge = (() => {
           </template>
         </template>
         <template #footer><div v-if="row" class="flow-age-foot">
-          <strong>团队在库</strong><span>操作前 <b>{{row.before}}</b></span>
-          <span>操作数量 <b>{{signed(row.after-row.before)}}</b></span><span>操作后 <b>{{row.after}}</b></span>
           <el-button @click="visible=false">关闭</el-button>
         </div></template>
       </el-dialog>`

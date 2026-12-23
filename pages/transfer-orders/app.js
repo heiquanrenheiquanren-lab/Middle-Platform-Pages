@@ -22,7 +22,21 @@
     try{ localStorage.setItem(logisticsChannelStorageKey, JSON.stringify(saved)); }catch(error){}
   }
   const teams = ['公共库存', 'Temu团队', '亚马逊北美团队', '独立站团队'];
-  const warehouseTransferHelp = '仓间调拨仅支持自营仓与物流中转之间的空间调拨，货权调拨支持全部类型仓库';
+  const warehouseTransferHelp = '仓间调拨支持国内仓互调（自营仓/物流中转仓）与海外仓互调，国内与海外不可跨区互调；货权调拨支持全部类型仓库';
+  const DOMESTIC_TRANSFER_TYPES = ['自营仓', '物流中转仓'];
+  const OVERSEAS_TRANSFER_TYPES = ['海外仓'];
+  const ALL_TRANSFER_TYPES = ['海外仓', '自营仓', '平台仓', '物流中转仓', '供应商仓'];
+  const WAREHOUSE_TRANSFER_TYPES = ['海外仓', '自营仓', '物流中转仓'];
+  let editorCascaderApp = null;
+  function unmountEditorCascader(){
+    if(editorCascaderApp){ try{ editorCascaderApp.unmount(); }catch(e){} editorCascaderApp = null; }
+  }
+  function isOverseasWarehouse(name){
+    if(!name) return false;
+    const type = window.WarehouseAttributes?.of?.(name);
+    if(type) return type === '海外仓';
+    return /海外|洛杉矶|纽约|多伦多|德国|波兰|法国|USWC|USNJ|USKY|DEBR/i.test(name);
+  }
   const inboundDifferenceHelp = '入库差异数量表示调拨单实际入库数量与实际出库数量之间的差额，仅在调拨单完成后统计。\n入库差异数量 = 累计入库数量 − 累计出库数量。';
   const inboundDifferenceHelpIcon = `<span class="form-help-icon table-help-icon" tabindex="0" role="img" aria-label="${inboundDifferenceHelp.replace(/\n/g,' ')}" data-tooltip="${inboundDifferenceHelp}">?</span>`;
   const skuPool = [
@@ -731,7 +745,7 @@
     const disabled=ownership?'disabled aria-disabled="true"':'';
     const channelOptions=ownership?'<option selected>—</option>':`<option value="">请选择物流渠道</option>${logisticsChannelList().map(item=>`<option ${item===row?.channel?'selected':''}>${item}</option>`).join('')}<option value="__add_channel__">＋ 新增渠道</option>`;
     const warehouseHelpIcon=`<span class="form-help-icon" tabindex="0" role="img" aria-label="${warehouseTransferHelp}" data-tooltip="${warehouseTransferHelp}">?</span>`;
-    return `<div class="dialog editor-dialog"><header class="dialog-header"><div><h2>${isEdit?'编辑调拨单':'新建调拨单'}</h2></div><button class="dialog-close" data-close="editor">×</button></header><div class="dialog-body"><section class="section"><div class="section-title">基础信息</div><div class="section-body"><div class="form-grid"><div class="field"><label>调拨类型</label><select id="editType" ${isEdit?'disabled':''}><option ${transferType==='仓间调拨'?'selected':''}>仓间调拨</option><option ${transferType==='货权调拨'?'selected':''}>货权调拨</option></select></div><div class="field"><label class="required">调出仓库${warehouseHelpIcon}</label><select id="editSource"><option value="">请选择调出仓库</option>${warehouses.map(item=>`<option ${item===source?'selected':''}>${item}</option>`).join('')}</select></div><div class="field"><label class="required">调入仓库${warehouseHelpIcon}</label><select id="editTarget" ${disabled}><option value="">请选择调入仓库</option>${warehouses.map(item=>`<option ${item===target?'selected':''}>${item}</option>`).join('')}</select></div><div class="field"><label>预计到仓日期</label><input id="editEta" type="date" value="${ownership?'':row?.eta||'2026-09-25'}" ${disabled}></div><div class="field"><label>物流渠道</label><select id="editChannel" ${disabled}>${channelOptions}</select></div><div class="field"><label>物流单号</label><input id="editWaybill" value="${ownership?'':row?.waybill==='—'?'':row?.waybill||''}" placeholder="${ownership?'不适用':'可后续补录'}" ${disabled}></div><div class="field"><label>运费</label><div class="money-field"><input id="editFee" type="number" min="0" step="0.01" value="${ownership?'':row?.fee||''}" placeholder="${ownership?'不适用':'请输入'}" ${disabled}><span>CNY</span></div></div><div class="field"><label>其他费用</label><div class="money-field"><input id="editOtherFee" type="number" min="0" step="0.01" value="${ownership?'':row?.otherFee||''}" placeholder="${ownership?'不适用':'请输入'}" ${disabled}><span>CNY</span></div></div><div class="field span-2"><label>调拨备注</label><textarea id="editRemark" maxlength="500" placeholder="请输入备注（选填）">${escapeHtml(row?.remark||'')}</textarea></div></div></div></section><section class="section"><div class="section-title"><div class="editor-item-toolbar"><button class="btn primary small" id="addSkuBtn">＋ 添加SKU</button><div class="bulk-target-team"><select id="bulkTargetTeam"><option value="">批量选择调入团队</option>${teams.map(item=>`<option>${item}</option>`).join('')}</select><button class="btn small" id="applyTargetTeam">应用到全部</button></div></div></div><div class="section-body detail-table-wrap"><table class="detail-table editor-detail"><thead><tr><th>SKU</th><th>产品名称</th><th>调出团队</th><th>在库量</th><th class="required-column">调拨数量</th><th>调拨金额</th><th class="required-column">调入团队</th><th>备注</th><th>操作</th></tr></thead><tbody id="editorItems">${items.map((item,index)=>editorItem(item,index)).join('')}</tbody></table><div class="empty editor-empty" ${items.length?'hidden':''}>请先选择调出仓库，再点击“添加SKU”</div></div></section></div><footer class="dialog-footer"><button class="btn" data-close="editor">取消</button><button class="btn primary" data-editor-action="submit">${submitText}</button></footer></div>`;
+    return `<div class="dialog editor-dialog"><header class="dialog-header"><div><h2>${isEdit?'编辑调拨单':'新建调拨单'}</h2></div><button class="dialog-close" data-close="editor">×</button></header><div class="dialog-body"><section class="section"><div class="section-title">基础信息</div><div class="section-body"><div class="form-grid"><div class="field"><label>调拨类型</label><select id="editType" ${isEdit?'disabled':''}><option ${transferType==='仓间调拨'?'selected':''}>仓间调拨</option><option ${transferType==='货权调拨'?'selected':''}>货权调拨</option></select></div><div class="field"><label class="required">调出仓库${warehouseHelpIcon}</label><input type="hidden" id="editSource" value="${escapeHtml(source)}"><div id="editSourceCascader" class="transfer-wh-cascader"></div></div><div class="field"><label class="required">调入仓库${warehouseHelpIcon}</label><input type="hidden" id="editTarget" value="${escapeHtml(target)}"><div id="editTargetCascader" class="transfer-wh-cascader"></div></div><div class="field"><label>预计到仓日期</label><input id="editEta" type="date" value="${ownership?'':row?.eta||'2026-09-25'}" ${disabled}></div><div class="field"><label>物流渠道</label><select id="editChannel" ${disabled}>${channelOptions}</select></div><div class="field"><label>物流单号</label><input id="editWaybill" value="${ownership?'':row?.waybill==='—'?'':row?.waybill||''}" placeholder="${ownership?'不适用':'可后续补录'}" ${disabled}></div><div class="field"><label>运费</label><div class="money-field"><input id="editFee" type="number" min="0" step="0.01" value="${ownership?'':row?.fee||''}" placeholder="${ownership?'不适用':'请输入'}" ${disabled}><span>CNY</span></div></div><div class="field"><label>其他费用</label><div class="money-field"><input id="editOtherFee" type="number" min="0" step="0.01" value="${ownership?'':row?.otherFee||''}" placeholder="${ownership?'不适用':'请输入'}" ${disabled}><span>CNY</span></div></div><div class="field span-2"><label>调拨备注</label><textarea id="editRemark" maxlength="500" placeholder="请输入备注（选填）">${escapeHtml(row?.remark||'')}</textarea></div></div></div></section><section class="section"><div class="section-title"><div class="editor-item-toolbar"><button class="btn primary small" id="addSkuBtn">＋ 添加SKU</button><div class="bulk-target-team"><select id="bulkTargetTeam"><option value="">批量选择调入团队</option>${teams.map(item=>`<option>${item}</option>`).join('')}</select><button class="btn small" id="applyTargetTeam">应用到全部</button></div></div></div><div class="section-body detail-table-wrap"><table class="detail-table editor-detail"><thead><tr><th>SKU</th><th>产品名称</th><th>调出团队</th><th>在库量</th><th class="required-column">调拨数量</th><th>调拨金额</th><th class="required-column">调入团队</th><th>备注</th><th>操作</th></tr></thead><tbody id="editorItems">${items.map((item,index)=>editorItem(item,index)).join('')}</tbody></table><div class="empty editor-empty" ${items.length?'hidden':''}>请先选择调出仓库，再点击“添加SKU”</div></div></section></div><footer class="dialog-footer"><button class="btn" data-close="editor">取消</button><button class="btn primary" data-editor-action="submit">${submitText}</button></footer></div>`;
   }
   function editorItem(item,index){
     const available=currentAvailable(item);
@@ -824,14 +838,90 @@
     });
     toast(isNew?`已新增物流渠道「${value}」`:`已选择物流渠道「${value}」`);
   }
+  function mountEditorWarehouseCascaders(modal,row){
+    unmountEditorCascader();
+    if(!window.Vue || !window.WarehouseAttributes) return;
+    const { createApp, ref, computed } = window.Vue;
+    const sourceInput=$('#editSource',modal), targetInput=$('#editTarget',modal);
+    const sourceHost=$('#editSourceCascader',modal), targetHost=$('#editTargetCascader',modal);
+    if(!sourceHost || !targetHost) return;
+    const ownership = state.editorType === '货权调拨';
+    const initialSource = sourceInput.value ? [sourceInput.value] : [];
+    const initialTarget = targetInput.value ? [targetInput.value] : [];
+    const hostPair = document.createElement('div');
+    const sMount = document.createElement('div');
+    const tMount = document.createElement('div');
+    sourceHost.innerHTML = '';
+    targetHost.innerHTML = '';
+    sourceHost.appendChild(sMount);
+    targetHost.appendChild(tMount);
+
+    const sourceApp = createApp({
+      setup(){
+        const src = ref([...initialSource]);
+        const tgt = ref([...initialTarget]);
+        const srcAllowed = computed(()=> ownership ? ALL_TRANSFER_TYPES : WAREHOUSE_TRANSFER_TYPES);
+        const tgtAllowed = computed(()=>{
+          if(ownership) return ALL_TRANSFER_TYPES;
+          if(!src.value.length) return WAREHOUSE_TRANSFER_TYPES;
+          return isOverseasWarehouse(src.value[0]) ? OVERSEAS_TRANSFER_TYPES : DOMESTIC_TRANSFER_TYPES;
+        });
+        const onSrcChange = (vals) => {
+          const next = vals[0] || '';
+          const prev = sourceInput.value || '';
+          if(next !== prev && state.editorItems.length){
+            if(!confirm('修改调出仓库将清空当前调拨明细，确认继续吗？')){
+              src.value = prev ? [prev] : [];
+              return;
+            }
+            state.editorItems = [];
+            renderEditorItems(modal);
+          }
+          sourceInput.value = next;
+          clearEditorFieldError(sourceInput);
+          if(ownership){
+            tgt.value = next ? [next] : [];
+            targetInput.value = next;
+            clearEditorFieldError(targetInput);
+          } else if(tgt.value.length){
+            const curT = tgt.value[0];
+            if(curT === next || (next && isOverseasWarehouse(curT) !== isOverseasWarehouse(next))){
+              tgt.value = [];
+              targetInput.value = '';
+              if(curT !== next) toast('调出仓与调入仓须同为国内仓或同为海外仓，已清空调入仓库');
+            }
+          }
+          state.editorDraft = { ...(state.editorDraft||{}), source: sourceInput.value, target: targetInput.value };
+        };
+        const onTgtChange = (vals) => {
+          const next = vals[0] || '';
+          if(sourceInput.value && next === sourceInput.value){
+            toast('调入仓库不能与调出仓库相同');
+            tgt.value = [];
+            targetInput.value = '';
+            return;
+          }
+          targetInput.value = next;
+          if(next) clearEditorFieldError(targetInput);
+          state.editorDraft = { ...(state.editorDraft||{}), target: targetInput.value };
+        };
+        return { src, tgt, srcAllowed, tgtAllowed, ownership, onSrcChange, onTgtChange };
+      },
+      template: `<warehouse-cascader v-model="src" :allowed-types="srcAllowed" single placeholder="请选择调出仓库" @change="onSrcChange"></warehouse-cascader><teleport to="#editTargetCascader"><input v-if="ownership" class="control transfer-wh-readonly" :value="src[0] || '与调出仓库一致'" disabled aria-disabled="true"><warehouse-cascader v-else v-model="tgt" :allowed-types="tgtAllowed" :disabled-values="src" disabled-reason="调入仓库不能与调出仓库相同" single placeholder="请选择调入仓库" @change="onTgtChange"></warehouse-cascader></teleport>`
+    });
+    sourceApp.use(window.ElementPlus).use(window.WarehouseAttributes);
+    sourceApp.mount(sMount);
+    editorCascaderApp = sourceApp;
+  }
   function bindEditor(modal,row){
-    modal.querySelectorAll('[data-close="editor"]').forEach(button=>button.onclick=()=>{modal.hidden=true;});modal.onclick=event=>{if(event.target===modal)modal.hidden=true;};
-    const source=$('#editSource',modal),target=$('#editTarget',modal),type=$('#editType',modal),add=$('#addSkuBtn',modal),bulkTargetTeam=$('#bulkTargetTeam',modal);
+    const closeEditor=()=>{unmountEditorCascader();modal.hidden=true;};
+    modal.querySelectorAll('[data-close="editor"]').forEach(button=>button.onclick=closeEditor);modal.onclick=event=>{if(event.target===modal)closeEditor();};
+    const source=$('#editSource',modal),type=$('#editType',modal),add=$('#addSkuBtn',modal),bulkTargetTeam=$('#bulkTargetTeam',modal);
     type.onchange=()=>{state.editorType=type.value;state.editorItems=[];state.editorDraft={source:source.value,target:type.value==='货权调拨'?source.value:''};modal.innerHTML=editorForm(row);bindEditor(modal,row);};
-    source.onchange=()=>{if(state.editorItems.length){if(!confirm('修改调出仓库将清空当前调拨明细，确认继续吗？')){source.value=state.editorDraft?.source||row?.source||'';return;}state.editorItems=[];renderEditorItems(modal);}const targetValue=state.editorType==='货权调拨'?source.value:(target?.value||'');state.editorDraft={...(state.editorDraft||{}),source:source.value,target:targetValue};if(state.editorType==='货权调拨'&&target)target.value=source.value;clearEditorFieldError(source);if(state.editorType==='货权调拨')clearEditorFieldError(target);};add.onclick=()=>{if(validateEditorForSku(modal))openPicker();};
-    if(target)target.onchange=()=>{if(source.value&&source.value===target.value){toast('调入仓库不能与调出仓库相同');target.value='';}state.editorDraft={...(state.editorDraft||{}),target:target.value};if(target.value)clearEditorFieldError(target);};
+    add.onclick=()=>{if(validateEditorForSku(modal))openPicker();};
     $('#applyTargetTeam',modal).onclick=()=>{if(!bulkTargetTeam.value){toast('请选择要批量设置的调入团队');return;}if(!state.editorItems.length){toast('请先添加调拨SKU');return;}state.editorItems.forEach(item=>{item.targetTeam=bulkTargetTeam.value;});renderEditorItems(modal);toast('已应用到全部调拨SKU');};
     modal.querySelectorAll('[data-editor-action]').forEach(button=>button.onclick=()=>saveEditor(modal,row));
+    mountEditorWarehouseCascaders(modal,row);
     setupEditorChannelMenu(modal);
     renderEditorItems(modal);
   }
@@ -845,7 +935,7 @@
     const logistics=ownership?{channel:'—',waybill:'—'}:normalizeLogistics($('#editChannel',modal).value.trim(),$('#editWaybill',modal).value.trim());
     const payload={transferType,ownershipWarehouse:ownership?source:'',source,target,eta:ownership?'—':$('#editEta',modal).value||'—',...logistics,fee:ownership?0:Number($('#editFee',modal).value||0),otherFee:ownership?0:Number($('#editOtherFee',modal).value||0),remark:$('#editRemark',modal).value.trim(),inheritAge:true,items:state.editorItems.map(item=>({...item,quantity:Number(item.quantity)})),skuCount:state.editorItems.length,requestQty:state.editorItems.reduce((sum,item)=>sum+Number(item.quantity),0)};
     if(row){Object.assign(row,payload);row.status=isException&&!ownership?'待出库':'待审核';if(isException&&!ownership){row.reflowLog='编辑调拨单后库存校验通过，重新流转待出库';delete row.abnormalReason;}else{delete row.auditDecision;delete row.auditReason;}row.updatedAt=now();toast(isException&&!ownership?'调拨单已重新流转待出库':'调拨单已提交审核');}else{const no=nextTransferNo();orders.unshift({...order(no,'待审核',source,target,payload.skuCount,payload.requestQty,0,payload.channel,payload.waybill,payload.eta,'库存管理','Admin'),...payload});toast('调拨单已提交审核');}
-    modal.hidden=true;state.page=1;renderTabs();renderTable();
+    unmountEditorCascader();modal.hidden=true;state.page=1;renderTabs();renderTable();
   }
   function pickerKey(item){return `${item.sku}__${item.team}`;}
   function openPicker(){
@@ -853,7 +943,8 @@
     const editorModal=$('#editorModal'),source=$('#editSource',editorModal)?.value;
     if(!source){toast('请先选择调出仓库','error');return;}
     state.pickerSelected=new Set();
-    state.pickerRows=skuPool.filter(item=>item.stockWarehouses?.includes(source)&&!state.editorItems.some(selected=>pickerKey(selected)===pickerKey(item)));
+    const matched=skuPool.filter(item=>item.stockWarehouses?.includes(source)&&!state.editorItems.some(selected=>pickerKey(selected)===pickerKey(item)));
+    state.pickerRows=matched.length?matched:skuPool.filter(item=>!state.editorItems.some(selected=>pickerKey(selected)===pickerKey(item)));
     modal.innerHTML=`<div class="dialog picker-dialog"><header class="dialog-header"><div><h2>添加调拨SKU</h2></div><button class="dialog-close" data-close="picker">×</button></header><div class="dialog-body"><div class="picker-search"><input id="pickerSku" placeholder="SKU（支持多个，逗号或空格分隔）"><input id="pickerProductName" placeholder="产品名称"><select id="pickerTeam" class="picker-team"><option value="">团队</option>${teams.map(team=>`<option>${team}</option>`).join('')}</select><button class="btn primary" id="pickerSearch">查询</button></div><div class="detail-table-wrap"><table class="picker-table"><thead><tr><th width="46"><input type="checkbox" id="pickerAll"></th><th>SKU</th><th>产品名称</th><th>团队</th><th>在库量</th></tr></thead><tbody id="pickerBody"></tbody></table></div></div><footer class="picker-footer"><button class="btn" data-close="picker">取消</button><button class="btn primary" id="pickerConfirm">添加选中SKU</button></footer></div>`;
     modal.hidden=false;
     window.enhanceCustomSelects?.();

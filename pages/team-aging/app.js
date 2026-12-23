@@ -34,7 +34,7 @@
       const [sku,name] = products[k % products.length];
       const values = k === 0 ? example[j] : bands.map((_,i) =>
         i < 3 ? (k*17+j*13+i*23)%80 + 2 : (i+k+j)%4 || k===1 ? 0 : (k*7+i*j)%38);
-      return { id:w.code+'-'+j, code:w.code, warehouse:w.shortName, fullName:w.name, country:w.country||WarehouseAttributes.countryOf(w.name)||'', sku, name, team, ...quantities(values) };
+      return { id:w.code+'-'+j, code:w.code, warehouse:w.shortName, fullName:w.name, warehouseAttribute:WarehouseAttributes.of(w.name)||'海外仓', country:w.country||WarehouseAttributes.countryOf(w.name)||'', sku, lingxingSku:'LX-'+sku, overseasSku:'OVS-'+sku, name, team, ...quantities(values) };
     }));
 
   const legacy = [
@@ -47,26 +47,29 @@
   ];
   const updatedAt='2026-12-21 16:00';
   const columns=[
+    ['lingxingSku','领星 SKU',150],['overseasSku','海外仓 SKU',150],['team','团队',96],['name','品名',220],
     ['band','当前库龄段',128],['initial','批次入库数量',132,true],['balance','批次剩余在库库存',158,true],
-    ['status','批次状态',96],['type','入库类型',108],['bizNo','来源单据',148],
-    ['inboundAt','入库时间',156],['days','在库库龄（天）',136,true]
+    ['type','入库类型',108],['bizNo','来源单据',148],['inheritedBatch','继承批次',176],
+    ['inboundAt','入库时间',156],['days','在库库龄（天）',152,true]
   ].map(([key,title,width,numeric])=>({key,title,width,numeric}));
-  const fixedLabels={warehouse:'仓库',batchNo:'批次号',sku:'SKU',team:'团队'};
-  const fieldLabels={...fixedLabels,name:'品名',...Object.fromEntries(columns.map(c=>[c.key,c.title]))};
+  const fixedLabels={warehouse:'仓库名称',batchNo:'批次号',sku:'SKU'};
+  const fieldLabels={...fixedLabels,...Object.fromEntries(columns.map(c=>[c.key,c.title]))};
   const fixedColumns=Object.keys(fixedLabels);
-  const defaultColumns=['name',...columns.map(c=>c.key)];
-  const columnKey='team-aging:batch-columns:v2';
+  const defaultColumns=columns.map(c=>c.key);
+  const columnKey='team-aging:batch-columns:v4';
 
   const agingColumns=[
+    {key:'lingxingSku',title:'领星 SKU',width:150},
+    {key:'overseasSku',title:'海外仓 SKU',width:150},
     {key:'name',title:'品名',width:210},
-    {key:'total',title:'在库库存',width:114},
+    {key:'total',title:'在库库存',width:128},
     ...bands.map((band,i)=>({key:'age'+i,title:band,width:132,band,bandIndex:i}))
   ];
   const agingFixedLeft=['warehouse','sku','team'];
   const agingFixedColumns=[...agingFixedLeft,'action'];
-  const agingFieldLabels={warehouse:'仓库',sku:'SKU',team:'团队',action:'操作',...Object.fromEntries(agingColumns.map(c=>[c.key,c.title]))};
+  const agingFieldLabels={warehouse:'仓库名称',sku:'SKU',team:'团队',action:'操作',...Object.fromEntries(agingColumns.map(c=>[c.key,c.title]))};
   const defaultAgingColumns=agingColumns.map(c=>c.key);
-  const agingColumnKey='team-aging:aging-columns:v2';
+  const agingColumnKey='team-aging:aging-columns:v3';
   const ageThresholdOptions=[
     {value:'all',label:'全部'},
     {value:'150',label:'超150天'},
@@ -88,46 +91,58 @@
     return 'PC'+yymmdd+String(daySeq[yymmdd]).padStart(4,'0');
   };
   function addBatch(b) {
-    b.status=b.balance?'有结余':'已耗尽';
     b.id=b.batchNo;
     batches.push(b);
   }
-  // 期初示例只有段位。业务收货及调拨示例用于展示时间和来源的区别。
+  const dayOffset=(baseYmd,days)=>{
+    const d=new Date(baseYmd+'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate()-days);
+    return d.toISOString().slice(0,10);
+  };
+  const initBandDays=[15,45,75,105,135,165,195,225,255,285,315,345,380];
+  // 期初示例按海外仓真实库龄天数反推入库时间，入库类型记为「期初入库」，来源单据为空。
   const data=examples.map((item,k)=>{
-    const {warehouse,fullName,code,country,team,sku,name,id}=item;
-    const base={warehouse,fullName,code,country,team,sku,name};
+    const {warehouse,fullName,code,warehouseAttribute,country,team,sku,lingxingSku,overseasSku,name,id}=item;
+    const base={warehouse,fullName,code,warehouseAttribute,country,team,sku,lingxingSku,overseasSku,name};
     const start=batches.length;
     bands.forEach((band,i)=>{
       const balance=item['age'+i];
       if (!balance) return;
       const fresh=k>=3 && i===0, transfer=k>=3 && i===1;
       const seq=String(batches.length+1).padStart(3,'0');
-      const inboundAt=fresh?'2026-12-05 09:30':transfer?'2026-12-12 10:00':null;
+      const days=fresh?17:transfer?47:initBandDays[i];
+      const initDay=dayOffset('2026-12-21',Math.max(0,days-1));
+      const inboundAt=fresh?'2026-12-05 09:30':transfer?'2026-12-12 10:00':initDay+' 00:00';
       const batchDay=fresh?'261205':transfer?'261212':'261221';
       const initial=balance+(fresh?6:0);
-      addBatch({...base,mode:'逻辑库龄',batchNo:nextBatchNo(batchDay),
+      const srcNo='PC261105'+String(batches.length+1).padStart(4,'0');
+      const inheritedBatch=transfer?(k===3?srcNo+',PC261105'+String(batches.length+2).padStart(4,'0'):srcNo):null;
+      addBatch({...base,lingxingSku:'LX-'+sku,overseasSku:'OVS-'+sku,mode:'逻辑库龄',batchNo:nextBatchNo(batchDay),
         band,initialBand:band,initial,balance,available:fresh?Math.max(0,balance-2):null,
-        source:fresh?'业务入库':transfer?'调拨继承':'期初分摊',type:fresh?'发货单入库':transfer?'调拨入库':null,
-        bizNo:fresh?'FH261205'+seq:transfer?'DB261212'+seq:'INIT-20261221',
-        parent:transfer?'PC261105'+String(batches.length+1).padStart(4,'0'):null,created:inboundAt||'2026-12-21 00:00',inboundAt,
-        origin:fresh?'2026-12-05':transfer?'2026-11-05':null,days:fresh?16:transfer?46:null});
+        source:fresh?'业务入库':transfer?'调拨继承':'期初分摊',type:fresh?'发货单入库':transfer?'调拨入库':'期初入库',
+        bizNo:fresh?'FH261205'+seq:transfer?'DB261212'+seq:null,
+        inheritedBatch,parent:inheritedBatch,created:inboundAt,inboundAt,
+        origin:fresh?'2026-12-05':transfer?'2026-11-05':initDay,days});
     });
     const values=bands.map(()=>0);
     for (const b of batches.slice(start)) values[bands.indexOf(b.band)]+=b.balance;
     return {...base,id,...quantities(values)};
   });
   legacy.forEach(r=>{
-    const days=Math.round((Date.parse('2026-12-21')-Date.parse(r.inboundAt.slice(0,10)))/86400000);
+    const isTransfer=r.inboundType==='调拨入库';
+    const days=Math.round((Date.parse('2026-12-21')-Date.parse(r.inboundAt.slice(0,10)))/86400000)+1+(isTransfer?25:0);
     addBatch({warehouse:r.warehouse,fullName:r.warehouse,code:WarehouseAttributes.codeOf(r.warehouse),
-      sku:r.sku,team:r.team,name:r.name,batchNo:r.batchNo,mode:'实际库龄',source:'业务入库',
+      warehouseAttribute:WarehouseAttributes.of(r.warehouse)||'自营仓',
+      country:WarehouseAttributes.countryOf(r.warehouse)||'中国',
+      sku:r.sku,lingxingSku:'LX-'+r.sku,overseasSku:null,team:r.team,name:r.name,batchNo:r.batchNo,mode:'实际库龄',source:isTransfer?'调拨继承':'业务入库',
       initial:r.receivedQty,balance:r.remainingAvailableQty,available:r.remainingAvailableQty,type:r.inboundType,
-      bizNo:r.bizNo,origin:r.inboundAt.slice(0,10),inboundAt:r.inboundAt,created:r.inboundAt,days,
-      initialBand:bands[0],band:bands[Math.ceil(days/30)-1]});
+      bizNo:r.bizNo,inheritedBatch:isTransfer?'PC2608070003':null,origin:r.inboundAt.slice(0,10),inboundAt:r.inboundAt,created:r.inboundAt,days,
+      initialBand:bands[0],band:bands[Math.min(12,Math.ceil(days/30)-1)]});
   });
   const inboundTypes=[...new Set(batches.map(b=>b.type).filter(Boolean))];
   const defaults=()=>({warehouses:[],countries:[],teams:[],code:'SKU',sku:'',name:'',band:[],keyType:'批次号',key:'',
     inboundTypes:[],range:[]});
-  const newView=()=>({filters:defaults(),applied:defaults(),page:1,size:20,ageThreshold:'all',groupByWarehouseSku:false,hideZero:false,context:null,order:{},x:0,y:0});
+  const newView=()=>({filters:defaults(),applied:defaults(),page:1,size:20,ageThreshold:'all',groupByWarehouseSku:false,hideZero:true,context:null,order:{},x:0,y:0});
   const matches=(list,val)=>!list.length||list.includes(val);
   const signed=n=>n>0?'+'+n:String(n);
   const app=createApp({
@@ -165,20 +180,26 @@
           source=[...map.values()].map(list=>({
             id:list[0].code+'-ALL-'+list[0].sku,
             code:list[0].code,warehouse:list[0].warehouse,fullName:list[0].fullName,
-            country:list[0].country,sku:list[0].sku,name:list[0].name,team:'',aggregated:true,
+            warehouseAttribute:list[0].warehouseAttribute,
+            country:list[0].country,sku:list[0].sku,lingxingSku:list[0].lingxingSku,overseasSku:list[0].overseasSku,name:list[0].name,team:'',aggregated:true,
             ...combine(list)
           }));
         }
         const result=source.filter(r=>{
-          const code={'SKU':r.sku,'海外仓 SKU':'OVS-'+r.sku,'领星 SKU':'LX-'+r.sku,FNSKU:'FN-'+r.sku}[f.code];
-          if(!matches(f.warehouses,r.fullName)||(!batch.value&&!matches(f.countries,r.country))
+          const code={
+            'SKU':r.sku,
+            '领星 SKU':r.lingxingSku||('LX-'+r.sku),
+            '海外仓 SKU':batch.value?(r.overseasSku||''):('OVS-'+r.sku)
+          }[f.code]||'';
+          if(!matches(f.warehouses,r.fullName)||!matches(f.countries,r.country)
               ||((batch.value||!groupByWarehouseSku)&&!matches(f.teams,r.team))
               ||!r.name.includes(f.name.trim())
               ||(skus.length&&!skus.some(s=>s===code || (skus.length===1&&code.includes(s)))))return false;
-          if(!batch.value)return matchesThreshold(r,ageThreshold)&&(!f.band.length||f.band.some(b=>r['age'+bands.indexOf(b)]>0));
+          if(!batch.value)return true;
           const date=r.inboundAt?r.inboundAt.slice(0,10):null;
           const ids=f.key.toUpperCase().split(/[,，、;；\s]+/).filter(Boolean);
-          const id=r[f.keyType==='批次号'?'batchNo':'bizNo'];
+          const keyField=f.keyType==='批次号'?'batchNo':f.keyType==='继承批次'?'inheritedBatch':'bizNo';
+          const id=String(r[keyField]||'').toUpperCase();
           return (!hideZero||r.balance!==0)&&matches(f.band,r.band)&&matches(f.inboundTypes,r.type)
             &&(!ids.length||ids.some(value=>id.includes(value)))
             &&(!f.range?.length||(date&&date>=f.range[0]&&date<=f.range[1]));
@@ -223,12 +244,20 @@
         restart();
         Vue.nextTick(()=>table.value?.doLayout());
       }
-      function copySku(sku, id){
-        if(navigator.clipboard?.writeText)navigator.clipboard.writeText(sku).catch(()=>{});
-        copiedKey.value=id;
+      function copyCode(val, key, label='SKU'){
+        if(!val)return;
+        if(navigator.clipboard?.writeText)navigator.clipboard.writeText(val).catch(()=>{});
+        copiedKey.value=key;
         clearTimeout(copyTimer);
         copyTimer=setTimeout(()=>{copiedKey.value='';},1400);
-        ElementPlus.ElMessage.success(`已复制 SKU：${sku}`);
+        ElementPlus.ElMessage.success(`已复制 ${label}：${val}`);
+      }
+      function copyColumn(key, label){
+        const vals=[...new Set(rows.value.map(r=>String(r[key]||'').trim()).filter(Boolean))];
+        if(!vals.length)return ElementPlus.ElMessage.warning(`当前列表无可复制的${label}`);
+        const text=vals.join('\n');
+        if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).catch(()=>{});
+        ElementPlus.ElMessage.success(`已复制 ${vals.length} 条${label}`);
       }
       const flowRows=computed(()=>{
         const target=flowTarget.value;
@@ -420,19 +449,19 @@
         const name=batch.value?'批次库存':'团队库龄';
         const agg=!batch.value && state.value.groupByWarehouseSku;
         const headers=batch.value
-          ? ['仓库','仓库编码','批次号','SKU','团队',...configuredColumns.value.map(c=>c.title),'最新更新时间']
+          ? ['仓库名称','仓库编码','批次号','SKU',...configuredColumns.value.map(c=>c.title),'最新更新时间']
           : (agg
-            ? ['仓库','仓库编码','SKU',...configuredAgingColumns.value.map(c=>c.title),'最新更新时间']
-            : ['仓库','仓库编码','SKU','团队',...configuredAgingColumns.value.map(c=>c.title),'最新更新时间']);
+            ? ['仓库名称','仓库编码','SKU',...configuredAgingColumns.value.map(c=>c.title),'最新更新时间']
+            : ['仓库名称','仓库编码','SKU','团队',...configuredAgingColumns.value.map(c=>c.title),'最新更新时间']);
         const records=rows.value.map(r=>batch.value
-          ? [r.fullName,r.code,r.batchNo,r.sku,r.team,...configuredColumns.value.map(c=>r[c.key]??'—'),updatedAt]
+          ? [r.fullName,r.code,r.batchNo,r.sku,...configuredColumns.value.map(c=>r[c.key]??'—'),updatedAt]
           : (agg
             ? [r.fullName,r.code,r.sku,...configuredAgingColumns.value.map(c=>r[c.key]),updatedAt]
             : [r.fullName,r.code,r.sku,r.team,...configuredAgingColumns.value.map(c=>r[c.key]),updatedAt]));
         if(!window.GlobalExportWorkbench)return ElementPlus.ElMessage.warning('导出中心加载中，请稍后重试');
         GlobalExportWorkbench.createTask({sourcePage:name,fileType:'xlsx',exportSheetName:name,exportHeaders:headers,exportRows:records});
       }
-      return {batch,view,switchView,drill,state,filters,dateShortcuts,ageThresholdOptions,setAgeThreshold,handleGroupByChange,rowClassName,bandRiskClass,copiedKey,copySku,flowAge,flowVisible,flowTarget,flowRows,openFlow,signed,ownershipVisible,ownershipForm,targetTeams,openOwnership,submitOwnership,teams:computed(()=>batch.value?[...teams,'TikTok']:teams),
+      return {batch,view,switchView,drill,state,filters,dateShortcuts,ageThresholdOptions,setAgeThreshold,handleGroupByChange,rowClassName,bandRiskClass,copiedKey,copyCode,copyColumn,flowAge,flowVisible,flowTarget,flowRows,openFlow,signed,ownershipVisible,ownershipForm,targetTeams,openOwnership,submitOwnership,teams:computed(()=>batch.value?[...teams,'TikTok']:teams),
         inboundTypes,configuredColumns,configuredAgingColumns,updatedAt,configOpen,draft,keyword,dragKey,activeFixed,activeLabels,selectedColumnOrder,choices,editColumns,restoreColumns,toggleColumn,dragColumn,dropColumn,saveColumns,bands,query,reset,restart,rows,paged,table,summary,sort,percent,visible,
         current,peers,aggregate,open(row){current.value=row;visible.value=true},exportRows};
     }
