@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../../document-list.css?v=1.0.1" />
     <link rel="stylesheet" href="../../navigation.css?v=1.7.99" />
     <link rel="stylesheet" href="../../custom-select.css?v=1.0.0" />
-    <link rel="stylesheet" href="./styles.css?v=5" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
     <link rel="icon" href="data:," />
   </head>
   <body data-ui-kit-page="standard" class="ui-page-canvas">
@@ -45,7 +45,8 @@
           <div class="fc-nav" aria-label="需求预测导航">
             <template v-if="task"
               ><el-button link type="primary" @click="go('我的任务')">‹ 我的任务</el-button><b>{{batch.name}}</b
-              ><el-tag>{{status(batch,task)}}</el-tag><small>截止 {{batch.deadline}}</small></template
+              ><el-tag>{{status(batch,task)}}</el-tag
+              ><small>{{batch.self?'自主调整 · 提交即生效':'截止 '+batch.deadline}}</small></template
             >
             <template v-else
               ><button
@@ -58,12 +59,22 @@
               </button></template
             >
             <span class="grow"></span>
-            <el-select v-if="!planner" class="identity" aria-label="选择运营人员" :model-value="role" @change="changeRole">
+            <el-select
+              v-if="!planner"
+              class="identity"
+              aria-label="选择运营人员"
+              :model-value="role"
+              @change="changeRole"
+            >
               <el-option v-for="person in people.slice(1)" :value="person" :label="'运营 · '+person"></el-option>
             </el-select>
             <el-button-group class="perspectives" aria-label="切换演示视角">
-              <el-button :type="planner?'primary':'default'" :aria-pressed="planner" @click="changeRole(people[0])">计划视角</el-button>
-              <el-button :type="planner?'default':'primary'" :aria-pressed="!planner" @click="changeRole(operator)">运营视角</el-button>
+              <el-button :type="planner?'primary':'default'" :aria-pressed="planner" @click="changeRole(people[0])"
+                >计划视角</el-button
+              >
+              <el-button :type="planner?'default':'primary'" :aria-pressed="!planner" @click="changeRole(operator)"
+                >运营视角</el-button
+              >
             </el-button-group>
           </div>
           <template v-if="analysis">
@@ -121,9 +132,9 @@
                 <el-radio-group v-model="metric"
                   ><el-radio-button v-for="m in ['预测量','偏差率','准确率']" :label="m"></el-radio-button
                 ></el-radio-group>
-                <el-checkbox v-model="allVersions">全部版本（含临时）</el-checkbox></template
+                <el-checkbox v-model="allVersions">全部版本（含临时）</el-checkbox><field-help :name="metric==='预测量'?metric:'瀑布'+metric"></field-help></template
               >
-              <el-checkbox v-if="view==='偏差分析'" v-model="riskOnly">仅异常</el-checkbox>
+              <el-checkbox v-if="view==='偏差分析'" v-model="riskOnly">仅异常</el-checkbox><field-help v-if="view==='偏差分析'" name="仅异常"></field-help>
               <el-radio-group v-if="view==='质量看板'" v-model="groupBy"
                 ><el-radio-button v-for="m in ['团队','平台','国家']" :label="m"></el-radio-button
               ></el-radio-group>
@@ -137,6 +148,7 @@
                 @click="exportReport"
                 >导出</el-button
               >
+              <el-button class="guide-trigger" @click="guideOpen=true">页面作用说明</el-button>
               <span class="grow"></span><small class="source-note">模拟销量 · Amazon 取领星，Walmart 取易仓</small>
               <el-button @click="config=clone(rules)">{{planner?'规则配置':'计算口径'}}</el-button>
             </section>
@@ -153,7 +165,7 @@
                   <table class="water">
                     <thead>
                       <tr>
-                        <th>预测版本</th>
+                        <th>预测版本<field-help name="预测版本"></field-help></th>
                         <th v-for="m in waterMonths" :class="{blue:m===targetMonth}">
                           <button
                             v-if="choices.includes(m)"
@@ -198,12 +210,12 @@
                     <thead>
                       <tr>
                         <th class="product" style="left: 0">商品 / SKU</th>
-                        <th>异常类型</th>
+                        <th>异常类型<field-help name="异常类型"></field-help></th>
                         <th>批次 / 运营</th>
-                        <th>判断依据</th>
+                        <th>判断依据<field-help name="判断依据"></field-help></th>
                         <th>计划建议</th>
-                        <th>运营反馈</th>
-                        <th>状态</th>
+                        <th>运营反馈<field-help name="运营反馈"></field-help></th>
+                        <th>状态<field-help name="处理状态"></field-help></th>
                         <th class="end">操作</th>
                       </tr>
                     </thead>
@@ -258,7 +270,7 @@
                   <div
                     v-for="(v,k) in {'数量加权准确率':percentText(highlights.weighted),'SKU 达标率':percentText(highlights.pass),'有效商品':highlights.n,'预测偏低':highlights.low,'预测偏高':highlights.high,'零预测有销量':highlights.zero,'预测缺失':highlights.missing}"
                   >
-                    {{k}}<b>{{v}}</b>
+                    {{k}}<field-help :name="k"></field-help><b>{{v}}</b>
                   </div>
                 </div>
                 <div v-if="view==='质量看板'" class="matrix">
@@ -269,7 +281,7 @@
                   <template v-for="section in [rankings,trends]">
                     <template v-if="section===trends">
                       <div class="fc-tabs">
-                        <b>近 12 个月趋势</b><span class="grow"></span
+                        <b>近 12 个月趋势<field-help name="近12个月"></field-help></b><span class="grow"></span
                         ><el-radio-group size="small" v-model="trendKey"
                           ><el-radio-button label="weighted">数量加权准确率</el-radio-button
                           ><el-radio-button label="pass">SKU 达标率</el-radio-button></el-radio-group
@@ -293,11 +305,11 @@
                       <thead>
                         <tr>
                           <th>{{section===rankings?groupBy:'近12个月'}}</th>
-                          <th>数量加权准确率</th>
-                          <th>SKU 达标率</th>
-                          <th>有效商品</th>
-                          <th>低估 / 高估</th>
-                          <th>零预测异常 / 缺失</th>
+                          <th>数量加权准确率<field-help name="数量加权准确率"></field-help></th>
+                          <th>SKU 达标率<field-help name="SKU 达标率"></field-help></th>
+                          <th>有效商品<field-help name="有效商品"></field-help></th>
+                          <th>低估 / 高估<field-help name="低估 / 高估"></field-help></th>
+                          <th>零预测异常 / 缺失<field-help name="零预测异常 / 缺失"></field-help></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -328,19 +340,19 @@
                       <tr>
                         <th class="product" style="left: 0">商品 / SKU</th>
                         <th>平台 / 国家</th>
-                        <th>常规基准</th>
-                        <th>预测</th>
-                        <th>实销</th>
-                        <th>偏差量</th>
-                        <th>绝对偏差</th>
-                        <th>偏差率</th>
-                        <th>准确率</th>
-                        <th>达成率</th>
-                        <th>异常</th>
-                        <th>可信度</th>
-                        <th>三期综合</th>
-                        <th>滚动三月</th>
-                        <th v-for="i in 6">{{i===1?'M':'M-'+(i-1)}} 准确率</th>
+                        <th>常规基准<field-help name="常规基准"></field-help></th>
+                        <th>预测<field-help name="预测"></field-help></th>
+                        <th>实销<field-help name="实销"></field-help></th>
+                        <th>偏差量<field-help name="偏差量"></field-help></th>
+                        <th>绝对偏差<field-help name="绝对偏差"></field-help></th>
+                        <th>偏差率<field-help name="偏差率"></field-help></th>
+                        <th>准确率<field-help name="准确率"></field-help></th>
+                        <th>达成率<field-help name="达成率"></field-help></th>
+                        <th>异常<field-help name="异常"></field-help></th>
+                        <th>可信度<field-help name="可信度"></field-help></th>
+                        <th>三期综合<field-help name="三期综合"></field-help></th>
+                        <th>滚动三月<field-help name="滚动三月"></field-help></th>
+                        <th v-for="i in 6">{{i===1?'M':'M-'+(i-1)}} 准确率<field-help :name="(i===1?'M':'M-'+(i-1))+' 准确率'"></field-help></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -417,8 +429,8 @@
                 <thead>
                   <tr>
                     <th>产品状态</th>
-                    <th>独立设置</th>
-                    <th v-for="v in ['偏差 %','调整 %','数量 ≥','达标 %']">{{v}}</th>
+                    <th>独立设置<field-help name="独立设置"></field-help></th>
+                    <th v-for="v in ['偏差 %','调整 %','数量 ≥','达标 %']">{{v}}<field-help :name="v"></field-help></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -467,8 +479,8 @@
           <template v-if="!analysis"
             ><section class="query-panel ui-query-card">
               <div class="query-grid ui-query-flow">
-                <div v-if="detail" class="query-item">
-                  <el-select v-model="filters.batch" filterable placeholder="请选择预测批次"
+                <div v-if="detail&&!latest" class="query-item">
+                  <el-select v-model="filters.batch" @change="search" filterable placeholder="请选择预测批次"
                     ><el-option v-for="b in available" :value="b.id" :label="b.name"></el-option
                   ></el-select>
                 </div>
@@ -490,18 +502,39 @@
                 </div>
               </div>
             </section>
+            <div class="cycle-note" v-if="task&&batch.reason">
+              临时预测 · {{batch.reason}}　{{batch.instruction}}　仅处理本次指定的 {{work.length}} 个销售商品
+            </div>
             <section class="action-strip ui-action-row" :class="{editingbar:editable}">
               <template v-if="nextTask"
                 ><el-button type="primary" @click="open(nextTask)"
                   >{{nextTask.state==='填报中'?'继续填报':'开始填报'}}</el-button
                 ><span class="next-name">{{nextTask.name}}</span
                 ><small
-                  >待填写 {{items(nextTask).filter(r=>!complete(r)).length}} 个商品 · {{nextTask.deadline}} 截止</small
+                  >待填写 {{items(nextTask).filter(r=>!complete(r)).length}} 个商品 ·
+                  {{nextTask.self?'自主调整':nextTask.deadline+' 截止'}}</small
                 ><span class="grow"></span
               ></template>
-              <el-button v-if="view==='预测批次'" type="primary" @click="edit()">新建预测批次</el-button>
+              <template v-if="view==='预测批次'">
+                <el-button type="primary" :disabled="!currentDrafts.length" @click="edit(currentDrafts[0],true)"
+                  >发布常规预测</el-button
+                >
+                <el-button @click="edit()">新建临时预测</el-button>
+                <small
+                  >每月两版 · {{currentDrafts.length?'本月待发布 '+currentDrafts.length+' 版':'本月已发布两版'}} ·
+                  手动确认发布时间和截止时间</small
+                >
+                <span class="grow"></span>
+              </template>
+              <el-button v-if="!planner&&!sheet" :type="nextTask?'default':'primary'" @click="edit()"
+                >主动调整预测</el-button
+              >
+              <el-radio-group v-if="detail" v-model="periodView" @change="switchDetails"
+                ><el-radio-button label="最新有效预测"></el-radio-button
+                ><el-radio-button label="按历史批次查看"></el-radio-button
+              ></el-radio-group>
               <template v-if="editable">
-                <el-button @click="sync">同步新增商品</el-button>
+                <el-button v-if="batch.type==='常规'" @click="sync">同步新增商品</el-button>
                 <el-button @click="$refs.file.click()">导入</el-button
                 ><input hidden ref="file" type="file" accept=".xlsx" @change="upload" />
                 <el-button :disabled="!checked.length" @click="bulk('恢复上版')">恢复上版</el-button>
@@ -531,7 +564,9 @@
                   >应用原因</el-button
                 ></el-popover
               >
-              <span v-if="!nextTask" class="grow"></span><small class="save-note" v-if="editable">{{lastSaved}}</small>
+              <el-button class="guide-trigger" @click="guideOpen=true">页面作用说明</el-button>
+              <span v-if="!nextTask&&view!=='预测批次'" class="grow"></span
+              ><small class="save-note" v-if="editable">{{lastSaved}}</small>
               <template v-if="editable"
                 ><div class="commit">
                   <el-button @click="save">保存草稿</el-button
@@ -555,14 +590,16 @@
                 <template v-if="task">
                   <small v-if="checked.length">已选 {{checked.length}} 条</small>
                   <div class="fill-progress">
-                    完整率 <el-progress :percentage="fillProgress" :show-text="false"></el-progress>{{fillProgress}}%
+                    完整率<field-help name="数据完整率"></field-help> <el-progress :percentage="fillProgress" :show-text="false"></el-progress>{{fillProgress}}%
                   </div>
                   <button v-if="editable&&work.some(r=>!complete(r))" class="link next-empty" @click="nextBlank">
                     下一处空白 ↓
                   </button>
                 </template>
                 <el-checkbox v-if="!sheet" v-model="priorityFirst" @change="paginate(1)">待办优先</el-checkbox>
-                <small v-if="detail">仅统计正式提交数据</small>
+                <small v-if="detail"
+                  >{{latest?'按销售商品和月份取最近正式提交 · 缺失显示 —':'仅统计正式提交数据'}}</small
+                >
               </div>
               <div class="matrix" ref="matrix" @scroll="scrollTop=$event.target.scrollTop">
                 <table v-if="!sheet" class="batches">
@@ -570,10 +607,10 @@
                     <tr>
                       <th>预测批次</th>
                       <th>类型</th>
-                      <th>预测周期</th>
+                      <th>预测周期<field-help name="预测周期"></field-help></th>
                       <th>参与团队</th>
-                      <th>商品数</th>
-                      <th>{{planner?'任务提交':'商品填写'}}进度</th>
+                      <th>商品数<field-help name="商品数"></field-help></th>
+                      <th>{{planner?'任务提交':'商品填写'}}进度<field-help :name="planner?'任务提交率':'数据完整率'"></field-help></th>
                       <th>截止时间</th>
                       <th>状态</th>
                       <th class="end">操作</th>
@@ -581,41 +618,47 @@
                   </thead>
                   <tbody>
                     <tr v-for="b in visible" :key="b.id" :class="{actionable:needsAction(b)}">
-                      <td><button class="link" @click="open(b)">{{b.name}}</button><small>{{b.id}}</small></td>
+                      <td>
+                        <button class="link" @click="open(b)">{{b.name}}</button
+                        ><small>{{b.id}} {{b.reason?'· '+b.reason:''}}</small>
+                      </td>
                       <td><span :class="{temporary:b.type==='临时'}">{{b.type}}</span></td>
                       <td>{{b.month}} 至 {{period(b.month)[5]}}</td>
                       <td>{{b.teams.join('、')}}</td>
-                      <td>{{items(b).length}}</td>
+                      <td>{{b.draft?'—':items(b).length}}</td>
                       <td>
-                        <div class="progress-label">
-                          <span>{{progress(b).join(' / ')}}</span><small>{{percent(...progress(b))}}%</small>
-                        </div>
-                        <el-progress
-                          :percentage="percent(...progress(b))"
-                          :color="barColor(b)"
-                          :show-text="false"
-                          :stroke-width="5"
-                        ></el-progress>
+                        <small v-if="b.draft">{{b.planned?'计划 '+b.planned:'尚未发布'}}</small
+                        ><template v-else
+                          ><div class="progress-label">
+                            <span>{{progress(b).join(' / ')}}</span><small>{{percent(...progress(b))}}%</small>
+                          </div>
+                          <el-progress
+                            :percentage="percent(...progress(b))"
+                            :color="barColor(b)"
+                            :show-text="false"
+                            :stroke-width="5"
+                          ></el-progress
+                        ></template>
                       </td>
-                      <td :class="{danger:b.state.includes('逾期')}">{{b.deadline}}</td>
+                      <td :class="{danger:b.state.includes('逾期')}">{{b.deadline||(b.self?'自主调整':'待设置')}}</td>
                       <td><span class="status-dot" :class="tag(b.state)">{{b.state}}</span></td>
                       <td class="end">
                         <template v-if="planner">
                           <template v-if="b.draft"
                             ><button class="link" @click="edit(b)">编辑</button
-                            ><button class="link" @click="publish(b)">发布</button
+                            ><button class="link" @click="edit(b,true)">发布</button
                             ><button class="link danger" @click="finish(b,true)">作废</button></template
                           >
                           <template v-else-if="!b.void"
                             ><button class="link" @click="open(b)">进度</button
-                            ><template v-if="phase(b)!=='已结束'"
+                            ><template v-if="!b.self&&phase(b)!=='已结束'"
                               ><button class="link" @click="extend(b)">延期</button
                               ><button class="link" @click="finish(b)">结束</button></template
                             ><button class="link" @click="go('预测明细',b.id)">明细</button></template
                           >
                         </template>
                         <button v-else class="link" :class="{primaryLink:needsAction(b)}" @click="open(b)">
-                          {{['待填报','填报中'].includes(b.state)?'进入填报':'任务详情'}}
+                          {{['待填报','填报中'].includes(b.state)?(b.type==='临时'?'进入调整':'进入填报'):'任务详情'}}
                         </button>
                       </td>
                     </tr>
@@ -642,23 +685,24 @@
                       <template v-if="!summary"
                         ><th v-if="columns.includes('销售编码')" rowspan="2">Seller SKU / ASIN</th>
                         <th v-if="columns.includes('产品状态')" rowspan="2">产品状态</th>
-                        <th v-if="showQuality" rowspan="2">近三月综合 / 上月偏差</th>
-                        <th v-if="showQuality" rowspan="2">可信度 / 纠偏建议</th>
+                        <th v-if="showQuality" rowspan="2">近三月综合 / 上月偏差<field-help name="近三月综合 / 上月偏差"></field-help></th>
+                        <th v-if="showQuality" rowspan="2">可信度 / 纠偏建议<field-help name="可信度"></field-help></th>
                         <th rowspan="2" v-if="detail">团队 / 运营</th>
+                        <th rowspan="2" v-if="latest">来源批次 / 提交时间<field-help name="来源批次"></field-help></th>
                         <template v-if="showSales"
                           ><th colspan="6">历史销量</th>
                           <th colspan="4">当月达成情况</th></template
                         ></template
                       >
-                      <th colspan="6" class="blue">{{detail?'正式预测':'本次预测'}}（件）</th>
+                      <th colspan="6" class="blue">{{detail?'正式预测':'本次预测'}}（件）<field-help :name="summary?'SKU 汇总':!detail?'本次预测':latest?'最新有效预测':'历史批次'"></field-help></th>
                       <template v-if="!summary"
-                        ><th rowspan="2">预测备注</th>
+                        ><th rowspan="2">预测备注<field-help name="预测备注"></field-help></th>
                         <th rowspan="2">计划备注</th>
                         <th rowspan="2">历史</th></template
                       >
                     </tr>
                     <tr>
-                      <template v-if="!summary&&showSales"><th v-for="title in salesTitles">{{title}}</th></template>
+                      <template v-if="!summary&&showSales"><th v-for="title in salesTitles">{{title}}<field-help :name="title"></field-help></th></template>
                       <th class="blue" v-for="(m,j) in months" :class="{activeMonth:j===focusMonth}">{{m}}</th>
                     </tr>
                   </thead>
@@ -682,6 +726,8 @@
                             >
                               {{row.name}}</button
                             ><span v-else>{{row.name}}</span><small>{{row.sku}}</small
+                            ><small v-if="latest&&(row.pendingInput||row.missing)" class="danger"
+                              >{{row.pendingInput?'有未提交任务':'部分月份无数据'}}</small
                             ><small class="danger" v-if="task"
                               ><button
                                 class="link incomplete"
@@ -715,6 +761,7 @@
                           </td></template
                         >
                         <td v-if="detail">{{row.team}}<small>{{row.owner}}</small></td>
+                        <td v-if="latest">{{row.sourceLabel}}<small>{{row.updated}}</small></td>
                         <template v-if="showSales"
                           ><td v-for="n in row.sales" class="number">{{n}}</td></template
                         ></template
@@ -741,7 +788,9 @@
                           @keydown.tab="nextCell($event,i+startIndex,j)"
                         />
                         <b v-else>{{row.values[j]||'—'}}</b>
-                        <small v-if="!summary" :title="delta(row,j)" :class="direction(row,j)"
+                        <small v-if="latest&&!summary" :title="row.sources[j]"
+                          >{{row.sourceTypes[j]}}</small
+                        ><small v-else-if="!summary" :title="delta(row,j)" :class="direction(row,j)"
                           >{{previous(row,j)}}</small
                         >
                       </td>
@@ -757,7 +806,7 @@
                           ><span v-else>{{row.note||'—'}}</span>
                         </td>
                         <td>
-                          <button v-if="planner" class="link" @click="feedback(row)">
+                          <button v-if="planner&&(!latest||row.originRow)" class="link" @click="feedback(row)">
                             {{row.feedback||'填写反馈'}}</button
                           ><span v-else>{{advice(row)||'—'}}</span>
                         </td>
@@ -788,38 +837,187 @@
                 ></el-pagination>
               </footer>
             </section> </template
-          ><el-dialog v-model="editing" :title="form.id?'编辑预测批次':'新建预测批次'" width="560px" destroy-on-close>
-            <el-form label-width="110px"
-              ><el-form-item label="批次名称" required
-                ><el-input v-model.trim="form.name" maxlength="40"></el-input
+          ><el-dialog
+            v-model="editing"
+            :title="form.self?'主动调整预测':form.type==='常规'?(publishing?'发布常规预测':'编辑常规预测'):(form.id?'临时预测':'新建临时预测')"
+            :width="form.scope==='指定销售商品'?'860px':'630px'"
+            top="5vh"
+            class="cycle-dialog"
+            destroy-on-close
+            :close-on-click-modal="false"
+          >
+            <el-form label-width="110px" v-if="editing">
+              <el-form-item label="批次名称" required
+                ><el-input v-model.trim="form.name" maxlength="48" :readonly="form.type==='常规'"></el-input
               ></el-form-item>
-              <el-form-item label="演示规模"
-                ><el-checkbox v-model="form.large">每人 987 条商品（压力演示）</el-checkbox></el-form-item
-              ><el-form-item label="批次类型"
-                ><el-radio-group v-model="form.type"
-                  ><el-radio label="常规"></el-radio><el-radio label="临时"></el-radio></el-radio-group
-              ></el-form-item>
-              <el-form-item label="预测起始月" required
-                ><el-date-picker type="month" value-format="YYYY-MM" v-model="form.month"></el-date-picker
-              ></el-form-item>
-              <el-form-item label="参与团队" required
-                ><el-checkbox-group v-model="form.teams"
-                  ><el-checkbox v-for="t in teams" :label="t" :value="t">{{t}}</el-checkbox></el-checkbox-group
-                ></el-form-item
-              >
-              <el-form-item label="截止时间" required
+              <el-form-item label="预测周期">{{form.month}} 至 {{period(form.month)[5]}}　·　滚动 6 个月</el-form-item>
+              <template v-if="form.type==='常规'">
+                <el-form-item label="计划发布时间" required>
+                  <el-date-picker
+                    type="datetime"
+                    value-format="YYYY-MM-DD HH:mm"
+                    format="YYYY-MM-DD HH:mm"
+                    placeholder="请选择本版计划发布时间"
+                    v-model="form.planned"
+                  ></el-date-picker>
+                  <el-button link type="primary" @click="form.planned=now()">现在</el-button>
+                </el-form-item>
+                <div class="cycle-hint">每月自动生成两版草稿。到时间后仍需手动确认发布。</div>
+              </template>
+              <template v-else>
+                <el-form-item label="调整原因" required
+                  ><el-select v-model="form.reason" placeholder="请选择调整原因"
+                    ><el-option v-for="reason in changeReasons" :value="reason"></el-option></el-select
+                ></el-form-item>
+                <el-form-item label="补充说明" :required="form.reason==='其他'"
+                  ><el-input
+                    v-model="form.instruction"
+                    maxlength="200"
+                    placeholder="说明需要核实的情况或受影响月份"
+                  ></el-input
+                ></el-form-item>
+              </template>
+              <el-form-item v-if="!form.self" label="填报截止时间" required
                 ><el-date-picker
                   type="datetime"
                   value-format="YYYY-MM-DD HH:mm"
                   format="YYYY-MM-DD HH:mm"
+                  placeholder="请选择本次截止时间"
                   v-model="form.deadline"
-                ></el-date-picker></el-form-item
-            ></el-form>
+                ></el-date-picker
+              ></el-form-item>
+              <el-form-item v-if="form.type==='临时'&&!form.self" label="调整范围" required>
+                <el-radio-group v-model="form.scope"
+                  ><el-radio-button
+                    v-for="s in ['指定销售商品','按运营','按团队']"
+                    :label="s"
+                  ></el-radio-button></el-radio-group
+              ></el-form-item>
+              <el-form-item label="参与团队" required v-if="form.scope==='按团队'"
+                ><el-checkbox-group v-model="form.teams"
+                  ><el-checkbox v-for="v in teams" :value="v" :label="v"></el-checkbox></el-checkbox-group
+              ></el-form-item>
+              <el-form-item label="选择运营" required v-if="form.scope==='按运营'"
+                ><el-checkbox-group v-model="form.owners"
+                  ><el-checkbox v-for="v in people.slice(1)" :value="v" :label="v"></el-checkbox></el-checkbox-group
+              ></el-form-item>
+              <template v-if="form.scope==='指定销售商品'">
+                <div class="pick-search">
+                  <el-input
+                    clearable
+                    v-model="pickTerm"
+                    placeholder="品名、SKU、Seller SKU、ASIN，多个用逗号分隔"
+                  ></el-input
+                  ><el-select v-if="!form.self" v-model="pickOwner" clearable placeholder="全部运营"
+                    ><el-option v-for="o in people.slice(1)" :value="o"></el-option></el-select
+                  ><el-button @click="form.ids=[]" :disabled="!form.ids.length">清空已选</el-button>
+                </div>
+                <div class="pick-list">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>
+                          <el-checkbox
+                            aria-label="全选筛选结果"
+                            :disabled="!candidates.length"
+                            :model-value="!!candidates.length&&candidates.every(r=>form.ids.includes(r.id))"
+                            :indeterminate="candidates.some(r=>form.ids.includes(r.id))&&candidates.some(r=>!form.ids.includes(r.id))"
+                            @change="pickAll"
+                          ></el-checkbox>
+                        </th>
+                        <th>品名 / SKU</th>
+                        <th>平台 / 国家</th>
+                        <th>店铺</th>
+                        <th>Seller SKU / ASIN</th>
+                        <th>运营</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="r in candidates" :key="r.id">
+                        <td>
+                          <el-checkbox v-model="form.ids" :value="r.id" :label="r.id" :aria-label="r.seller||r.sku"
+                            ><span></span
+                          ></el-checkbox>
+                        </td>
+                        <td>
+                          <div class="prod">
+                            <span class="thumb"></span>
+                            <div>{{r.name}}<small>{{r.sku}}</small></div>
+                          </div>
+                        </td>
+                        <td>{{r.platform}} · {{r.country}}</td>
+                        <td>{{r.shop}}</td>
+                        <td>{{r.seller||'—'}}<small>{{r.asin||'—'}}</small></td>
+                        <td>{{r.owner}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <el-empty v-if="!candidates.length" :image-size="50" description="未找到匹配商品"></el-empty>
+                </div>
+              </template>
+              <el-form-item v-if="form.type==='常规'" label="演示规模"
+                ><el-checkbox v-model="form.large">每人 987 条商品（压力演示）</el-checkbox></el-form-item
+              >
+            </el-form>
             <template #footer
-              ><el-button @click="editing=false">取消</el-button
-              ><el-button type="primary" @click="saveForm">保存</el-button></template
+              ><div class="cycle-actions" v-if="editing">
+                <span
+                  >销售商品
+                  <b>{{form.large?new Set(selectedGoods.map(r=>r.owner)).size*987:selectedGoods.length}}</b>　运营任务
+                  <b>{{new Set(selectedGoods.map(r=>r.owner)).size}}</b></span
+                >
+                <el-button @click="editing=false">取消</el-button>
+                <el-button v-if="!form.self" @click="saveForm(false)">保存草稿</el-button>
+                <el-button type="primary" @click="saveForm(true)">{{form.self?'进入调整':'确认发布'}}</el-button>
+              </div></template
             ></el-dialog
           >
+          <el-dialog
+            title="发现更新的预测版本"
+            width="820px"
+            class="cycle-dialog"
+            :model-value="conflicts.length>0"
+            @close="conflicts=[]"
+            :close-on-click-modal="false"
+          >
+            <p>以下月份已有新的正式提交。请逐项核对，其他月份保持不变。</p>
+            <div class="pick-list conflict-list">
+              <table>
+                <thead>
+                  <tr>
+                    <th>销售商品 / 月份</th>
+                    <th>最新来源</th>
+                    <th>本次填写</th>
+                    <th>最新预测</th>
+                    <th>处理方式</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="c in conflicts">
+                    <td>{{c.r.seller||c.r.sku}}<small>{{c.r.shop}} · {{months[c.j]}}</small></td>
+                    <td>{{c.name}}<small>{{sentText(c.sent)}}</small></td>
+                    <td>{{c.r.values[c.j]||'待填'}}</td>
+                    <td><b>{{c.value}}</b></td>
+                    <td>
+                      <el-radio-group v-model="c.choice" size="small"
+                        ><el-radio-button label="采用最新"></el-radio-button
+                        ><el-radio-button label="保留本次"></el-radio-button
+                      ></el-radio-group>
+                      <el-input v-if="c.choice==='保留本次'" placeholder="请说明保留原因" v-model="c.reason"></el-input>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <template #footer
+              ><div class="cycle-actions">
+                <el-button link type="primary" @click="conflicts.forEach(c=>c.choice='采用最新')"
+                  >全部采用最新</el-button
+                ><span></span><el-button @click="conflicts=[]">返回修改</el-button
+                ><el-button type="primary" @click="resolveChanges">确认并继续提交</el-button>
+              </div></template
+            >
+          </el-dialog>
           <el-dialog v-model="extending" title="延长截止时间" width="450px"
             ><el-date-picker
               v-model="deadline"
@@ -846,13 +1044,13 @@
               </div>
               <h3>历史销量与当月达成</h3>
               <div class="sales-grid">
-                <div v-for="(label,i) in salesTitles">{{label}}<b>{{reference.sales[i]}}</b></div>
+                <div v-for="(label,i) in salesTitles">{{label}}<field-help :name="label"></field-help><b>{{reference.sales[i]}}</b></div>
               </div>
               <h3>预测表现</h3>
               <div class="sales-grid">
-                <div>滚动三月<b>{{percentText(helpers.get(groupKey(reference))?.rolling)}}</b></div>
-                <div>上月偏差率<b>{{percentText(helpers.get(groupKey(reference))?.error)}}</b></div>
-                <div>可信度<b>{{helpers.get(groupKey(reference))?.trust}}</b></div>
+                <div>滚动三月<field-help name="滚动三月"></field-help><b>{{percentText(helpers.get(groupKey(reference))?.rolling)}}</b></div>
+                <div>上月偏差率<field-help name="上月偏差率"></field-help><b>{{percentText(helpers.get(groupKey(reference))?.error)}}</b></div>
+                <div>可信度<field-help name="可信度"></field-help><b>{{helpers.get(groupKey(reference))?.trust}}</b></div>
               </div>
               <h3>计划建议</h3>
               <p>{{advice(reference)||'暂无建议'}}</p>
@@ -879,17 +1077,17 @@
               </div>
               <template v-for="d in [distribution(selected)]">
                 <div class="sales-grid">
-                  <div>数据完整率<b>{{percent(d.filled,d.total)}}%</b></div>
-                  <div>任务提交率<b>{{percent(d.sent,selected.tasks.length)}}%</b></div>
-                  <div>按时提交率<b>{{percent(d.timely,selected.tasks.length)}}%</b></div>
+                  <div>数据完整率<field-help name="数据完整率"></field-help><b>{{percent(d.filled,d.total)}}%</b></div>
+                  <div>任务提交率<field-help name="任务提交率"></field-help><b>{{percent(d.sent,selected.tasks.length)}}%</b></div>
+                  <div>按时提交率<field-help name="按时提交率"></field-help><b>{{percent(d.timely,selected.tasks.length)}}%</b></div>
                 </div>
-                <p>继承 {{d.inherited}}　修改 {{d.modified}}　新增 {{d.added}}　待填 {{d.total-d.filled}}</p>
+                <p>继承 {{d.inherited}}　修改 {{d.modified}}　新增 {{d.added}}　待填 {{d.total-d.filled}}<field-help name="填报构成"></field-help></p>
               </template>
               <table>
                 <thead>
                   <tr>
                     <th>运营</th>
-                    <th>已填写 / 商品数</th>
+                    <th>已填写 / 商品数<field-help name="数据完整率"></field-help></th>
                     <th>状态</th>
                     <th>操作</th>
                   </tr>
@@ -957,6 +1155,27 @@
             ></template>
             <template #footer><el-button type="primary" @click="transfer">确认转移</el-button></template></el-dialog
           >
+          <el-dialog v-model="guideOpen" class="page-guide" :title="guideName+' · 页面作用说明'" width="680px" align-center destroy-on-close>
+            <article v-if="guide" class="guide-copy">
+              <p>{{guide.scenario}}</p>
+              <h3>工作中最关心的问题</h3>
+              <ul><li v-for="question in guide.questions" :key="question">{{question}}</li></ul>
+              <section>
+                <h3>核心定位与价值</h3>
+                <p><strong>{{guide.purpose}}</strong></p>
+                <p>{{guide.value}}</p>
+              </section>
+              <h3>不同角色怎么用</h3>
+              <dl>
+                <template v-for="[role,action] in guide.roles" :key="role">
+                  <dt>{{role}}</dt><dd>{{action}}</dd>
+                </template>
+              </dl>
+              <h3>业务示例</h3>
+              <p>{{guide.example}}</p>
+            </article>
+            <template #footer><el-button type="primary" @click="guideOpen=false">我知道了</el-button></template>
+          </el-dialog>
         </main>
       </div>
     </div>
@@ -966,7 +1185,9 @@
     <script src="../../ui-kit.js"></script>
     <script src="./analysis.js?v=4"></script>
     <script src="./worksheet.js?v=4"></script>
-    <script src="./app.js?v=5"></script>
+    <script src="./cycle.js?v=6"></script>
+    <script src="./help.js?v=9"></script>
+    <script src="./app.js?v=7"></script>
     <script src="../../navigation.js?v=1.8.04"></script>
   </body>
 </html>

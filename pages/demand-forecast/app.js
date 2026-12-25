@@ -84,19 +84,13 @@ function sales(index, base, row) {
   ];
 }
 function buildRows(b, owner, batches, extra = false) {
-  const past = batches
-    .flatMap((item) => item.tasks.filter((t) => t.sent && !item.void && item !== b).map((t) => ({ item, t })))
-    .sort((a, b) => b.item.order - a.item.order);
-  const prior = new Map();
-  for (const { item, t } of past)
-    for (const row of t.rows) if (!prior.has(row.id)) prior.set(row.id, { row, month: item.month });
+  const prior = effectiveIndex(batches, b.month, b.id);
   return catalog(owner, extra)
-    .filter((r) => b.teams.includes(r.team))
+    .filter((r) => inScope(b, r))
     .map((r, i) => {
-      const match = prior.get(r.id);
-      const source = match?.row;
-      const old = match ? period(match.month) : [];
-      const prev = period(b.month).map((m) => source?.values[old.indexOf(m)] ?? '');
+      const cells = prior.get(r.id) || Array(6).fill(null);
+      const source = cells.find(Boolean)?.row;
+      const prev = cells.map((c) => c?.value ?? '');
       const values = r.kind === '已停售' ? Array(6).fill('0') : prev.slice();
       return {
         ...r,
@@ -105,7 +99,7 @@ function buildRows(b, owner, batches, extra = false) {
         initial: values.slice(),
         note: '',
         feedback: source?.feedback || '',
-        sales: sales(i, source?.values[old.indexOf(now().slice(0, 7))], r),
+        sales: sales(products.indexOf(r.name), cells[period(b.month).indexOf(now().slice(0, 7))]?.value, r),
       };
     });
 }
@@ -116,6 +110,7 @@ function generate(b, batches) {
     .slice(1)
     .map((owner) => ({
       owner,
+      baseAt: Date.now(),
       rows: buildRows(
         b,
         owner,
@@ -148,35 +143,26 @@ function generate(b, batches) {
 function seed() {
   const batches = [];
   const month = now().slice(0, 7);
-  for (let i = 0; i < 5; i++) {
-    const start = shifted(month, i < 2 ? -1 : 0);
+  for (let i = 0; i < 2; i++) {
+    const start = shifted(month, -1);
     const b = {
       id: 'YC' + start.replace('-', '') + '0' + (i + 1),
-      name: start + ' ' + ['第一版', '第二版', '临时预测', '第一版', '第二版'][i],
-      type: i === 2 ? '临时' : '常规',
+      name: start + (i ? ' 第二版' : ' 第一版'),
+      slot: i + 1,
+      type: '常规',
       teams: [...teams],
       month: start,
-      deadline: time(new Date(Date.now() + [-32, -24, -1, 5, 15][i] * 86400000)),
+      deadline: start + (i ? '-23' : '-08') + ' 18:00',
       tasks: [],
       events: [],
-      draft: true,
-      closed: i < 2,
+      closed: true,
     };
-    if (i !== 4) generate(b, batches);
+    generate(b, batches);
     for (const t of b.tasks) {
-      if (i >= 2 && t.owner === '陈晓') {
-        if (i === 3) {
-          t.saved = true;
-          t.rows.forEach((r, j) => {
-            if (j % 3 === 0 && r.kind !== '已停售') r.values[5] = String(1260 - j * 76);
-          });
-        }
-        continue;
-      }
       t.rows.forEach((r, j) => {
         if (r.kind !== '已停售') r.values = r.values.map((v, k) => String(1220 + i * 45 - j * 75 + k * 18));
       });
-      t.sent = Date.now() - (40 - i * 10) * 86400000;
+      t.sent = Date.parse(start + (i ? '-22' : '-07') + 'T10:00');
       t.events.push({ at: time(new Date(t.sent)), action: '提交', rows: clone(t.rows) });
     }
     batches.unshift(b);
@@ -231,10 +217,11 @@ function prepareBatches() {
       data.push(b);
     }
   }
+  ensureCycles(data, now().slice(0, 7));
   return data;
 }
 Vue.createApp({
-  mixins: [analytics, worksheet],
+  mixins: [analytics, worksheet, cycleManagement, forecastHelp],
   data() {
     return {
       people,
@@ -272,11 +259,15 @@ Vue.createApp({
     };
   },
   mounted() {
+    const cached = JSON.parse(localStorage.getItem(key) || '[]');
+    if (this.batches.some((b) => !b.archive && !cached.some((v) => v.id === b.id))) this.persist();
+    window.addEventListener('storage', this.refreshFromStorage);
     this.timer = setInterval(() => {
       this.clock = now();
     }, 1000);
   },
   unmounted() {
+    window.removeEventListener('storage', this.refreshFromStorage);
     clearInterval(this.timer);
   },
   computed: {
@@ -302,7 +293,7 @@ Vue.createApp({
       return this.batches.find((b) => b.id === this.batchId);
     },
     months() {
-      return this.batch ? period(this.batch.month) : [];
+      return this.latest ? period(this.currentMonth) : this.batch ? period(this.batch.month) : [];
     },
     editable() {
       return this.task && !this.task.sent && this.phase(this.batch) === '进行中';
@@ -314,6 +305,7 @@ Vue.createApp({
     },
     source() {
       if (this.task) return this.work;
+      if (this.latest) return this.latestRows;
       if (this.detail)
         return (
           this.batch?.tasks.filter((t) => t.sent && (this.planner || t.owner === this.role)).flatMap((t) => t.rows) ||
@@ -353,7 +345,11 @@ Vue.createApp({
         const id = [row.sku, row.country, row.platform].join('/');
         if (!sums.has(id)) sums.set(id, { ...row, id, values: Array(6).fill('0') });
         const sum = sums.get(id);
-        sum.values = sum.values.map((v, i) => String(+v + Number(row.values[i])));
+        sum.pendingInput ||= row.pendingInput;
+        sum.missing ||= row.missing;
+        sum.values = sum.values.map((v, i) =>
+          v === '' || row.values[i] === '' ? '' : String(+v + Number(row.values[i])),
+        );
       }
       return [...sums.values()];
     },
@@ -366,7 +362,9 @@ Vue.createApp({
     },
     nextTask() {
       if (this.planner || this.sheet) return null;
-      return this.results.filter(this.needsAction).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+      return this.results
+        .filter(this.needsAction)
+        .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'))[0];
     },
     fillProgress() {
       return this.percent(this.work.filter(complete).length, this.work.length);
@@ -405,6 +403,23 @@ Vue.createApp({
     },
   },
   methods: {
+    refreshFromStorage(e) {
+      if (e.key !== key || !e.newValue) return;
+      const active = this.task;
+      this.batches = prepareBatches();
+      if (active) {
+        this.task = this.batch && this.mine(this.batch);
+        if (
+          !this.task ||
+          this.task.sent !== active.sent ||
+          this.task.rows.map((r) => r.id).join() !== active.rows.map((r) => r.id).join()
+        ) {
+          this.task = null;
+          this.reset();
+          message.warning('其他窗口已更新当前任务，请重新进入查看');
+        }
+      }
+    },
     needsAction(b) {
       return this.planner ? ['草稿', '进行中', '已逾期'].includes(b.state) : ['待填报', '填报中'].includes(b.state);
     },
@@ -448,13 +463,13 @@ Vue.createApp({
       if (b.void) return '已作废';
       if (b.draft) return '草稿';
       if (b.closed) return '已结束';
-      if (b.deadline <= this.clock) return b.tasks.every((t) => t.sent) ? '已结束' : '已逾期';
+      if (b.deadline && b.deadline <= this.clock) return b.tasks.every((t) => t.sent) ? '已结束' : '已逾期';
       return '进行中';
     },
     status(b, t) {
       if (t.sent) return '已提交';
       if (b.closed) return '已关闭';
-      if (b.deadline <= this.clock) return '逾期未提交';
+      if (b.deadline && b.deadline <= this.clock) return '逾期未提交';
       return t.saved ? '填报中' : '待填报';
     },
     mine(b) {
@@ -514,13 +529,16 @@ Vue.createApp({
       this.size = 20;
       this.showQuality = false;
       this.view = view;
+      this.periodView = id ? '按历史批次查看' : '最新有效预测';
       this.mode = '商品明细';
-      this.batchId =
-        id || this.available.find((b) => b.tasks.some((t) => t.sent && (this.planner || t.owner === this.role)))?.id;
+      this.batchId = this.latest
+        ? ''
+        : id || this.available.find((b) => b.tasks.some((t) => t.sent && (this.planner || t.owner === this.role)))?.id;
       this.reset();
     },
     open(row) {
       const b = this.batches.find((item) => item.id === row.id);
+      if (this.planner && b.draft) return this.edit(b);
       if (this.planner) {
         this.inspection = null;
         this.selected = b;
@@ -546,47 +564,8 @@ Vue.createApp({
         return false;
       }
     },
-    edit(b) {
-      this.form = b
-        ? clone(b)
-        : {
-            name: '',
-            month: now().slice(0, 7),
-            type: '常规',
-            deadline: time(new Date(Date.now() + 7 * 86400000)),
-            teams: [...teams],
-            tasks: [],
-            events: [],
-            draft: true,
-          };
-      this.editing = true;
-    },
-    saveForm() {
-      const b = this.form;
-      if (!b.name || !b.month || !b.teams.length || !b.deadline || b.deadline <= now())
-        return message.warning('请填写批次名称、预测起始月、参与团队和未来的截止时间');
-      if (this.batches.some((r) => r.name === b.name && r.id !== b.id)) return message.warning('批次名称已存在');
-      if (b.id)
-        Object.assign(
-          this.batches.find((r) => r.id === b.id),
-          b,
-        );
-      else this.batches.unshift({ ...b, id: 'YC' + Date.now() });
-      this.editing = false;
-      this.reset();
-      this.persist('已保存批次草稿');
-    },
     original(row) {
       return this.batches.find((b) => b.id === row.id);
-    },
-    async publish(row) {
-      const b = this.original(row);
-      if (b.deadline <= now()) return message.warning('请先修改截止时间');
-      if (await ask('发布「' + b.name + '」并按运营归属生成任务？')) {
-        generate(b, this.batches);
-        this.reset();
-        this.persist('已生成 ' + b.tasks.length + ' 个任务');
-      }
     },
     async finish(row, cancel = false) {
       const b = this.original(row);
@@ -599,6 +578,7 @@ Vue.createApp({
       b.draft = false;
       b.void = cancel;
       b.closed = true;
+      if (cancel) ensureCycles(this.batches, this.currentMonth);
       this.persist(cancel ? '已作废' : '批次已结束');
     },
     extend(row) {
@@ -621,7 +601,7 @@ Vue.createApp({
     async feedback(row) {
       const res = await box.prompt('计划备注', '反馈给' + row.owner, { inputValue: row.feedback }).catch(() => null);
       if (res) {
-        row.feedback = res.value || '';
+        (row.originRow || row).feedback = res.value || '';
         this.persist('已更新反馈');
       }
     },
@@ -760,6 +740,7 @@ Vue.createApp({
       this.persist(typeof info === 'string' ? info : '草稿已保存');
     },
     async submit() {
+      if (!this.canEdit() || this.detectConflicts()) return;
       const errors = this.work.filter(this.issue);
       if (errors.length) {
         this.reset();
@@ -767,8 +748,10 @@ Vue.createApp({
         return message.error(errors.length + ' 条商品待处理，请检查月份和调整原因');
       }
       if (!(await ask('提交全部 ' + this.work.length + ' 条预测？提交后立即生效。')) || !this.canEdit()) return;
+      if (this.detectConflicts()) return;
       this.task.rows = clone(this.work);
       this.task.sent = Date.now();
+      if (this.batch.self) this.batch.closed = true;
       this.task.firstSent ??= this.task.sent;
       this.record('提交');
       this.reset();
@@ -788,9 +771,9 @@ Vue.createApp({
       if (this.sheet) {
         const rows = this.task ? this.work : this.results;
         data = [
-          this.headers,
+          this.latest ? [...this.headers, '覆盖情况', ...this.months.map((m) => m + ' 来源')] : this.headers,
           ...rows.map((r) => [
-            this.batchId,
+            this.latest ? (this.summary ? '最新汇总' : r.sourceLabel) : this.batchId,
             r.id,
             r.sku,
             r.name,
@@ -799,6 +782,12 @@ Vue.createApp({
             ...(this.summary ? ['', '', '', ''] : [r.shop, r.owner, r.seller, r.asin]),
             ...r.values,
             this.summary ? '' : r.note,
+            ...(this.latest
+              ? [
+                  r.pendingInput ? '有未提交任务' : r.missing ? '存在缺失' : '完整',
+                  ...(this.summary ? Array(6).fill('汇总') : r.sources),
+                ]
+              : []),
           ]),
         ];
       } else
@@ -808,7 +797,7 @@ Vue.createApp({
         ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), '预测');
-      XLSX.writeFile(wb, (this.sheet ? this.batch.name : this.view) + '.xlsx');
+      XLSX.writeFile(wb, (this.latest ? '最新有效预测' : this.sheet ? this.batch.name : this.view) + '.xlsx');
     },
     async upload(event) {
       const file = event.target.files[0];
