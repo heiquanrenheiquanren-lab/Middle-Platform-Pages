@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
   <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.3">
   <link rel="stylesheet" href="../batch-inventory/styles.css?v=1.0.7">
-  <link rel="stylesheet" href="./styles.css?v=1.0.5">
+  <link rel="stylesheet" href="./styles.css?v=1.0.6">
 </head>
 <body data-ui-kit-page="standard" class="ui-page-canvas">
   <div id="app" v-cloak>
@@ -47,7 +47,7 @@
                 <el-date-picker v-model="filters.dateRange" type="daterange" :clearable="false" unlink-panels :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
               </div>
               <div class="query-item report-type-item">
-                <el-select v-model="filters.allocationType" clearable value-on-clear="" placeholder="分摊类型" @change="handleAllocationTypeChange">
+                <el-select v-model="filters.allocationType" clearable value-on-clear="" placeholder="归属/分摊方式" @change="handleAllocationTypeChange">
                   <el-option label="跨团队借货" value="cross_team"></el-option>
                   <el-option label="比例分摊" value="ratio"></el-option>
                 </el-select>
@@ -198,7 +198,7 @@
                     <span class="col-header-tip">库存归属团队<el-tooltip content="实际发生库存增减的账本归属团队（被扣减方或被分摊方）。" placement="top"><span class="col-help">?</span></el-tooltip></span>
                   </template>
                 </el-table-column>
-                <el-table-column v-else-if="colKey==='allocationType'" prop="allocationType" label="分摊类型" width="112" align="center">
+                <el-table-column v-else-if="colKey==='allocationType'" prop="allocationType" label="归属/分摊方式" width="124" align="center">
                   <template #default="{row}">
                     <el-tag v-if="row.allocationType==='cross_team'" size="small" type="warning" effect="light">跨团队借货</el-tag>
                     <el-tag v-else size="small" type="primary" effect="light">比例分摊</el-tag>
@@ -257,7 +257,7 @@
               <div class="flow-age-meta report-detail-meta">
                 <div class="flow-age-meta-item"><span>仓库名称</span><b :title="detailRow.warehouse">{{ detailRow.warehouse }}</b></div>
                 <div class="flow-age-meta-item"><span>SKU</span><b>{{ detailRow.sku }}</b></div>
-                <div class="flow-age-meta-item"><span>分摊类型</span><b><el-tag v-if="detailRow.allocationType==='cross_team'" size="small" type="warning" effect="light">跨团队借货</el-tag><el-tag v-else size="small" type="primary" effect="light">比例分摊</el-tag></b></div>
+                <div class="flow-age-meta-item"><span>归属/分摊方式</span><b><el-tag v-if="detailRow.allocationType==='cross_team'" size="small" type="warning" effect="light">跨团队借货</el-tag><el-tag v-else size="small" type="primary" effect="light">比例分摊</el-tag></b></div>
                 <div class="flow-age-meta-item"><span>变动类型</span><b>{{ detailRow.opType }}</b></div>
                 <div class="flow-age-meta-item"><span>库存归属团队</span><b>{{ detailRow.ownerTeam }}</b></div>
                 <div v-if="detailRow.allocationType==='cross_team'" class="flow-age-meta-item"><span>销售/发货团队</span><b>{{ detailRow.salesTeam }}</b></div>
@@ -348,7 +348,7 @@
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
   <script src="../../global-export.js?v=1.0.0"></script>
   <script src="../inventory-flow/age-detail.js?v=1.0.4"></script>
-  <script src="./app.js?v=1.0.6"></script>
+  <script src="./app.js?v=1.0.7"></script>
   <script src="../../navigation.js?v=1.8.05-report1"></script>
 </body>
 </html>

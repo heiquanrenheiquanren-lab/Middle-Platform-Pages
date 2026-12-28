@@ -188,6 +188,9 @@
       const flowTeamOptions=[...new Set([...teams,...flowRows.value.map(row=>row.team).filter(Boolean)])];
       const flowSalesTeamOptions=[...new Set([...teams,...flowRows.value.map(row=>row.salesTeam).filter(Boolean)])];
       const flowScopeTeam=ref('');
+      const flowTeamTouched=ref(false);
+      const markFlowTeamTouched=()=>{flowTeamTouched.value=true};
+      const handleFlowAllocationTypeChange=val=>{if(val==='ratio')flowFilters.salesTeams=[]};
       const flowFilters=reactive({skuType:'sku',sku:'',warehouses:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:[]});
       const flowApplied=reactive(clone(flowFilters));
       const flowPage=ref(1),flowPageSize=ref(20);
@@ -217,9 +220,9 @@
         });
       });
       const flowPagedRows=computed(()=>flowFilteredRows.value.slice((flowPage.value-1)*flowPageSize.value,flowPage.value*flowPageSize.value));
-      const flowQuery=()=>{Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;ElMessage.success(`查询完成，共 ${flowFilteredRows.value.length} 条流水记录`)};
-      const clearFlowScopeTeam=()=>{flowScopeTeam.value='';flowPage.value=1;};
-      const flowReset=()=>{flowScopeTeam.value=detailTeam.value||'';Object.assign(flowFilters,{warehouses:currentRow.value?.warehouse?[currentRow.value.warehouse]:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1};
+      const flowQuery=()=>{if(flowTeamTouched.value)flowScopeTeam.value='';Object.assign(flowApplied,{...clone(flowFilters),allocationType:flowFilters.allocationType||''});flowPage.value=1;ElMessage.success(`查询完成，共 ${flowFilteredRows.value.length} 条流水记录`)};
+      const clearFlowScopeTeam=()=>{flowScopeTeam.value='';flowTeamTouched.value=false;flowPage.value=1;};
+      const flowReset=()=>{flowScopeTeam.value=detailTeam.value||'';flowTeamTouched.value=false;Object.assign(flowFilters,{warehouses:currentRow.value?.warehouse?[currentRow.value.warehouse]:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1};
       const signed=value=>{const n=Number(value||0);return n>0?'+'+n.toLocaleString('zh-CN'):n.toLocaleString('zh-CN')};
 
       const filteredRows=computed(()=>{
@@ -355,7 +358,7 @@
       const openMetric=(row,mode,team=row.team||'')=>{
         if(mode==='batch'&&!row.batchEnabled){ElMessage.info('该仓库类型暂不记录库存批次');return;}
         currentRow.value=row;detailMode.value=mode;detailTeam.value=team;
-        if(mode==='flow'){flowScopeTeam.value=team||'';Object.assign(flowFilters,{skuType:'sku',sku:row.sku,warehouses:[row.warehouse],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;}
+        if(mode==='flow'){flowScopeTeam.value=team||'';flowTeamTouched.value=false;Object.assign(flowFilters,{skuType:'sku',sku:row.sku,warehouses:[row.warehouse],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:[]});Object.assign(flowApplied,clone(flowFilters));flowPage.value=1;}
         detailVisible.value=true;
       };
       const ownershipItemOf=row=>({warehouse:row.warehouse||'',sku:row.sku||'',name:row.name||'',team:row.team||'',available:Number(row.available||0),quantity:'',targetTeam:'',remark:''});
@@ -385,7 +388,7 @@
       const fallbackCopy=text=>{const input=document.createElement('textarea');input.value=text;input.setAttribute('readonly','');input.style.position='fixed';input.style.left='-9999px';input.style.top='0';input.style.opacity='0';document.body.appendChild(input);input.focus();input.select();input.setSelectionRange(0,text.length);const copied=document.execCommand('copy');document.body.removeChild(input);if(!copied)throw new Error('copy failed')};
       const copySku=async(sku,rowKey)=>{try{let copied=false;if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(sku);copied=true}catch(error){copied=false}}if(!copied)fallbackCopy(sku);copiedRowKey.value=rowKey;window.setTimeout(()=>{if(copiedRowKey.value===rowKey)copiedRowKey.value=''},1500);ElMessage.success(`已复制 SKU：${sku}`)}catch(error){ElMessage.error('复制失败，请手动复制 SKU')}};
 
-      return{visibleFields,fieldLabels,isBand,configOpen,draft,keyword,dragKey,locked,choices,editColumns,restoreColumns,toggleColumn,dragColumn,dropColumn,saveColumns,exportVisible,flowAge:ref(null),flowAlloc:ref(null),supportsAge:InventoryFlowAge.supports,filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,productThumbnail,qty,docTypeLabel,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowTeamOptions,flowSalesTeamOptions,flowScopeTeam,clearFlowScopeTeam,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
+      return{visibleFields,fieldLabels,isBand,configOpen,draft,keyword,dragKey,locked,choices,editColumns,restoreColumns,toggleColumn,dragColumn,dropColumn,saveColumns,exportVisible,flowAge:ref(null),flowAlloc:ref(null),supportsAge:InventoryFlowAge.supports,filters,warehouses,warehouseOptions,teams,developers,page,pageSize,updatedAt,hideZero,groupByWarehouseSku,handleGroupByChange,filteredRows,sortedRows,pagedRows,sortState,handleSortChange,detailVisible,currentRow,detailMode,detailTeam,copiedRowKey,detailTeams,detailSummary,detailTitle,detailUnavailableMessage,detailRows,productThumbnail,qty,docTypeLabel,quantityClass,isFbaRow,unavailableVisible,inStockVisible,isOverseasRow,getSummaries,query,resetFilters,openMetric,selectedRows,canSelectRow,handleSelectionChange,openBatchOwnershipTransfer,inventoryTable,ownershipVisible,ownershipItems,targetTeamOptions,removeOwnershipItem,submitOwnership,copySku,dateShortcuts,flowTeamOptions,flowSalesTeamOptions,flowScopeTeam,clearFlowScopeTeam,markFlowTeamTouched,handleFlowAllocationTypeChange,flowFilters,flowApplied,flowPage,flowPageSize,flowDocPlaceholder,flowFilteredRows,flowPagedRows,flowQuery,flowReset,signed};
     }
   });
   appInstance.component('FlowAgeDialog',InventoryFlowAge.dialog);

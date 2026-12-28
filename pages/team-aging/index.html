@@ -222,10 +222,10 @@
                     <span class="op-type-cell">
                       <span>{{ row.opType }}</span>
                       <el-tooltip v-if="row.allocationType==='cross_team'" content="点击查看跨团队缺口分摊明细" placement="top">
-                        <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队</el-tag>
+                        <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队 ↗</el-tag>
                       </el-tooltip>
                       <el-tooltip v-else-if="row.allocationType==='ratio'" content="海外仓无归属流水按在库比例分摊，点击查看分摊明细" placement="top">
-                        <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊</el-tag>
+                        <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊 ↗</el-tag>
                       </el-tooltip>
                     </span>
                   </template>

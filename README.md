@@ -2,7 +2,7 @@
 
 这里维护焊捷供应链中台的交互原型、产品需求和业务规则，供产品评审、研发对接和验收使用。原型使用模拟数据，部分跨页交互通过浏览器本地存储演示。页面可操作不代表生产接口已接通或功能已上线。
 
-截至 2026-12-25（`bea8883`），已提交版本含 27 个页面入口（按 `pages/*/index.html` 计，含兼容入口）和 43 份 `PRD/` 下的 Markdown 文档。近期改动集中在团队库龄、销售预测填报与偏差分析、产品管理 V3 和发货单。
+截至 2026-12-28，仓库含 30 个页面入口（按 `pages/*/index.html` 计，含兼容入口）和 44 份 `PRD/` 下的 Markdown 文档。近期改动集中在跨团队超卖库存流水双向溯源与库存报表、团队库龄、销售预测填报与偏差分析、产品管理 V3 和发货单。
 
 ## 快速预览
 
@@ -24,7 +24,7 @@ HTTP 环境下，根目录 `index.html` 加载 `app.js`，通过 URL 中的 `#�
 | 产品 | 属性字典、SPU、单品与组合 SKU、新品审核、产品文档、外部编码映射 | [产品管理 V3](<PRD/产品管理 V3（属性管理&产品列表）-PRD.md>) · [SKU 映射](PRD/SKU映射页面PRD.md) |
 | 计划与采购 | 需求预测、备货、采购计划拆单、采购变更、收货与回写 | [采购计划与采购单](PRD/采购计划&采购单改造PRD.md) · [采购变更](PRD/采购变更全流程管理PRD.md) |
 | 物流履约 | 发货计划、FBA 货件、提货单、发货单。区分领星同步与中台自建两条路径 | [V2 发货全链路](PRD/V2发货单全链路协同管理PRD.md) |
-| 库存中心 | 按 SKU、仓库、团队记账，支持仓库与 SKU 汇总、批次和流水追溯 | [库存中心 2.0](PRD/库存中心2.0-库存查询批次库存库存流水PRD.md) · [2.1 查询与汇总](PRD/库存中心2.1-三页查询与汇总视图优化PRD.md) · [团队库龄 V1.0](<PRD/团队库龄 V1.0-PRD.md>) |
+| 库存中心 | 按 SKU、仓库、团队记账，支持仓库与 SKU 汇总、批次、流水双向溯源与跨团队分摊报表 | [库存中心 2.0](PRD/库存中心2.0-库存查询批次库存库存流水PRD.md) · [2.1 查询与汇总](PRD/库存中心2.1-三页查询与汇总视图优化PRD.md) · [团队库龄 V1.0](<PRD/团队库龄 V1.0-PRD.md>) · [跨团队流水与库存报表](PRD/跨团队超卖库存流水双向溯源与库存报表-PRD.md) |
 | 仓储作业 | 调拨处理移仓与货权，加工处理组合品，损益处理盘差，其它出入库承接非标准收发 | [调拨](PRD/调拨单全流程管理-PRD.md) · [加工](<PRD/加工单全流程管理 PRD.md>) · [损益](PRD/损益单全流程管理PRD.md) · [其它出入库](PRD/其它出入库-PRD.md) |
 | 财务 | 按采购单审核通过时间追踪历史价，按发货单与 SKU 分摊头程，按 SKU 与仓库核算移动加权价 | [历史采购价](PRD/历史采购价管理PRD.md) · [头程费用](<PRD/头程费用迭代 V1.1PRD.md>) · [移动加权平均价](PRD/移动加权平均价PRD.md) |
 | 基础 | 供应商、仓库、角色、审批流程和敏感字段权限 | [仓库管理 V2.1](<PRD/仓库管理优化 V2.1-PRD.md>) · [供应商列表](PRD/供应商列表-PRD.md) · [业务知识库](docs/BUSINESS_LOGIC.md) |
@@ -41,11 +41,9 @@ HTTP 环境下，根目录 `index.html` 加载 `app.js`，通过 URL 中的 `#�
 | 产品 | [产品列表](pages/product-list/index.html)（`productList`） · [属性管理](pages/category-management/index.html)（`categoryManagement`） · [SKU 映射](pages/overseas-sku-mapping/index.html)（`overseasSkuMapping`） |
 | 计划 | [需求预测](pages/demand-forecast/index.html)（`forecast`） · [备货计划](pages/stock-plan/index.html)（`stock`） · [采购计划](pages/purchase-plan-2/index.html)（`purchase`） · [发货计划](pages/shipment-plan-v2/index.html)（`shipment`，兼容 `shipmentV2`） |
 | 采购与履约 | [采购单](pages/purchase-orders/index.html)（`purchaseOrder`） · [采购变更](pages/purchase-changes/index.html)（`purchaseChange`） · [FBA 货件](pages/fba-shipment/index.html)（`fbaShipment`） · [提货单](pages/pickup-orders/index.html)（`pickupOrder`） · [发货单](pages/shipment-orders/index.html)（`shipmentOrder`） |
-| 库存 | [库存查询](pages/inventory-query/index.html)（`inventoryQuery`） · [库存流水](pages/inventory-flow/index.html)（`inventoryFlow`） · [团队库龄](pages/team-aging/index.html)（`teamAging`） · [批次库存 Tab](pages/team-aging/index.html#batch)（兼容 `batchInventory`） |
+| 库存 | [库存查询](pages/inventory-query/index.html)（`inventoryQuery`） · [库存流水](pages/inventory-flow/index.html)（`inventoryFlow`） · [团队库龄](pages/team-aging/index.html)（`teamAging`） · [批次库存 Tab](pages/team-aging/index.html#batch)（兼容 `batchInventory`） · [库存预警](pages/inventory-alert/index.html)（`inventoryAlert`） · [库存报表](pages/inventory-report/index.html)（`inventoryReport`，兼容 `crossTeamReport`） |
 | 仓储作业 | [加工单](pages/processing-orders/index.html)（`processingOrder`） · [调拨单](pages/transfer-orders/index.html)（`transferOrder`） · [损益单](pages/inventory-adjustments/index.html)（`inventoryAdjustment`） · [其它出入库](pages/other-stock-orders/index.html)（`otherStockOrder`） |
 | 财务 | [移动加权价](pages/moving-weighted-avg-cost/index.html)（`movingWeightedAverageCost`） · [头程费用](pages/sku-first-leg-cost/index.html)（`skuFirstLegCost`） · [历史采购价](pages/historical-purchase-price/index.html)（`historicalPurchasePrice`） |
-
-12 月 27 日工作区另有库存预警、跨团队扣减报表两个页面入口，以及跨团队超卖库存流水双向溯源 PRD，均待提交。计入这些文件时，共有 29 个页面入口和 44 份 PRD。
 
 ### 评审前注意
 

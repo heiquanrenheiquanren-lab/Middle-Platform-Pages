@@ -2,7 +2,7 @@
 .query-grid .query-item{flex:0 1 168px;width:168px;min-width:0}
 .query-grid .report-date-item{flex:0 0 244px;width:244px}
 .query-grid .report-date-item .el-date-editor{width:100%!important;min-width:0}
-.query-grid .report-type-item{flex:0 1 132px;width:132px}
+.query-grid .report-type-item{flex:0 1 144px;width:144px}
 .query-grid .report-team-item{flex:0 1 182px;width:182px}
 .query-grid .combo{display:flex;flex:0 1 252px;width:252px}
 .query-grid .combo .el-select{width:104px;flex-shrink:0}

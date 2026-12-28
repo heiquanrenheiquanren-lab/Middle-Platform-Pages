@@ -166,10 +166,16 @@
             </div>
             <div class="flow-query-grid">
               <div class="flow-query-item"><warehouse-cascader v-model="flowFilters.warehouses" scope="inventory-flow" placeholder="请选择仓库"></warehouse-cascader></div>
-              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择库存归属团队" class="query-select"><el-option v-for="item in flowTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
-              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.salesTeams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择销售/发货团队" class="query-select"><el-option v-for="item in flowSalesTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
+              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择库存归属团队" @change="markFlowTeamTouched" class="query-select"><el-option v-for="item in flowTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
+              <div class="flow-query-item flow-team-item">
+                <el-tooltip :disabled="flowFilters.allocationType!=='ratio'" content="无归属比例分摊无销售/发货团队" placement="top">
+                  <div style="width:100%">
+                    <el-select v-model="flowFilters.salesTeams" multiple clearable filterable collapse-tags collapse-tags-tooltip :disabled="flowFilters.allocationType==='ratio'" placeholder="请选择销售/发货团队" @change="markFlowTeamTouched" class="query-select"><el-option v-for="item in flowSalesTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select>
+                  </div>
+                </el-tooltip>
+              </div>
               <div class="flow-query-item"><flow-type-cascader v-model="flowFilters.opTypes" placeholder="请选择变动类型"></flow-type-cascader></div>
-              <div class="flow-query-item flow-cross-item"><el-select v-model="flowFilters.allocationType" clearable value-on-clear="" placeholder="归属/分摊方式" class="query-select"><el-option label="跨团队借货" value="cross_team"></el-option><el-option label="比例分摊" value="ratio"></el-option><el-option label="常规归属" value="normal"></el-option></el-select></div>
+              <div class="flow-query-item flow-cross-item"><el-select v-model="flowFilters.allocationType" clearable value-on-clear="" placeholder="归属/分摊方式" @change="handleFlowAllocationTypeChange" class="query-select"><el-option label="跨团队借货" value="cross_team"></el-option><el-option label="比例分摊" value="ratio"></el-option><el-option label="常规归属" value="normal"></el-option></el-select></div>
               <div class="flow-query-item flow-doc-item doc-combo"><el-select v-model="flowFilters.docType" class="doc-type-select"><el-option label="来源单据" value="bizNo"></el-option><el-option label="操作单号" value="opNo"></el-option></el-select><el-input v-model="flowFilters.no" clearable :placeholder="flowDocPlaceholder" @keyup.enter="flowQuery" class="doc-combo-input"></el-input></div>
               <div class="flow-query-item flow-date-item"><el-date-picker v-model="flowFilters.dateRange" type="daterange" unlink-panels :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker"></el-date-picker></div>
               <div class="flow-query-item flow-action-item"><div class="query-actions"><el-button type="primary" @click="flowQuery">查询</el-button><el-button @click="flowReset">重置</el-button></div></div>
@@ -190,10 +196,10 @@
                   <span class="op-type-cell">
                     <span>{{ row.opType }}</span>
                     <el-tooltip v-if="row.allocationType==='cross_team'" content="点击查看跨团队缺口分摊明细" placement="top">
-                      <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队</el-tag>
+                      <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队 ↗</el-tag>
                     </el-tooltip>
                     <el-tooltip v-else-if="row.allocationType==='ratio'" content="海外仓无归属流水按在库比例分摊，点击查看分摊明细" placement="top">
-                      <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊</el-tag>
+                      <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊 ↗</el-tag>
                     </el-tooltip>
                   </span>
                 </template>
@@ -253,7 +259,7 @@
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
   <script src="../inventory-flow/age-detail.js?v=1.0.4"></script>
-  <script src="./app.js?v=1.0.49"></script>
+  <script src="./app.js?v=1.0.50"></script>
   <script src="../../global-export.js?v=1.0.0"></script>
   <script src="../../navigation.js?v=1.8.04-aging2"></script>
 </body>

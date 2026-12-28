@@ -76,11 +76,22 @@
       }));
       const pagedRows=computed(()=>filteredRows.value.slice((page.value-1)*pageSize.value,page.value*pageSize.value));
 
-      const query=()=>{Object.assign(applied,clone(filters));page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条流水记录`)};
+      const handleAllocationTypeChange=val=>{if(val==='ratio')filters.salesTeams=[]};
+      const query=()=>{Object.assign(applied,{...clone(filters),allocationType:filters.allocationType||''});page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条流水记录`)};
       const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
-      const exportPlaceholder=()=>ElMessage.info('导出功能开发中，敬请期待');
+      const allocLabel=t=>t==='cross_team'?'跨团队借货':t==='ratio'?'比例分摊':'常规归属';
+      const exportFlows=()=>{
+        if(!filteredRows.value.length)return ElMessage.warning('当前筛选条件下暂无可导出的数据');
+        if(!window.GlobalExportWorkbench)return ElMessage.warning('导出中心加载中，请稍后重试');
+        const headers=['SKU','仓库名称','仓库编码','库存归属团队','销售/发货团队','出库/入库','变动类型','归属/分摊方式','操作前在库','操作数量','操作后在库','来源单据','操作单号','操作人','操作时间'];
+        const rows=filteredRows.value.map(r=>[
+          r.sku,r.warehouse,r.warehouseCode||'—',r.team,r.salesTeam||'—',r.direction,r.opType,
+          allocLabel(r.allocationType),r.before,r.after-r.before,r.after,r.bizNo,r.opNo,r.operator,r.operatedAt
+        ]);
+        window.GlobalExportWorkbench.createTask({sourcePage:'库存流水',fileType:'xlsx',exportSheetName:'库存流水',exportHeaders:headers,exportRows:rows});
+      };
 
-      return{flowAge:ref(null),flowAlloc:ref(null),supportsAge:InventoryFlowAge.supports,filters,teams,salesTeamOptions,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
+      return{flowAge:ref(null),flowAlloc:ref(null),supportsAge:InventoryFlowAge.supports,filters,teams,salesTeamOptions,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,handleAllocationTypeChange,query,resetFilters,exportFlows};
     }
   });
   appInstance.component('FlowAgeDialog',InventoryFlowAge.dialog);

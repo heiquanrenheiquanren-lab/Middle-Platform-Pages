@@ -163,7 +163,7 @@
       const activeLabels=computed(()=>({
         date:'统计日期',warehouse:'仓库名称',sku:'SKU',
         lingxingSku:'领星 SKU',overseasSku:'海外仓 SKU',productName:'品名',
-        ownerTeam:'库存归属团队',allocationType:'分摊类型',opType:'变动类型',salesTeam:'销售/发货团队',
+        ownerTeam:'库存归属团队',allocationType:'归属/分摊方式',opType:'变动类型',salesTeam:'销售/发货团队',
         netQty:'分摊/扣减数量',docCount:'涉及单据数',
         streakDays:state.mergeByPeriod?'周期内超卖天数':'连续超卖天数',
         shopsText:'涉及店铺',action:'操作'
@@ -423,7 +423,7 @@
           ]);
           window.GlobalExportWorkbench.createTask({sourcePage:'库存报表-跨团队与分摊汇总',fileType:'xlsx',exportSheetName:'跨团队与分摊汇总',exportHeaders:headers,exportRows:rows});
         }else{
-          const headers=['统计日期','仓库名称','仓库编码','SKU','领星 SKU','海外仓 SKU','品名','库存归属团队','分摊类型','变动类型','销售/发货团队','来源单据','平台','店铺','操作单号','变动数量','过账时间'];
+          const headers=['统计日期','仓库名称','仓库编码','SKU','领星 SKU','海外仓 SKU','品名','库存归属团队','归属/分摊方式','变动类型','销售/发货团队','来源单据','平台','店铺','操作单号','变动数量','过账时间'];
           const rows=[];
           sortedRows.value.forEach(r=>{
             r.orders.forEach(o=>{
