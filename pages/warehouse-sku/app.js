@@ -31,11 +31,11 @@
     '芬兰（FI）', '波兰（PL）', '葡萄牙（PT）', '爱尔兰（IE）', '以色列（IL）'
   ];
   var warehouseRows = [
-    { id: 1, name: '盘古H097-波兰A2仓', shortName: '波兰A2仓', code: 'PHG097-PLA2', country: '波兰（PL）', type: '海外仓', platform: '—', status: '启用', address: '波兰 Lubuskie Międzyrzecki Przytoczna Nowa Niedrzwica 58', owner: 'Jeremy-H097', phone: '579320685', website: '—', relation: '跨跃猫', logs: [{ type: '新增', content: '创建仓库，仓库类型为海外仓', operator: 'Admin', time: '2026-07-16 16:36:03' }] },
-    { id: 2, name: '4PX-法国巴黎2仓', shortName: '法国巴黎2仓', code: '4PX-FR', country: '法国（FR）', type: '海外仓', platform: '—', status: '启用', address: '法国 Île-de-France Seine-et-Marne Moussy-le-Neuf', owner: 'FB4-11955060', phone: '06 52 61 32 21', website: '—', relation: '4PX', logs: [] },
-    { id: 3, name: 'AE平台仓波兰1仓', shortName: 'AE波兰1仓', code: 'SMT-AEPL-GFC', country: '波兰（PL）', type: '平台仓', platform: 'AliExpress', stores: ['SMT001', 'SMT004'], status: '启用', address: '波兰 Lubuskie Międzyrzecki Przytoczna Nowa', owner: 'Polanin Grzegorz', phone: '48510841730', website: '—', relation: 'AliExpress', logs: [] },
-    { id: 4, name: 'AE平台仓法国1仓', shortName: 'AE法国1仓', code: 'SMT-AEFR-GFC', country: '法国（FR）', type: '平台仓', platform: 'AliExpress', stores: ['SMT006'], status: '启用', address: '法国 Île-de-France Seine-et-Marne Moussy-le-Neuf', owner: 'shao yan', phone: '0033698543679', website: '—', relation: 'AliExpress', logs: [] },
-    { id: 5, name: 'Temu09-全托管平台仓', shortName: 'Temu09仓', code: 'Temu09', country: '中国（CN）', type: '平台仓', platform: 'Temu', stores: ['Temu-US01'], status: '启用', address: '中国 Temu09国内平台仓', owner: '苏坚宇', phone: '—', website: '—', relation: 'Temu', logs: [] },
+    { id: 1, name: '盘古H097-波兰A2仓', shortName: '波兰A2仓', code: 'PHG097-PLA2', country: '波兰（PL）', type: '海外仓', platform: '—', pushToEc: '是', status: '启用', address: '波兰 Lubuskie Międzyrzecki Przytoczna Nowa Niedrzwica 58', owner: 'Jeremy-H097', phone: '579320685', website: '—', relation: '跨跃猫', logs: [{ type: '新增', content: '创建仓库，仓库类型为海外仓', operator: 'Admin', time: '2026-07-16 16:36:03' }] },
+    { id: 2, name: '4PX-法国巴黎2仓', shortName: '法国巴黎2仓', code: '4PX-FR', country: '法国（FR）', type: '海外仓', platform: '—', pushToEc: '是', status: '启用', address: '法国 Île-de-France Seine-et-Marne Moussy-le-Neuf', owner: 'FB4-11955060', phone: '06 52 61 32 21', website: '—', relation: '4PX', logs: [] },
+    { id: 3, name: 'AE平台仓波兰1仓', shortName: 'AE波兰1仓', code: 'SMT-AEPL-GFC', country: '波兰（PL）', type: '平台仓', platform: 'AliExpress', stores: ['SMT001', 'SMT004'], pushToEc: '是', status: '启用', address: '波兰 Lubuskie Międzyrzecki Przytoczna Nowa', owner: 'Polanin Grzegorz', phone: '48510841730', website: '—', relation: 'AliExpress', logs: [] },
+    { id: 4, name: 'AE平台仓法国1仓', shortName: 'AE法国1仓', code: 'SMT-AEFR-GFC', country: '法国（FR）', type: '平台仓', platform: 'AliExpress', stores: ['SMT006'], pushToEc: '是', status: '启用', address: '法国 Île-de-France Seine-et-Marne Moussy-le-Neuf', owner: 'shao yan', phone: '0033698543679', website: '—', relation: 'AliExpress', logs: [] },
+    { id: 5, name: 'Temu09-全托管平台仓', shortName: 'Temu09仓', code: 'Temu09', country: '中国（CN）', type: '平台仓', platform: 'Temu', stores: ['Temu-US01'], pushToEc: '是', status: '启用', address: '中国 Temu09国内平台仓', owner: '苏坚宇', phone: '—', website: '—', relation: 'Temu', logs: [] },
     { id: 6, name: '耗材仓-东莞2号', shortName: '东莞2号耗材仓', code: 'DG-HC02', country: '中国（CN）', type: '自营仓', platform: '—', status: '启用', address: '中国广东省东莞市清溪镇', owner: '—', phone: '—', website: '—', relation: '', logs: [] },
     { id: 7, name: '供应商仓-深圳焊材仓', shortName: '深圳焊材仓', code: 'SUP-SZ01', country: '中国（CN）', type: '供应商仓', platform: '—', status: '停用', address: '中国广东省深圳市宝安区', owner: '供应商仓管理员', phone: '—', website: '—', relation: '深圳市康仕达科技有限公司', logs: [{ type: '编辑', content: '仓库状态由启用调整为停用', operator: 'Admin', time: '2026-07-20 10:12:00' }] }
   ];
@@ -227,16 +227,27 @@
     if (customSelect) customSelect.classList.toggle('is-invalid', Boolean(invalid));
   }
   function clearWarehouseValidation() {
-    ['#warehouseEditCode', '#warehouseEditName', '#warehouseEditCountry', '#warehouseEditType', '#warehouseEditRelation'].forEach(function (sel) { setFieldInvalid(sel, false); });
+    ['#warehouseEditCode', '#warehouseEditName', '#warehouseEditCountry', '#warehouseEditType', '#warehouseEditRelation', '#warehouseEditPushToEc'].forEach(function (sel) { setFieldInvalid(sel, false); });
     var err = document.querySelector('#warehouseEditError');
     if (err) err.textContent = '';
   }
-  function updateWarehouseRelationFields(type, selected, selectedStores) {
+  function isPushToEcRequired(type) {
+    return type === '平台仓' || type === '海外仓';
+  }
+  function updateWarehouseRelationFields(type, selected, selectedStores, pushToEcVal) {
     var options = warehouseRelationOptions[type] || [];
     var wrap = document.querySelector('#warehouseEditRelatedWrap');
     var label = document.querySelector('#warehouseEditRelatedLabel');
     var select = document.querySelector('#warehouseEditRelation');
     var storeWrap = document.querySelector('#warehouseEditStoreWrap');
+    var pushWrap = document.querySelector('#warehouseEditPushWrap');
+    var pushSelect = document.querySelector('#warehouseEditPushToEc');
+    if (pushWrap && pushSelect) {
+      var showPush = isPushToEcRequired(type);
+      pushWrap.hidden = !showPush;
+      pushSelect.value = showPush ? (pushToEcVal || '') : '';
+      if (!showPush) setFieldInvalid('#warehouseEditPushToEc', false);
+    }
     if (!options.length) {
       wrap.hidden = true;
       select.innerHTML = '<option value="">请选择</option>';
@@ -318,6 +329,7 @@
                 '<div class="ui-field"><span class="ui-field__label"><em class="ui-field__required">*</em>仓库类型</span><select id="warehouseEditType"><option value="">请选择仓库类型</option><option value="自营仓">自营仓</option><option value="供应商仓">供应商仓</option><option value="物流中转仓">物流中转仓</option><option value="海外仓">海外仓</option><option value="平台仓">平台仓</option></select></div>' +
                 '<div class="ui-field warehouse-related-field" id="warehouseEditRelatedWrap" hidden><span class="ui-field__label" id="warehouseEditRelatedLabel"><em class="ui-field__required">*</em>关联对象</span><select id="warehouseEditRelation"></select></div>' +
                 '<div class="ui-field warehouse-related-field" id="warehouseEditStoreWrap" hidden><span class="ui-field__label">关联店铺</span><div class="warehouse-modal-multi" id="warehouseEditStoreMulti"><button class="warehouse-modal-multi-trigger" id="warehouseEditStoreTrigger" type="button" disabled>请选择关联店铺</button><div class="warehouse-modal-multi-dropdown" id="warehouseEditStoreDropdown"><div id="warehouseEditStoreOptions"></div></div></div></div>' +
+                '<div class="ui-field warehouse-related-field" id="warehouseEditPushWrap" hidden><span class="ui-field__label"><em class="ui-field__required">*</em>发货单是否推送易仓<span class="ui-help-icon" tabindex="0" role="img" aria-label="发货单是否推送易仓说明" data-tooltip="选择「是」：该仓库作为发货单目的仓时，发货单将推送至易仓并同步状态与收货数据；选择「否」：该仓库作为发货单目的仓时，不推送至易仓，发货单状态及数据均需在中台手动操作维护。">?</span></span><select id="warehouseEditPushToEc"><option value="">请选择</option><option value="是">是</option><option value="否">否</option></select></div>' +
                 '<div class="ui-field"><span class="ui-field__label">仓库负责人</span><input id="warehouseEditOwner" class="wsku-input" placeholder="请输入负责人"></div>' +
                 '<div class="ui-field" hidden><span class="ui-field__label">站点</span><select id="warehouseEditStation"><option value="">请选择站点</option></select></div>' +
                 '<div class="ui-field"><span class="ui-field__label">海外仓箱唛尺寸(mm)</span><select id="warehouseEditSize"><option value="">请选择箱唛尺寸</option><option value="100*100">100*100</option><option value="100*150">100*150</option></select></div>' +
@@ -391,7 +403,8 @@
     document.querySelector('#warehouseEditAddress').value = row && row.addressParts ? row.addressParts.detail : (row && row.address !== '—' ? row.address : '');
     document.querySelector('#warehouseEditWebsite').value = row && row.website !== '—' ? row.website : '';
     document.querySelector('#warehouseEditStatus').value = row ? row.status : '启用';
-    updateWarehouseRelationFields(row ? row.type : '', row ? row.relation : '', row ? row.stores : []);
+    var defaultPushToEc = row && isPushToEcRequired(row.type) ? (row.pushToEc || '是') : '';
+    updateWarehouseRelationFields(row ? row.type : '', row ? row.relation : '', row ? row.stores : [], defaultPushToEc);
     updateWarehouseStationOptions(row && row.type === '平台仓' ? row.relation : '', row ? row.station : '');
     document.querySelector('#warehouseEditModal').hidden = false;
     document.querySelector('#warehouseEditName').focus();
@@ -413,6 +426,7 @@
       ['仓库类型', oldRow.type, nextForm.type],
       [newRelLabel, oldRow.relation, nextForm.relation],
       ['关联店铺', oldRow.stores, nextForm.stores],
+      ['发货单是否推送易仓', oldRow.pushToEc, nextForm.pushToEc],
       ['仓库负责人', oldRow.owner, nextForm.owner],
       ['海外仓箱唛尺寸(mm)', oldRow.size, nextForm.size],
       ['条码类型', oldRow.barcodeType, nextForm.barcodeType],
@@ -440,9 +454,11 @@
     var country = document.querySelector('#warehouseEditCountry').value;
     var type = document.querySelector('#warehouseEditType').value;
     var relation = document.querySelector('#warehouseEditRelation').value;
+    var pushToEc = document.querySelector('#warehouseEditPushToEc').value;
     var station = document.querySelector('#warehouseEditStation').value;
     var error = document.querySelector('#warehouseEditError');
     var needRelation = Boolean(type && warehouseRelationOptions[type] && warehouseRelationOptions[type].length);
+    var needPush = isPushToEcRequired(type);
     if (!code || !name || !country || !type) {
       setFieldInvalid('#warehouseEditCode', !code);
       setFieldInvalid('#warehouseEditName', !name);
@@ -461,13 +477,18 @@
       error.textContent = '请选择' + relLabel;
       return;
     }
+    if (needPush && !pushToEc) {
+      setFieldInvalid('#warehouseEditPushToEc', true);
+      error.textContent = '请选择发货单是否推送易仓';
+      return;
+    }
     var timestamp = nowText();
     var addressParts = { province: document.querySelector('#warehouseEditProvince').value.trim(), city: document.querySelector('#warehouseEditCity').value.trim(), district: document.querySelector('#warehouseEditDistrict').value.trim(), detail: document.querySelector('#warehouseEditAddress').value.trim() };
     var address = [addressParts.province, addressParts.city, addressParts.district, addressParts.detail].filter(Boolean).join(' ') || '—';
-    var form = { name: name, shortName: shortName, code: code, country: country, type: type, platform: type === '平台仓' ? relation : '—', stores: type === '平台仓' ? warehouseEditStoreSelections.slice() : [], station: station, status: document.querySelector('#warehouseEditStatus').value, address: address, addressParts: addressParts, owner: document.querySelector('#warehouseEditOwner').value.trim() || '—', phone: document.querySelector('#warehouseEditPhone').value.trim() || '—', website: document.querySelector('#warehouseEditWebsite').value.trim() || '—', relation: relation, size: document.querySelector('#warehouseEditSize').value, barcodeType: document.querySelector('#warehouseEditBarcodeType').value, barcodeSize: document.querySelector('#warehouseEditBarcodeSize').value, func: document.querySelector('#warehouseEditFunction').value, postal: document.querySelector('#warehouseEditPostal').value.trim() };
+    var form = { name: name, shortName: shortName, code: code, country: country, type: type, platform: type === '平台仓' ? relation : '—', stores: type === '平台仓' ? warehouseEditStoreSelections.slice() : [], pushToEc: needPush ? pushToEc : '', station: station, status: document.querySelector('#warehouseEditStatus').value, address: address, addressParts: addressParts, owner: document.querySelector('#warehouseEditOwner').value.trim() || '—', phone: document.querySelector('#warehouseEditPhone').value.trim() || '—', website: document.querySelector('#warehouseEditWebsite').value.trim() || '—', relation: relation, size: document.querySelector('#warehouseEditSize').value, barcodeType: document.querySelector('#warehouseEditBarcodeType').value, barcodeSize: document.querySelector('#warehouseEditBarcodeSize').value, func: document.querySelector('#warehouseEditFunction').value, postal: document.querySelector('#warehouseEditPostal').value.trim() };
     if (editingWarehouse) {
       var diffText = buildWarehouseEditDiff(editingWarehouse, form);
-      editingWarehouse.name = form.name; editingWarehouse.shortName = form.shortName; editingWarehouse.code = form.code; editingWarehouse.country = form.country; editingWarehouse.type = form.type; editingWarehouse.platform = form.platform; editingWarehouse.stores = form.stores; editingWarehouse.station = form.station; editingWarehouse.status = form.status; editingWarehouse.address = form.address; editingWarehouse.addressParts = form.addressParts; editingWarehouse.owner = form.owner; editingWarehouse.phone = form.phone; editingWarehouse.website = form.website; editingWarehouse.relation = form.relation; editingWarehouse.size = form.size; editingWarehouse.barcodeType = form.barcodeType; editingWarehouse.barcodeSize = form.barcodeSize; editingWarehouse.func = form.func; editingWarehouse.postal = form.postal;
+      editingWarehouse.name = form.name; editingWarehouse.shortName = form.shortName; editingWarehouse.code = form.code; editingWarehouse.country = form.country; editingWarehouse.type = form.type; editingWarehouse.platform = form.platform; editingWarehouse.stores = form.stores; editingWarehouse.pushToEc = form.pushToEc; editingWarehouse.station = form.station; editingWarehouse.status = form.status; editingWarehouse.address = form.address; editingWarehouse.addressParts = form.addressParts; editingWarehouse.owner = form.owner; editingWarehouse.phone = form.phone; editingWarehouse.website = form.website; editingWarehouse.relation = form.relation; editingWarehouse.size = form.size; editingWarehouse.barcodeType = form.barcodeType; editingWarehouse.barcodeSize = form.barcodeSize; editingWarehouse.func = form.func; editingWarehouse.postal = form.postal;
       if (diffText) editingWarehouse.logs.unshift({ type: '编辑', content: diffText, operator: 'Admin', time: timestamp });
     } else {
       form.id = warehouseRows.length + 1; form.logs = [{ type: '新增', content: '创建仓库，仓库类型为' + form.type, operator: 'Admin', time: timestamp }]; warehouseRows.push(form);
@@ -532,7 +553,8 @@
     document.querySelector('#warehouseManagementTableBody').addEventListener('click', function (event) { var button = event.target.closest('[data-warehouse-action]'); if (!button) return; var row = warehouseRows.find(function (item) { return String(item.id) === button.getAttribute('data-id'); }); if (!row) return; var action = button.getAttribute('data-warehouse-action'); if (action === 'edit') openWarehouseModal(row); if (action === 'log') openWarehouseLog(row); if (action === 'delete') openWarehouseDelete(row); });
     document.querySelector('#warehouseEditCode').addEventListener('input', function () { if (this.value.trim()) setFieldInvalid('#warehouseEditCode', false); });
     document.querySelector('#warehouseEditName').addEventListener('input', function () { if (this.value.trim()) setFieldInvalid('#warehouseEditName', false); });
-    document.querySelector('#warehouseEditType').addEventListener('change', function () { setFieldInvalid('#warehouseEditType', false); updateWarehouseRelationFields(this.value, '', []); });
+    document.querySelector('#warehouseEditType').addEventListener('change', function () { setFieldInvalid('#warehouseEditType', false); updateWarehouseRelationFields(this.value, '', [], ''); });
+    document.querySelector('#warehouseEditPushToEc').addEventListener('change', function () { if (this.value) setFieldInvalid('#warehouseEditPushToEc', false); });
     document.querySelector('#warehouseEditRelation').addEventListener('change', function () { setFieldInvalid('#warehouseEditRelation', false); var type = document.querySelector('#warehouseEditType').value; if (type === '平台仓') { updateWarehouseStoreOptions(this.value, []); updateWarehouseStationOptions(this.value, ''); } });
     document.querySelector('#warehouseEditStoreTrigger').addEventListener('click', function (event) { event.stopPropagation(); if (this.disabled) return; document.querySelector('#warehouseEditStoreMulti').classList.toggle('is-open'); });
     document.querySelector('#warehouseEditStoreDropdown').addEventListener('click', function (event) { event.stopPropagation(); });

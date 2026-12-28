@@ -1,0 +1,13 @@
+{
+  "name": "middle-platform-pages",
+  "private": true,
+  "scripts": {
+    "check:ui": "node scripts/validate-ui.mjs --static-only",
+    "check:layout": "node scripts/check-inventory-flow-layout.mjs",
+    "check:mermaid": "node scripts/check-mermaid.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "30.1.3",
+    "mermaid": "12.2.0"
+  }
+}

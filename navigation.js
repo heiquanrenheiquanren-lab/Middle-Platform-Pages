@@ -30,6 +30,9 @@
     movingWeightedAverageCost: '../moving-weighted-avg-cost/index.html',
     inventoryQuery: '../inventory-query/index.html',
     inventoryFlow: '../inventory-flow/index.html',
+    inventoryAlert: '../inventory-alert/index.html',
+    inventoryReport: '../inventory-report/index.html',
+    crossTeamReport: '../inventory-report/index.html',
     teamAging: '../team-aging/index.html',
     batchInventory: '../team-aging/index.html#batch',
     processingOrder: '../processing-orders/index.html',
@@ -449,6 +452,15 @@
       center.innerHTML = center.innerHTML.replace(/仓储管理|库存管理/, '库存中心');
       title.before(center);
       item.after(title);
+      var previous = item;
+      [['inventoryAlert', '库存预警'], ['inventoryReport', '库存报表']].forEach(function (entry) {
+        var link = item.cloneNode(true);
+        link.dataset.pageNav = entry[0];
+        link.lastChild.textContent = entry[1];
+        link.classList.toggle('active', location.pathname.endsWith(pageRoutes[entry[0]].slice(2)));
+        previous.after(link);
+        previous = link;
+      });
     });
   }
 

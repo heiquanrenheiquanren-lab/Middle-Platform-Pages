@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>库存报表</title>
+  <link rel="stylesheet" href="../../vendor/element-plus.css">
+  <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
+  <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
+  <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.3">
+  <link rel="stylesheet" href="../batch-inventory/styles.css?v=1.0.7">
+  <link rel="stylesheet" href="./styles.css?v=1.0.5">
+</head>
+<body data-ui-kit-page="standard" class="ui-page-canvas">
+  <div id="app" v-cloak>
+    <div class="app">
+      <header class="global-bar">
+        <div class="global-left"><span class="brand-shield"></span><button class="top-icon">工作台</button><button class="top-icon">财务</button><button class="top-icon active">供应链</button><button class="top-icon">运营</button><button class="top-icon">产品</button></div>
+        <div class="global-right"><span class="admin">Admin⌄</span></div>
+      </header>
+
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="nav-scroll">
+            <div class="nav-group-title"><span>♙</span><span>库存管理</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="inventoryQuery"><span class="mini">▤</span>库存查询</div>
+            <div class="nav-item" data-page-nav="inventoryFlow"><span class="mini">▦</span>库存流水</div>
+            <div class="nav-item" data-page-nav="batchInventory"><span class="mini">▤</span>批次库存</div>
+            <div class="nav-item" data-page-nav="processingOrder"><span class="mini">▦</span>加工单</div>
+            <div class="nav-group-title"><span>♧</span><span>计划管理</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="forecast"><span class="mini">▣</span>需求预测</div><div class="nav-item" data-page-nav="stock"><span class="mini">▤</span>备货计划</div><div class="nav-item" data-page-nav="purchase"><span class="mini">▥</span>采购计划</div><div class="nav-item" data-page-nav="shipment"><span class="mini">♨</span>发货计划</div>
+            <div class="nav-group-title"><span>▱</span><span>供应链协同</span><span class="chev">⌃</span></div>
+            <div class="nav-item" data-page-nav="purchaseOrder"><span class="mini">▰</span>采购单</div><div class="nav-item" data-page-nav="shipmentOrder"><span class="mini">▤</span>发货单</div>
+          </div>
+          <div class="collapse">≡</div>
+        </aside>
+
+        <main class="main">
+          <section class="query-panel">
+            <nav class="ui-tabs" aria-label="库存报表视图">
+              <button class="is-active" type="button">跨团队与分摊汇总</button>
+            </nav>
+            <div class="query-grid">
+              <div class="query-item report-date-item">
+                <el-date-picker v-model="filters.dateRange" type="daterange" :clearable="false" unlink-panels :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+              </div>
+              <div class="query-item report-type-item">
+                <el-select v-model="filters.allocationType" clearable value-on-clear="" placeholder="分摊类型" @change="handleAllocationTypeChange">
+                  <el-option label="跨团队借货" value="cross_team"></el-option>
+                  <el-option label="比例分摊" value="ratio"></el-option>
+                </el-select>
+              </div>
+              <div class="query-item">
+                <el-tooltip :disabled="filters.allocationType!=='cross_team'" content="跨团队借货仅包含销售出库，切换为比例分摊或全部后可筛选变动类型" placement="top">
+                  <div class="full-wrap">
+                    <el-select v-model="filters.opTypes" multiple clearable collapse-tags collapse-tags-tooltip :disabled="filters.allocationType==='cross_team'" placeholder="请选择变动类型">
+                      <el-option v-for="t in opTypeOptions" :key="t" :label="t" :value="t"></el-option>
+                    </el-select>
+                  </div>
+                </el-tooltip>
+              </div>
+              <div class="query-item">
+                <warehouse-cascader v-model="filters.warehouses" :allowed-types="['海外仓']" placeholder="请选择仓库"></warehouse-cascader>
+              </div>
+              <div class="query-item">
+                <country-region-cascader v-model="filters.countries" placeholder="请选择国家（地区）"></country-region-cascader>
+              </div>
+              <div class="query-item combo">
+                <el-select v-model="filters.codeType">
+                  <el-option v-for="c in ['SKU','领星 SKU','海外仓 SKU','来源单据']" :key="c" :value="c"></el-option>
+                </el-select>
+                <el-input v-model="filters.codes" clearable placeholder="多个以逗号/空格分隔" @keyup.enter="query"></el-input>
+              </div>
+              <div class="query-item">
+                <el-input v-model="filters.productName" clearable placeholder="请输入品名" @keyup.enter="query"></el-input>
+              </div>
+              <div class="query-item report-team-item">
+                <el-select v-model="filters.ownerTeams" multiple filterable clearable collapse-tags collapse-tags-tooltip placeholder="请选择库存归属团队">
+                  <el-option v-for="t in teamOptions" :key="t" :label="t" :value="t"></el-option>
+                </el-select>
+              </div>
+              <div class="query-item report-team-item">
+                <el-tooltip :disabled="filters.allocationType!=='ratio'" content="无归属比例分摊无销售/发货团队" placement="top">
+                  <div class="full-wrap">
+                    <el-select v-model="filters.salesTeams" multiple filterable clearable collapse-tags collapse-tags-tooltip :disabled="filters.allocationType==='ratio'" placeholder="请选择销售/发货团队">
+                      <el-option v-for="t in salesTeamOptions" :key="t" :label="t" :value="t"></el-option>
+                    </el-select>
+                  </div>
+                </el-tooltip>
+              </div>
+              <div class="query-item">
+                <el-tooltip :disabled="!streakFilterDisabled" :content="filters.allocationType==='ratio'?'仅跨团队借货支持按连续超卖天数筛选':'仅每日汇总视图支持按连续超卖天数筛选'" placement="top">
+                  <div class="full-wrap">
+                    <el-select v-model="filters.minStreak" clearable value-on-clear="" :disabled="streakFilterDisabled" placeholder="连续超卖天数">
+                      <el-option label="≥ 2 天" :value="2"></el-option>
+                      <el-option label="≥ 3 天" :value="3"></el-option>
+                      <el-option label="≥ 7 天" :value="7"></el-option>
+                    </el-select>
+                  </div>
+                </el-tooltip>
+              </div>
+              <div class="query-actions">
+                <el-button type="primary" @click="query">查询</el-button>
+                <el-button @click="reset">重置</el-button>
+              </div>
+            </div>
+          </section>
+
+          <section class="action-strip">
+            <div class="toolbar-left">
+              <el-dropdown trigger="click" @command="handleExport">
+                <el-button data-custom-export="true">导出<span class="btn-caret">▾</span></el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="summary">导出当前汇总</el-dropdown-item>
+                    <el-dropdown-item command="detail">导出关联明细</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+            <div class="toolbar-note report-toolbar-right">
+              <span class="meta-group">
+                <el-checkbox v-model="state.mergeByPeriod" @change="handleMergeChange">按所选周期合并汇总</el-checkbox>
+                <el-tooltip content="勾选后按所选统计日期范围，合并展示同一仓库、SKU、归属团队、分摊类型与变动类型的累计数量" placement="top">
+                  <span class="batch-help" tabindex="0">?</span>
+                </el-tooltip>
+              </span>
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <span class="meta-group">
+                <time>最新更新时间：{{ updatedAt }}</time>
+              </span>
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <span class="meta-group">
+                <span>说明</span>
+                <el-tooltip placement="top" popper-class="report-scope-tooltip">
+                  <template #content>
+                    <div>1. 本报表实时聚合已过账的海外仓「跨团队借货」与无归属「比例分摊」库存流水，默认展示昨日（T-1）数据。</div>
+                    <div>2. 「分摊/扣减数量」入库显示绿色正数、出库显示红色负数；底部合计行同时包含入库与出库时自动拆分展示净变动及入/出小计。</div>
+                    <div>3. 「销售/发货团队」「连续超卖天数」「涉及店铺」仅适用于跨团队借货，比例分摊行显示 —。</div>
+                  </template>
+                  <span class="batch-help" tabindex="0" aria-label="跨团队与分摊汇总报表说明">?</span>
+                </el-tooltip>
+              </span>
+              <button class="column-config-trigger" type="button" title="列配置" aria-label="列配置" @click="editColumns">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"></rect><path d="M7.5 3v14m5-14v14" stroke="currentColor" stroke-width="1.3"></path></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="table-area">
+            <el-table ref="reportTable" :data="pagedRows" border height="100%" row-key="rowKey" :show-summary="sortedRows.length>0" :summary-method="getSummaries" @sort-change="handleSortChange" class="batch-table report-table">
+              <el-table-column v-if="!state.mergeByPeriod" prop="date" label="统计日期" width="106" fixed="left" sortable="custom" :sort-orders="['descending','ascending',null]"></el-table-column>
+              <el-table-column prop="warehouse" label="仓库名称" min-width="236" fixed="left" show-overflow-tooltip>
+                <template #default="{row}">
+                  <div class="warehouse-attribute-inline">
+                    <span class="warehouse-attribute-inline__name">{{ row.warehouse }}</span>
+                    <el-tag size="small" type="info" effect="plain">{{ row.warehouseAttribute }}</el-tag>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="sku" width="132" fixed="left" show-overflow-tooltip>
+                <template #header>
+                  <span class="copy-head"><span>SKU</span><button type="button" class="copy-icon-btn" title="复制当前列全部 SKU" @click.stop="copyColumn('sku','SKU')">⧉</button></span>
+                </template>
+                <template #default="{row}">
+                  <span class="copy-cell"><span class="copy-text">{{ row.sku }}</span><button type="button" class="copy-icon-btn row-copy-btn" title="复制 SKU" @click.stop="copyCode(row.sku,'SKU')">⧉</button></span>
+                </template>
+              </el-table-column>
+              <template v-for="colKey in visibleColumns" :key="colKey">
+                <el-table-column v-if="colKey==='lingxingSku'" prop="lingxingSku" width="136" show-overflow-tooltip>
+                  <template #header>
+                    <span class="copy-head"><span>领星 SKU</span><button type="button" class="copy-icon-btn" title="复制当前列全部领星 SKU" @click.stop="copyColumn('lingxingSku','领星 SKU')">⧉</button></span>
+                  </template>
+                  <template #default="{row}">
+                    <span class="copy-cell"><span class="copy-text">{{ row.lingxingSku || '—' }}</span><button v-if="row.lingxingSku" type="button" class="copy-icon-btn row-copy-btn" title="复制领星 SKU" @click.stop="copyCode(row.lingxingSku,'领星 SKU')">⧉</button></span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='overseasSku'" prop="overseasSku" width="136" show-overflow-tooltip>
+                  <template #header>
+                    <span class="copy-head"><span>海外仓 SKU</span><button type="button" class="copy-icon-btn" title="复制当前列全部海外仓 SKU" @click.stop="copyColumn('overseasSku','海外仓 SKU')">⧉</button></span>
+                  </template>
+                  <template #default="{row}">
+                    <span class="copy-cell"><span class="copy-text">{{ row.overseasSku || '—' }}</span><button v-if="row.overseasSku" type="button" class="copy-icon-btn row-copy-btn" title="复制海外仓 SKU" @click.stop="copyCode(row.overseasSku,'海外仓 SKU')">⧉</button></span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='productName'" prop="productName" label="品名" min-width="200" show-overflow-tooltip>
+                  <template #default="{row}">
+                    <div class="product-cell">
+                      <span class="product-thumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"></rect><circle cx="9" cy="10" r="1.5" fill="currentColor"></circle><path d="M5 17l4.5-4.5 3 3 3.5-3.5L19 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                      <span class="product-name">{{ row.productName }}</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='ownerTeam'" prop="ownerTeam" width="132" show-overflow-tooltip>
+                  <template #header>
+                    <span class="col-header-tip">库存归属团队<el-tooltip content="实际发生库存增减的账本归属团队（被扣减方或被分摊方）。" placement="top"><span class="col-help">?</span></el-tooltip></span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='allocationType'" prop="allocationType" label="分摊类型" width="112" align="center">
+                  <template #default="{row}">
+                    <el-tag v-if="row.allocationType==='cross_team'" size="small" type="warning" effect="light">跨团队借货</el-tag>
+                    <el-tag v-else size="small" type="primary" effect="light">比例分摊</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='opType'" prop="opType" label="变动类型" width="108" show-overflow-tooltip></el-table-column>
+                <el-table-column v-else-if="colKey==='salesTeam'" prop="salesTeam" width="136" show-overflow-tooltip>
+                  <template #header>
+                    <span class="col-header-tip">销售/发货团队<el-tooltip content="跨团队借货场景下实际超卖发货的业务团队；比例分摊行显示 —。" placement="top"><span class="col-help">?</span></el-tooltip></span>
+                  </template>
+                  <template #default="{row}">{{ row.salesTeam || '—' }}</template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='netQty'" prop="netQty" label="分摊/扣减数量" min-width="176" align="right" sortable="custom" :sort-orders="['descending','ascending',null]">
+                  <template #default="{row}">
+                    <button type="button" class="number-link" :class="row.netQty>0?'qty-plus-link':'qty-minus-link'" @click="openDetail(row)">{{ signed(row.netQty) }}</button>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='docCount'" prop="docCount" width="124" align="right" sortable="custom" :sort-orders="['descending','ascending',null]">
+                  <template #header>
+                    <span class="col-header-tip">涉及单据数<el-tooltip content="该行关联的去重来源单据数。底部合计行按全部筛选结果的来源单据号全局去重统计。" placement="top"><span class="col-help">?</span></el-tooltip></span>
+                  </template>
+                  <template #default="{row}">{{ fmt(row.docCount) }}</template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='streakDays' && !state.mergeByPeriod" prop="streakDays" label="连续超卖天数" width="128" align="right" sortable="custom" :sort-orders="['descending','ascending',null]">
+                  <template #default="{row}">
+                    <span v-if="row.allocationType==='cross_team'" :class="streakClass(row.streakDays)">{{ row.streakDays }} 天</span>
+                    <span v-else class="muted-dash">—</span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='streakDays' && state.mergeByPeriod" prop="periodDays" label="周期内超卖天数" width="138" align="right" sortable="custom" :sort-orders="['descending','ascending',null]">
+                  <template #default="{row}">
+                    <span v-if="row.allocationType==='cross_team'">{{ row.periodDays }} 天</span>
+                    <span v-else class="muted-dash">—</span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-else-if="colKey==='shopsText'" prop="shopsText" label="涉及店铺" min-width="206" show-overflow-tooltip>
+                  <template #default="{row}"><span class="shop-cell-text">{{ row.shopsText || '—' }}</span></template>
+                </el-table-column>
+              </template>
+              <el-table-column label="操作" width="84" fixed="right" align="center">
+                <template #default="{row}">
+                  <el-button link type="primary" @click="openDetail(row)">明细</el-button>
+                </template>
+              </el-table-column>
+              <template #empty><el-empty description="当前筛选条件下暂无跨团队或比例分摊记录"></el-empty></template>
+            </el-table>
+          </section>
+
+          <footer class="bottom-bar">
+            <span>共 {{ sortedRows.length }} 条记录</span>
+            <el-pagination v-model:current-page="page" v-model:page-size="pageSize" layout="sizes, prev, pager, next, jumper" :page-sizes="[10,20,50]" :total="sortedRows.length"></el-pagination>
+          </footer>
+
+          <el-dialog v-model="detailVisible" title="分摊与扣减明细" width="min(1120px, 94vw)" align-center destroy-on-close append-to-body class="flow-age-dialog report-detail-dialog">
+            <template v-if="detailRow">
+              <div class="flow-age-meta report-detail-meta">
+                <div class="flow-age-meta-item"><span>仓库名称</span><b :title="detailRow.warehouse">{{ detailRow.warehouse }}</b></div>
+                <div class="flow-age-meta-item"><span>SKU</span><b>{{ detailRow.sku }}</b></div>
+                <div class="flow-age-meta-item"><span>分摊类型</span><b><el-tag v-if="detailRow.allocationType==='cross_team'" size="small" type="warning" effect="light">跨团队借货</el-tag><el-tag v-else size="small" type="primary" effect="light">比例分摊</el-tag></b></div>
+                <div class="flow-age-meta-item"><span>变动类型</span><b>{{ detailRow.opType }}</b></div>
+                <div class="flow-age-meta-item"><span>库存归属团队</span><b>{{ detailRow.ownerTeam }}</b></div>
+                <div v-if="detailRow.allocationType==='cross_team'" class="flow-age-meta-item"><span>销售/发货团队</span><b>{{ detailRow.salesTeam }}</b></div>
+                <div class="flow-age-meta-item"><span>{{ state.mergeByPeriod ? '统计周期' : '统计日期' }}</span><b>{{ state.mergeByPeriod ? (applied.dateRange[0] + ' 至 ' + applied.dateRange[1]) : detailRow.date }}</b></div>
+                <div class="flow-age-meta-item"><span>合计数量 / 单据数</span><b :class="detailRow.netQty>0?'qty-plus':'qty-minus'">{{ signed(detailRow.netQty) }} 件</b><em class="meta-slash"> / {{ fmt(detailRow.docCount) }} 单</em></div>
+              </div>
+              <el-table :data="detailRow.orders" max-height="420" border class="report-detail-table">
+                <el-table-column prop="bizNo" label="来源单据" min-width="164" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="platform" label="平台" width="96" align="center">
+                  <template #default="{row}">{{ row.platform || '—' }}</template>
+                </el-table-column>
+                <el-table-column prop="shopName" label="店铺" min-width="156" show-overflow-tooltip>
+                  <template #default="{row}">{{ row.shopName || '—' }}</template>
+                </el-table-column>
+                <el-table-column prop="opNo" label="操作单号" min-width="148" show-overflow-tooltip></el-table-column>
+                <el-table-column label="变动数量" width="112" align="right">
+                  <template #default="{row}"><span :class="row.after - row.before > 0 ? 'qty-plus' : 'qty-minus'">{{ signed(row.after - row.before) }}</span></template>
+                </el-table-column>
+                <el-table-column prop="operatedAt" label="过账时间" width="155" show-overflow-tooltip></el-table-column>
+                <el-table-column label="操作" width="184" align="center">
+                  <template #default="{row}">
+                    <div class="detail-row-actions">
+                      <el-button link type="primary" @click="flowAlloc.open(row)">分摊明细</el-button>
+                      <el-button link type="primary" @click="flowAge.open(row)">库龄变动明细</el-button>
+                    </div>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+            <template #footer>
+              <div v-if="detailRow" class="report-detail-footer">
+                <span>共 <b>{{ detailRow.orders.length }}</b> 条关联流水，合计变动 <b :class="detailRow.netQty>0?'qty-plus':'qty-minus'">{{ signed(detailRow.netQty) }}</b> 件</span>
+                <el-button @click="detailVisible=false">关闭</el-button>
+              </div>
+            </template>
+          </el-dialog>
+
+          <flow-age-dialog ref="flowAge"></flow-age-dialog>
+          <flow-allocation-dialog ref="flowAlloc"></flow-allocation-dialog>
+          <el-drawer v-model="configOpen" direction="rtl" size="680px" append-to-body :with-header="false" class="purchase-column-drawer">
+            <div class="purchase-column-config">
+              <header class="purchase-column-header">
+                <div class="purchase-column-title">列配置</div>
+              </header>
+              <div class="purchase-column-content">
+                <div class="purchase-column-options">
+                  <input class="purchase-column-search" v-model="keyword" placeholder="搜索字段" aria-label="搜索字段">
+                  <div class="purchase-column-checks">
+                    <label v-for="key in choices" :key="key" :class="{ locked: activeFixed.includes(key) }">
+                      <input type="checkbox" :checked="activeFixed.includes(key)||draft.includes(key)" :disabled="activeFixed.includes(key)" @change="toggleColumn(key,$event.target.checked)">
+                      <span>{{ activeLabels[key] }}</span>
+                    </label>
+                  </div>
+                  <div v-if="!choices.length" class="purchase-column-none">没有匹配的字段</div>
+                </div>
+                <div class="purchase-column-selected">
+                  <div class="purchase-column-selected-title">已选 <span>({{ selectedColumnOrder.length }})</span></div>
+                  <p>拖动可调整非固定列顺序</p>
+                  <div class="purchase-column-selected-list">
+                    <div v-for="(key,index) in selectedColumnOrder" :key="key" :data-column="key"
+                      class="purchase-column-selected-item" :class="{ locked: activeFixed.includes(key) }"
+                      :draggable="!activeFixed.includes(key)"
+                      @dragstart="dragColumn($event,key)" @dragend="dragKey=''" @dragover.prevent @drop.prevent="dropColumn($event,key)">
+                      <span class="purchase-column-grip">{{ activeFixed.includes(key) ? '·' : '⋮⋮' }}</span>
+                      <span class="purchase-column-order">{{ index + 1 }}</span>
+                      <span>{{ activeLabels[key] }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="purchase-column-footer">
+                <button class="ui-button" type="button" @click="restoreColumns">恢复默认</button>
+                <div>
+                  <button class="ui-button" type="button" @click="configOpen=false">取消</button>
+                  <button class="ui-button ui-button--primary" type="button" @click="saveColumns">保存并应用</button>
+                </div>
+              </footer>
+            </div>
+          </el-drawer>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../vendor/vue.global.prod.js"></script>
+  <script src="../../vendor/element-plus.js"></script>
+  <script src="../../ui-kit.js?v=1.0.6"></script>
+  <script src="../../warehouse-attributes.js?v=1.0.4"></script>
+  <script src="../../global-export.js?v=1.0.0"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.4"></script>
+  <script src="./app.js?v=1.0.6"></script>
+  <script src="../../navigation.js?v=1.8.05-report1"></script>
+</body>
+</html>

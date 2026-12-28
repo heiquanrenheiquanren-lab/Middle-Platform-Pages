@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
-const NM = process.env.MERMAID_NODE_MODULES || '/Users/kafeiyang/.workbuddy/binaries/node/workspace/node_modules';
-const { JSDOM } = await import(`${NM}/jsdom/lib/api.js`);
+const NM = process.env.MERMAID_NODE_MODULES;
+const { JSDOM } = await import(NM ? `${NM}/jsdom/lib/api.js` : 'jsdom');
 
 const file = process.argv[2];
 if (!file) {
@@ -23,7 +23,7 @@ global.HTMLElement = dom.window.HTMLElement;
 global.SVGElement = dom.window.SVGElement;
 global.DOMPurify = undefined;
 
-const { default: mermaid } = await import(`${NM}/mermaid/dist/mermaid.core.mjs`);
+const { default: mermaid } = await import(NM ? `${NM}/mermaid/dist/mermaid.core.mjs` : 'mermaid');
 mermaid.initialize({ startOnLoad: false, securityLevel: 'loose' });
 
 let failed = 0;

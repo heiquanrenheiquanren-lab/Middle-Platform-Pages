@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../vendor/element-plus.css">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
-  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.1">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.3">
   <link rel="stylesheet" href="../batch-inventory/styles.css?v=1.0.7">
   <link rel="stylesheet" href="./styles.css?v=1.0.11">
 </head>
@@ -212,9 +212,24 @@
             <template v-if="flowTarget">
               <p>{{ flowTarget.fullName }}　/　{{ flowTarget.sku }}　/　{{ flowTarget.name }}　·　{{ flowTarget.aggregated ? '全部可见团队' : flowTarget.team }}</p>
               <el-table :data="flowRows" height="400" row-key="opNo" class="aging-flow-table">
-                <el-table-column prop="team" label="团队" width="90" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="team" label="库存归属团队" width="112" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="salesTeam" label="销售/发货团队" width="116" show-overflow-tooltip>
+                  <template #default="{row}">{{ row.salesTeam || '—' }}</template>
+                </el-table-column>
                 <el-table-column prop="direction" label="出库/入库" width="88" align="center"></el-table-column>
-                <el-table-column prop="opType" label="变动类型" min-width="104" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="opType" label="变动类型" min-width="156">
+                  <template #default="{row}">
+                    <span class="op-type-cell">
+                      <span>{{ row.opType }}</span>
+                      <el-tooltip v-if="row.allocationType==='cross_team'" content="点击查看跨团队缺口分摊明细" placement="top">
+                        <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队</el-tag>
+                      </el-tooltip>
+                      <el-tooltip v-else-if="row.allocationType==='ratio'" content="海外仓无归属流水按在库比例分摊，点击查看分摊明细" placement="top">
+                        <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊</el-tag>
+                      </el-tooltip>
+                    </span>
+                  </template>
+                </el-table-column>
                 <el-table-column prop="before" label="操作前在库" width="96" align="right"></el-table-column>
                 <el-table-column label="操作数量" width="88" align="right">
                   <template #default="{row}"><span :class="{'qty-plus': row.after - row.before > 0, 'qty-minus': row.after - row.before < 0}">{{ signed(row.after - row.before) }}</span></template>
@@ -309,6 +324,7 @@
               </footer>
             </div>
           </el-drawer>
+          <flow-allocation-dialog ref="flowAlloc"></flow-allocation-dialog>
         </main>
       </div>
     </div>
@@ -319,8 +335,8 @@
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
-  <script src="../inventory-flow/age-detail.js?v=1.0.2"></script>
-  <script src="./app.js?v=1.0.14"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.4"></script>
+  <script src="./app.js?v=1.0.16"></script>
   <script src="../../navigation.js?v=1.8.04-aging2"></script>
 </body>
 </html>

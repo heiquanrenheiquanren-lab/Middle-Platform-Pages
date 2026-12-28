@@ -1153,7 +1153,7 @@
 
 .warehouse-management-modal .ui-field {
     display: grid;
-    grid-template-columns: 118px minmax(0, 1fr);
+    grid-template-columns: 168px minmax(0, 1fr);
     align-items: center;
     gap: 10px;
     min-width: 0
@@ -1186,6 +1186,10 @@
     color: #f56c6c;
     font-style: normal;
     line-height: 1
+}
+
+.warehouse-management-modal .ui-help-icon {
+    flex: none
 }
 
 .warehouse-management-modal .ui-field input,
@@ -1358,7 +1362,7 @@
 .warehouse-management-modal .wsku-error {
     min-height: 18px;
     margin-top: 10px;
-    padding-left: 128px;
+    padding-left: 178px;
     color: #f56c6c;
     font-size: 12px;
     line-height: 18px

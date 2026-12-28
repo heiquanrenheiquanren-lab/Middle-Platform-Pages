@@ -10,8 +10,8 @@
   const lastMonthAt=(day=18,time='14:15')=>{const now=new Date();const d=new Date(now.getFullYear(),now.getMonth()-1,day);return `${formatDate(d)} ${time}`};
   const defaultDateRange=()=>[];
 
-  // 库存流水示例数据：覆盖常用出入库类型与各快捷时间段（今天/昨天/近7天/近30天/本月/上月）
-  const sourceFlows=[InventoryFlowAge.sample,
+  // 库存流水示例数据：覆盖常用出入库类型、跨团队超卖借货及海外仓无归属比例分摊算例
+  const sourceFlows=[...InventoryFlowAge.crossTeamSamples,...InventoryFlowAge.ratioAllocationSamples,InventoryFlowAge.sample,
     {sku:'FF123456',warehouse:'跨跃猫物流仓',team:'TikTok',opType:'采购入库',before:0,after:200,opNo:'RK20261130003',bizNo:'TH20261130001',batchNos:['PC2611300003'],operator:'系统',operatedAt:daysAgoAt(0,'10:45')},
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'销售出库',before:210,after:180,opNo:'XS20261130019',bizNo:'SO20261130088',batchNos:[],operator:'系统',operatedAt:daysAgoAt(0,'09:20')},
     {sku:'FF123456',warehouse:'跨跃猫美西一件代发仓 美西洛杉矶仓',team:'TikTok',opType:'调拨入库',before:150,after:210,opNo:'RK20261129005',bizNo:'DN20261110002',batchNos:[],operator:'系统',operatedAt:daysAgoAt(1,'16:20')},
@@ -41,11 +41,12 @@
   const appInstance=createApp({
     setup(){
       const flows=ref(clone(supportedFlows).map(InventoryFlowAge.withChanges).map(row=>({...row,name:productNames[row.sku]||'—',warehouseCode:window.WarehouseAttributes.codeOf(row.warehouse),direction:row.after-row.before>0?'入库':row.after-row.before<0?'出库':'-',lingxingSku:'LX-'+row.sku,overseasSku:'OVS-'+row.sku,fnsku:'-'})));
-      const filters=reactive({skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});
+      const filters=reactive({skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:defaultDateRange()});
       const applied=reactive(clone(filters));
       const page=ref(1),pageSize=ref(20);
 
-      const teams=[...new Set(supportedFlows.map(row=>row.team))];
+      const teams=[...new Set(flows.value.map(row=>row.team).filter(Boolean))];
+      const salesTeamOptions=[...new Set(flows.value.map(row=>row.salesTeam).filter(Boolean))];
       const dateShortcuts=window.WarehouseAttributes.createDateShortcuts();
       const docPlaceholder=computed(()=>filters.docType==='opNo'?'请输入操作单号，支持多个，以逗号、空格或换行隔开':'请输入来源单据，支持多个，以逗号、空格或换行隔开');
 
@@ -59,6 +60,8 @@
         if(productName&&!row.name.toLowerCase().includes(productName))return false;
         if(applied.warehouses.length && !applied.warehouses.includes(row.warehouse))return false;
         if(applied.teams.length && !applied.teams.includes(row.team))return false;
+        if(applied.salesTeams.length && !applied.salesTeams.includes(row.salesTeam))return false;
+        if(applied.allocationType && row.allocationType!==applied.allocationType)return false;
         if(!window.WarehouseAttributes.matchesFlowTypes(applied.opTypes,row))return false;
         const nos=splitValues(applied.no);
         const docField=applied.docType==='opNo'?'opNo':'bizNo';
@@ -74,13 +77,14 @@
       const pagedRows=computed(()=>filteredRows.value.slice((page.value-1)*pageSize.value,page.value*pageSize.value));
 
       const query=()=>{Object.assign(applied,clone(filters));page.value=1;ElMessage.success(`查询完成，共 ${filteredRows.value.length} 条流水记录`)};
-      const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],opTypes:[],docType:'bizNo',no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
+      const resetFilters=()=>{Object.assign(filters,{skuType:'sku',sku:'',productName:'',warehouses:[],teams:[],salesTeams:[],opTypes:[],allocationType:'',docType:'bizNo',no:'',dateRange:defaultDateRange()});Object.assign(applied,clone(filters));page.value=1};
       const exportPlaceholder=()=>ElMessage.info('导出功能开发中，敬请期待');
 
-      return{flowAge:ref(null),supportsAge:InventoryFlowAge.supports,filters,teams,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
+      return{flowAge:ref(null),flowAlloc:ref(null),supportsAge:InventoryFlowAge.supports,filters,teams,salesTeamOptions,dateShortcuts,docPlaceholder,page,pageSize,filteredRows,pagedRows,fmt,signed,query,resetFilters,exportPlaceholder};
     }
   });
   appInstance.component('FlowAgeDialog',InventoryFlowAge.dialog);
+  appInstance.component('FlowAllocationDialog',InventoryFlowAge.allocationDialog);
   window.WarehouseAttributes.install(appInstance);
   appInstance.use(window.ElementPlus,{locale:window.UIKit&&window.UIKit.elLocaleZhCn}).mount('#app');
 })();

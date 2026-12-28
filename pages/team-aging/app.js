@@ -154,7 +154,7 @@
       const filters=computed(()=>state.value.filters);
       const dateShortcuts=window.UIKit?window.UIKit.createDateShortcuts():[];
       const table=ref(null),visible=ref(false),current=ref(null);
-      const flowAge=ref(null),flowVisible=ref(false),flowTarget=ref(null);
+      const flowAge=ref(null),flowAlloc=ref(null),flowVisible=ref(false),flowTarget=ref(null);
       const ownershipVisible=ref(false),ownershipForm=ref(null);
       const copiedKey=ref('');
       let copyTimer=null;
@@ -262,10 +262,18 @@
       const flowRows=computed(()=>{
         const target=flowTarget.value;
         if(!target)return[];
-        const sample=window.InventoryFlowAge?.sample;
         const list=[];
+        const crossSamples=(window.InventoryFlowAge?.crossTeamSamples||[]).filter(
+          s=>target.fullName===s.warehouse && target.sku===s.sku && (target.aggregated || target.team===s.team)
+        );
+        crossSamples.forEach(s=>list.push({...window.InventoryFlowAge.withChanges(s),direction:'出库'}));
+        const ratioSamples=(window.InventoryFlowAge?.ratioAllocationSamples||[]).filter(
+          s=>target.fullName===s.warehouse && target.sku===s.sku && (target.aggregated || target.team===s.team)
+        );
+        ratioSamples.forEach(s=>list.push({...window.InventoryFlowAge.withChanges(s),direction:s.after-s.before>0?'入库':'出库'}));
+        const sample=window.InventoryFlowAge?.sample;
         if(sample && target.fullName===sample.warehouse && target.sku===sample.sku && (target.aggregated || target.team===sample.team)){
-          list.push({...sample,direction:'出库'});
+          list.push({...window.InventoryFlowAge.withChanges(sample),direction:'出库'});
         }
         const matched=batches.filter(b=>b.fullName===target.fullName && b.sku===target.sku && (target.aggregated || b.team===target.team));
         const picked=matched.slice(0,5);
@@ -273,7 +281,7 @@
           if(b.source!=='期初分摊'){
             const before=Math.max(0,target.total-b.initial);
             list.push({
-              warehouse:b.fullName,sku:b.sku,team:b.team,direction:'入库',opType:b.type||'业务入库',
+              warehouse:b.fullName,sku:b.sku,team:b.team,salesTeam:'',isCrossTeam:false,direction:'入库',opType:b.type||'业务入库',
               before,after:before+b.initial,bizNo:b.bizNo,opNo:'RK'+b.batchNo.slice(2),
               operator:'系统',operatedAt:b.inboundAt||b.created,
               changes:[[b.batchNo,b.initialBand,0,b.initial]]
@@ -282,7 +290,7 @@
           if(idx===0 && b.balance>=3){
             const qtyOut=Math.min(6,b.balance);
             list.push({
-              warehouse:b.fullName,sku:b.sku,team:b.team,direction:'出库',opType:'销售出库',
+              warehouse:b.fullName,sku:b.sku,team:b.team,salesTeam:b.team,isCrossTeam:false,direction:'出库',opType:'销售出库',
               before:target.total+qtyOut,after:target.total,bizNo:'SO261220'+String(idx+1).padStart(3,'0'),
               opNo:'XS261220'+b.batchNo.slice(-4),operator:'系统',operatedAt:'2026-12-20 14:20',
               changes:[[b.batchNo,b.band,b.balance+qtyOut,-qtyOut]]
@@ -461,10 +469,10 @@
         if(!window.GlobalExportWorkbench)return ElementPlus.ElMessage.warning('导出中心加载中，请稍后重试');
         GlobalExportWorkbench.createTask({sourcePage:name,fileType:'xlsx',exportSheetName:name,exportHeaders:headers,exportRows:records});
       }
-      return {batch,view,switchView,drill,state,filters,dateShortcuts,ageThresholdOptions,setAgeThreshold,handleGroupByChange,rowClassName,bandRiskClass,copiedKey,copyCode,copyColumn,flowAge,flowVisible,flowTarget,flowRows,openFlow,signed,ownershipVisible,ownershipForm,targetTeams,openOwnership,submitOwnership,teams:computed(()=>batch.value?[...teams,'TikTok']:teams),
+      return {batch,view,switchView,drill,state,filters,dateShortcuts,ageThresholdOptions,setAgeThreshold,handleGroupByChange,rowClassName,bandRiskClass,copiedKey,copyCode,copyColumn,flowAge,flowAlloc,flowVisible,flowTarget,flowRows,openFlow,signed,ownershipVisible,ownershipForm,targetTeams,openOwnership,submitOwnership,teams:computed(()=>batch.value?[...teams,'TikTok']:teams),
         inboundTypes,configuredColumns,configuredAgingColumns,updatedAt,configOpen,draft,keyword,dragKey,activeFixed,activeLabels,selectedColumnOrder,choices,editColumns,restoreColumns,toggleColumn,dragColumn,dropColumn,saveColumns,bands,query,reset,restart,rows,paged,table,summary,sort,percent,visible,
         current,peers,aggregate,open(row){current.value=row;visible.value=true},exportRows};
     }
   });
-  app.use(ElementPlus,{locale:UIKit.elLocaleZhCn}).use(WarehouseAttributes).component('flow-age-dialog',window.InventoryFlowAge.dialog).mount('#app');
+  app.use(ElementPlus,{locale:UIKit.elLocaleZhCn}).use(WarehouseAttributes).component('flow-age-dialog',window.InventoryFlowAge.dialog).component('flow-allocation-dialog',window.InventoryFlowAge.allocationDialog).mount('#app');
 })();

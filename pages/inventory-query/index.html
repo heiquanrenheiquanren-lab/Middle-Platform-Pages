@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="../../vendor/element-plus.css">
   <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
   <link rel="stylesheet" href="../../global-export.css?v=1.0.0">
-  <link rel="stylesheet" href="./styles.css?v=1.0.39">
+  <link rel="stylesheet" href="./styles.css?v=1.0.40">
   <link rel="stylesheet" href="../../warehouse-attributes.css?v=1.0.4">
-  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.1">
+  <link rel="stylesheet" href="../inventory-flow/age-detail.css?v=1.0.3">
 </head>
 <body data-ui-kit-page="standard" class="ui-page-canvas">
   <div id="app" v-cloak>
@@ -158,11 +158,18 @@
               <div>2. 本页库存流水记录的是「在库库存」的增减变动：操作前在库、操作数量、操作后在库均为在库口径；占用、冻结等不可用变化不单独产生在库流水，可用库存按「在库 − 不可用库存」计算。</div>
               <div>3. 当前展示自营仓、物流中转仓、供应商仓及海外仓的库存流水。</div>
               <div>4. 海外仓流水优先通过外部单据号匹配中台业务单据并确定所属团队。</div>
+              <div>5. 海外仓无归属外部流水按在库比例分摊标记「比例分摊」；跨团队超卖扣减标记「跨团队」。点击两种标签均可查看分摊明细。</div>
+            </div>
+            <div v-if="flowScopeTeam && !flowApplied.teams.length && !flowApplied.salesTeams.length" class="flow-scope-banner">
+              <span>当前默认展示与 <b>{{ flowScopeTeam }}</b> 相关的全部双向流水（含库存归属团队或销售/发货团队为 {{ flowScopeTeam }} 的记录）</span>
+              <el-button link type="primary" size="small" @click="clearFlowScopeTeam">查看整仓全部团队</el-button>
             </div>
             <div class="flow-query-grid">
               <div class="flow-query-item"><warehouse-cascader v-model="flowFilters.warehouses" scope="inventory-flow" placeholder="请选择仓库"></warehouse-cascader></div>
-              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择团队" class="query-select"><el-option v-for="item in flowTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
+              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.teams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择库存归属团队" class="query-select"><el-option v-for="item in flowTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
+              <div class="flow-query-item flow-team-item"><el-select v-model="flowFilters.salesTeams" multiple clearable filterable collapse-tags collapse-tags-tooltip placeholder="请选择销售/发货团队" class="query-select"><el-option v-for="item in flowSalesTeamOptions" :key="item" :label="item" :value="item"></el-option></el-select></div>
               <div class="flow-query-item"><flow-type-cascader v-model="flowFilters.opTypes" placeholder="请选择变动类型"></flow-type-cascader></div>
+              <div class="flow-query-item flow-cross-item"><el-select v-model="flowFilters.allocationType" clearable value-on-clear="" placeholder="归属/分摊方式" class="query-select"><el-option label="跨团队借货" value="cross_team"></el-option><el-option label="比例分摊" value="ratio"></el-option><el-option label="常规归属" value="normal"></el-option></el-select></div>
               <div class="flow-query-item flow-doc-item doc-combo"><el-select v-model="flowFilters.docType" class="doc-type-select"><el-option label="来源单据" value="bizNo"></el-option><el-option label="操作单号" value="opNo"></el-option></el-select><el-input v-model="flowFilters.no" clearable :placeholder="flowDocPlaceholder" @keyup.enter="flowQuery" class="doc-combo-input"></el-input></div>
               <div class="flow-query-item flow-date-item"><el-date-picker v-model="flowFilters.dateRange" type="daterange" unlink-panels :shortcuts="dateShortcuts" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="query-date-picker"></el-date-picker></div>
               <div class="flow-query-item flow-action-item"><div class="query-actions"><el-button type="primary" @click="flowQuery">查询</el-button><el-button @click="flowReset">重置</el-button></div></div>
@@ -170,9 +177,27 @@
             <el-table :data="flowPagedRows" height="480" row-key="opNo" class="flow-table">
               <el-table-column prop="sku" label="SKU" width="128" fixed="left" show-overflow-tooltip></el-table-column>
               <el-table-column prop="warehouse" label="仓库名称" min-width="230" fixed="left" show-overflow-tooltip><template #default="scope"><div class="warehouse-attribute-inline"><span class="warehouse-attribute-inline__name">{{ scope.row.warehouse }}</span><el-tag v-if="scope.row.warehouseAttribute" size="small" type="info" effect="plain">{{ scope.row.warehouseAttribute }}</el-tag></div></template></el-table-column>
-              <el-table-column prop="team" label="团队" width="110" fixed="left" show-overflow-tooltip></el-table-column>
+              <el-table-column prop="team" width="136" fixed="left" show-overflow-tooltip>
+                <template #header><span class="flow-header-help">库存归属团队<el-tooltip content="实际发生库存增减的账本归属团队。跨团队超卖扣减时，此处展示被扣减库存的团队。" placement="top"><span class="flow-help">?</span></el-tooltip></span></template>
+              </el-table-column>
+              <el-table-column prop="salesTeam" width="142" show-overflow-tooltip>
+                <template #header><span class="flow-header-help">销售/发货团队<el-tooltip content="实际产生销售订单并发货的业务团队。当与库存归属团队不一致时，表示发生跨团队借货扣减。" placement="top"><span class="flow-help">?</span></el-tooltip></span></template>
+                <template #default="{row}">{{ row.salesTeam || '—' }}</template>
+              </el-table-column>
               <el-table-column prop="direction" label="出库/入库" width="96" align="center"></el-table-column>
-              <el-table-column prop="opType" label="变动类型" min-width="110" show-overflow-tooltip></el-table-column>
+              <el-table-column prop="opType" label="变动类型" min-width="160">
+                <template #default="{row}">
+                  <span class="op-type-cell">
+                    <span>{{ row.opType }}</span>
+                    <el-tooltip v-if="row.allocationType==='cross_team'" content="点击查看跨团队缺口分摊明细" placement="top">
+                      <el-tag size="small" type="warning" effect="light" class="cross-team-tag alloc-clickable-tag" @click="flowAlloc.open(row)">跨团队</el-tag>
+                    </el-tooltip>
+                    <el-tooltip v-else-if="row.allocationType==='ratio'" content="海外仓无归属流水按在库比例分摊，点击查看分摊明细" placement="top">
+                      <el-tag size="small" type="primary" effect="light" class="ratio-alloc-tag alloc-clickable-tag" @click="flowAlloc.open(row)">比例分摊</el-tag>
+                    </el-tooltip>
+                  </span>
+                </template>
+              </el-table-column>
               <el-table-column label="操作前在库" width="104" align="right"><template #default="scope">{{ qty(scope.row.before) }}</template></el-table-column>
               <el-table-column label="操作数量" width="96" align="right"><template #default="scope"><span :class="{'qty-plus': scope.row.after - scope.row.before > 0, 'qty-minus': scope.row.after - scope.row.before < 0}">{{ signed(scope.row.after - scope.row.before) }}</span></template></el-table-column>
               <el-table-column label="操作后在库" width="104" align="right"><template #default="scope">{{ qty(scope.row.after) }}</template></el-table-column>
@@ -218,6 +243,7 @@
         </div>
         <template #footer><div class="ownership-footer"><span>共 {{ ownershipItems.length }} 条明细</span><div><el-button @click="ownershipVisible=false">取消</el-button><el-button type="primary" @click="submitOwnership">提交审核</el-button></div></div></template>
       </el-dialog>
+      <flow-allocation-dialog ref="flowAlloc"></flow-allocation-dialog>
 
     </div>
   </div>
@@ -226,8 +252,8 @@
   <script src="../../vendor/element-plus.js"></script>
   <script src="../../ui-kit.js?v=1.0.6"></script>
   <script src="../../warehouse-attributes.js?v=1.0.4"></script>
-  <script src="../inventory-flow/age-detail.js?v=1.0.2"></script>
-  <script src="./app.js?v=1.0.47"></script>
+  <script src="../inventory-flow/age-detail.js?v=1.0.4"></script>
+  <script src="./app.js?v=1.0.49"></script>
   <script src="../../global-export.js?v=1.0.0"></script>
   <script src="../../navigation.js?v=1.8.04-aging2"></script>
 </body>

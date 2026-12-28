@@ -1,5 +1,5 @@
 const { ElMessage: message, ElMessageBox: box } = ElementPlus;
-const key = 'forecast-review-2';
+const key = 'forecast-review-3';
 const people = ['计划专员', '陈晓', '林悦', '周宁'];
 const teams = ['亚马逊组', '海外渠道组'];
 const products = [
@@ -143,6 +143,34 @@ function generate(b, batches) {
 function seed() {
   const batches = [];
   const month = now().slice(0, 7);
+  const future = (days, hhmm = '18:00') =>
+    time(new Date(Date.now() + days * 86400000)).slice(0, 10) + ' ' + hhmm;
+  const past = (days, hhmm = '10:00') =>
+    time(new Date(Date.now() - days * 86400000)).slice(0, 10) + ' ' + hhmm;
+  const markDraftProgress = (b, keepFilledRatio = 0.6, at) => {
+    for (const t of b.tasks) {
+      t.saved = true;
+      t.sent = 0;
+      const active = t.rows.filter((r) => r.kind !== '已停售');
+      const fillCount = Math.max(1, Math.floor(active.length * keepFilledRatio));
+      active.forEach((r, idx) => {
+        if (idx < fillCount) {
+          r.values = r.values.map((v, k) =>
+            v !== '' ? String(Math.max(0, Number(v) + (k === 0 ? 20 : 0))) : String(860 - idx * 45 + k * 15),
+          );
+          if (idx === 0) r.note = '结合近 7 天销量小幅上调';
+        } else {
+          r.values[5] = '';
+        }
+      });
+      t.events.unshift({
+        at: at || past(1, '16:30'),
+        action: '暂存',
+        rows: t.rows.map(({ id, values, note }) => ({ id, values: values.slice(), note })),
+      });
+    }
+  };
+
   for (let i = 0; i < 2; i++) {
     const start = shifted(month, -1);
     const b = {
@@ -167,6 +195,101 @@ function seed() {
     }
     batches.unshift(b);
   }
+
+  // 当月常规第一版（进行中，各运营均为「填报中」，保留第二版为草稿供「发布常规预测」使用）
+  const regular1 = {
+    id: 'YC' + month.replace('-', '') + '01',
+    name: month + ' 第一版',
+    slot: 1,
+    type: '常规',
+    teams: [...teams],
+    month,
+    planned: past(2, '09:30'),
+    publishedAt: past(2, '09:30'),
+    deadline: future(3, '18:00'),
+    tasks: [],
+    events: [past(2, '09:30') + ' 计划专员 发布 ' + month + ' 第一版'],
+    closed: false,
+  };
+  generate(regular1, batches);
+  markDraftProgress(regular1, 0.55, past(1, '17:20'));
+  batches.unshift(regular1);
+
+  // 当月临时预测-01（指定商品，进行中，各运营均为「填报中」）
+  const pickedIds = people.slice(1).flatMap((owner) =>
+    catalog(owner, false)
+      .slice(0, 4)
+      .map((r) => r.id),
+  );
+  const temp1 = {
+    id: 'LS' + month.replace('-', '') + '01',
+    name: month + ' 临时预测-01',
+    type: '临时',
+    scope: '指定销售商品',
+    teams: [...teams],
+    owners: [],
+    ids: pickedIds,
+    reason: '营销活动调整',
+    instruction: '重点大促商品备货复核，请优先确认未来 3 个月需求',
+    month,
+    publishedAt: past(1, '11:00'),
+    deadline: future(2, '18:00'),
+    tasks: [],
+    events: [past(1, '11:00') + ' 计划专员 发布 营销活动调整'],
+    closed: false,
+  };
+  generate(temp1, batches);
+  markDraftProgress(temp1, 0.5, past(0, '10:15'));
+  batches.unshift(temp1);
+
+  // 当月临时预测-02（按团队，进行中，各运营均为「填报中」）
+  const temp2 = {
+    id: 'LS' + month.replace('-', '') + '02',
+    name: month + ' 临时预测-02',
+    type: '临时',
+    scope: '按团队',
+    teams: [...teams],
+    owners: [],
+    ids: [],
+    reason: '销量突然增长',
+    instruction: '近期多款核心产品日均销量高于预期，请复核并更新需求',
+    month,
+    publishedAt: past(1, '15:00'),
+    deadline: future(4, '18:00'),
+    tasks: [],
+    events: [past(1, '15:00') + ' 计划专员 发布 销量突然增长'],
+    closed: false,
+  };
+  generate(temp2, batches);
+  markDraftProgress(temp2, 0.4, past(0, '11:40'));
+  batches.unshift(temp2);
+
+  // 运营主动调整草稿（陈晓，进行中，「填报中」）
+  const selfIds = catalog('陈晓', false)
+    .slice(1, 4)
+    .map((r) => r.id);
+  const selfAdjust = {
+    id: 'LS' + month.replace('-', '') + '03',
+    name: month + ' 陈晓 主动调整-01',
+    type: '临时',
+    scope: '指定销售商品',
+    teams: ['亚马逊组'],
+    owners: [],
+    ids: selfIds,
+    reason: '商品链接恢复',
+    instruction: '原受限链接已恢复可售，补报后续需求',
+    month,
+    publishedAt: past(0, '09:20'),
+    deadline: future(5, '18:00'),
+    tasks: [],
+    events: [past(0, '09:20') + ' 陈晓 主动调整 商品链接恢复'],
+    closed: false,
+    self: true,
+  };
+  generate(selfAdjust, batches);
+  markDraftProgress(selfAdjust, 0.5, past(0, '14:05'));
+  batches.unshift(selfAdjust);
+
   return batches;
 }
 const ask = async (text) =>

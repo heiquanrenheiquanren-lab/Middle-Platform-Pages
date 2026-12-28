@@ -73,12 +73,12 @@ if (!errors.length) {
   if (!syncScript.includes('sync-drawer')) errors.push('产品推送记录未使用右侧抽屉。');
   if (/data-sync-(?:search|reset|sku|target|status|start|end)/.test(syncScript)) errors.push('产品推送记录抽屉仍包含查询功能。');
   if (!read('global-sync.css').includes('width:50vw')) errors.push('产品推送记录抽屉未使用页面宽度的二分之一。');
-  ['data-sync-copy', '复制失败SKU', '记录只保留 7 天'].forEach((token) => {
+  ['data-sync-copy', '复制失败 SKU', 'data-sync-tab', 'data-sync-retry', '重试失败项', '记录只保留 7 天'].forEach((token) => {
     if (!syncScript.includes(token)) errors.push(`产品推送失败明细缺少操作：${token}`);
   });
-  if (/data-sync-retry|重试推送|失败时间/.test(syncScript)) errors.push('产品推送失败明细仍包含已移除的重试或失败时间功能。');
+  if (/失败时间/.test(syncScript)) errors.push('产品推送失败明细仍包含已移除的失败时间字段。');
   const productApp = read('pages/product-list/app.js');
-  ['SKU批量修改模板.xlsx', "accepted:'.xlsx'", '请勿修改表头，请使用标准模板填写 SKU 编码和需要修改的字段；留空字段不会覆盖原有信息。支持.xlsx文件，单次仅导入一个文件。'].forEach((token) => {
+  ['SKU批量修改模板.xlsx', "accepted:'.xlsx'", '请勿修改表头，第 2 行为填写说明，请从第 3 行开始填写 SKU 及需要修改的字段；留空保留原值，选填字段填 #清空# 可清除原值，多选值用顿号分隔。支持 .xlsx 文件，单次仅导入一个文件。'].forEach((token) => {
     if (!productApp.includes(token)) errors.push(`产品批量修改未统一使用 xlsx：${token}`);
   });
   if (!productApp.includes('未填写字段则保持原值，不同 SKU 需要设置不同值时请使用“导入修改”，保存修改后无效 SKU 不影响其他有效 SKU 保存')) errors.push('产品手工批量修改提示文案不正确。');
@@ -96,4 +96,4 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('UI 结构验收通过：共享组件、变量与导入弹窗均已接入。');
-execFileSync(process.execPath, [resolve(root, 'scripts/check-inventory-flow-layout.mjs')], { stdio: 'inherit' });
+if (!process.argv.includes('--static-only')) execFileSync(process.execPath, [resolve(root, 'scripts/check-inventory-flow-layout.mjs')], { stdio: 'inherit' });
