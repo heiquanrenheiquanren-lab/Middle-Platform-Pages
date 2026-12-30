@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../../document-list.css?v=1.0.1" />
     <link rel="stylesheet" href="../../navigation.css?v=1.7.99" />
     <link rel="stylesheet" href="../../custom-select.css?v=1.0.0" />
-    <link rel="stylesheet" href="./styles.css?v=9" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
     <link rel="icon" href="data:," />
   </head>
   <body data-ui-kit-page="standard" class="ui-page-canvas">
@@ -109,13 +109,21 @@
                 <el-select
                   v-if="view==='异常与纠偏'"
                   class="query-item"
+                  v-model="filterRisk"
+                  clearable
+                  placeholder="请选择异常类型"
+                  ><el-option v-for="risk in riskOptions" :value="risk"></el-option
+                ></el-select>
+                <el-select
+                  v-if="view==='异常与纠偏'"
+                  class="query-item"
                   v-model="caseState"
                   clearable
-                  placeholder="请选择处理状态"
+                  placeholder="请选择留痕状态"
                   ><el-option v-for="state in caseOptions" :value="state"></el-option
                 ></el-select>
                 <el-button
-                  @click="filterTeam=filterPlatform=term=filterCountry='';lead=1;riskOnly=false;targetMonth=choices[0];caseState='';selectedGroup=''"
+                  @click="filterTeam=filterPlatform=term=filterCountry=filterRisk='';lead=1;riskOnly=false;targetMonth=choices[0];caseState='';selectedGroup='';selectedAlerts=[]"
                   >重置</el-button
                 >
               </div>
@@ -138,13 +146,20 @@
               <el-radio-group v-if="view==='质量看板'" v-model="groupBy"
                 ><el-radio-button v-for="m in ['团队','平台','国家']" :label="m"></el-radio-button
               ></el-radio-group>
-              <el-radio-group v-if="view==='异常与纠偏'" v-model="correctionTab" @change="caseState=''"
-                ><el-radio-button label="异常清单"></el-radio-button><el-radio-button label="处理记录"></el-radio-button
+              <el-radio-group v-if="view==='异常与纠偏'" v-model="correctionTab" @change="caseState='';filterRisk='';selectedAlerts=[]"
+                ><el-radio-button label="异常清单"></el-radio-button><el-radio-button label="建议留痕"></el-radio-button
               ></el-radio-group>
               <el-button
-                v-if="['偏差分析','预测瀑布表'].includes(view)"
+                v-if="view==='异常与纠偏'&&planner&&correctionTab==='异常清单'"
+                type="primary"
+                :disabled="!selectedAlerts.length"
+                @click="batchRecordAdvice"
+                >批量留痕建议{{selectedAlerts.length?'（'+selectedAlerts.length+'）':''}}</el-button
+              >
+              <el-button
+                v-if="['偏差分析','预测瀑布表','异常与纠偏'].includes(view)"
                 data-custom-export="true"
-                :disabled="!scopeRows.length"
+                :disabled="view==='异常与纠偏'?!listed.length:!scopeRows.length"
                 @click="exportReport"
                 >导出</el-button
               >
@@ -203,25 +218,35 @@
               <template v-else-if="view==='异常与纠偏'">
                 <div class="fc-tabs">
                   <b>{{correctionTab}} · {{listed.length}}</b
-                  ><small>{{correctionTab==="异常清单"?"销售月偏差与最新调整":"跨月跟踪 · 运营反馈后计划确认"}}</small>
+                  ><small>{{correctionTab==="异常清单"?"按异常类型批量筛选，可导出线下通知运营并记录计划建议留痕":"计划建议留痕台账 · 供后续复盘追溯，不阻断线上流程"}}</small>
                 </div>
                 <div class="matrix">
                   <table>
                     <thead>
                       <tr>
-                        <th class="product" style="left: 0">商品 / SKU</th>
+                        <th v-if="planner&&correctionTab==='异常清单'" class="check">
+                          <el-checkbox
+                            aria-label="全选本页异常"
+                            :model-value="!!portion.length&&portion.every(r=>selectedAlerts.includes(r.key))"
+                            :indeterminate="portion.some(r=>selectedAlerts.includes(r.key))&&portion.some(r=>!selectedAlerts.includes(r.key))"
+                            @change="selectAllAlerts"
+                          ></el-checkbox>
+                        </th>
+                        <th class="product" :style="{left:planner&&correctionTab==='异常清单'?'44px':'0'}">商品 / SKU</th>
                         <th>异常类型<field-help name="异常类型"></field-help></th>
                         <th>批次 / 运营</th>
                         <th>判断依据<field-help name="判断依据"></field-help></th>
-                        <th>计划建议</th>
-                        <th>运营反馈<field-help name="运营反馈"></field-help></th>
+                        <th>计划建议留痕</th>
                         <th>状态<field-help name="处理状态"></field-help></th>
                         <th class="end">操作</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="r in portion">
-                        <td class="product" style="left: 0">
+                      <tr v-for="r in portion" :key="r.key">
+                        <td v-if="planner&&correctionTab==='异常清单'" class="check">
+                          <el-checkbox v-model="selectedAlerts" :value="r.key" :label="r.key"><span></span></el-checkbox>
+                        </td>
+                        <td class="product" :style="{left:planner&&correctionTab==='异常清单'?'44px':'0'}">
                           <button class="link" @click="goWater(r)">{{r.name}}</button
                           ><small
                             >{{r.sku}} · {{r.platform||r.id.split('/')[1]}} / {{r.country||r.id.split('/')[2]}}</small
@@ -233,31 +258,16 @@
                         <td>{{r.origin}}<small>{{r.owner}}</small></td>
                         <td class="wrap">{{r.context}}</td>
                         <td class="wrap">{{activeCase(r)?.advice||'—'}}<small>{{activeCase(r)?.at}}</small></td>
-                        <td class="wrap">
-                          {{activeCase(r)?.outcome}} {{activeCase(r)?.reply||'—'}}<small
-                            >{{activeCase(r)?.adjusted}} {{activeCase(r)?.replied}}</small
-                          >
-                        </td>
                         <td>
-                          <el-tag size="small" :type="caseColor(activeCase(r)?.state)"
-                            >{{activeCase(r)?.state||'待评估'}}</el-tag
-                          ><small>{{activeCase(r)?.closed}}</small>
+                          <el-tag size="small" :type="caseColor(activeCase(r)?'已提醒留痕':'待提醒')"
+                            >{{activeCase(r)?'已提醒留痕':'待提醒'}}</el-tag
+                          >
                         </td>
                         <td class="end">
-                          <button class="link" v-if="planner&&!activeCase(r)" @click="startCase(r)">发起纠偏</button
-                          ><button
-                            class="link"
-                            v-else-if="!planner&&activeCase(r)?.state==='待反馈'"
-                            @click="selectedCase=activeCase(r);reply='';outcome='维持预测'"
-                          >
-                            反馈结果</button
-                          ><button
-                            class="link"
-                            v-else-if="planner&&activeCase(r)?.state==='待确认'"
-                            @click="resolve(activeCase(r))"
-                          >
-                            确认完成</button
-                          ><button v-else class="link" @click="goWater(r)">瀑布表</button>
+                          <button class="link" v-if="planner" @click="startCase(r)">
+                            {{activeCase(r)?'补充建议':'记录建议'}}
+                          </button>
+                          <button class="link" @click="goWater(r)">瀑布表</button>
                         </td>
                       </tr>
                     </tbody>
@@ -461,21 +471,6 @@
               ><el-button v-if="planner" type="primary" @click="saveRules">保存规则</el-button></template
             ></el-dialog
           >
-          <el-dialog
-            class="fc-reply"
-            :model-value="!!selectedCase"
-            title="反馈纠偏结果"
-            @close="selectedCase=null"
-            width="490px"
-            ><div class="identity-card">
-              <b>{{selectedCase?.name}} · {{selectedCase?.sku}}</b><small>{{selectedCase?.risk}}</small>
-            </div>
-            <p>计划建议　{{selectedCase?.advice}}</p>
-            <el-radio-group v-model="outcome"
-              ><el-radio label="维持预测"></el-radio><el-radio label="已调整"></el-radio></el-radio-group
-            ><el-input type="textarea" v-model="reply" placeholder="请说明处理原因或调整内容"></el-input
-            ><template #footer><el-button type="primary" @click="respond">提交反馈</el-button></template></el-dialog
-          >
           <template v-if="!analysis"
             ><section class="query-panel ui-query-card">
               <div class="query-grid ui-query-flow">
@@ -516,13 +511,11 @@
                 ><span class="grow"></span
               ></template>
               <template v-if="view==='预测批次'">
-                <el-button type="primary" :disabled="!currentDrafts.length" @click="edit(currentDrafts[0],true)"
-                  >发布常规预测</el-button
-                >
+                <el-button type="primary" @click="openRegular()">发布常规预测</el-button>
                 <el-button @click="edit()">新建临时预测</el-button>
                 <small
-                  >每月两版 · {{currentDrafts.length?'本月待发布 '+currentDrafts.length+' 版':'本月已发布两版'}} ·
-                  手动确认发布时间和截止时间</small
+                  >常规预测 · 本月已发布 {{currentRegularPublishedCount}} 版{{currentDrafts.length?'，待发布 '+currentDrafts.length+' 版':''}} ·
+                  支持随时发起，手动确认发布时间和截止时间</small
                 >
                 <span class="grow"></span>
               </template>
@@ -530,7 +523,7 @@
                 >主动调整预测</el-button
               >
               <el-radio-group v-if="detail" v-model="periodView" @change="switchDetails"
-                ><el-radio-button label="最新有效预测"></el-radio-button
+                ><el-radio-button label="当前生效预测"></el-radio-button
                 ><el-radio-button label="按历史批次查看"></el-radio-button
               ></el-radio-group>
               <template v-if="editable">
@@ -541,7 +534,7 @@
                 <el-button :disabled="!checked.length" @click="bulk('批量填零')">批量填零</el-button>
               </template>
               <el-button data-custom-export="true" @click="download">导出</el-button>
-              <el-checkbox v-if="sheet&&!summary" v-model="showSales">历史销量与达成</el-checkbox>
+              <el-checkbox v-if="sheet&&!summary" v-model="showSales">历史销量参考</el-checkbox>
               <el-popover v-if="sheet&&!summary" width="280" trigger="click"
                 ><template #reference><el-button>列设置</el-button></template
                 ><el-checkbox-group v-model="columns"
@@ -575,7 +568,9 @@
               >
               <el-button v-if="task&&task.sent&&phase(batch)==='进行中'" @click="withdraw">撤回预测</el-button>
               <el-radio-group v-if="detail" v-model="mode" @change="paginate(1)"
-                ><el-radio-button label="商品明细"></el-radio-button><el-radio-button label="SKU 汇总"></el-radio-button
+                ><el-radio-button label="商品明细"></el-radio-button
+                ><el-radio-button label="按平台国家汇总"></el-radio-button
+                ><el-radio-button label="SKU 全局汇总"></el-radio-button
               ></el-radio-group>
             </section>
             <section class="list-card ui-list-card">
@@ -690,11 +685,10 @@
                         <th rowspan="2" v-if="detail">团队 / 运营</th>
                         <th rowspan="2" v-if="latest">来源批次 / 提交时间<field-help name="来源批次"></field-help></th>
                         <template v-if="showSales"
-                          ><th colspan="6">历史销量</th>
-                          <th colspan="4">当月达成情况</th></template
+                          ><th colspan="7">历史销量参考</th></template
                         ></template
                       >
-                      <th colspan="6" class="blue">{{detail?'正式预测':'本次预测'}}（件）<field-help :name="summary?'SKU 汇总':!detail?'本次预测':latest?'最新有效预测':'历史批次'"></field-help></th>
+                      <th colspan="6" class="blue">{{detail?'正式预测':'本次预测'}}（件）<field-help :name="summary?'SKU 汇总':!detail?'本次预测':latest?'当前生效预测':'历史批次'"></field-help></th>
                       <template v-if="!summary"
                         ><th rowspan="2">预测备注<field-help name="预测备注"></field-help></th>
                         <th rowspan="2">计划备注</th>
@@ -736,12 +730,19 @@
                               >
                                 {{issue(row)}}</button
                               ><template v-else>{{issue(row)}}</template
-                              ><button class="link" v-if="pending(row)" @click="reference=row">待纠偏</button></small
+                              ><button class="link" v-if="pending(row)" @click="reference=row">计划建议</button></small
+                            ><small
+                              class="warn-tip"
+                              v-if="task&&hasBehindSales(row)"
+                              title="近 30 天实销已明显超过当前预测，建议核对调整（不阻断提交）"
+                              >实销超预测 · 建议修改</small
                             >
                           </div>
                         </div>
                       </td>
-                      <td>{{row.platform}} · {{row.country}}<small v-if="!summary">{{row.shop}}</small></td>
+                      <td>
+                        {{row.platform}} · {{row.country}}<small v-if="globalSummary">汇总 {{row.itemCount}} 条明细</small>
+                      </td>
                       <template v-if="!summary"
                         ><td v-if="columns.includes('销售编码')">
                           {{row.seller||'—'}}<small>{{row.asin||(row.platform==='Amazon'?'待关联链接':'—')}}</small>
@@ -781,7 +782,8 @@
                           :aria-label="row.sku+m"
                           :data-position="(i+startIndex)+'-'+j"
                           v-model.trim="row.values[j]"
-                          :class="{invalid:invalid(row.values[j]),empty:row.values[j]===''}"
+                          :class="{invalid:invalid(row.values[j]),empty:row.values[j]==='',behind:behindSales(row,j)}"
+                          :title="behindSales(row,j)?'近 30 天实销（'+row.sales[4]+'）已超过当前预测，建议核对上调':''"
                           placeholder="待填写"
                           @paste="paste($event,i+startIndex,j)"
                           @keydown.enter.prevent="focus(i+startIndex+1,j)"
@@ -848,7 +850,7 @@
           >
             <el-form label-width="110px" v-if="editing">
               <el-form-item label="批次名称" required
-                ><el-input v-model.trim="form.name" maxlength="48" :readonly="form.type==='常规'"></el-input
+                ><el-input v-model.trim="form.name" maxlength="48"></el-input
               ></el-form-item>
               <el-form-item label="预测周期">{{form.month}} 至 {{period(form.month)[5]}}　·　滚动 6 个月</el-form-item>
               <template v-if="form.type==='常规'">
@@ -862,7 +864,7 @@
                   ></el-date-picker>
                   <el-button link type="primary" @click="form.planned=now()">现在</el-button>
                 </el-form-item>
-                <div class="cycle-hint">每月自动生成两版草稿。到时间后仍需手动确认发布。</div>
+                <div class="cycle-hint">支持按需随时发起常规预测，可先保存草稿或确认发布时间与截止时间后立即发布。</div>
               </template>
               <template v-else>
                 <el-form-item label="调整原因" required
@@ -927,7 +929,6 @@
                         </th>
                         <th>品名 / SKU</th>
                         <th>平台 / 国家</th>
-                        <th>店铺</th>
                         <th>Seller SKU / ASIN</th>
                         <th>运营</th>
                       </tr>
@@ -935,7 +936,7 @@
                     <tbody>
                       <tr v-for="r in candidates" :key="r.id">
                         <td>
-                          <el-checkbox v-model="form.ids" :value="r.id" :label="r.id" :aria-label="r.seller||r.sku"
+                          <el-checkbox v-model="form.ids" :value="r.id" :label="r.id" :aria-label="r.asin||r.sku"
                             ><span></span
                           ></el-checkbox>
                         </td>
@@ -946,7 +947,6 @@
                           </div>
                         </td>
                         <td>{{r.platform}} · {{r.country}}</td>
-                        <td>{{r.shop}}</td>
                         <td>{{r.seller||'—'}}<small>{{r.asin||'—'}}</small></td>
                         <td>{{r.owner}}</td>
                       </tr>
@@ -994,7 +994,7 @@
                 </thead>
                 <tbody>
                   <tr v-for="c in conflicts">
-                    <td>{{c.r.seller||c.r.sku}}<small>{{c.r.shop}} · {{months[c.j]}}</small></td>
+                    <td>{{c.r.asin||c.r.sku}}<small>{{c.r.platform}} · {{c.r.country}} · {{months[c.j]}}</small></td>
                     <td>{{c.name}}<small>{{sentText(c.sent)}}</small></td>
                     <td>{{c.r.values[c.j]||'待填'}}</td>
                     <td><b>{{c.value}}</b></td>
@@ -1039,10 +1039,10 @@
             <template v-if="reference">
               <div class="identity-card">
                 <b>{{reference.name}}</b
-                ><small>{{reference.sku}} · {{reference.platform}} · {{reference.country}} · {{reference.shop}}</small
+                ><small>{{reference.sku}} · {{reference.platform}} · {{reference.country}}</small
                 ><small>{{reference.seller||'—'}} / {{reference.asin||'—'}}</small>
               </div>
-              <h3>历史销量与当月达成</h3>
+              <h3>历史销量参考</h3>
               <div class="sales-grid">
                 <div v-for="(label,i) in salesTitles">{{label}}<field-help :name="label"></field-help><b>{{reference.sales[i]}}</b></div>
               </div>
@@ -1183,11 +1183,11 @@
     <script src="../../vendor/element-plus.js"></script>
     <script src="../../vendor/xlsx.full.min.js"></script>
     <script src="../../ui-kit.js"></script>
-    <script src="./analysis.js?v=4"></script>
+    <script src="./analysis.js?v=5"></script>
     <script src="./worksheet.js?v=4"></script>
-    <script src="./cycle.js?v=6"></script>
-    <script src="./help.js?v=9"></script>
-    <script src="./app.js?v=7"></script>
+    <script src="./cycle.js?v=7"></script>
+    <script src="./help.js?v=10"></script>
+    <script src="./app.js?v=8"></script>
     <script src="../../navigation.js?v=1.8.04"></script>
   </body>
 </html>

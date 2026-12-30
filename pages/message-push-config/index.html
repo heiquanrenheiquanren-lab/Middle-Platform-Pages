@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>消息与推送配置</title>
+  <link rel="stylesheet" href="../transfer-orders/styles.css?v=1.0.25">
+  <link rel="stylesheet" href="../../navigation.css?v=1.7.99">
+  <link rel="stylesheet" href="./styles.css?v=1.0.0">
+</head>
+<body data-ui-kit-page="standard" class="ui-page-canvas">
+  <div class="app">
+    <header class="global-bar">
+      <div class="global-left">
+        <span class="brand-shield"></span>
+        <button class="top-icon active" data-module="basic">基础</button>
+        <button class="top-icon">财务</button>
+        <button class="top-icon">供应链</button>
+        <button class="top-icon">运营</button>
+        <button class="top-icon">产品</button>
+      </div>
+      <div class="global-right"><span class="admin">Admin⌄</span></div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="nav-scroll">
+          <div class="nav-group-title"><span>♙</span><span>权限管理</span><span class="chev">⌃</span></div>
+          <div class="nav-item">账号管理</div>
+          <div class="nav-item">部门管理</div>
+          <div class="nav-item" data-page-nav="roleManagement">角色管理</div>
+          <div class="nav-item">菜单管理</div>
+          <div class="nav-item" data-page-nav="workflowManagement">流程管理</div>
+          <div class="nav-item active" data-page-nav="messagePushConfig">消息与推送配置</div>
+          <div class="nav-item">系统日志</div>
+          <div class="nav-group-title"><span>⚙</span><span>基础配置</span><span class="chev">⌃</span></div>
+          <div class="nav-item">平台管理</div>
+          <div class="nav-item">团队管理</div>
+          <div class="nav-item" data-page-nav="warehouseSku">仓库管理</div>
+          <div class="nav-item" data-page-nav="supplierList">供应商列表</div>
+          <div class="nav-item">国家管理</div>
+          <div class="nav-item">站点管理</div>
+        </div>
+        <div class="collapse">≡</div>
+      </aside>
+
+      <main class="main mpc-main">
+        <section class="ui-query-card mpc-query">
+          <div class="ui-query-flow">
+            <select id="categoryFilter" class="control" aria-label="场景分类">
+              <option value="">场景分类（全部）</option>
+              <option value="审核">审核</option>
+              <option value="库存预警">库存预警</option>
+              <option value="报表">报表</option>
+            </select>
+            <input id="keywordFilter" class="control" placeholder="请输入场景名称或所属模块" aria-label="场景名称">
+            <select id="triggerFilter" class="control" aria-label="触发方式">
+              <option value="">触发方式（全部）</option>
+              <option value="短窗口聚合">短窗口聚合</option>
+              <option value="每日定时">每日定时</option>
+            </select>
+            <select id="statusFilter" class="control" aria-label="启用状态">
+              <option value="">启用状态（全部）</option>
+              <option value="enabled">已启用</option>
+              <option value="disabled">已停用</option>
+            </select>
+            <div class="ui-query-actions">
+              <button id="searchBtn" type="button" class="ui-query-button ui-query-button--primary">查询</button>
+              <button id="resetBtn" type="button" class="ui-query-button">重置</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="ui-action-row mpc-action-row">
+          <span class="mpc-feishu-status"><i></i>飞书应用已连接 · 个人私聊汇总卡片</span>
+          <button id="openLogBtn" type="button" class="ui-list-action-button">操作日志</button>
+          <span class="mpc-action-meta" id="sceneStats">共 11 个内置场景（已启用 11）</span>
+        </div>
+
+        <section class="ui-list-card mpc-list-card">
+          <div class="ui-table-wrap">
+            <table class="ui-table mpc-table">
+              <thead>
+                <tr>
+                  <th>场景分类</th>
+                  <th>场景名称</th>
+                  <th>触发规则与时间</th>
+                  <th>规则阈值 / 口径摘要</th>
+                  <th>接收人规则</th>
+                  <th>推送渠道</th>
+                  <th>启用开关</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+            <div id="emptyState" class="mpc-empty" hidden>暂无符合条件的推送场景</div>
+          </div>
+          <footer class="mpc-footer">
+            <span id="totalCount">共 0 条</span>
+            <div class="mpc-pager" id="pager"></div>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 编辑推送配置弹窗 -->
+  <div id="configMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog mpc-config-dialog" role="dialog" aria-modal="true" aria-labelledby="configDialogTitle">
+      <header class="ui-dialog__header">
+        <div>
+          <h2 id="configDialogTitle">编辑推送配置</h2>
+          <span id="configDialogSub">配置保存后即时生效，仅影响后续触发的消息推送</span>
+        </div>
+        <button type="button" class="ui-dialog__close" data-close-config aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body mpc-dialog-body" id="configDialogBody"></div>
+      <footer class="ui-dialog__footer">
+        <span class="mpc-footer-note">所有场景默认强制推送，普通用户不可自行退订</span>
+        <button type="button" class="ui-button" data-close-config>取消</button>
+        <button type="button" id="saveConfigBtn" class="ui-button ui-button--primary">保存并生效</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 飞书卡片预览弹窗 -->
+  <div id="previewMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog mpc-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewDialogTitle">
+      <header class="ui-dialog__header">
+        <div>
+          <h2 id="previewDialogTitle">飞书私聊汇总卡片预览</h2>
+          <span id="previewDialogSub">1:1 模拟员工在飞书个人私聊中收到的聚合消息卡片</span>
+        </div>
+        <button type="button" class="ui-dialog__close" data-close-preview aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body mpc-preview-body" id="previewDialogBody"></div>
+      <footer class="ui-dialog__footer">
+        <button type="button" class="ui-button ui-button--primary" data-close-preview>关闭</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 操作日志弹窗（遵循 UI_SPEC 1.7 统一规范） -->
+  <div id="logMask" class="ui-dialog-mask" hidden>
+    <section class="ui-dialog ui-dialog--log mpc-log-dialog" role="dialog" aria-modal="true" aria-label="操作日志">
+      <header class="ui-dialog__header">
+        <div>
+          <h2>操作日志</h2>
+          <span>消息与推送配置 · 全场景变更记录</span>
+        </div>
+        <button type="button" class="ui-dialog__close" data-close-log aria-label="关闭">×</button>
+      </header>
+      <div class="ui-dialog__body mpc-log-body">
+        <div class="mpc-log-card">
+          <table class="ui-table mpc-log-table">
+            <thead>
+              <tr>
+                <th>操作类型</th>
+                <th>日志内容</th>
+                <th>操作人</th>
+                <th>操作时间</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="ui-dialog__footer mpc-log-footer">
+        <span id="logTotalText">共 0 条</span>
+        <div class="mpc-pager" id="logPager"></div>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="mpc-toast"></div>
+  <script src="../../ui-kit.js?v=1.0.6"></script>
+  <script src="./app.js?v=1.0.0"></script>
+  <script src="../../navigation.js?v=1.8.10"></script>
+</body>
+</html>

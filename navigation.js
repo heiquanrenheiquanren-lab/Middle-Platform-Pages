@@ -16,6 +16,7 @@
     base: '../workbench/index.html#basic',
     roleManagement: '../role-management/index.html',
     workflowManagement: '../workflow-management/index.html',
+    messagePushConfig: '../message-push-config/index.html',
     forecast: '../demand-forecast/index.html',
     stock: '../stock-plan/index.html',
     purchase: '../purchase-plan-2/index.html',
@@ -46,6 +47,7 @@
     categoryManagement: '../category-management/index.html',
     overseasSkuMapping: '../overseas-sku-mapping/index.html'
   });
+  window.__MP_PAGE_ROUTES__ = pageRoutes;
 
   var icons = {
     dashboard: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
@@ -412,6 +414,30 @@
         }
       } else {
         item.textContent = 'FBA货件';
+      }
+      source.insertAdjacentElement('afterend', item);
+    });
+  }
+
+  function mountMessagePushConfigNav() {
+    document.querySelectorAll('[data-page-nav="workflowManagement"]').forEach(function (source) {
+      var container = source.parentElement;
+      if (!container || container.querySelector('[data-page-nav="messagePushConfig"]')) return;
+      var item = source.cloneNode(true);
+      item.setAttribute('data-page-nav', 'messagePushConfig');
+      item.classList.remove('active');
+      if (location.pathname.indexOf('/message-push-config/') >= 0) item.classList.add('active');
+      var symbol = item.querySelector('.nav-symbol, .mini');
+      if (symbol) {
+        var clonedSymbol = symbol.cloneNode(true);
+        clonedSymbol.textContent = '✉';
+        item.innerHTML = '';
+        item.appendChild(clonedSymbol);
+        var labelSpan = document.createElement('span');
+        labelSpan.textContent = '消息与推送配置';
+        item.appendChild(labelSpan);
+      } else {
+        item.textContent = '消息与推送配置';
       }
       source.insertAdjacentElement('afterend', item);
     });
@@ -853,6 +879,7 @@
     mountPurchaseChangeNav();
     mountHistoricalPurchasePriceNav();
     mountFbaShipmentNav();
+    mountMessagePushConfigNav();
     normalizeShipmentPlanNav();
     renameWarehouseNavigation();
     mountInventoryCenter();
@@ -1001,46 +1028,70 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'middle-platform-todo-center-v1';
-  var activeTab = 'pending';
-  var selectedId = '';
-  var filters = { keyword: '', business: '', urgency: '' };
+  var STORAGE_KEY = 'middle-platform-todo-center-v2';
+  var activeTab = 'all';
 
   var seedItems = [
-    { id: 'TD20261010001', scope: 'pending', title: '采购单 PO20261010086 待审核', summary: '采购金额 ¥286,420.00，共 18 个 SKU', business: '采购单', taskType: '审核', node: '采购负责人审核', initiator: '林小雨', createdAt: '2026-10-10 09:32', due: '剩余 3 小时', urgency: 'urgent', status: 'pending', feishu: 'pushed', amount: '¥286,420.00', detail: '华东区 10 月备货采购，供应商：苏州锐达电子有限公司。', history: ['林小雨 提交申请  09:32', '系统分配至 Admin  09:32', '已推送飞书卡片  09:33'] },
-    { id: 'TD20261010002', scope: 'pending', title: '发货单 SO20261010031 待审核', summary: '海外仓发货，32 箱 / 1,240 件', business: '发货单', taskType: '审核', node: '物流负责人审核', initiator: '周杭', createdAt: '2026-10-10 08:48', due: '剩余 6 小时', urgency: 'normal', status: 'pending', feishu: 'pushed', amount: '32 箱', detail: '由华南中转仓发往波兰华沙仓，计划发货日期 2026-10-12。', history: ['周杭 提交申请  08:48', '系统分配至 Admin  08:48', '已推送飞书卡片  08:49'] },
-    { id: 'TD20261009018', scope: 'pending', title: '库存损益单 IA20261009008 待确认', summary: '盘点差异 -126 件，需确认调整', business: '损益单', taskType: '确认', node: '库存负责人确认', initiator: '王倩', createdAt: '2026-10-09 14:16', due: '已超时 2 小时', urgency: 'overdue', status: 'pending', feishu: 'pushed', amount: '-126 件', detail: '深圳龙岗仓月度盘点差异，涉及 6 个 SKU，请核对后确认。', history: ['王倩 提交差异确认  10-09 14:16', '已推送飞书卡片  10-09 14:17', '系统超时提醒  10:00'] },
-    { id: 'TD20261010004', scope: 'pending', title: '调拨单 TR20261010012 待审核', summary: '上海仓 → 苏州仓，8 个 SKU', business: '调拨单', taskType: '审核', node: '仓储主管审核', initiator: '陈默', createdAt: '2026-10-10 10:06', due: '剩余 8 小时', urgency: 'normal', status: 'pending', feishu: 'failed', amount: '860 件', detail: '因苏州仓安全库存不足，申请从上海仓调拨。', history: ['陈默 提交申请  10:06', '飞书推送失败，等待重试  10:06'] },
-    { id: 'TD20261008011', scope: 'initiated', title: '采购单 PO20261008042', summary: '已进入财务审核节点', business: '采购单', taskType: '审批进度', node: '财务审核', initiator: 'Admin', createdAt: '2026-10-08 16:22', due: '审批中', urgency: 'normal', status: 'processing', feishu: 'pushed', amount: '¥98,600.00', detail: '华南区常规备货采购。', history: ['Admin 提交申请  10-08 16:22', '刘慧 审核通过  10-09 09:18', '等待财务审核'] },
-    { id: 'TD20261007009', scope: 'cc', title: '发货单 SO20261007019 已审批通过', summary: '报关资料已齐全，计划 10 月 11 日出库', business: '发货单', taskType: '抄送', node: '审批完成', initiator: '赵雯', createdAt: '2026-10-10 09:14', due: '已通过', urgency: 'normal', status: 'done', feishu: 'pushed', amount: '48 箱', detail: '发货审批已完成，请知悉。', history: ['赵雯 提交申请', '所有审批节点已通过', '抄送给 Admin'] },
-    { id: 'MSG20261010007', scope: 'notice', title: '易仓库存同步异常', summary: '3 个 SKU 同步失败，请检查映射关系', business: '库存', taskType: '系统通知', node: '同步异常', initiator: '系统', createdAt: '2026-10-10 10:18', due: '待查看', urgency: 'urgent', status: 'unread', feishu: 'pushed', amount: '3 个 SKU', detail: '易仓返回仓库 SKU 不存在，请检查 SKU 映射。', history: ['系统检测到同步异常  10:18', '已推送飞书通知  10:18'] },
-    { id: 'MSG20261010003', scope: 'notice', title: '导出任务已完成', summary: '库存流水导出文件可下载', business: '系统', taskType: '系统通知', node: '导出完成', initiator: '系统', createdAt: '2026-10-10 09:40', due: '待查看', urgency: 'normal', status: 'unread', feishu: 'none', amount: '12,480 条', detail: '你发起的库存流水导出任务已完成。', history: ['导出任务已完成  09:40'] }
+    { id: 'AP20261229001', category: 'approval', business: '采购单', route: 'purchaseOrder', orderNo: 'PO20261229001', title: '采购单 PO20261229001 待审核', summary: '采购金额 ¥186,400.00，共 12 个 SKU', initiator: '林小雨', createdAt: '2026-12-29 10:15', status: 'pending' },
+    { id: 'AP20261229002', category: 'approval', business: '采购单', route: 'purchaseOrder', orderNo: 'PO20261229002', title: '采购单 PO20261229002 待审核', summary: '采购金额 ¥92,800.00，共 6 个 SKU', initiator: '林小雨', createdAt: '2026-12-29 10:12', status: 'pending' },
+    { id: 'AP20261229003', category: 'approval', business: '损益单', route: 'inventoryAdjustment', orderNo: 'SY20261229008', title: '损益单 SY20261229008 待审核', summary: '盘点报损 -38 件，涉及 4 个 SKU', initiator: '王倩', createdAt: '2026-12-29 09:50', status: 'pending' },
+    { id: 'AP20261229004', category: 'approval', business: '调拨单', route: 'transferOrder', orderNo: 'TR20261229012', title: '调拨单 TR20261229012 待审核', summary: '美西仓同仓货权调拨，3 个 SKU', initiator: '陈默', createdAt: '2026-12-29 09:42', status: 'pending' },
+    { id: 'AP20261229005', category: 'approval', business: '发货计划', route: 'shipment', orderNo: 'SP20261229005', title: '发货计划 SP20261229005 待复核', summary: '关联 FBA 货件存在计划差额 +20 件', initiator: '周杭', createdAt: '2026-12-29 09:20', status: 'pending' },
+    { id: 'AP20261229006', category: 'approval', business: '采购变更单', route: 'purchaseChange', orderNo: 'POBG261229003', title: '采购变更单 POBG261229003 待审核', summary: '调整采购数量与单价，涉及 2 个 SKU', initiator: '张敏', createdAt: '2026-12-29 08:55', status: 'pending' },
+    { id: 'AP20261229007', category: 'approval', business: '产品列表', route: 'productList', orderNo: 'ARDMP018US001', title: '新品 SKU ARDMP018US001 待审核', summary: '新品建档提交审核', initiator: '李晨', createdAt: '2026-12-29 08:40', status: 'pending' },
+    { id: 'AL20261229001', category: 'alert', business: '低库存/归零预警', route: 'inventoryQuery', title: '低库存/归零预警（共 12 个 SKU）', summary: '美西仓 FF123456（可用 0 件）、波兰仓 U00US160015（可用 4 件）等，请及时调低店铺在售或下架', meta: '库存预警 · 定时扫描', createdAt: '2026-12-29 09:30', status: 'unread', actionLabel: '去处理' },
+    { id: 'AL20261229002', category: 'alert', business: '连续跨团队超卖预警', route: 'inventoryReport', title: '连续跨团队超卖预警（共 3 个 SKU）', summary: '美西仓 FF123456（TikTok 连续 5 天超卖）、英国仓 U00US260010（eBay 连续 3 天超卖）等', meta: '库存预警 · 定时扫描', createdAt: '2026-12-29 09:30', status: 'unread', actionLabel: '去处理' },
+    { id: 'RP20261229001', category: 'report', business: '跨团队与分摊汇总日报', route: 'inventoryReport', title: '跨团队与分摊汇总日报（2026-12-28）', summary: '昨日跨团队借货 86 件（涉及 9 个 SKU、14 笔单据），其中连续超卖 ≥ 3 天共 2 个 SKU', meta: '库存报表 · 每日日报', createdAt: '2026-12-29 09:00', status: 'unread', actionLabel: '查看报表' }
   ];
 
   function readItems() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedItems; } catch (error) { return seedItems; }
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(raw) && raw.length) {
+        return raw.filter(function (x) { return x.category === 'approval' || x.category === 'alert' || x.category === 'report'; });
+      }
+    } catch (error) { /* fallback */ }
+    return seedItems.map(function (x) { return Object.assign({}, x); });
   }
   var items = readItems();
   function saveItems() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (error) { /* prototype fallback */ } }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function isAttention(item) { return (item.scope === 'pending' && item.status === 'pending') || (item.scope === 'notice' && item.status === 'unread' && item.urgency === 'urgent'); }
-  function countAttention() { return items.filter(isAttention).length; }
-  function visibleItems() { return items.filter(function (item) { return (item.scope === 'pending' && item.status === 'pending') || item.scope === 'notice'; }).filter(function (item) { return !filters.keyword || (item.title + item.summary + item.id + item.initiator).toLowerCase().indexOf(filters.keyword.toLowerCase()) >= 0; }).filter(function (item) { return !filters.business || item.business === filters.business; }).filter(function (item) { return !filters.urgency || item.urgency === filters.urgency; }); }
-  function groupedMessages() {
+
+  function buildApprovalGroups() {
     var groups = [];
-    visibleItems().forEach(function (item) {
-      var isApproval = item.scope === 'pending';
-      var key = isApproval ? 'approval:' + item.business : 'notice:' + item.id;
-      var group = groups.find(function (entry) { return entry.key === key; });
-      if (!group) { group = { key: key, approval: isApproval, business: item.business, items: [], urgency: item.urgency, unread: item.status === 'unread' }; groups.push(group); }
+    items.filter(function (x) { return x.category === 'approval' && x.status === 'pending'; }).forEach(function (item) {
+      var group = groups.find(function (g) { return g.business === item.business; });
+      if (!group) {
+        group = { key: 'approval:' + item.business, category: 'approval', business: item.business, route: item.route, items: [], latestAt: item.createdAt };
+        groups.push(group);
+      }
       group.items.push(item);
-      if (item.urgency === 'overdue' || (item.urgency === 'urgent' && group.urgency === 'normal')) group.urgency = item.urgency;
-      if (item.status === 'unread') group.unread = true;
+      if (item.createdAt > group.latestAt) group.latestAt = item.createdAt;
     });
     return groups;
   }
-  function urgencyText(item) { if (item.urgency === 'overdue') return '<span class="tdc-time is-overdue">' + esc(item.due) + '</span>'; if (item.urgency === 'urgent') return '<span class="tdc-time is-urgent">' + esc(item.due) + '</span>'; return '<span class="tdc-time">' + esc(item.due) + '</span>'; }
-  function feishuTag(item) { if (item.feishu === 'pushed') return '<span class="tdc-feishu is-synced"><i>✓</i> 已同步飞书</span>'; if (item.feishu === 'failed') return '<button class="tdc-feishu is-failed" data-todo-action="retry-feishu" data-id="' + item.id + '">推送失败·重试</button>'; return '<span class="tdc-feishu">仅站内</span>'; }
+
+  function getDisplayCards(tab) {
+    var approvals = buildApprovalGroups();
+    var alerts = items.filter(function (x) { return x.category === 'alert'; });
+    var reports = items.filter(function (x) { return x.category === 'report'; });
+    if (tab === 'approval') return approvals;
+    if (tab === 'alert') return alerts;
+    if (tab === 'report') return reports;
+    return approvals.concat(alerts, reports);
+  }
+
+  function getTabCounts() {
+    var approvalGroups = buildApprovalGroups().length;
+    var unreadAlerts = items.filter(function (x) { return x.category === 'alert' && x.status === 'unread'; }).length;
+    var unreadReports = items.filter(function (x) { return x.category === 'report' && x.status === 'unread'; }).length;
+    return {
+      approval: approvalGroups,
+      alert: unreadAlerts,
+      report: unreadReports,
+      all: approvalGroups + unreadAlerts + unreadReports
+    };
+  }
 
   function mountEntry() {
     if (document.querySelector('.tdc-entry')) return;
@@ -1058,85 +1109,138 @@
 
   function updateBadge() {
     var badge = document.querySelector('.tdc-entry-badge'); if (!badge) return;
-    var count = countAttention(); badge.textContent = count > 99 ? '99+' : count; badge.hidden = count === 0;
+    var count = getTabCounts().all;
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.hidden = count === 0;
   }
 
-  function counts() {
-    return { pending: items.filter(function (x) { return x.scope === 'pending' && x.status === 'pending'; }).length, initiated: items.filter(function (x) { return x.scope === 'initiated'; }).length, cc: items.filter(function (x) { return x.scope === 'cc'; }).length, notice: items.filter(function (x) { return x.scope === 'notice' && x.status === 'unread'; }).length };
+  function navigateToRoute(routeKey, fallbackLabel) {
+    closeCenter();
+    var routes = window.__MP_PAGE_ROUTES__ || {};
+    var targetPath = routes[routeKey];
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'prototype:navigate', page: routeKey }, '*');
+      return;
+    }
+    if (targetPath) {
+      window.location.href = targetPath;
+      return;
+    }
+    toast('正在进入' + (fallbackLabel || '目标页面'));
   }
 
   function renderCenter() {
     var modal = document.querySelector('.tdc-modal'); if (!modal) return;
-    var groups = groupedMessages();
+    var counts = getTabCounts();
+    modal.querySelectorAll('[data-todo-tab]').forEach(function (btn) {
+      var tab = btn.dataset.todoTab;
+      btn.classList.toggle('active', tab === activeTab);
+      var badge = btn.querySelector('b');
+      if (badge) badge.textContent = counts[tab] > 0 ? String(counts[tab]) : '';
+    });
+
+    var markAllBtn = modal.querySelector('[data-todo-action="read-all"]');
+    if (markAllBtn) {
+      var isApprovalOnly = activeTab === 'approval';
+      markAllBtn.disabled = isApprovalOnly;
+      markAllBtn.title = isApprovalOnly ? '审核类待办需完成审批后自动消除，不可手动标为已读' : '仅将未读的库存预警与报表标为已读，不影响待审核任务';
+    }
+
+    var cards = getDisplayCards(activeTab);
     var list = modal.querySelector('.tdc-list');
-    list.innerHTML = groups.length ? groups.map(function (group) {
-      var first = group.items[0];
-      if (group.approval) {
-        var orderNumbers = group.items.map(function (item) { var match = item.title.match(/[A-Z]{2,4}\d{8,}/); return match ? match[0] : item.id; });
-        return '<article class="tdc-item tdc-message-group"><div class="tdc-item-mark tdc-mark-approval"></div><div class="tdc-item-main"><div class="tdc-item-title"><span class="tdc-message-tag is-approval">审核</span><strong>' + group.items.length + ' 张' + esc(group.business) + '待审核</strong></div><p>' + esc(orderNumbers.slice(0, 3).join('、')) + (orderNumbers.length > 3 ? ' 等' : '') + '</p><div class="tdc-item-meta"><span>共 ' + group.items.length + ' 张单据</span><span>最新：' + esc(first.createdAt) + '</span></div></div><div class="tdc-item-side"><div class="tdc-item-actions"><button class="tdc-btn tdc-btn-primary" data-todo-action="navigate-business" data-business="' + esc(group.business) + '">去审核</button></div></div></article>';
+    var tabTitles = { all: '全部消息', approval: '待审核任务', alert: '库存预警', report: '业务报表' };
+    modal.querySelector('.tdc-stream-title').textContent = tabTitles[activeTab] || '全部消息';
+
+    list.innerHTML = cards.length ? cards.map(function (card) {
+      if (card.category === 'approval') {
+        var orderNumbers = card.items.map(function (item) { return item.orderNo || item.id; });
+        return '<article class="tdc-item tdc-message-group" data-category="approval"><div class="tdc-item-mark tdc-mark-approval"></div><div class="tdc-item-main"><div class="tdc-item-title"><span class="tdc-message-tag is-approval">审核</span><strong>' + card.items.length + ' 张' + esc(card.business) + '待审核</strong></div><p>' + esc(orderNumbers.slice(0, 3).join('、')) + (orderNumbers.length > 3 ? ' 等' : '') + '</p><div class="tdc-item-meta"><span>共 ' + card.items.length + ' 张单据</span><span>最新：' + esc(card.latestAt) + '</span></div></div><div class="tdc-item-side"><div class="tdc-item-actions"><button class="tdc-btn tdc-btn-primary" data-todo-action="navigate-approval" data-route="' + esc(card.route) + '" data-business="' + esc(card.business) + '">去审核</button></div></div></article>';
       }
-      return '<article class="tdc-item tdc-message-group' + (group.unread ? ' is-unread' : '') + '"><div class="tdc-item-mark tdc-mark-notice"></div><div class="tdc-item-main"><div class="tdc-item-title"><span class="tdc-message-tag is-notice">通知</span><strong>' + esc(first.title) + '</strong>' + (group.unread ? '<i class="tdc-unread-dot"></i>' : '') + '</div><p>' + esc(first.summary) + '</p><div class="tdc-item-meta"><span>' + esc(first.business) + '</span><span>' + esc(first.createdAt) + '</span></div></div><div class="tdc-item-side"><div class="tdc-item-actions"><button class="tdc-btn tdc-btn-link" data-todo-action="read-notice" data-id="' + first.id + '">查看详情</button></div></div></article>';
-    }).join('') : '<div class="tdc-empty"><span>✓</span><strong>当前没有符合条件的消息</strong><p>新的审核与业务通知会在这里出现</p></div>';
-    modal.querySelector('.tdc-stream-count').textContent = groups.length + ' 条消息';
-    modal.querySelector('.tdc-result-count').textContent = '共 ' + groups.length + ' 条消息';
+      var isAlert = card.category === 'alert';
+      var isUnread = card.status === 'unread';
+      var tagClass = isAlert ? 'is-alert' : 'is-report';
+      var tagText = isAlert ? '预警' : '报表';
+      var markClass = isAlert ? 'tdc-mark-alert' : 'tdc-mark-report';
+      return '<article class="tdc-item tdc-message-group' + (isUnread ? ' is-unread' : '') + '" data-category="' + esc(card.category) + '"><div class="tdc-item-mark ' + markClass + '"></div><div class="tdc-item-main"><div class="tdc-item-title"><span class="tdc-message-tag ' + tagClass + '">' + tagText + '</span><strong>' + esc(card.title) + '</strong>' + (isUnread ? '<i class="tdc-unread-dot" aria-label="未读"></i>' : '') + '</div><p>' + esc(card.summary) + '</p><div class="tdc-item-meta"><span>' + esc(card.meta || card.business) + '</span><span>' + esc(card.createdAt) + '</span></div></div><div class="tdc-item-side"><div class="tdc-item-actions"><button class="tdc-btn tdc-btn-link" data-todo-action="open-item" data-id="' + esc(card.id) + '">' + esc(card.actionLabel || '查看详情') + '</button></div></div></article>';
+    }).join('') : '<div class="tdc-empty"><span>✓</span><strong>当前暂无消息</strong><p>新的审核待办、库存预警与业务报表会在这里汇总展示</p></div>';
+
+    modal.querySelector('.tdc-stream-count').textContent = cards.length + ' 条';
+    modal.querySelector('.tdc-result-count').textContent = '共 ' + cards.length + ' 条消息';
   }
 
   function mountCenter() {
     if (document.querySelector('.tdc-mask')) return;
     var mask = document.createElement('div'); mask.className = 'tdc-mask';
-    mask.innerHTML = '<section class="tdc-modal" role="dialog" aria-modal="true" aria-label="待办中心"><header class="tdc-head"><div><h2>待办中心</h2><p>审核与业务消息按单据类型聚合展示</p></div><div class="tdc-head-tools"><span class="tdc-sync"><i></i>飞书已连接</span><button class="tdc-close" aria-label="关闭">×</button></div></header><main class="tdc-body"><div class="tdc-stream-head"><div><strong>全部消息</strong><span class="tdc-stream-count"></span></div><button class="tdc-mark-all" data-todo-action="read-all">全部标为已读</button></div><section class="tdc-list"></section><footer class="tdc-foot"><span class="tdc-result-count"></span><span>相同单据类型的审核消息已自动合并</span></footer></main></section>';
+    mask.innerHTML = '<section class="tdc-modal" role="dialog" aria-modal="true" aria-label="待办中心"><header class="tdc-head"><div><h2>待办中心</h2><p>审核待办、库存预警与业务报表统一聚合</p></div><div class="tdc-head-tools"><button type="button" class="tdc-config-link" data-todo-action="open-config">推送配置</button><span class="tdc-sync"><i></i>飞书已连接</span><button type="button" class="tdc-close" aria-label="关闭">×</button></div></header><nav class="tdc-tabs" role="tablist"><button type="button" class="active" data-todo-tab="all">全部<b></b></button><button type="button" data-todo-tab="approval">待审核<b></b></button><button type="button" data-todo-tab="alert">库存预警<b></b></button><button type="button" data-todo-tab="report">报表<b></b></button></nav><main class="tdc-body"><div class="tdc-stream-head"><div><strong class="tdc-stream-title">全部消息</strong><span class="tdc-stream-count"></span></div><button type="button" class="tdc-mark-all" data-todo-action="read-all">全部标为已读</button></div><section class="tdc-list"></section><footer class="tdc-foot"><span class="tdc-result-count"></span><span>审核类待办需完成审批后自动消除</span></footer></main></section>';
     document.body.appendChild(mask);
     mask.addEventListener('click', handleClick);
   }
 
   function openCenter() { mountCenter(); document.querySelector('.tdc-mask').classList.add('is-visible'); renderCenter(); }
-  function closeCenter() { var mask = document.querySelector('.tdc-mask'); if (mask) mask.classList.remove('is-visible'); closeDrawer(); }
-  function closeDrawer() { var drawer = document.querySelector('.tdc-drawer'); if (drawer) drawer.classList.remove('is-visible'); selectedId = ''; }
-  function toast(message, error) { var node = document.querySelector('.tdc-toast'); if (!node) { node = document.createElement('div'); node.className = 'tdc-toast'; document.body.appendChild(node); } node.textContent = message; node.className = 'tdc-toast is-visible' + (error ? ' is-error' : ''); clearTimeout(toast.timer); toast.timer = setTimeout(function () { node.className = 'tdc-toast'; }, 2200); }
-
-  function openDrawer(id, focusAction) {
-    var item = items.find(function (x) { return x.id === id; }); if (!item) return;
-    selectedId = id;
-    if (item.status === 'unread') { item.status = 'read'; saveItems(); updateBadge(); renderCenter(); }
-    var drawer = document.querySelector('.tdc-drawer');
-    drawer.innerHTML = '<header><div><span class="tdc-business">' + esc(item.business) + '</span><h3>' + esc(item.title) + '</h3><p>' + esc(item.id) + '</p></div><button class="tdc-drawer-close" aria-label="关闭">×</button></header><div class="tdc-drawer-body"><section class="tdc-summary"><div><span>关键数据</span><strong>' + esc(item.amount) + '</strong></div><div><span>当前节点</span><strong>' + esc(item.node) + '</strong></div><div><span>发起人</span><strong>' + esc(item.initiator) + '</strong></div><div><span>发起时间</span><strong>' + esc(item.createdAt) + '</strong></div></section><section class="tdc-detail-section"><h4>申请说明</h4><p>' + esc(item.detail) + '</p></section><section class="tdc-detail-section"><h4>审批进度</h4><div class="tdc-timeline">' + item.history.map(function (h, i) { return '<div class="' + (i === item.history.length - 1 ? 'current' : '') + '"><i></i><span>' + esc(h) + '</span></div>'; }).join('') + '</div></section><section class="tdc-detail-section"><h4>飞书同步</h4><div class="tdc-feishu-card"><span class="tdc-feishu-logo">飞</span><div><strong>' + (item.feishu === 'pushed' ? '已推送待办卡片' : item.feishu === 'failed' ? '飞书推送失败' : '未推送至飞书') + '</strong><p>任一端处理后，状态将自动同步</p></div>' + (item.feishu === 'failed' ? '<button class="tdc-btn" data-todo-action="retry-feishu" data-id="' + item.id + '">重新推送</button>' : '') + '</div></section>' + (item.scope === 'pending' && item.status === 'pending' ? '<section class="tdc-opinion"><label>审批意见</label><textarea placeholder="请输入处理意见（驳回时必填）"></textarea></section>' : '') + '</div><footer>' + (item.scope === 'pending' && item.status === 'pending' ? '<button class="tdc-btn tdc-btn-danger" data-todo-action="reject" data-id="' + item.id + '">驳回</button><button class="tdc-btn" data-todo-action="transfer" data-id="' + item.id + '">转交</button><span></span><button class="tdc-btn" data-todo-action="origin" data-id="' + item.id + '">查看原单据</button><button class="tdc-btn tdc-btn-primary" data-todo-action="approve-confirm" data-id="' + item.id + '">通过</button>' : '<span></span><button class="tdc-btn tdc-btn-primary" data-todo-action="origin" data-id="' + item.id + '">查看原单据</button>') + '</footer>';
-    drawer.classList.add('is-visible');
-    if (focusAction) setTimeout(function () { var textarea = drawer.querySelector('textarea'); if (textarea) textarea.focus(); }, 120);
-  }
-
-  function decide(id, result) {
-    var item = items.find(function (x) { return x.id === id; }); if (!item) return;
-    var textarea = document.querySelector('.tdc-drawer textarea');
-    if (result === 'rejected' && textarea && !textarea.value.trim()) { textarea.classList.add('is-error'); textarea.placeholder = '驳回时请填写原因'; textarea.focus(); return; }
-    item.status = result; item.scope = 'cc'; item.due = result === 'approved' ? '已通过' : '已驳回'; item.history.push('Admin ' + (result === 'approved' ? '审核通过' : '驳回申请') + '  刚刚', '处理结果已同步至飞书  刚刚');
-    saveItems(); updateBadge(); closeDrawer(); renderCenter(); toast(result === 'approved' ? '审核已通过，飞书状态已同步' : '已驳回并通知发起人');
-  }
+  function closeCenter() { var mask = document.querySelector('.tdc-mask'); if (mask) mask.classList.remove('is-visible'); }
+  function toast(message, error) { var node = document.querySelector('.tdc-toast'); if (!node) { node = document.createElement('div'); node.className = 'tdc-toast'; document.body.appendChild(node); } node.textContent = message; node.className = 'tdc-toast is-visible' + (error ? ' is-error' : ''); clearTimeout(toast.timer); toast.timer = setTimeout(function () { node.className = 'tdc-toast'; }, 2600); }
 
   function handleClick(event) {
     if (event.target.classList.contains('tdc-mask') || event.target.closest('.tdc-close')) { closeCenter(); return; }
-    if (event.target.closest('.tdc-drawer-close')) { closeDrawer(); return; }
-    var actionNode = event.target.closest('[data-todo-action]');
-    if (actionNode) {
-      event.stopPropagation(); var action = actionNode.dataset.todoAction; var id = actionNode.dataset.id;
-      if (action === 'read-notice') { var notice = items.find(function (x) { return x.id === id; }); if (notice) { notice.status = 'read'; saveItems(); updateBadge(); renderCenter(); toast('消息已标为已读'); } }
-      if (action === 'approve-confirm') decide(id, 'approved');
-      if (action === 'reject') decide(id, 'rejected');
-      if (action === 'search') { var modal2 = document.querySelector('.tdc-modal'); filters.keyword = modal2.querySelector('.tdc-search input').value.trim(); filters.business = modal2.querySelector('.tdc-business-filter').value; filters.urgency = modal2.querySelector('.tdc-urgency-filter').value; renderCenter(); }
-      if (action === 'reset') { filters = { keyword: '', business: '', urgency: '' }; var m = document.querySelector('.tdc-modal'); m.querySelector('.tdc-search input').value = ''; m.querySelector('.tdc-business-filter').value = ''; m.querySelector('.tdc-urgency-filter').value = ''; renderCenter(); }
-      if (action === 'read-all') { items.forEach(function (x) { if (x.scope === 'notice') x.status = 'read'; }); saveItems(); updateBadge(); renderCenter(); toast('消息已全部标为已读'); }
-      if (action === 'navigate-business') {
-        var routeMap = { '采购单': 'purchaseOrder', '发货单': 'shipmentOrder', '调拨单': 'transferOrder', '损益单': 'inventoryAdjustment', '其它出入库': 'otherStockOrder' };
-        var page = routeMap[actionNode.dataset.business];
-        if (page) { closeCenter(); if (window.parent !== window) window.parent.postMessage({ type: 'prototype:navigate', page: page }, '*'); else toast('正在进入' + actionNode.dataset.business + '审核页'); }
-      }
-      if (action === 'retry-feishu') { var item = items.find(function (x) { return x.id === id; }); if (item) { item.feishu = 'pushed'; item.history.push('飞书卡片重试成功  刚刚'); saveItems(); renderCenter(); if (selectedId === id) openDrawer(id); toast('飞书待办卡片已重新推送'); } }
-      if (action === 'transfer') toast('已打开转交人选择（原型演示）');
-      if (action === 'origin') toast('正在进入原单据审核页');
+    var tabNode = event.target.closest('[data-todo-tab]');
+    if (tabNode) {
+      activeTab = tabNode.dataset.todoTab;
+      renderCenter();
       return;
+    }
+    var actionNode = event.target.closest('[data-todo-action]');
+    if (!actionNode) return;
+    event.stopPropagation();
+    var action = actionNode.dataset.todoAction;
+    if (action === 'open-config') {
+      navigateToRoute('messagePushConfig', '消息与推送配置');
+      return;
+    }
+    if (action === 'navigate-approval') {
+      navigateToRoute(actionNode.dataset.route, actionNode.dataset.business + '审核页');
+      return;
+    }
+    if (action === 'open-item') {
+      var target = items.find(function (x) { return x.id === actionNode.dataset.id; });
+      if (target) {
+        if (target.status === 'unread') {
+          target.status = 'read';
+          saveItems();
+          updateBadge();
+          renderCenter();
+        }
+        navigateToRoute(target.route, target.business);
+      }
+      return;
+    }
+    if (action === 'read-all') {
+      if (actionNode.disabled) return;
+      var changed = 0;
+      items.forEach(function (x) {
+        if ((x.category === 'alert' || x.category === 'report') && x.status === 'unread') {
+          if (activeTab === 'all' || activeTab === x.category) {
+            x.status = 'read';
+            changed += 1;
+          }
+        }
+      });
+      saveItems();
+      updateBadge();
+      renderCenter();
+      var hasPendingApproval = buildApprovalGroups().length > 0;
+      if (changed > 0 && hasPendingApproval && activeTab === 'all') {
+        toast('已将预警与报表消息标为已读，待审核任务需完成审批后自动消除');
+      } else if (changed > 0) {
+        toast('已将未读消息标为已读');
+      } else if (hasPendingApproval && activeTab === 'all') {
+        toast('暂无未读预警或报表；待审核任务需完成审批后自动消除');
+      } else {
+        toast('当前没有未读消息');
+      }
     }
   }
 
-  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { if (selectedId) closeDrawer(); else closeCenter(); } });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeCenter(); });
   window.GlobalTodoCenter = { open: openCenter, getItems: function () { return items.slice(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mountEntry, 0); }); else setTimeout(mountEntry, 0);
 

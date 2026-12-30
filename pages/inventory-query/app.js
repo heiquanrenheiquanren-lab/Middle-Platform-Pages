@@ -339,8 +339,8 @@
       }
       function exportVisible(){
         const keys=[...locked.value.slice(0,-1),...visibleFields.value];
-        const fields=keys.flatMap(k=>k==='mapping'?['overseasSku','fnsku']:k==='sku'?['sku','lingxingSku']:[k]);
-        const names={...fieldLabels,lingxingSku:'领星 SKU',overseasSku:'海外仓 SKU',fnsku:'FNSKU'};
+        const fields=keys.flatMap(k=>k==='warehouse'?['warehouse','warehouseCountry']:k==='mapping'?['overseasSku','fnsku']:k==='sku'?['sku','lingxingSku']:[k]);
+        const names={...fieldLabels,warehouseCountry:'国家（地区）',lingxingSku:'领星 SKU',overseasSku:'海外仓 SKU',fnsku:'FNSKU'};
         if(!window.GlobalExportWorkbench)return ElMessage.warning('导出中心加载中，请稍后重试');
         GlobalExportWorkbench.createTask({sourcePage:'库存查询',fileType:'xlsx',exportSheetName:'库存查询',
           exportHeaders:fields.map(k=>names[k]),exportRows:sortedRows.value.map(row=>fields.map(k=>row[k]??'—'))});

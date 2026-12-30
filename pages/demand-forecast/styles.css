@@ -613,6 +613,20 @@
 .qty input.empty::placeholder {
   color: #b37728;
 }
+.qty input.behind {
+  background: #fff9ec;
+  border-color: #e6a23c;
+}
+.forecast .matrix .warn-tip {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #fdf6ec;
+  color: #c87408;
+  font-size: 11px;
+  line-height: 16px;
+}
 .qty input:focus {
   border-color: #409eff;
   background: white;

@@ -1,5 +1,5 @@
 const { ElMessage: message, ElMessageBox: box } = ElementPlus;
-const key = 'forecast-review-3';
+const key = 'forecast-review-4';
 const people = ['计划专员', '陈晓', '林悦', '周宁'];
 const teams = ['亚马逊组', '海外渠道组'];
 const products = [
@@ -47,41 +47,31 @@ function catalog(owner, extra) {
     const code = amazon && i === 5 ? 0 : i;
     const sku = 'HJ-' + (10680 + code);
     const country = owner === '林悦' ? 'CA' : 'US';
-    const seller = amazon ? sku + '-' + country + (i === 5 ? '-B' : '') : '';
+    const seller = amazon && i !== 12 ? sku + '-' + country + (i === 5 ? '-B' : '') : '';
     const platform = amazon ? 'Amazon' : 'Walmart';
-    const shop = amazon ? country + '旗舰店' : '美国店';
     const team = teams[amazon ? 0 : 1];
+    const asin = amazon && i !== 12 ? 'B0HJT' + (10210 + i) : '';
     return {
       owner,
       team,
       name: products[code],
       country,
       platform,
-      shop,
-      seller: i === 12 ? '' : seller,
+      seller,
       sku,
-      id: [team, platform, shop, country, i === 12 ? '预售-' + sku : seller || sku].join('/'),
-      asin: amazon && i !== 12 ? 'B0HJT' + (10210 + i) : '',
+      id: [team, platform, country, amazon ? asin || '预售-' + sku : sku].join('/'),
+      asin,
       kind: ['重点', '普通', '新品', '清货', '已停售'][i % 5],
     };
   });
 }
 function sales(index, base, row) {
-  const n = 1380 - index * 86;
-  const d = new Date();
-  const expected =
-    base == null ? '—' : Math.round((base * d.getDate()) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate());
-  const actual = Math.round((n * d.getDate()) / 30);
-  return [
-    ...[-3, -2, -1].map((offset) => sourceSales(row, shifted(now().slice(0, 7), offset))),
-    n,
-    Math.round(n / 4.2),
-    (n / 30).toFixed(1),
-    base ?? '—',
-    expected,
-    actual,
-    +expected ? ((100 * actual) / expected).toFixed(1) + '%' : '—',
-  ];
+  const n30 = row.kind === '已停售' ? 0 : Math.max(0, 1380 - index * 86);
+  const lastYear = sourceSales(row, shifted(now().slice(0, 7), -12));
+  const m3 = [-3, -2, -1].map((offset) => sourceSales(row, shifted(now().slice(0, 7), offset)));
+  const n14 = Math.round((n30 * 14) / 30);
+  const n7 = Math.round((n30 * 7) / 30);
+  return [lastYear, ...m3, n30, n14, n7];
 }
 function buildRows(b, owner, batches, extra = false) {
   const prior = effectiveIndex(batches, b.month, b.id);
@@ -188,7 +178,10 @@ function seed() {
     generate(b, batches);
     for (const t of b.tasks) {
       t.rows.forEach((r, j) => {
-        if (r.kind !== '已停售') r.values = r.values.map((v, k) => String(1220 + i * 45 - j * 75 + k * 18));
+        if (r.kind !== '已停售') {
+          const base = j < 2 ? 980 - j * 110 : 1220 + i * 45 - j * 75;
+          r.values = r.values.map((v, k) => String(Math.max(0, base + k * 18)));
+        }
       });
       t.sent = Date.parse(start + (i ? '-22' : '-07') + 'T10:00');
       t.events.push({ at: time(new Date(t.sent)), action: '提交', rows: clone(t.rows) });
@@ -407,7 +400,10 @@ Vue.createApp({
       return this.detail || !!this.task;
     },
     summary() {
-      return this.detail && this.mode === 'SKU 汇总';
+      return this.detail && this.mode !== '商品明细';
+    },
+    globalSummary() {
+      return this.detail && this.mode === 'SKU 全局汇总';
     },
     available() {
       return this.batches.filter((b) => !b.draft && !b.void && (this.planner || this.mine(b)));
@@ -422,9 +418,7 @@ Vue.createApp({
       return this.task && !this.task.sent && this.phase(this.batch) === '进行中';
     },
     salesTitles() {
-      return [-3, -2, -1]
-        .map((i) => shifted(now().slice(0, 7), i))
-        .concat(['近30天', '近7天', '日均销量', '当月预测', '理论出单', '实际出单', '当月达成率']);
+      return ['去年同期', ...[-3, -2, -1].map((i) => shifted(now().slice(0, 7), i)), '近30天', '近14天', '近7天'];
     },
     source() {
       if (this.task) return this.work;
@@ -443,7 +437,6 @@ Vue.createApp({
       const fields = this.sheet
         ? {
             platform: '平台',
-            shop: '店铺',
             country: '国家',
             kind: '产品状态',
             ...(this.detail && this.planner ? { owner: '运营' } : {}),
@@ -465,9 +458,18 @@ Vue.createApp({
       if (!this.summary) return rows;
       const sums = new Map();
       for (const row of rows) {
-        const id = [row.sku, row.country, row.platform].join('/');
-        if (!sums.has(id)) sums.set(id, { ...row, id, values: Array(6).fill('0') });
+        const id = this.globalSummary ? row.sku : [row.sku, row.country, row.platform].join('/');
+        if (!sums.has(id))
+          sums.set(id, {
+            ...row,
+            id,
+            platform: this.globalSummary ? '全平台' : row.platform,
+            country: this.globalSummary ? '全国家' : row.country,
+            itemCount: 0,
+            values: Array(6).fill('0'),
+          });
         const sum = sums.get(id);
+        sum.itemCount += 1;
         sum.pendingInput ||= row.pendingInput;
         sum.missing ||= row.missing;
         sum.values = sum.values.map((v, i) =>
@@ -510,7 +512,6 @@ Vue.createApp({
         '品名',
         '国家',
         '平台',
-        '店铺',
         '运营',
         'Seller SKU',
         'ASIN',
@@ -549,6 +550,17 @@ Vue.createApp({
     barColor(b) {
       if (b.state.includes('逾期')) return '#f56c6c';
       return this.needsAction(b) ? '#409eff' : '#a5c9f2';
+    },
+    behindSales(row, j) {
+      if (j > 1 || row.kind === '已停售') return false;
+      const n30 = Number(row.sales?.[4] || 0);
+      const val = row.values?.[j];
+      if (!n30 || val === '' || invalid(val)) return false;
+      const num = Number(val);
+      return n30 > num * 1.15 && n30 - num >= 50;
+    },
+    hasBehindSales(row) {
+      return this.behindSales(row, 0) || this.behindSales(row, 1);
     },
     delta(row, j) {
       if (!this.direction(row, j)) return '';
@@ -652,7 +664,7 @@ Vue.createApp({
       this.size = 20;
       this.showQuality = false;
       this.view = view;
-      this.periodView = id ? '按历史批次查看' : '最新有效预测';
+      this.periodView = id ? '按历史批次查看' : '当前生效预测';
       this.mode = '商品明细';
       this.batchId = this.latest
         ? ''
@@ -896,13 +908,13 @@ Vue.createApp({
         data = [
           this.latest ? [...this.headers, '覆盖情况', ...this.months.map((m) => m + ' 来源')] : this.headers,
           ...rows.map((r) => [
-            this.latest ? (this.summary ? '最新汇总' : r.sourceLabel) : this.batchId,
+            this.latest ? (this.summary ? this.mode : r.sourceLabel) : this.batchId,
             r.id,
             r.sku,
             r.name,
             r.country,
             r.platform,
-            ...(this.summary ? ['', '', '', ''] : [r.shop, r.owner, r.seller, r.asin]),
+            ...(this.summary ? ['', '', ''] : [r.owner, r.seller, r.asin]),
             ...r.values,
             this.summary ? '' : r.note,
             ...(this.latest
@@ -920,7 +932,7 @@ Vue.createApp({
         ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), '预测');
-      XLSX.writeFile(wb, (this.latest ? '最新有效预测' : this.sheet ? this.batch.name : this.view) + '.xlsx');
+      XLSX.writeFile(wb, (this.latest ? '当前生效预测' : this.sheet ? this.batch.name : this.view) + '.xlsx');
     },
     async upload(event) {
       const file = event.target.files[0];
@@ -940,12 +952,12 @@ Vue.createApp({
         this.importErrors = [];
         const updates = rows.map((cells, i) => {
           const r = this.work.find((w) => w.id === cells[1]);
-          if (!r || seen.has(r.id) || cells[0] !== this.batchId || cells[7] !== this.role || String(cells[2]) !== r.sku)
+          if (!r || seen.has(r.id) || cells[0] !== this.batchId || cells[6] !== this.role || String(cells[2]) !== r.sku)
             return this.importErrors.push([i + 2, cells[2], '重复或不属于本任务']);
           seen.add(r.id);
-          const values = cells.slice(10, 16).map((v) => String(v).trim());
+          const values = cells.slice(9, 15).map((v) => String(v).trim());
           if (values.some(invalid)) return this.importErrors.push([i + 2, cells[2], '预测数量无效']);
-          return { r, values, note: String(cells[16]) };
+          return { r, values, note: String(cells[15]) };
         });
         if (this.importErrors.length) {
           excel('预测导入错误', [['行号', 'SKU', '错误说明'], ...this.importErrors]);

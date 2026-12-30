@@ -153,6 +153,7 @@ const analytics = {
       filterTeam: '',
       filterPlatform: '',
       filterCountry: '',
+      filterRisk: '',
       term: '',
       riskOnly: false,
       selectedGroup: '',
@@ -162,9 +163,7 @@ const analytics = {
       trendKey: 'weighted',
       correctionTab: '异常清单',
       cases: JSON.parse(localStorage.getItem('forecast-actions') || '[]'),
-      selectedCase: null,
-      reply: '',
-      outcome: '维持预测',
+      selectedAlerts: [],
       noteOwner: '',
       analysisPage: 1,
       groupBy: '团队',
@@ -295,18 +294,16 @@ const analytics = {
             if (seen.has(r.id) || !scoped.has(groupKey(r))) continue;
             seen.add(r.id);
             const reasons = new Set(adjustment(r, this.rules));
-            const [, , , , , , , expected, actual] = r.sales;
+            const n30 = Number(r.sales?.[4] || 0);
+            const n7 = Number(r.sales?.[6] || 0);
             const limits = limitsFor(this.rules, r.kind);
             if (b.month === now().slice(0, 7)) {
+              const m0 = Number(r.values[0]);
+              if (r.values[0] !== '' && n30 > 0 && n30 > m0 * 1.15 && n30 - m0 >= limits.count)
+                reasons.add('近期实销超预测');
+              if (n30 > 0 && r.values.every((v) => +v === 0)) reasons.add('近期有销量，未来无预测');
               if (
-                +expected > 0 &&
-                Math.abs(actual - expected) >= limits.count &&
-                Math.abs(actual - expected) * 100 >= expected * limits.error
-              )
-                reasons.add(actual > expected ? '销售超预期' : '销售不及预期');
-              if (+r.sales[3] && r.values.every((v) => +v === 0)) reasons.add('近期有销量，未来无预测');
-              if (
-                (r.sales[4] - (r.sales[3] * 7) / 30) * (r.values[1] - r.prev[1]) < 0 &&
+                (n7 - (n30 * 7) / 30) * (r.values[1] - r.prev[1]) < 0 &&
                 r.prev[1] &&
                 Math.abs(r.values[1] - r.prev[1]) >= limits.count
               )
@@ -318,7 +315,7 @@ const analytics = {
                 id: groupKey(r),
                 risk: [...reasons].join('、'),
                 origin: b.name,
-                context: (r.seller || r.sku) + ' · ' + r.values.join(' / ') + ' ' + r.note,
+                context: (r.asin || r.sku) + ' · ' + r.values.join(' / ') + (r.note ? ' · ' + r.note : ''),
                 key: b.id + '|' + r.id,
               });
           }
@@ -328,13 +325,24 @@ const analytics = {
     chronological() {
       return [...this.trends].reverse();
     },
+    riskOptions() {
+      const set = new Set();
+      const pool = this.correctionTab === '异常清单' ? this.alerts : this.myCases;
+      for (const r of pool) {
+        for (const tag of String(r.risk || '').split('、')) if (tag) set.add(tag);
+      }
+      return [...set];
+    },
     caseOptions() {
-      return [...(this.correctionTab === '异常清单' ? ['待评估'] : []), '待反馈', '待确认', '已完成'];
+      return this.correctionTab === '异常清单' ? ['待提醒', '已提醒留痕'] : ['已提醒留痕'];
     },
     listed() {
       if (this.view === '异常与纠偏') {
-        const rows = this.correctionTab === '异常清单' ? this.alerts : this.myCases;
-        return this.caseState ? rows.filter((r) => (this.activeCase(r)?.state || '待评估') === this.caseState) : rows;
+        let rows = this.correctionTab === '异常清单' ? this.alerts : this.myCases;
+        if (this.filterRisk) rows = rows.filter((r) => String(r.risk || '').split('、').includes(this.filterRisk));
+        if (this.caseState)
+          rows = rows.filter((r) => (this.activeCase(r) ? '已提醒留痕' : '待提醒') === this.caseState);
+        return rows;
       }
       return this.analysisRows.filter((r) => !this.riskOnly || (r.risk && r.risk !== '无需求'));
     },
@@ -351,6 +359,7 @@ const analytics = {
   watch: {
     listed() {
       this.analysisPage = 1;
+      this.selectedAlerts = this.selectedAlerts.filter((k) => this.listed.some((r) => r.key === k));
     },
   },
   methods: {
@@ -359,7 +368,7 @@ const analytics = {
     sourceName,
     groupKey,
     caseColor(state) {
-      return { 已完成: 'success', 待反馈: 'warning', 待确认: 'primary' }[state] || 'info';
+      return state === '已提醒留痕' ? 'success' : 'warning';
     },
     drill(row) {
       if (row.month) this.targetMonth = row.month;
@@ -409,6 +418,27 @@ const analytics = {
       this.panel = true;
     },
     exportReport() {
+      if (this.view === '异常与纠偏')
+        return excel((this.correctionTab === '异常清单' ? this.targetMonth + '异常清单' : '计划建议留痕'), [
+          ['SKU', '品名', '平台', '国家', '团队', '运营', '异常类型', '来源批次', '判断依据', '计划建议留痕', '留痕时间', '状态'],
+          ...this.listed.map((r) => {
+            const c = this.activeCase(r);
+            return [
+              r.sku,
+              r.name,
+              r.platform || r.id.split('/')[1],
+              r.country || r.id.split('/')[2],
+              r.team || r.id.split('/')[0],
+              r.owner,
+              r.risk,
+              r.origin,
+              r.context,
+              c?.advice || '',
+              c?.at || '',
+              c ? '已提醒留痕' : '待提醒',
+            ];
+          }),
+        ]);
       if (this.view === '预测瀑布表')
         return excel(this.focusGroup.sku + '-' + this.metric, [
           ['版本', ...this.waterMonths],
@@ -456,70 +486,98 @@ const analytics = {
       return this.cases.find((c) => c.key === r.key);
     },
     pending(r) {
-      return this.cases.find((c) => c.id === groupKey(r) && c.owner === r.owner && c.state !== '已完成');
+      return this.cases.find((c) => c.id === groupKey(r) && c.owner === r.owner);
     },
     advice(r) {
       return this.pending(r)?.advice || r.feedback;
     },
+    selectAllAlerts(checked) {
+      this.selectedAlerts = checked ? this.portion.map((r) => r.key) : [];
+    },
     async startCase(r) {
+      const existing = this.activeCase(r);
       const result = await box
-        .prompt(r.risk + ' · ' + r.sku + ' · ' + r.owner, '发起纠偏', {
-          inputPlaceholder: '请填写调整建议',
+        .prompt(r.risk + ' · ' + r.sku + ' · ' + r.owner, existing ? '补充计划建议' : '记录计划建议（留痕）', {
+          inputPlaceholder: '请填写给运营的调整建议（留痕备查，不影响线上流程）',
+          inputValue: existing?.advice || '',
           inputPattern: /\S/,
-          inputErrorMessage: '请输入纠偏建议',
-          confirmButtonText: '发起',
+          inputErrorMessage: '请输入建议内容',
+          confirmButtonText: '保存留痕',
           cancelButtonText: '取消',
         })
         .catch(() => null);
-      if (!result || this.activeCase(r)) return;
-      const { id, key, owner, name, sku, risk, origin, context } = r;
-      this.cases.unshift({
-        id,
-        key,
-        owner,
-        name,
-        sku,
-        risk,
-        origin,
-        context,
-        advice: result.value,
-        state: '待反馈',
-        at: now(),
-        opened: Date.now(),
-      });
-      this.storeCases();
+      if (!result) return;
+      if (existing) {
+        existing.advice = result.value;
+        existing.at = now();
+        existing.state = '已提醒留痕';
+      } else {
+        const { id, key, owner, name, sku, risk, origin, context } = r;
+        this.cases.unshift({
+          id,
+          key,
+          owner,
+          name,
+          sku,
+          risk,
+          origin,
+          context,
+          advice: result.value,
+          state: '已提醒留痕',
+          at: now(),
+          opened: Date.now(),
+        });
+      }
+      this.storeCases(false);
     },
-    storeCases() {
+    async batchRecordAdvice() {
+      const targets = this.listed.filter((r) => this.selectedAlerts.includes(r.key));
+      if (!targets.length) return;
+      const result = await box
+        .prompt('将为已勾选的 ' + targets.length + ' 条异常统一记录计划建议并留痕', '批量留痕建议', {
+          inputPlaceholder: '例如：当前预测与近 30 天实销偏差较大，请核对未来 3 个月需求',
+          inputPattern: /\S/,
+          inputErrorMessage: '请输入建议内容',
+          confirmButtonText: '批量保存留痕',
+          cancelButtonText: '取消',
+        })
+        .catch(() => null);
+      if (!result) return;
+      const stamp = now();
+      for (const r of targets) {
+        const existing = this.activeCase(r);
+        if (existing) {
+          existing.advice = result.value;
+          existing.at = stamp;
+          existing.state = '已提醒留痕';
+        } else {
+          const { id, key, owner, name, sku, risk, origin, context } = r;
+          this.cases.unshift({
+            id,
+            key,
+            owner,
+            name,
+            sku,
+            risk,
+            origin,
+            context,
+            advice: result.value,
+            state: '已提醒留痕',
+            at: stamp,
+            opened: Date.now(),
+          });
+        }
+      }
+      this.selectedAlerts = [];
+      this.storeCases(false);
+    },
+    storeCases(switchTab = true) {
       localStorage.setItem('forecast-actions', JSON.stringify(this.cases));
-      this.caseState = '';
-      this.correctionTab = '处理记录';
-      message.success('已更新纠偏记录');
-    },
-    respond() {
-      const c = this.selectedCase;
-      if (!this.reply.trim()) return message.warning('请填写反馈说明');
-      if (this.outcome === '已调整') {
-        const b = this.available.find((b) =>
-          b.tasks.some(
-            (t) =>
-              t.owner === c.owner &&
-              t.sent > c.opened &&
-              t.rows.some((r) => groupKey(r) === c.id && r.values.some((v, j) => v !== r.initial[j])),
-          ),
-        );
-        if (!b) return message.warning('请先在我的任务中调整对应商品并正式提交');
-        c.adjusted = b.name;
+      if (switchTab) {
+        this.caseState = '';
+        this.correctionTab = '建议留痕';
       }
-      Object.assign(c, { reply: this.reply, outcome: this.outcome, state: '待确认', replied: now() });
-      this.selectedCase = null;
-      this.storeCases();
-    },
-    async resolve(c) {
-      if (await ask('确认 ' + c.owner + ' 的反馈并完成纠偏？')) {
-        c.state = '已完成';
-        c.closed = now();
-        this.storeCases();
-      }
+      message.success('已保存计划建议留痕');
     },
   },
 };

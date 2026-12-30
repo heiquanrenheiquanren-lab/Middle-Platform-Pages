@@ -75,7 +75,7 @@ const cycleManagement = {
       pickOwner: '',
       conflicts: [],
       publishing: false,
-      periodView: '最新有效预测',
+      periodView: '当前生效预测',
       changeReasons: [
         '商品链接异常',
         '商品链接恢复',
@@ -99,8 +99,11 @@ const cycleManagement = {
         .filter((b) => b.draft && b.month === this.currentMonth && b.type === '常规')
         .sort((a, b) => a.slot - b.slot);
     },
+    currentRegularPublishedCount() {
+      return this.batches.filter((b) => !b.draft && !b.void && b.month === this.currentMonth && b.type === '常规').length;
+    },
     latest() {
-      return this.detail && this.periodView === '最新有效预测';
+      return this.detail && this.periodView === '当前生效预测';
     },
     goodsPool() {
       return selectionCatalog(this.batches).filter((r) => this.planner || r.owner === this.role);
@@ -115,7 +118,7 @@ const cycleManagement = {
           (!this.pickOwner || r.owner === this.pickOwner) &&
           (!terms.length ||
             terms.some((s) =>
-              [r.name, r.seller, r.asin, r.sku, r.platform, r.shop, r.country].join(' ').toLowerCase().includes(s),
+              [r.name, r.seller, r.asin, r.sku, r.platform, r.country].join(' ').toLowerCase().includes(s),
             )),
       );
     },
@@ -176,6 +179,33 @@ const cycleManagement = {
       for (const r of this.candidates) on ? ids.add(r.id) : ids.delete(r.id);
       this.form.ids = [...ids];
     },
+    openRegular() {
+      if (this.currentDrafts.length) return this.edit(this.currentDrafts[0], true);
+      const nextSlot =
+        1 + this.batches.filter((v) => v.type === '常规' && v.month === this.currentMonth && !v.void).length;
+      const numText = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十' }[
+        nextSlot
+      ] || nextSlot;
+      this.edit(
+        {
+          id: '',
+          month: this.currentMonth,
+          slot: nextSlot,
+          name: this.currentMonth + ' 第' + numText + '版预测',
+          type: '常规',
+          scope: '按团队',
+          teams: [...teams],
+          owners: [],
+          ids: [],
+          tasks: [],
+          events: [],
+          draft: true,
+          deadline: '',
+          planned: now(),
+        },
+        true,
+      );
+    },
     edit(b, publish = false) {
       this.pickTerm = this.pickOwner = '';
       this.publishing = publish;
@@ -220,8 +250,6 @@ const cycleManagement = {
         return message.warning('截止时间须晚于当前时间及计划发布时间');
       if (regular && release && b.planned > now())
         return message.warning('尚未到计划发布时间，可保存草稿或修改发布时间');
-      if (regular && release && b.slot === 2 && this.currentDrafts.some((d) => d.month === b.month && d.slot === 1))
-        return message.warning('请先发布第一版预测');
       b.teams = [...new Set(goods.map((r) => r.team))];
       if (
         release &&
@@ -232,7 +260,7 @@ const cycleManagement = {
       )
         return;
       if (b.id && !this.original(b)?.draft) return message.warning('批次状态已变化，请刷新');
-      b.id ||= 'LS' + Date.now();
+      b.id ||= (regular ? 'CG' : 'LS') + Date.now();
       if (release) {
         generate(b, this.batches);
         if (!b.tasks.length) return message.warning('没有可分配的商品');
